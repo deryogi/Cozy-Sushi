@@ -15,37 +15,46 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-021**.
+Die nächste freie Nummer ist **E-022**.
 
 ## Einträge
+
+### E-021 · 2026-12-31 · Feedback
+> Würde sagen der Chef braucht einfach nur deutlich länger wenn er automatisch macht, das Ergebnis sollte in EP und Geld gleich sein, Qualität wird halt anteilig schlechter je mehr er automatisch gemacht hatte. Wenn er 50% macht und ich 50% erhalten wir genau das mittel zwischen meiner Quali und der automatischen. Je nach Anteil dann entsprechend, verstehst du wie ich es meine?
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: Ersetzt die Festlegung des game-designer im Design-Dokument, Abschnitt 3 (der Chef bringt wenig Geld und keine Erfahrung). So liest es der Lead und hat es dem Stakeholder zur Bestätigung zurückgegeben: (1) Automatik kostet nur Zeit, der Chef braucht deutlich länger. (2) Die Qualität des Tellers ist das Mittel aus den Handgriffen des Spielers und denen des Chefs, gewichtet nach Anteil. (3) Geld und Erfahrung werden für jeden Teller nach derselben Regel berechnet, egal wer ihn gemacht hat; es gibt keinen eigenen Abzug für Automatik. Offen ist, ob „gleich" heißt: nach derselben Regel aus der Qualität des Tellers (dann bringt ein schlechterer Teller entsprechend weniger), oder immer gleich viel, unabhängig von der Qualität. Betrifft erst Phase 2 (B-059), Sprint 1 nicht. Der game-designer zieht das Design-Dokument nach der Antwort nach.
 
 ### E-020 · 2026-12-31 · Antwort
 > Nee FPS brauchen wir nicht messen
 
-- Status: offen
-- Daraus wurde:
+- Status: erledigt
+- Daraus wurde: B-051 abgelehnt; Urteil beim Anspielen statt Messung in B-009; B-002, B-052 und Roadmap-Regeln angepasst
 - Anmerkung: Antwort auf die Frage des Leads, ob die vom architekt empfohlene Bildraten-Anzeige (Vorschlag B-051) in Sprint 1 mit hinein soll. Abgelehnt. Ob das Spiel am Handy flüssig läuft, beurteilt der Stakeholder beim Anspielen nach seinem Eindruck.
 
 ### E-019 · 2026-12-31 · Wunsch
 > Gästewünsche ist ne coole Idee, für später. Vielleicht um schnell einmalig paar $ zu verdienen
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: B-072 (später, ohne Phase); Roadmap-Tabelle
 - Anmerkung: Bezieht sich auf die Idee des game-designer (Design-Dokument, Abschnitt 7): Ein Gast wünscht sich etwas für den Laden, wer es erfüllt, bekommt einmalig etwas dafür. Der Stakeholder will sie für später behalten, als schnellen einmaligen kleinen Verdienst. Der Zweck „Einkommen für reine Planer" ist mit E-018 entfallen. Ausgearbeitet wird sie erst, wenn ihre Phase ansteht.
 
 ### E-018 · 2026-12-31 · Feedback
 > Nee so war das mit den zwei Spielweisen nicht gemeint. Früher oder später musst du planen weil dein Restaurant am Anfang nur ne Theke mit 2 hockern ist. Umgekehrt muss der Planer auch irgendwann Geld als Chef verdienen, richtig
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Zwei Hocker zu Beginn: B-005, B-015, B-016, B-018, B-060 bis B-062; weitere Hocker: B-069, Tische: B-073 (Vorschlag); Geld aus der Arbeit als Chef: B-039, B-059; Roadmap (ein Spiel, zwei Seiten; Phase 2 schließt den Kreis)
 - Anmerkung: Korrektur zur Zusammenfassung der neuen Vision durch den Lead („Beides ist vollwertig", dazu der Gedanke des game-designer, ein reiner Planer brauche ein eigenes Einkommen). So liest es der Lead: (1) Es sind nicht zwei getrennte Wege durch das Spiel. Sushi-Machen und Planen greifen ineinander, keiner kommt um den anderen Teil herum; Spieler können nur den Schwerpunkt unterschiedlich setzen. (2) Neu und konkret: Das Restaurant beginnt als Theke mit zwei Hockern. Das Design-Dokument sieht bisher drei Plätze vor. (3) Geld kommt aus der Arbeit als Chef, auch für Spieler, die lieber planen. Ein eigenes Einkommen für reine Planer (Vorschlag „Gästewünsche") ist damit nicht nötig.
 
 ### E-017 · 2026-12-31 · Wunsch
 > Bitte nochmal eine letzte Plan runde mit den Planenden rollen um zu schauen ob alles stimmig ist. Mit gefällt die Idee und deine Vision aber schon richtig gut
 
-- Status: offen
-- Daraus wurde:
+- Status: erledigt
+- Daraus wurde: Planrunde durchgeführt: Vision und Design-Dokument (game-designer), Entscheidungen 0007 bis 0010 (architekt), Roadmap und Backlog mit Sprint 1 (product-owner)
 - Anmerkung: Auftrag an das Team, kein Wunsch zum Spielinhalt. Der Lead setzt dafür nacheinander game-designer, architekt und product-owner ein: erst E-015 und E-016 in Vision und Design-Dokument einarbeiten, dann Architektur und Entscheidungen dagegen prüfen, zuletzt Roadmap und Backlog abgleichen. Ergebnis ist ein Bericht an den Stakeholder, was unstimmig war, was bereinigt ist und was offen bleibt.
+  **Ergebnis der Planrunde (Lead, 2026-12-31):** Die Technik trägt die Richtung. Bereinigt: „60 Prozent Nahansicht", zwei Regeln, die Helfer ausschlossen, fehlende Tiergäste und Lichtstimmung in Vision und Design-Dokument, drei Plätze statt zwei Hocker, der alte Sparplan für die Grafik (ersetzt durch Entscheidung 0007), fest verdrahtete drei Plätze im Spielstand (B-062), veralteter Stand von Entscheidung 0005, zwei Lücken in der Rollenübersicht (FA-003). Sprint 1 ist neu geschnitten (Theke mit zwei Hockern aufs Handy), der Lachsschnitt folgt in Sprint 2.
+  **Noch offen, von der zuständigen Rolle beim nächsten Einsatz mitzunehmen:** (1) architekt: `docs/architektur.md` nennt noch die gemessene Bildrate am Handy, das widerspricht E-020. (2) technical-artist: In `docs/stilvorgabe.md` stimmen nach B-003 der Satz „Jede Farbe kostet Zeichenaufrufe" und die Messwerte der Referenzszene nicht mehr. (3) game-designer: Ertrag der Automatik nach E-021 neu fassen, sobald die Rückfrage beantwortet ist; bei der Idee „Gästewünsche" E-019 nachtragen; festlegen, welche Tierart sich setzt (Kriterium in B-061). (4) product-owner: B-059 an E-021 angleichen.
 
 ### E-016 · 2026-12-31 · Antwort
 Antworten auf die drei Rückfragen des Leads zu E-015. Frage jeweils davor, die Antwort im Wortlaut.
@@ -57,8 +66,8 @@ Antworten auf die drei Rückfragen des Leads zu E-015. Frage jeweils davor, die 
 3. Noch offen: Passt die Regel fürs volle Lager (nur kaufen, was hineinpasst, nichts geht verloren)?
    > Ja
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Einmalkauf: B-041, B-049; ein Restaurant, mehrere im Endgame: B-046, B-070; volles Lager: B-036; Roadmap
 - Anmerkung: Damit ist die Richtungsänderung aus E-015 bestätigt und kann eingearbeitet werden. So liest es der Lead: (1) Personal und Upgrades werden einmal gekauft, endgültig entschieden wird im Balancing; „keine Löhne" bleibt damit vorerst gültig. (2) Lange Zeit ein einziges Restaurant, das richtig schön und cozy wird; mehrere Restaurants erst im Endgame. Zu Preisen, Konkurrenz und Pleite hat er nichts gesagt; es bleibt bei den bisherigen Annahmen des Teams (ohne Konkurrenz, ohne Pleite), Preise bleiben ein offener Vorschlag. (3) Die Regel für das volle Lager ist bestätigt.
 
 ### E-015 · 2026-12-31 · Richtungsänderung
@@ -72,8 +81,8 @@ Antworten auf die drei Rückfragen des Leads zu E-015. Frage jeweils davor, die 
 >
 > Der sushi chef is vielleicht man selbst also der eigene Avatar und man levelt sich halt selbst hoch. Mit ihm als Personal also mit sich selbst startet man auch aber automatisch ist er eben ganz langsam und schlecht am Anfang
 
-- Status: Rückfrage
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Rückfragen beantwortet durch E-016. Nahtloser Wechsel: B-034; Chef: B-059; Personal: B-049; Planen: B-069, B-043, B-058 (Vorschlag); Hintergrundlauf: B-071 (nicht eingeplant); Vorbereitung im Fundament: B-062; Roadmap
 - Anmerkung: Antwort auf die Vorschläge des game-designer zu E-012 und E-013 und zugleich neue Richtung. Einzelpunkte:
   1. Nahtloser Wechsel zwischen Management und Sushi-Machen.
   2. Antwort zu E-012: Der Chef macht langsam weiter, und zwar auch mit neuen Tellern. Der Vorschlag des game-designer sah vor, dass er keine neuen Teller beginnt.
@@ -94,15 +103,15 @@ Antworten auf die drei Rückfragen des Leads zu E-015. Frage jeweils davor, die 
 ### E-013 · 2026-12-31 · Wunsch
 > Und dann Restaurant management wie bei Pizza syndicate
 
-- Status: Rückfrage
-- Daraus wurde: B-058 (Phase 4, Zuschnitt folgt mit dem Vorschlag des game-designer); Roadmap-Tabelle
+- Status: eingeplant
+- Daraus wurde: Rückfrage beantwortet durch E-015 und E-016. Planen wie bei Pizza Syndicate: B-034, B-069 (Phase 2), B-043 (Phase 3), B-049 (Phase 4a), B-046, B-038 (Phase 4b), B-070 (Endgame); Speisekarte und Einnahmen-Überblick: B-058 (Vorschlag); Roadmap
 - Anmerkung: Kam direkt nach E-012. Berührt die bestätigte Vision: Dort übernimmt das Team von Pizza Syndicate nur das Einrichten, ausdrücklich nicht Konkurrenzkampf und Geldsorgen, und das Spiel ist „keine Wirtschaftssimulation" (beides Annahmen des Teams). Rückfrage des Leads: Welche Teile des Managements sind gemeint, und sollen sie ebenfalls ohne Druck und ohne Scheitern bleiben? Dem Stakeholder am 2026-12-31 als Vorschlag des game-designer vorgelegt (Design-Dokument, Abschnitt 3): einrichten, Speisekarte, Helfer, Einnahmen ansehen, Umzug; ohne Preise, Konkurrenz, Kredite, Miete, Löhne, Pleite und mit nur einem Restaurant. Antwort steht aus. Ebenfalls vorgelegt und offen: der Chef-Vorschlag zu E-012 und die Regel für das volle Lager zu E-008. Hinweis für den game-designer beim nächsten Durchgang: Abschnitt 1 nennt „Einnahmen ansehen" schon in der Restaurant-Sicht (Phase 2), Abschnitt 3 führt den Einnahmen-Überblick als Management-Teil für Phase 4. Das muss mit der Antwort des Stakeholders stimmig gemacht werden.
 
 ### E-012 · 2026-12-31 · Wunsch
 > Zwischendrin kann man immer aus der Sicht raus und vielleicht macht der sushi chef (man selbst) mit gaaaaaaanz langsamen tempo von allein weiter
 
 - Status: eingeplant
-- Daraus wurde: Jederzeit aus der Nahansicht: B-034 (Phase 2); langsames Weitermachen: B-059 (Phase offen, wartet auf den Vorschlag des game-designer); Roadmap-Tabelle
+- Daraus wurde: Jederzeit aus der Nahansicht: B-034 (Phase 2); langsames Weitermachen, mit E-015 bestätigt und erweitert: B-059 (Phase 2); Roadmap-Tabelle
 - Anmerkung: Zwei Teile. (1) Jederzeit aus der Nahansicht heraus können: steht so schon im Design-Dokument für das volle Spiel. (2) Der Sushi-Chef macht sehr langsam von allein weiter: neu, vom Stakeholder als „vielleicht" genannt. Berührt die Vision („Kein Spiel, das sich von allein spielt"). Der game-designer soll vorschlagen, wie beides zusammenpasst.
 
 ### E-011 · 2026-12-31 · Wunsch
