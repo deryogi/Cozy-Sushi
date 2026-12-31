@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-060**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-063**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -135,19 +135,55 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
   - Der Spieler öffnet das Spiel, der Lachsblock liegt ohne weiteres Antippen bereit, und er schneidet ihn mit dem Daumen.
   - Nach dem Anspielen urteilt der Stakeholder, dass sich das Schneiden weder hakelig noch kompliziert anfühlt.
   - Er urteilt außerdem, ob es ruhig und genau ist: Der Schnitt sitzt dort, wo der Finger fährt, und reagiert sofort. Was nicht trägt, wird nachgebessert, bevor der nächste Handgriff als gut gilt (E-010).
+  - Er wird gefragt, ob der Finger die Linie so verdeckt, dass „Sauber" Glückssache ist (Design 6, „Am Handy zu prüfen"). Wenn ja, ändert sich nur der Grenzwert.
   - Solange der nächste Handgriff fehlt, kann er nach erneutem Öffnen wieder schneiden.
   - Der Stakeholder meldet für sein Android-Handy: läuft es flüssig, vibriert es bei „Sauber", bleibt das Bild beim Drehen hochkant.
 
 *Ende Sprint 1.*
 
+### B-060 Schema für die entschärften Handgriffe
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: E-006, E-010, Design 2.3, 2.4 (N2), 2.5 (M4)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Das Schema (`game/src/schema/inhalte.ts`) verlangt bei „Reis formen" keine `abschnitte` mehr.
+  - Es kennt ein Feld für den Bereich um die Mitte (3 %B), in dem beim Kreisen nichts zählt. `kreisenGreifabstand` heißt so, dass seine neue Bedeutung klar ist: Abstände darüber zählen als 15 %B.
+  - Der Kommentar zu `rollen` beschreibt die eine Schräge über den ganzen Rollweg.
+  - Wird zusammen mit B-061 übernommen, damit Spiel und Tests nie auf einem halben Stand stehen.
+
+### B-061 Datendateien auf die entschärften Handgriffe bringen
+- Art: Aufräumen
+- Bereich: design
+- Status: offen
+- Herkunft: E-006, E-010, Design 2.3, 2.4 (N2, N4), 2.5 (M4)
+- Hängt ab von: B-060
+- Akzeptanzkriterien:
+  - In `lachs-nigiri.json` hat „Andrücken" zwei Markierungen bei (−10, 0) und (10, 0), und `reis-formen.abschnitte` ist entfallen.
+  - In `balancing.json` gilt beim Rollen Sauber bis 15 und Ordentlich bis 25 Grad; die Felder zum Kreisen folgen dem Schema aus B-060.
+  - Die Prüfungen der Datendateien laufen durch.
+
+### B-062 Regeln: Zwischenstände für Reis formen und Rollen
+- Art: Aufräumen
+- Bereich: gameplay
+- Status: offen
+- Herkunft: E-006, E-010, Design 2.8
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Der Spielstand (`game/src/gameplay/spielstand.ts`) hält beim Reisformen den gekreisten Winkel fest, sodass der Spieler nach einer Unterbrechung dort weitermacht.
+  - Beim Rollen genügt neben dem Weg eine Summe der seitlichen Bewegung statt Werten je Abschnitt.
+
 ### B-010 Regeln: Lachs-Nigiri vollständig
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: Design 2.2, 2.3, 2.4 (N2 bis N5)
-- Hängt ab von: B-007
+- Herkunft: E-006, E-010, Design 2.2, 2.3, 2.4 (N2 bis N5)
+- Hängt ab von: B-007, B-061, B-062
 - Akzeptanzkriterien:
   - Nach dem Schnitt formt der Spieler den Reis durch Kreisen, legt den Fisch auf, drückt durch Tippen an und richtet auf dem Teller an, in fester Reihenfolge mit kurzem Übergang.
+  - Beim Reisformen zählt jedes Kreisen um den Reis, bis insgesamt 720 Grad erreicht sind. Der Abstand zur Führung bestimmt nur die Note.
+  - Beim Andrücken tippt der Spieler zwei Markierungen je einmal an. Ein Tipp auf schon Gedrücktes lässt das Nigiri nur federn.
   - Ablegen, Tippen und Kreisen werden nach Design 2.3 und 2.4 gemessen und benotet, je mit Tests.
   - Die Gesten Ablegen, Tippen und Linie folgen sind für andere Rezepte wiederverwendbar.
 
@@ -282,10 +318,11 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: Design 2.5 (M1 bis M6), E-006
-- Hängt ab von: B-010
+- Herkunft: Design 2.5 (M1 bis M6), E-006, E-010
+- Hängt ab von: B-010, B-061, B-062
 - Akzeptanzkriterien:
   - Der Spieler legt das Noriblatt, verteilt den Reis, legt die Gurke, rollt, schneidet dreimal und richtet an.
+  - Beim Rollen wird die Schräge einmal über den ganzen Rollweg gemessen: Sauber bis 15 Grad, Ordentlich bis 25 Grad.
   - „Reis verteilen" und „Rollen" werden nach Design 2.5 gemessen und benotet, je mit Tests.
 
 ### B-021 Modelle für das Gurken-Maki
@@ -310,6 +347,7 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
   - Beim Schneiden rückt die Sicht näher und danach zurück; die Schnitte liegen weiter genau unter dem Finger.
   - Er kann eine Maki-Bestellung am Handy vollständig erfüllen.
   - Nach dem Anspielen urteilt der Stakeholder, dass sich das Maki wie echtes Sushi-Machen anfühlt und kein Handgriff hakelig oder kompliziert ist.
+  - Er wird zu den Punkten aus Design 6, „Am Handy zu prüfen", gefragt: Sucht er beim Reisverteilen die letzten Lücken? Verdirbt der Bogen des Daumens beim Gurkelegen die Note? Verdeckt der Finger beim Schneiden die Linie? Wenn ja, ändern sich nur Zahlen.
 
 ### B-023 Handgriffleiste
 - Art: Feature
@@ -379,6 +417,7 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Hängt ab von: B-031
 - Akzeptanzkriterien:
   - Aus aufgezeichneten Messwerten entsteht ein Vergleich mit den Zielwerten aus Design 6, mit Hinweisen, worauf beim Anspielen zu achten ist.
+  - Der Vergleich nimmt die Punkte „Am Handy zu prüfen" aus Design 6 mit auf (Reis verteilen, Gurke legen, die Schnitte).
 
 ### B-033 Zahlentabellen im Design-Dokument durch Verweise ersetzen
 - Art: Aufräumen
@@ -401,37 +440,38 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-032
 - Akzeptanzkriterien: noch offen. Leitplanke: Der Spieler kann jederzeit aus der Nahansicht heraus, ohne etwas zu verlieren.
 
+### B-036 Lager: Kühlhaus und Vorräte (Phase 2)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-001, E-007, E-008, Vision, Design 3 und 4
+- Hängt ab von: B-034
+- Akzeptanzkriterien: noch offen. Leitplanken: Gekühltes kommt ins Kühlhaus, der Rest in die Vorräte. Am Anfang ist der Platz klein und wächst später (B-056); wenig Platz kostet nichts und lässt nichts verfallen.
+- Vorschlag, wartet auf das Ja des Stakeholders (Design 3, „Volles Lager"): Man kann nur so viel einkaufen, wie ins Lager passt, und sieht das vor dem Kauf. Einfache Zutaten ohne Geld brauchen keinen Lagerplatz.
+
 ### B-057 Einkaufszettel schreiben (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-011
-- Hängt ab von: B-034
-- Akzeptanzkriterien: noch offen. Leitplanke: eigener, ruhiger Schritt vor dem Einkauf, als Auflockerung neben dem Sushi-Machen.
+- Herkunft: E-011, Design 1
+- Hängt ab von: B-036
+- Akzeptanzkriterien: noch offen. Leitplanke: eigener, ruhiger Schritt vor dem Einkauf, als Auflockerung neben dem Sushi-Machen. Der Zettel zeigt Vorrat und freien Platz.
 
 ### B-035 Zutaten einkaufen (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, E-011, Vision
+- Herkunft: E-001, E-011, Vision, Design 1
 - Hängt ab von: B-057
-- Akzeptanzkriterien: noch offen. Leitplanke: Auflockerung, nicht Hauptsache.
+- Akzeptanzkriterien: noch offen. Leitplanke: Gekauft wird, was auf dem Zettel steht. Auflockerung, nicht Hauptsache.
 
-### B-036 Lager: Kühlhaus und Vorräte (Phase 2)
+### B-048 Einkäufe ins Lager räumen (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, E-007, E-008, Vision
-- Hängt ab von: B-035
-- Akzeptanzkriterien: noch offen. Leitplanken: Gekühltes kommt ins Kühlhaus, der Rest in die Vorräte. Am Anfang ist der Platz klein und wächst später (B-056); wenig Platz kostet nichts und lässt nichts verfallen.
-
-### B-048 Minispiel: Lieferung ins Lager räumen (Phase 2)
-- Art: Feature
-- Bereich: design
-- Status: offen
-- Herkunft: E-003, E-007, E-011
-- Hängt ab von: B-036
-- Akzeptanzkriterien: noch offen. Leitplanke: Einkäufe werden ins Kühlhaus oder in die Vorräte geräumt, je nachdem, was gekühlt werden muss. Auflockerung, nicht Hauptsache.
+- Herkunft: E-003, E-007, E-011, Design 3
+- Hängt ab von: B-035, B-036
+- Akzeptanzkriterien: noch offen. Leitplanken: Kommt in einfacher Form zusammen mit dem ersten Einkauf; Einkäufe landen nie von selbst im Lager. Der Spieler zieht Kisten ins Kühlhaus oder in die Vorräte, am falschen Ort gleiten sie sanft zurück. Es gibt keine Note und keine Uhr.
 
 ### B-037 Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden (Phase 2)
 - Art: Feature
@@ -503,7 +543,7 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Status: offen
 - Herkunft: E-008
 - Hängt ab von: B-036, B-039
-- Akzeptanzkriterien: noch offen. Leitplanke: Der Ausbau ist ein Zuwachs, auf den man sich freut; ohne ihn geht nichts verloren.
+- Akzeptanzkriterien: noch offen. Leitplanke: Der Ausbau ist ein Gewinn (mehr Vorrat, mehr Auswahl, seltener einkaufen); ohne ihn geht alles weiter, nur in kleineren Mengen.
 
 ### B-046 Umzug in größere Restaurants (Phase 4)
 - Art: Feature
@@ -521,13 +561,13 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-046
 - Akzeptanzkriterien: noch offen. Leitplanke: später Ausbau, mit dem mehr Gäste Platz finden; bis dahin wird über die Theke serviert.
 
-### B-058 Restaurant-Management wie bei Pizza Syndicate (Phase 4)
+### B-058 Management: Speisekarte und Einnahmen-Überblick (Phase 4)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-013
+- Herkunft: E-013, Design 3 (Vorschlag 2)
 - Hängt ab von: B-043
-- Akzeptanzkriterien: noch offen. Der Zuschnitt folgt mit dem Vorschlag des game-designer und der Antwort des Stakeholders. Leitplanke: ohne Druck und ohne Scheitern.
+- Akzeptanzkriterien: noch offen. **Zuschnitt ist ein Vorschlag und wartet auf das Ja des Stakeholders.** Zum Management gehören danach: Einrichten (B-043), Speisekarte zusammenstellen und Einnahmen ansehen (dieser Eintrag), Helfer einstellen (B-049), in größere Räume umziehen (B-046). Nicht dabei: Konkurrenz, Kredite, Miete, Löhne, Pleite, Preise festlegen, mehrere Restaurants.
 
 ### B-047 Minispiel: Einkauf im Großhandel (Phase 4)
 - Art: Feature
@@ -549,9 +589,9 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-012 (Idee des Stakeholders, als „vielleicht" genannt)
+- Herkunft: E-012 (Idee des Stakeholders, als „vielleicht" genannt), Design 3 (Vorschlag 1)
 - Hängt ab von: B-034
-- Akzeptanzkriterien: noch offen. Wird erst eingeplant, wenn der Vorschlag des game-designer vorliegt, wie das zu „Kein Spiel, das sich von allein spielt" passt.
+- Akzeptanzkriterien: noch offen. **Vorschlag, wartet auf das Ja des Stakeholders; frühestens nach der Restaurant-Sicht.** Verlässt der Spieler mitten im Teller die Nahansicht, macht der Chef genau diesen Teller sehr langsam fertig (2,5 bis 3 Minuten), in der Note „Ordentlich" und ohne Erfahrung. Neue Teller beginnt er nicht.
 
 ## Vorschläge des Teams
 

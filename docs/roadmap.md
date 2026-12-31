@@ -20,7 +20,7 @@ Eine Phase ist abgeschlossen, wenn ihr Ziel erreicht ist und der Stakeholder das
 | Gäste an der Theke mit Bestellungen, Teller über die Theke reichen, Anzeige der Tellerqualität | 1 | (E-009) |
 | Einkaufszettel schreiben | 2 | Auflockerung (E-011). |
 | Einkauf (einfach) | 2 | Auflockerung. Das Großhandel-Minispiel kommt in Phase 4. |
-| Lieferung ins Lager räumen | 2 | Auflockerung: ins Kühlhaus oder in die Vorräte (E-007, E-011). |
+| Lieferung ins Lager räumen | 2 | Auflockerung: ins Kühlhaus oder in die Vorräte, kommt mit dem ersten Einkauf (E-007, E-011). |
 | Kühlhaus | 2 | Am Anfang wenig Platz für Zutaten (E-008). |
 | Vorräte als zweiter Lagerort | 2 | Für alles, was nicht gekühlt werden muss (E-007). |
 | Kühlhaus ausbauen | 3 | Mehr Platz für Zutaten (E-008). |
@@ -33,10 +33,10 @@ Eine Phase ist abgeschlossen, wenn ihr Ziel erreicht ist und der Stakeholder das
 | Lichtstimmung nach der Uhrzeit des Handys | 3 | Gehört zum endgültigen Stil (E-005). |
 | Umzug in größere Restaurants | 4 | |
 | Laufband | 4 | Bringt mehr Gäste im Restaurant unter (E-009). |
-| Restaurant-Management wie bei Pizza Syndicate | 4 | Welche Teile, klärt ein Vorschlag des Teams (E-013). |
+| Restaurant-Management wie bei Pizza Syndicate | 4 | Vorschlag, wartet auf dein Ja: neben Einrichten, Helfern und Umzug auch Speisekarte und Einnahmen-Überblick (E-013). |
 | Zutaten-Minispiel: Einkauf im Großhandel | 4 | |
 | Personal | 4 | |
-| Sushi-Chef macht sehr langsam von allein weiter | offen | Idee („vielleicht"), Vorschlag des Teams folgt (E-012). |
+| Sushi-Chef macht sehr langsam von allein weiter | offen | Vorschlag, wartet auf dein Ja: nur den angefangenen Teller, frühestens nach der Restaurant-Sicht (E-012). |
 
 ## Regeln
 
