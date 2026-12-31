@@ -77,6 +77,12 @@ const Grenzwert = z
   .strictObject({ sauber: z.number().positive(), ordentlich: z.number().positive() })
   .refine((g) => g.sauber < g.ordentlich, 'sauber muss kleiner sein als ordentlich');
 
+/** Fängt Rundungsfehler ab: 0.6 / 0.2 ergibt im Rechner nicht genau 3. */
+function istVielfaches(ganzes: number, teil: number): boolean {
+  const anzahl = Math.round(ganzes / teil);
+  return anzahl >= 1 && Math.abs(ganzes / teil - anzahl) < 1e-6;
+}
+
 /** `content/balancing/balancing.json`: alle Stellschrauben des Spielgefühls. Längen in %B, Zeiten in Sekunden. */
 export const Balancing = z.strictObject({
   noten: z.strictObject({ sauber: Notenwert, ordentlich: Notenwert, eigenwillig: Notenwert }),
@@ -106,17 +112,32 @@ export const Balancing = z.strictObject({
     servierenWeg: Mass,
   }),
   ablauf: z.strictObject({ uebergang: Mass, hilfeNach: Mass, bluetenAbstand: Mass, tellerGleitet: Mass }),
-  gaeste: z.strictObject({
-    /** Die Hocker zu Beginn eines neuen Spiels, von links nach rechts. `karte` ist die Mitte der Bestellkarte. */
-    hocker: z.array(z.strictObject({ karte: Ort })).min(1),
-    /** Modelle, die als Gast kommen können. */
-    arten: z.array(Kennung).min(1),
-    ersterNachbarNach: Mass,
-    neuerGastNach: Mass,
-    reaktion: Mass,
-    essen: Mass,
-    gehen: Mass,
-  }),
+  gaeste: z
+    .strictObject({
+      /** Die Hocker zu Beginn eines neuen Spiels, von links nach rechts. `karte` ist die Mitte der Bestellkarte. */
+      hocker: z.array(z.strictObject({ karte: Ort })).min(1),
+      /** Modelle, die als Gast kommen können. */
+      arten: z.array(Kennung).min(1),
+      /** Vom ersten Bild, bis der erste Gast im Eingang steht. */
+      ersterGastNach: Mass,
+      /** So viel Zeit liegt mindestens zwischen zwei Gästen im Eingang. */
+      eingangAbstand: Mass,
+      /** Vom `eingang` der Szene bis zum `absprung` des Platzes, zu jedem Hocker gleich lang. */
+      hereinkommen: Mass,
+      /** Vom `absprung` bis auf den Sitz. Folgt direkt auf `hereinkommen` und zählt dort nicht mit. */
+      hinsetzen: Mass,
+      /** Ein Schritt beim Hoppeln. */
+      schritt: Mass,
+      ersterNachbarNach: Mass,
+      neuerGastNach: Mass,
+      reaktion: Mass,
+      essen: Mass,
+      gehen: Mass,
+    })
+    .refine((g) => istVielfaches(g.hereinkommen, g.schritt), {
+      path: ['schritt'],
+      message: 'hereinkommen muss aus ganzen Schritten bestehen, sonst endet der Weg mitten im Sprung',
+    }),
   /** Aufsteigend nach `ab`. Die erste Stufe beginnt bei 0, damit jeder Teller eine Stufe hat. */
   qualitaetsstufen: z
     .array(z.strictObject({ id: Kennung, ab: z.number().min(0), blueten: z.int().positive() }))

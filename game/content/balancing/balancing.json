@@ -29,6 +29,11 @@
   "gaeste": {
     "hocker": [{ "karte": [-20, -10] }, { "karte": [20, -10] }],
     "arten": ["gast-katze", "gast-frosch"],
+    "ersterGastNach": 0.5,
+    "eingangAbstand": 1,
+    "hereinkommen": 2,
+    "hinsetzen": 0.5,
+    "schritt": 0.5,
     "ersterNachbarNach": 1,
     "neuerGastNach": 3,
     "reaktion": 1.5,
