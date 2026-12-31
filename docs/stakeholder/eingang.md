@@ -26,15 +26,15 @@ Zwei Nachrichten kurz nacheinander, die zweite ändert die Zahl der ersten.
 
 > Oder lieber 90% statt 85
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Regel für Geld und Erfahrung: B-039, B-040, B-059 (alle Phase 2); Roadmap-Tabelle
 - Anmerkung: Beantwortet die Rückfrage aus E-021. Es gilt die zweite Zahl: Ein Teller bringt immer mindestens 90 Prozent von Geld und Erfahrung, die Qualität entscheidet nur über die letzten 10 Prozent. Als Startwert für das Balancing zu lesen („würde sagen", „lieber"). Zusammen mit E-021: Die Qualität eines Tellers ist das nach Anteil gewichtete Mittel aus den Handgriffen des Spielers und des Chefs; Automatik bremst damit fast nur über die Zeit, kaum über den Ertrag. Betrifft Phase 2 (B-059, Geld und Erfahrung), Sprint 1 nicht. Der game-designer zieht Design-Dokument Abschnitt 3 nach, der product-owner B-059.
 
 ### E-021 · 2026-12-31 · Feedback
 > Würde sagen der Chef braucht einfach nur deutlich länger wenn er automatisch macht, das Ergebnis sollte in EP und Geld gleich sein, Qualität wird halt anteilig schlechter je mehr er automatisch gemacht hatte. Wenn er 50% macht und ich 50% erhalten wir genau das mittel zwischen meiner Quali und der automatischen. Je nach Anteil dann entsprechend, verstehst du wie ich es meine?
 
-- Status: Rückfrage
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Rückfrage beantwortet durch E-022. Chef braucht länger, Qualität anteilig: B-059; Geld und Erfahrung: B-039, B-040 (alle Phase 2); Roadmap-Tabelle
 - Anmerkung: Ersetzt die Festlegung des game-designer im Design-Dokument, Abschnitt 3 (der Chef bringt wenig Geld und keine Erfahrung). So liest es der Lead und hat es dem Stakeholder zur Bestätigung zurückgegeben: (1) Automatik kostet nur Zeit, der Chef braucht deutlich länger. (2) Die Qualität des Tellers ist das Mittel aus den Handgriffen des Spielers und denen des Chefs, gewichtet nach Anteil. (3) Geld und Erfahrung werden für jeden Teller nach derselben Regel berechnet, egal wer ihn gemacht hat; es gibt keinen eigenen Abzug für Automatik. Offen ist, ob „gleich" heißt: nach derselben Regel aus der Qualität des Tellers (dann bringt ein schlechterer Teller entsprechend weniger), oder immer gleich viel, unabhängig von der Qualität. Betrifft erst Phase 2 (B-059), Sprint 1 nicht. Der game-designer zieht das Design-Dokument nach der Antwort nach.
 
 ### E-020 · 2026-12-31 · Antwort
