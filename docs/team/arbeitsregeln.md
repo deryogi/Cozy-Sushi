@@ -1,0 +1,48 @@
+# Arbeitsregeln
+
+Diese Regeln gelten für alle Rollen. Sie sind der Grund, warum das Projekt auch nach Monaten noch änderbar bleibt.
+
+## Fertig heißt
+
+Ein Backlog-Eintrag ist erst erledigt, wenn alles davon zutrifft:
+
+- [ ] Jedes Akzeptanzkriterium ist erfüllt und im laufenden Spiel oder per Test belegt.
+- [ ] Es gibt Tests, die fehlschlagen würden, wenn die Funktion kaputtgeht.
+- [ ] Alle bestehenden Tests sind grün.
+- [ ] Der code-reviewer hat freigegeben.
+- [ ] Zahlenwerte und Texte liegen in den Datendateien.
+- [ ] Betroffene Dokumente (Design, Architektur) stimmen mit dem Gebauten überein.
+- [ ] Die Änderung ist committet, mit der Backlog-ID in der Commit-Nachricht.
+
+## Code
+
+- **Modulgrenzen einhalten.** Zugriff auf andere Bereiche nur über deren öffentliche Schnittstellen.
+- **Inhalte sind Daten.** Level, Gegner, Gegenstände, Balancing und Texte stehen in Datendateien mit Schema, nicht im Code.
+- **Einfach vor clever.** Keine Abstraktion, bevor es einen zweiten Anwendungsfall gibt.
+- **Nichts Halbes.** Kein auskommentierter Code, keine leeren Funktionen „für später", keine abgeschalteten Tests.
+- **Erst lesen, dann ändern.** Wer ein Modul anfasst, liest es vorher und folgt dem vorhandenen Stil.
+
+## Tests
+
+- Jede Mechanik hat Tests für ihre Regeln. Jeder behobene Fehler bekommt einen Test, der ihn künftig erkennt.
+- Tests laufen per Kommandozeile ohne Bildschirm. Der Befehl steht in `docs/architektur.md`.
+- Ein Test wird nie gelockert oder abgeschaltet, damit etwas durchgeht. Ist der Test falsch, wird das im Review begründet.
+
+## Versionsverwaltung
+
+- Kleine Commits, je ein Thema, Nachricht im Format `<Backlog-ID>: <was sich ändert>`.
+- Der Hauptzweig ist immer lauffähig. Entwickler arbeiten in eigenen Arbeitskopien, zusammengeführt wird nach der Freigabe.
+- Jeder Sprint endet mit einer Version, deren Commit-Kennung in `CHANGELOG.md` steht. So ist jeder frühere Stand wiederherstellbar.
+- Git-Tags sind kein Ersatz dafür: Nicht jede Arbeitsumgebung darf Tags übertragen. Wo es geht, wird zusätzlich der Tag `v<Version>` gesetzt.
+
+## Dokumente
+
+- Das Repo ist das Gedächtnis. Wissen, das nur in einer Sitzung existiert, ist verloren.
+- Entscheidungen mit Langzeitfolgen stehen in `docs/entscheidungen/`, mit Begründung und verworfenen Alternativen.
+- Dokumente beschreiben den Ist-Zustand. Pläne und Ideen stehen im Backlog oder sind klar als solche markiert.
+
+## Ehrlichkeit
+
+- Wer etwas nicht prüfen konnte, sagt das, statt es als geprüft zu melden.
+- Wer eine Annahme treffen musste, nennt sie.
+- Ein nicht erreichtes Sprintziel wird als solches berichtet, mit Grund.

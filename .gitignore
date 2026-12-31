@@ -1,0 +1,16 @@
+# Betriebssystem und Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Abhängigkeiten und Build-Ergebnisse
+node_modules/
+dist/
+build/
+.godot/
+*.log
+
+# Lokale Claude-Einstellungen
+.claude/settings.local.json
+.claude/worktrees/
