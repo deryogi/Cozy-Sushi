@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-019**.
+Die nächste freie Nummer ist **E-020**.
 
 ## Einträge
+
+### E-019 · 2026-12-31 · Wunsch
+> Gästewünsche ist ne coole Idee, für später. Vielleicht um schnell einmalig paar $ zu verdienen
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Bezieht sich auf die Idee des game-designer (Design-Dokument, Abschnitt 7): Ein Gast wünscht sich etwas für den Laden, wer es erfüllt, bekommt einmalig etwas dafür. Der Stakeholder will sie für später behalten, als schnellen einmaligen kleinen Verdienst. Der Zweck „Einkommen für reine Planer" ist mit E-018 entfallen. Ausgearbeitet wird sie erst, wenn ihre Phase ansteht.
 
 ### E-018 · 2026-12-31 · Feedback
 > Nee so war das mit den zwei Spielweisen nicht gemeint. Früher oder später musst du planen weil dein Restaurant am Anfang nur ne Theke mit 2 hockern ist. Umgekehrt muss der Planer auch irgendwann Geld als Chef verdienen, richtig
