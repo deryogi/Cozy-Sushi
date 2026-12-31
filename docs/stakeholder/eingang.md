@@ -22,15 +22,15 @@ Die nächste freie Nummer ist **E-025**.
 ### E-024 · 2026-12-31 · Wunsch
 > Auch ambient acclusion - aber das müssen wir nicht live machen sondern lieber in die Textur backen, das Restaurant ist ja nicht soooo dynamisch
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Verfahren festlegen: B-078 (architekt, nebenbei in Sprint 2); Einrechnen: B-050 (bisher Vorschlag, jetzt fester Eintrag, direkt nach Sprint 2); Abstimmen im Stil: B-079; Roadmap
 - Anmerkung: Kam direkt nach E-023. Entspricht dem Vorschlag des Teams B-050 (Schattierung in den Würfelecken) und gibt ihm das Ja des Stakeholders, mit der Vorgabe: vorab eingerechnet („gebacken"), nicht bei jedem Bild neu berechnet. Das Spiel hat bisher keine Texturen, die Farben stehen an den Eckpunkten der Netze; wie das Einbacken dort technisch geht, obwohl seit B-003 Flächen verschmolzen sind, entscheidet der architekt. Nicht Teil von Sprint 1.
 
 ### E-023 · 2026-12-31 · Feedback
 > Also ich würde schon versuchen über sowas wie schöne Spiegelungen und glow eye candy zu erzeugen - lieber als über mehr Polygone
 
-- Status: offen
-- Daraus wurde:
+- Status: erledigt
+- Daraus wurde: In Sprint 1 nachgebessert (v0.1.0): Gäste und Laternen spiegeln sich im Lack, Lichtbahnen (B-005); Grundsatz in der Stilvorgabe „Blickfang: Spiegelung und Leuchten"; Leitplanke bei B-045; Nachschliff: B-089; sein Urteil wird bei B-002 erfragt
 - Anmerkung: Reaktion auf die Vorschau der neuen Theke (Bild `theke.png`, B-005, noch im Review) und auf den Hinweis des Leads, dass sich im Lack nur die Laternen spiegeln, nicht die Gäste. Bekräftigt E-001 („focus auf gute shader"). So liest es der Lead: Der Blickfang soll aus Spiegelungen und Leuchten kommen, nicht aus mehr Geometrie. Der technical-artist bessert die Theke noch in Sprint 1 nach (B-005) und nimmt den Grundsatz in die Stilvorgabe auf.
 
 ### E-022 · 2026-12-31 · Antwort

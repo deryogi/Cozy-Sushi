@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-074**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-094**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -26,159 +26,109 @@ Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Ei
 
 ## In Arbeit
 
-**Sprint 1** (B-060 bis B-065, B-004, B-003, B-005, B-001, B-002).
-Ziel: Du öffnest die neue Sushi-Theke mit zwei Hockern auf deinem Android-Handy und sagst uns, ob dir das Bild dort gefällt.
-In diesem Stand bewegt sich noch nichts. Ob es flüssig läuft, beurteilt der Stakeholder beim Anspielen ab Sprint 2 (E-020). Am Arbeitsplatz belegt der Bild-Befehl, dass die Szene sparsam genug ist.
-
-Reihenfolge und was gleichzeitig geht:
-
-1. Gleichzeitig: B-060 (architekt), B-062 (gameplay-entwickler), B-004 (game-designer), B-064 (technical-artist).
-2. Nach B-060 gleichzeitig: B-061 (game-designer, nach B-004) und B-063 (technical-artist, nach B-064). B-060 und B-061 werden zusammen übernommen.
-3. B-003 (engine-entwickler).
-4. Nacheinander beim technical-artist: B-065, dann B-005.
-5. B-001 (engine-entwickler), zuletzt B-002 (build-release).
-
-### B-060 Schema für die neue Theke und die entschärften Handgriffe
-- Art: Aufräumen
-- Bereich: architektur
-- Status: in Arbeit
-- Herkunft: E-006, E-010, E-018, Design 2.3, 2.4 (N2), 2.5 (M4), 2.7, Architektur „Balancing", Entscheidung 0007
-- Hängt ab von: nichts
-- Akzeptanzkriterien:
-  - „Reis formen" verlangt keine `abschnitte` mehr.
-  - `kreisenGreifabstand` heißt `kreisenHoechstabstand` (Abstände darüber zählen als 15 %B), neu ist `kreisenToteZone` (3 %B um die Mitte zählen nichts).
-  - Der Kommentar zu `rollen` beschreibt die eine Schräge über den ganzen Rollweg.
-  - Jede Palettenfarbe kennt das Feld `woelbung`, ohne Angabe 0.
-  - Die Balancing-Daten kennen `gaeste.hocker` (Kartenposition je Hocker) und `gaeste.arten` (Gast-Modelle), eine Szene kennt `plaetze` (Ort und Drehung des Gasts je Hocker).
-  - Keine Stelle schreibt eine feste Zahl von Hockern vor.
-  - Wird zusammen mit B-061 übernommen, damit Spiel und Tests nie auf einem halben Stand stehen.
-
-### B-061 Datendateien auf die neue Theke und die entschärften Handgriffe bringen
-- Art: Aufräumen
-- Bereich: design
-- Status: in Arbeit
-- Herkunft: E-006, E-010, E-018, Design 2.3, 2.4 (N2, N4), 2.5 (M4), 2.7, 5
-- Hängt ab von: B-060
-- Akzeptanzkriterien:
-  - In `lachs-nigiri.json` hat „Andrücken" zwei Markierungen bei (−10, 0) und (10, 0), und bei „Reis formen" ist `abschnitte` entfallen.
-  - In `balancing.json` gilt beim Rollen Sauber bis 15 und Ordentlich bis 25 Grad; die Felder zum Kreisen folgen B-060.
-  - `gaeste.hocker` hat zwei Einträge mit den Bestellkarten bei x = −20 und 20; `gaeste.arten` nennt die vorhandenen Tiere (Katze, Frosch).
-  - Das Design-Dokument sagt, welches Tier sich wann setzt, ohne Zufall in der ersten Version.
-  - Die Prüfungen der Datendateien laufen durch.
-
-### B-062 Regeln: Spielstand für beliebig viele Hocker und die neuen Handgriffe
-- Art: Aufräumen
-- Bereich: gameplay
-- Status: in Arbeit
-- Herkunft: E-006, E-010, E-015, E-018, Design 2.8, Architektur „Vereinbarungen, die der spätere Ausbau braucht", Entscheidung 0009
-- Hängt ab von: nichts
-- Akzeptanzkriterien:
-  - Der Spielstand hält beim Reisformen den gekreisten Winkel fest, beim Rollen neben dem Weg eine Summe der seitlichen Bewegung.
-  - Je fertigem Handgriff steht fest, wer ihn gemacht hat (`handgriffe` mit `von`, in Phase 1 immer der Spieler).
-  - `plaetze` ist eine Liste ohne feste Länge, auch `teller.platz` hat keine Obergrenze.
-  - Je Platz sind der Gast (welches Tier) und bei bedienten Plätzen die Blüten festgehalten; `tellerFertig` nennt die Blüten.
-  - Tests belegen, dass ein Stand mit zwei und mit mehr Hockern gültig ist.
-
-### B-063 Palette: Glanzwölbung je Farbe
-- Art: Aufräumen
-- Bereich: grafik
-- Status: in Arbeit
-- Herkunft: Entscheidung 0007
-- Hängt ab von: B-060
-- Akzeptanzkriterien:
-  - `game/assets/palette.json` nennt für jede Farbe, die heute gewölbt glänzt, das Feld `woelbung` mit dem heutigen Wert. Für den Spieler ändert sich nichts.
-
-### B-064 Ein gemeinsames Material für alle Voxel
-- Art: Aufräumen
-- Bereich: grafik
-- Status: in Arbeit
-- Herkunft: Entscheidung 0007
-- Hängt ab von: nichts
-- Akzeptanzkriterien:
-  - `erzeugeVoxelmaterial()` in `game/src/grafik/` liefert das eine Material, das Farbe, Rauheit, Metall, Leuchten und Wölbung aus den Eckpunkten liest (Architektur „Ein Netz je Modell").
-  - Das bisherige Material bleibt bis B-003 bestehen, damit das Spiel lauffähig bleibt.
-
-### B-004 Schneidebrett oder Lack: Arbeitsfläche festlegen
-- Art: Aufräumen
-- Bereich: design
-- Status: in Arbeit
-- Herkunft: Team (Stilvorschlag), Design 5
-- Hängt ab von: nichts
-- Akzeptanzkriterien:
-  - Das Design-Dokument sagt eindeutig, ob der Spieler auf einem dauerhaften Brett arbeitet oder direkt auf dem Lack, mit einem hellen Brett nur bei den Schneide-Handgriffen (Vorschlag des technical-artist, damit die Spiegelung sichtbar bleibt).
-
-### B-003 Die Theke braucht weniger Rechenleistung
-- Art: Feature
-- Bereich: engine
-- Status: in Arbeit
-- Herkunft: Team (Risiko Geschwindigkeit auf dem Handy), Entscheidung 0007
-- Hängt ab von: B-060, B-063, B-064
-- Zuschnitt: `game/src/ansicht/szene.ts` muss im selben Zug mitziehen, gehört aber dem gameplay-entwickler. Der Lead erlaubt dem engine-entwickler diese eine Stelle für diesen Eintrag ausdrücklich. `game/tools/werkstatt/werkstatt.ts` zieht ebenfalls mit.
-- Akzeptanzkriterien:
-  - Je Modell entsteht ein Netz, alle Modelle teilen sich ein Material, benachbarte Flächen gleicher Farbe und Richtung sind verschmolzen.
-  - Die Szene `stil-referenz` sieht für den Spieler unverändert aus (Vergleichsbild).
-  - Sie braucht laut Bild-Befehl höchstens 60 Zeichenaufrufe und 45.000 Dreiecke; vorher und nachher werden gemeldet.
-
-### B-065 Altes Material je Farbe entfernen
-- Art: Aufräumen
-- Bereich: grafik
-- Status: in Arbeit
-- Herkunft: Entscheidung 0007, Arbeitsregeln
-- Hängt ab von: B-003
-- Akzeptanzkriterien:
-  - `erzeugeMaterialien` gibt es in `game/src/grafik/` nicht mehr, Spiel und Bild-Befehl laufen unverändert.
-
-### B-005 Arbeits-Theke mit zwei Hockern, Lachsblock und Messer
-- Art: Feature
-- Bereich: grafik
-- Status: in Arbeit
-- Herkunft: E-001, E-005, E-018, Design 2.4, 2.7 und 5, Stilvorgabe, Entscheidung 0008
-- Hängt ab von: B-003, B-004, B-060
-- Akzeptanzkriterien:
-  - Der Spieler sieht in der neuen Szene `theke` eine Theke mit freier Arbeitsfläche, spiegelndem Lack und zwei als solche erkennbaren Hockern links und rechts dahinter, im Stil der Referenzszene (Abendstimmung).
-  - Vorläufig sitzen dort Katze und Frosch aus der Referenzszene. Die Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts.
-  - Die Rückwand ist ein eigenes, ausblendbares Modell.
-  - Lachsblock (Maße nach Design 2.4, N1), Messer und das Brett nach B-004 liegen als Modelle im Maßstab der Architektur vor. Lachsblock und Messer stehen nicht fest in der Szene.
-  - Die Szene bleibt innerhalb der Grenzen für das Handy; Zeichenaufrufe und Dreiecke werden gemeldet.
+Gebaut und mit v0.1.0 veröffentlicht, aber noch nicht in allen Kriterien belegt. Beide warten auf die Rückmeldung des Stakeholders und blockieren Sprint 2 nicht.
 
 ### B-001 Startbild ist die Sushi-Theke im Hochformat
 - Art: Feature
 - Bereich: engine
-- Status: in Arbeit
+- Status: offen (gebaut und veröffentlicht mit v0.1.0, wartet auf den Stakeholder)
 - Herkunft: E-001, E-002, E-018, Design 5
 - Hängt ab von: B-005
 - Akzeptanzkriterien:
   - Beim Öffnen sieht der Spieler die Theke mit zwei Hockern (Szene `theke`) statt der Beispielszene, ohne Titelbild und ohne Text vorab.
   - Das Bild füllt den Bildschirm im Hochformat. Wischen scrollt, zoomt oder lädt die Seite nicht neu.
   - Vom Home-Bildschirm gestartet dreht sich das Bild nicht mit, wenn der Spieler das Handy dreht. Ob das im normalen Browser ebenfalls geht, wird ehrlich gemeldet.
+- Stand:
+  - Erfüllt: Startbild ist `theke`, ohne Text vorab (Browsertest). Das Bild füllt das Fenster, Wischen scrollt und zoomt nicht (Chrome ohne Bildschirm). Das Spiel hat App-Symbole und ist laut Chrome installierbar. Gemeldet: Im normalen Browser dreht sich das Bild mit.
+  - Wartet auf den Stakeholder: Bleibt das Bild als installierte App auf seinem Android-Handy hochkant? Lädt Doppeltippen oder Herunterziehen dort nichts neu und zoomt nichts (ohne Handy nicht beweisbar)?
 
 ### B-002 Die Theke aufs Handy bringen
 - Art: Feature
 - Bereich: build
-- Status: in Arbeit
+- Status: offen (gebaut und veröffentlicht mit v0.1.0, wartet auf den Stakeholder)
 - Herkunft: E-001, E-005, E-020, Entscheidung 0005
 - Hängt ab von: B-001
-- Schon erledigt (Stand 2026-12-31): Version 0.0.0 liegt auf dem Zweig `gh-pages`. Sie zeigt noch die Beispielszene. GitHub Pages ist aktiv, GitHub hat den Zweig von selbst veröffentlicht; unter `https://deryogi.github.io/Cozy-Sushi/` werden Startseite und Manifest ausgeliefert. Der Stakeholder muss nichts einschalten. Ob das Bild auf seinem Handy erscheint, hat noch niemand gesehen. Der Git-Tag ließ sich nicht übertragen, maßgeblich ist die Kennung im CHANGELOG.
 - Akzeptanzkriterien:
   - Der Spieler öffnet die feste Web-Adresse auf seinem Android-Handy und sieht die Theke; unten rechts steht die Version.
-  - Er hat die kurze Anleitung bekommen (Adresse am Handy öffnen, zum Home-Bildschirm hinzufügen und immer von dort starten), siehe README.
+  - Er hat die kurze Anleitung bekommen (Adresse am Handy öffnen, im Chrome-Menü „Installieren" oder „Zum Startbildschirm hinzufügen", nicht „Verknüpfung erstellen", und immer von dort starten), siehe README.
   - Er wird gefragt, ob das Bild erscheint, richtig im Hochformat sitzt und ihm gefällt.
   - Jede weitere Version, spätestens am Ende jedes Sprints, erscheint nach Entscheidung 0005 unter derselben Adresse.
-
-*Ende Sprint 1.*
+- Stand:
+  - Erfüllt: v0.1.0 liegt unter `https://deryogi.github.io/Cozy-Sushi/`, die Seite liefert das Manifest mit den App-Symbolen aus. Die Anleitung steht im README.
+  - Wartet auf den Stakeholder: Sieht er die Theke und die Version auf seinem Handy?
+  - **Offene Fragen an den Stakeholder:**
+    1. Gefallen ihm die Theke (jetzt mit den Gästen im Lack) und das App-Symbol? Er kennt erst die erste Fassung der Theke ohne Gäste im Spiegelbild.
+    2. Passen die Abweichungen von der bisherigen Stilvorgabe: Gäste samt Hocker ganz zu sehen statt ab der Brust, Hocker feiner gerastert, keine Sojaschale und Stäbchen auf der Theke? Zur dritten Abweichung (im echten Spiegel nur die Laternen): Die Gäste spiegeln sich inzwischen über einen Kunstgriff, siehe B-005.
+  - Zur Anleitung dazusagen: Die untere Bildhälfte ist die freie Arbeitsfläche und bleibt in diesem Stand leer.
 
 ## Als Nächstes
 
 Alles für Phase 1.
 
-**Sprint 2** (B-006 bis B-009). Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
+**Sprint 2** (B-074, B-077, B-076, B-075, B-006 bis B-009, nebenbei B-078).
+Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
+
+Reihenfolge und was gleichzeitig geht:
+
+1. Gleichzeitig: B-077 (architekt), B-074 (technical-artist), B-006 (engine-entwickler), B-007 (gameplay-entwickler).
+2. Nacheinander beim technical-artist nach B-074: B-076, B-075 (B-076 darf schon neben B-006 und B-007 laufen).
+3. B-008 (gameplay-entwickler), nach B-007, B-075, B-076 und B-077.
+4. B-009 (engine-entwickler), zuletzt Veröffentlichung nach B-002 (build-release).
+5. Nebenbei, ohne das Ziel zu blockieren: B-078 (architekt, nach B-077). Damit kann die Schattierung direkt nach Sprint 2 gebaut werden.
+
+Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet das Team, Design 2.1 gibt die Richtung vor.
+
+### B-074 Nach Verlust des Grafikkontexts bleibt das Bild dunkel
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: Team (qa-tester, Gesamttest Sprint 1)
+- Hängt ab von: nichts
+- Nachstellen: Build öffnen, in der Konsole `const x = document.querySelector('#bild').getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 1000)`. Gemessen: mittlere Helligkeit 32,7 statt 68,4, auch nach 18 Sekunden. Neuladen hilft. Vermutete Ursache in `buehne.ts`: Das Umgebungsbild wird nur einmal erzeugt, `webglcontextrestored` wird nicht behandelt. Android kann den Kontext beim App-Wechsel oder bei knappem Speicher verlieren.
+- Akzeptanzkriterien:
+  - Kommt der Spieler zurück, nachdem das Handy den Grafikkontext entzogen hat, sieht die Theke ohne Neuladen wieder so hell aus wie vorher, samt Spiegelung und Leuchten.
+  - Das gilt auch beim zweiten Verlust hintereinander.
+  - Ein Test vergleicht die Helligkeit vor dem Verlust und nach der Wiederherstellung und schlägt ohne die Korrektur fehl.
+
+### B-077 Vorgaben für die Nahansicht: Tiefen und Höhen auf dem Bildschirm
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: Design 2.1, 5, Architektur „Maßstab", Team (technical-artist)
+- Hängt ab von: nichts
+- Ausgangslage: Die schräge Kamera staucht Tiefen. Das Brett (48 tief) sieht rund 41 %B hoch aus, der Lachsblock (30 tief) rund 26 %B. Design 2.1 sagt, die Maße gelten auf dem Bildschirm. Empfehlung: `ansicht` streckt in der Tiefe (rund 1,17); die Alternativen sind tiefere Modelle oder eine begründete Änderung an Design 2.1 durch den game-designer.
+- Akzeptanzkriterien:
+  - Die Architektur sagt eindeutig, wie erreicht wird, dass der Spieler Brett (72 × 48) und Block (60 × 30) in diesen Maßen sieht.
+  - Sie sagt, wie ein Ort in %B zu einem Ort in der Welt wird (Design y = +44 bis −44 entspricht z = −56 bis +47) und wie die Höhe eines Gegenstands sein Bild verschiebt (die Oberseite des Blocks erscheint bei y = +8), damit Linie und Finger trotzdem auf dem Werkstück liegen.
+
+### B-076 Modelle für den zerlegten Lachsblock
+- Art: Feature
+- Bereich: grafik (`game/assets/`)
+- Status: offen
+- Herkunft: Design 2.4 (N1), Team (product-owner: stand weder in B-005 noch in B-011)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Es gibt Restblock und Scheibe als eigene Modelle, je drei Fassungen für die Noten: Die Kante ist gerade, leicht schräg oder deutlich schräg, und der Spieler erkennt den Unterschied.
+  - Aneinandergelegt sehen Rest und Scheibe wie der ganze Lachsblock aus, mit dem Schnitt bei x = 12.
+  - Ein Test belegt, dass die Schneide des Messers auf seiner Achse liegt (heute fällt ein Fehler dort nicht auf).
+
+### B-075 Die Arbeitsfläche sitzt bei jedem Hochformat richtig
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: Design 2.1, Team (technical-artist)
+- Hängt ab von: B-074 (gleiche Datei)
+- Ausgangslage: Die Kamera passt nur bei hohen Formaten. Bei 360 × 640 sind 100 Welteinheiten nur 82 % der Breite, die Mitte sitzt 29 Pixel zu tief. Vorschlag: waagerechten Bildwinkel festhalten und das Bild versetzen. Braucht es dafür auch `game/src/ansicht/szene.ts`, meldet der technical-artist das dem Lead.
+- Akzeptanzkriterien:
+  - Bei 360 × 640, 390 × 844, 412 × 915 und 430 × 932 füllen 100 Welteinheiten auf der Theke die Bildschirmbreite, und die Mitte der Arbeitsfläche liegt dort, wo Design 2.1 sie nennt, jeweils auf höchstens 1 %B genau. Ein Test belegt das.
+  - Bei allen vier Formaten sind beide Gäste und beide Laternen zu sehen.
 
 ### B-006 Das Spiel spürt den Finger
 - Art: Feature
 - Bereich: engine
 - Status: offen
 - Herkunft: E-002 (selbst Hand anlegen), Design 2.2
-- Hängt ab von: B-001
+- Hängt ab von: B-001 (gebaut)
 - Akzeptanzkriterien:
   - Aufsetzen, Ziehen und Absetzen des Fingers kommen sofort und an der richtigen Stelle der Arbeitsfläche an (`LeseFinger` laut Architektur).
   - Legt der Spieler weitere Finger auf, ändert sich nichts.
@@ -189,7 +139,7 @@ Alles für Phase 1.
 - Bereich: gameplay
 - Status: offen
 - Herkunft: Design 2.2, 2.3, 2.4 (N1)
-- Hängt ab von: B-062
+- Hängt ab von: B-062 (erledigt)
 - Akzeptanzkriterien:
   - Fährt der Spieler die Linie ab, entsteht der Schnitt und er bekommt eine der drei Noten nach Design 2.3 und 2.4.
   - Er darf absetzen und am erreichten Ende weitermachen; eine zu kurze oder weit entfernte Geste löst nichts aus.
@@ -202,12 +152,15 @@ Alles für Phase 1.
 - Bereich: gameplay
 - Status: offen
 - Herkunft: E-002, Design 2.1, 2.2, 2.4, 5
-- Hängt ab von: B-005, B-007
+- Hängt ab von: B-005, B-007, B-075, B-076, B-077
 - Akzeptanzkriterien:
-  - Gegenstände und Linie erscheinen auf dem Bildschirm genau dort, wo die Regeln sie erwarten (Koordinaten nach Design 2.1, trotz schräger Kamera). Ein Test belegt das für mehrere Punkte am Rand und in der Mitte.
+  - Gegenstände und Linie erscheinen auf dem Bildschirm genau dort, wo die Regeln sie erwarten (Koordinaten nach Design 2.1, trotz schräger Kamera, nach B-077). Ein Test belegt das für mehrere Punkte am Rand und in der Mitte.
+  - Brett und Lachsblock erscheinen in den Maßen aus Design 2.4, auch in der Tiefe.
   - Als Ausgangswert dient die Kamera für 1 Welteinheit = 1 %B: Ort (0, 348, 212), Ziel (0, 0, -60), Bildwinkel 30.
+  - Der Lachsblock liegt auf dem 4 dicken Brett, nicht darin; das Anheben verschiebt keine Messung. Das Messer liegt flach, sein Ursprung ist die Schneide.
   - Die gestrichelte Linie ist zu sehen, das Messer folgt dem Finger, der Schnitt öffnet sich dahinter, die Scheibe kippt je nach Note.
   - Bei „Sauber" vibriert das Handy kurz und ein Glanzstreifen läuft über das Werkstück (Design 2.2).
+  - Fehlt ein Modell, sieht der Spieler einen einfachen Platzhalter, und das Spiel läuft weiter (heute bricht `ladeModell` ab).
   - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Ansicht den richtigen Stand.
 
 ### B-009 Lachs schneiden ist auf dem Handy spielbar
@@ -215,36 +168,56 @@ Alles für Phase 1.
 - Bereich: engine
 - Status: offen
 - Herkunft: Vision (erste spielbare Version), E-001, E-005, E-006, E-010, E-020
-- Hängt ab von: B-002, B-006, B-008
+- Hängt ab von: B-002 (gebaut), B-006, B-008, B-074
 - Akzeptanzkriterien:
   - Der Spieler öffnet das Spiel, der Lachsblock liegt ohne weiteres Antippen bereit, und er schneidet ihn mit dem Daumen.
   - Nach dem Anspielen urteilt der Stakeholder, dass sich das Schneiden weder hakelig noch kompliziert anfühlt.
   - Er urteilt außerdem, ob es ruhig und genau ist: Der Schnitt sitzt dort, wo der Finger fährt, und reagiert sofort. Was nicht trägt, wird nachgebessert, bevor der nächste Handgriff als gut gilt (E-010).
-  - Er sagt nach seinem Eindruck, ob es für ihn flüssig läuft, ja oder nein.
+  - Er sagt nach seinem Eindruck, ob es für ihn flüssig läuft, ja oder nein. Bei Nein folgt B-090.
   - Er wird gefragt, ob der Finger die Linie so verdeckt, dass „Sauber" Glückssache ist (Design 6, „Am Handy zu prüfen"). Wenn ja, ändert sich nur der Grenzwert.
-  - Er wird gefragt, ob Kanten beim Bewegen flimmern (Entscheidung 0007).
+  - Er wird gefragt, ob beim Bewegen Kanten flimmern oder feine Risse in Flächen zu sehen sind (Entscheidung 0007) und ob die Lichtbahnen im Lack gestreift wirken (B-089).
   - Solange der nächste Handgriff fehlt, kann er nach erneutem Öffnen wieder schneiden.
   - Er meldet für sein Android-Handy: vibriert es bei „Sauber", bleibt das Bild beim Drehen hochkant.
 
+### B-078 Schattierung in Ecken und Fugen: Verfahren festlegen
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: E-024, Entscheidung 0007
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Eine Entscheidung sagt, wie die Schattierung vorab eingerechnet wird, obwohl es keine Texturen gibt, die Farben an den Eckpunkten stehen und seit B-003 gleichfarbige Flächen verschmolzen sind. Sie wird nicht bei jedem Bild neu berechnet.
+  - Sie sagt, ob nur innerhalb eines Modells schattiert wird oder auch zwischen feststehenden Dingen (Hocker, Theke, Wand), und was bei bewegten Dingen geschieht.
+  - Sie nennt die Folgen für Dreiecke und Aufbauzeit gegen die Grenzen für das Handy und welche Bereiche etwas ändern müssen (B-050, B-079).
+
 *Ende Sprint 2.*
 
-### B-066 Beispielszene und Beispielmodelle entfernen
-- Art: Aufräumen
-- Bereich: grafik
-- Status: offen
-- Herkunft: Architektur „Modell"
-- Hängt ab von: B-001
-- Akzeptanzkriterien:
-  - Die Szene `beispiel` und die Modelle `beispiel-*` sind entfernt, alle Prüfungen laufen durch.
+**Direkt nach Sprint 2: Schattierung.** Reihenfolge für Sprint 3 vorgeschlagen: zuerst B-050 und B-079, parallel das Nigiri ab B-010.
 
-### B-067 Test: Erzeuger und Modelldateien stimmen überein
-- Art: Aufräumen
-- Bereich: test
+### B-050 Schattierung in Ecken und Fugen, vorab eingerechnet
+- Art: Feature
+- Bereich: engine
 - Status: offen
-- Herkunft: Entscheidung 0010
-- Hängt ab von: B-005
+- Herkunft: E-024 (Wunsch), E-001, E-023; Idee vom technical-artist („der größte Gewinn fürs Aussehen")
+- Hängt ab von: B-078
 - Akzeptanzkriterien:
-  - Ein Test schlägt fehl, wenn eine Modelldatei von dem abweicht, was der Erzeuger liefert.
+  - Ecken, Fugen und Aufstandsflächen wirken für den Spieler sichtbar plastischer (Vergleichsbild vorher und nachher).
+  - Die Schattierung wird beim Aufbau oder davor eingerechnet, nicht bei jedem Bild.
+  - Die Szene bleibt innerhalb der Grenzen für das Handy; Zeichenaufrufe, Dreiecke und Aufbauzeit werden vorher und nachher gemeldet.
+  - Bewegte Werkstücke ziehen keinen falschen Schatten mit.
+
+### B-079 Schattierung im Stil abstimmen
+- Art: Feature
+- Bereich: grafik (`game/src/grafik/`, Stilvorgabe)
+- Status: offen
+- Herkunft: E-024, E-023
+- Hängt ab von: B-050
+- Akzeptanzkriterien:
+  - Die Stärke ist so abgestimmt, dass Spiegelung und Leuchten der Blickfang bleiben und keine Fläche schmutzig wirkt. Das Material ist angepasst, falls B-078 das verlangt.
+  - Die Stilvorgabe beschreibt die Schattierung als gebaut.
+  - Der Stakeholder sieht vorher und nachher und wird gefragt, ob es ihm gefällt.
+
+**Danach, der Rest von Phase 1.**
 
 ### B-010 Regeln: Lachs-Nigiri vollständig
 - Art: Feature
@@ -339,11 +312,12 @@ Alles für Phase 1.
 - Hängt ab von: B-013, B-061, B-062
 - Akzeptanzkriterien:
   - Gäste kommen an zwei Hockern, bestellen, werden bedient und gehen nach dem Ablauf in Design 2.7; sie warten unbegrenzt.
-  - Beim allerersten Start sitzt links ein Gast mit Lachs-Nigiri. Danach wechseln sich Nigiri und Maki nach Design 2.7 ab, ohne Zufall.
+  - Beim allerersten Start sitzt links ein Gast, seine Bestellung ist ausdrücklich `lachs-nigiri`, unabhängig von der Reihenfolge der Rezeptdateien. Danach wechseln sich Nigiri und Maki nach Design 2.7 ab, ohne Zufall.
   - Der Spieler sucht die Bestellung selbst aus und serviert mit einem Wisch nach oben.
   - Der Tellerzähler steigt mit jedem servierten Teller. Tests belegen Ablauf und Sortenwahl.
   - Ein Zeitschritt von 10 Sekunden ergibt dieselben Ereignisse in derselben Reihenfolge wie 100 Schritte von 0,1 Sekunden (Test).
   - Die Zahl der Hocker kommt aus den Daten und steht nirgends fest im Code.
+  - Die Testdaten in `spielstand.test.ts` sind angeglichen: Gast-Kennungen `gast-katze` und `gast-frosch`, und im Fall mit zwei Hockern zeigt der Teller auf einen besetzten Platz.
 
 ### B-016 Bestellkarten und Tellerzähler
 - Art: Feature
@@ -353,10 +327,22 @@ Alles für Phase 1.
 - Hängt ab von: B-014, B-015
 - Akzeptanzkriterien:
   - Zwischen zwei Tellern sieht der Spieler die offenen Bestellkarten an zwei festen Stellen (x = −20 und 20) und kann mit dem Daumen eine antippen; während der Arbeit sind sie ausgeblendet.
+  - Jede Karte ist 28 %B breit und 36 %B hoch (Design 5). Diese Größe steht in keiner Datendatei und wird in `ui` festgelegt; braucht es ein Feld, meldet der ui-entwickler das.
   - Eine einzelne Karte bleibt an ihrer Stelle.
-  - Rechts oben steht der Tellerzähler. Es gibt keine Uhr, keine Warteanzeige, kein Geld.
+  - Rechts oben steht der Tellerzähler auf einer eigenen dunklen Fläche und ist auch vor der leuchtenden Laterne gut lesbar.
+  - Es gibt keine Uhr, keine Warteanzeige, kein Geld.
   - Schrift, Farben und Größen folgen der Stilvorgabe.
   - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Anzeige das Richtige.
+
+### B-080 „Inhalte prüfen" erkennt falsche Gäste und fehlende Plätze
+- Art: Aufräumen
+- Bereich: engine (`game/tools/`)
+- Status: offen
+- Herkunft: Team (architekt)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - „Inhalte prüfen" meldet einen Fehler, wenn `gaeste.arten` ein Modell nennt, das es nicht gibt.
+  - Es meldet einen Fehler, wenn die Spielszene weniger Plätze nennt als `gaeste.hocker`.
 
 ### B-017 Tiergäste als Modelle
 - Art: Feature
@@ -366,31 +352,53 @@ Alles für Phase 1.
 - Hängt ab von: B-003, B-005
 - Akzeptanzkriterien:
   - An der Theke sitzen Tiere, keine Menschen; mindestens drei sind gut unterscheidbar, weil Gäste wechseln. Gleichzeitig sitzen zwei.
-  - Die vorläufig fest in der Szene `theke` sitzenden Tiere sind entfernt, die Gäste kommen ab B-018 aus dem Spielstand.
+  - Die vorläufig fest in der Szene `theke` sitzenden Tiere sind entfernt, die Gäste kommen ab B-018 aus dem Spielstand. Veröffentlicht wird das erst zusammen mit B-018.
   - Mit zwei Gästen bleibt die Szene innerhalb der Grenzen für das Handy.
 
-### B-068 Drittes Tier in die Gästeliste
+### B-068 Sitzregel für ein drittes Tier
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-005, Design 2.7
+- Herkunft: E-005, Design 2.7, Team (code-reviewer)
 - Hängt ab von: B-017
+- Ausgangslage: Nach Design 2.7 behält jeder Hocker sein Tier. Bei zwei Hockern käme ein drittes Tier nie.
 - Akzeptanzkriterien:
-  - Der Spieler bekommt an der Theke mindestens drei verschiedene Tiere zu sehen (`gaeste.arten`).
+  - Design 2.7 enthält eine neue Sitzregel ohne Zufall, nach der an den zwei Hockern mindestens drei verschiedene Tiere auftauchen und nie zwei gleiche nebeneinander sitzen.
+  - Die Datendatei nennt mindestens drei Tiere (`gaeste.arten`).
+
+### B-086 Regeln: Neue Sitzregel für die Tiere
+- Art: Feature
+- Bereich: gameplay
+- Status: offen
+- Herkunft: E-005, Design 2.7
+- Hängt ab von: B-015, B-068
+- Akzeptanzkriterien:
+  - Der Spieler bekommt an der Theke mindestens drei verschiedene Tiere zu sehen, nach der Regel aus B-068. Ein Test belegt die Reihenfolge.
+  - Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz.
 
 ### B-018 Ansicht: Gäste und Servieren
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
 - Herkunft: E-005, E-009, E-018, Design 2.7
-- Hängt ab von: B-012, B-015, B-017, B-024
+- Hängt ab von: B-012, B-015, B-017, B-024, B-080
 - Akzeptanzkriterien:
   - Bis zu zwei Gäste sitzen auf den zwei Hockern, und der Spieler reicht ihnen den Teller über die Theke. Es gibt kein Laufband.
   - Die Hilfe-Hand macht auch das Servieren vor.
   - Der Spieler sieht, wie sich ein Gast setzt, eine Sprechblase mit der Sorte zeigt, den Teller bekommt, sich je nach Blütenzahl freut, isst, winkt und geht.
   - Beim gewählten Gast leuchtet die Sprechblase. Die Ansicht sagt über `platzBei(ort)`, welcher Gast angetippt wurde.
   - Der Teller gleitet zum Gast; bei drei Blüten leuchtet er kurz.
+  - Jeder Gast spiegelt sich im Lack an der richtigen Stelle. Seine Teile liegen in einer `Group`, nie als Netz in einem Netz (sonst wird er im Spiegelbild doppelt angehoben). Wird ein Gast beim Hüpfen in der Höhe gestaucht, rutscht sein Spiegelbild nicht sichtbar.
   - Auch nur aus dem Spielstand, ohne Ereignisse, sitzen die richtigen Gäste an ihrem Platz.
+
+### B-087 Test für die Gäste an der Theke anpassen
+- Art: Aufräumen
+- Bereich: test (`game/tests/`)
+- Status: offen
+- Herkunft: Team (qa-tester)
+- Hängt ab von: B-017, B-018 (wird zusammen mit ihnen übernommen)
+- Akzeptanzkriterien:
+  - `theke-gaeste.test.ts` belegt, dass je Hocker der Gast aus dem Spielstand zu sehen ist, nicht mehr das fest in der Szene sitzende Tier.
 
 ### B-019 Nigiri-Runde mit Gästen und Anzeigen spielbar
 - Art: Feature
@@ -427,12 +435,39 @@ Alles für Phase 1.
   - Der Spieler erkennt Bambusmatte, Noristapel, Noriblatt, Blatt mit Reis, belegtes Blatt und Makirolle; die Modellnamen passen zum Rezept `gurken-maki`.
   - Die Bambusmatte hält mit der übrigen Szene die Grenzen für das Handy ein.
 
+### B-081 „Inhalte prüfen" meldet Tippfehler bei Modellen in Rezepten
+- Art: Aufräumen
+- Bereich: engine (`game/tools/`)
+- Status: offen
+- Herkunft: Team (code-reviewer)
+- Hängt ab von: B-011, B-021, B-076 (erst wenn alle Modelle da sind)
+- Akzeptanzkriterien:
+  - Nennt ein Rezept ein Modell, das es nicht gibt, meldet „Inhalte prüfen" einen Fehler statt eines Hinweises.
+
+### B-082 Schema: Feld für die nähere Sicht beim Maki-Schneiden
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: Design 2.5 (M5), Team (architekt)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Die Datendateien können den Faktor nennen, auf den die Sicht bei M5 heranrückt. Er steht nirgends fest im Code.
+
+### B-083 Datendateien: Faktor 1,2 für M5 eintragen
+- Art: Aufräumen
+- Bereich: design
+- Status: offen
+- Herkunft: Design 2.5 (M5)
+- Hängt ab von: B-082 (wird zusammen übernommen)
+- Akzeptanzkriterien:
+  - Der Faktor 1,2 steht in den Datendateien, der Vermerk bei M5 im Design-Dokument ist entsprechend entfernt.
+
 ### B-022 Ansicht: Gurken-Maki
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
 - Herkunft: Design 2.5 und 5, E-006, E-010
-- Hängt ab von: B-019, B-020, B-021
+- Hängt ab von: B-019, B-020, B-021, B-083
 - Akzeptanzkriterien:
   - Noten, Vibration, Klang und Hilfe-Hand sind beim Maki so vollständig wie beim Nigiri.
   - Der Spieler sieht bei M1 bis M6 Führung und Reaktion wie in Design 2.5; die Matte rollt sich mit seinem Finger.
@@ -450,6 +485,7 @@ Alles für Phase 1.
 - Akzeptanzkriterien:
   - Während ein Teller entsteht, sieht der Spieler den Namen des Handgriffs und je Handgriff ein Symbol: Note, pulsierend oder kommend.
   - Es gibt kein Rot und kein Kreuz.
+  - Name und Symbole sind lesbar, auch dort, wo hinter der Leiste die Beine der Hocker enden.
 
 ### B-027 Regeln: Unterbrechen mitten im Teller
 - Art: Feature
@@ -461,6 +497,8 @@ Alles für Phase 1.
   - Aus einem gespeicherten Stand geht es mitten im Handgriff mit allen Zwischenständen, Gästen und dem Tellerzähler weiter.
   - Ein beim Abbruch gezogener Gegenstand liegt wieder an seinem Ausgangsort.
   - Ein unlesbarer Stand wird erkannt und führt nicht zum Absturz.
+  - Als unlesbar gilt auch ein Stand ohne Plätze oder mit einem Teller, der auf keinen vorhandenen Platz zeigt.
+  - Nennt ein Stand einen Gast, zu dem es kein Modell (mehr) gibt, stürzt nichts ab und Teller und Zähler bleiben erhalten; was der Spieler stattdessen sieht, ist vorher festgelegt und getestet.
 
 ### B-028 Spielstand auf dem Handy speichern und laden
 - Art: Feature
@@ -471,7 +509,7 @@ Alles für Phase 1.
 - Akzeptanzkriterien:
   - Der Spieler schließt das Spiel mitten im Teller, öffnet es wieder und macht genau dort weiter; die Hilfe-Hand erscheint sofort.
   - Während seiner Abwesenheit ist niemand gekommen oder gegangen.
-  - Ein unlesbarer Stand wird nicht gelöscht, sondern beiseitegelegt, und das Spiel beginnt neu.
+  - Ein unlesbarer Stand (Prüfung aus B-027) wird nicht gelöscht, sondern beiseitegelegt, und das Spiel beginnt neu.
 
 ### B-029 Gesamtdurchlauf und Beispielstand prüfen
 - Art: Feature
@@ -511,6 +549,75 @@ Alles für Phase 1.
   - Aus aufgezeichneten Messwerten entsteht ein Vergleich mit den Zielwerten aus Design 6, mit Hinweisen, worauf beim Anspielen zu achten ist.
   - Der Vergleich nimmt die Punkte „Am Handy zu prüfen" aus Design 6 mit auf (Reis verteilen, Gurke legen, die Schnitte).
 
+**Kleines und Aufräumen in Phase 1.** Passt neben größere Einträge oder in den Aufräum-Sprint.
+
+### B-090 Weniger Rechenleistung für den Lack, nur falls es ruckelt
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen (wird nur gebaut, wenn der Stakeholder Ruckeln meldet, dann sofort nach oben)
+- Herkunft: E-020, Architektur „Tiefer Spiegel"
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Gespart wird in dieser Reihenfolge, nach jedem Schritt urteilt der Stakeholder: zuerst die Lichtbahn, dann der tiefe Spiegel aus.
+  - Wird der tiefe Spiegel abgeschaltet (in `theke.json` y = 0,05, die Gäste verschwinden dann aus dem Lack), zieht `theke.test.ts` im selben Zug mit, und der Stakeholder wird vorher gefragt.
+
+### B-089 Streifen und ausgefranste Ränder im Lack glätten
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: Team (qa-tester, technical-artist), E-023
+- Hängt ab von: B-009 (zuerst am Handy ansehen)
+- Akzeptanzkriterien:
+  - Die Lichtbahnen zeigen auch vergrößert keine Querstreifen, die Spiegelbilder der Laternen keine ausgefransten Ränder.
+  - Im Querformat (normaler Browser) verbindet kein heller waagerechter Streifen die beiden Laternenspiegelungen.
+
+### B-088 Tests für Tiefenwirkung und Verkleinerungsstufen
+- Art: Aufräumen
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: Team (code-reviewer, qa-tester)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Fällt die Tiefenwirkung im Shader aus oder fehlen die Verkleinerungsstufen des Spiegelbilds, schlägt je ein Test fehl.
+
+### B-066 Beispielszene entfernen und Stilbild erneuern
+- Art: Aufräumen
+- Bereich: grafik (`game/assets/`)
+- Status: offen
+- Herkunft: Architektur „Modell", Team (code-reviewer)
+- Hängt ab von: B-001
+- Akzeptanzkriterien:
+  - Die Szene `beispiel` und die Modelle `beispiel-*` sind entfernt, alle Prüfungen laufen durch.
+  - `game/assets/referenz/stil-referenz.png` ist neu gerendert (das Bild ist älter als B-003).
+
+### B-092 Nur benutzte Szenen ausliefern
+- Art: Aufräumen
+- Bereich: engine
+- Status: offen
+- Herkunft: Team (Befund aus Sprint 1: alle Szenen werden mit ausgeliefert)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Der Build für den Spieler enthält nur Szenen, die das Spiel benutzt. Der Bild-Befehl kann weiter alle Szenen rendern, das Spiel sieht unverändert aus.
+
+### B-091 Szene ohne Gäste als Bild rendern
+- Art: Aufräumen
+- Bereich: engine (`game/tools/`)
+- Status: offen
+- Herkunft: Team (technical-artist)
+- Hängt ab von: nichts (nach B-017 sitzen in `theke` keine festen Gäste mehr, dann vor dem Bau prüfen, ob es noch gebraucht wird)
+- Akzeptanzkriterien:
+  - Ein Aufruf des Bild-Befehls rendert eine Szene ohne ihre Gäste.
+
+### B-067 Test: Erzeuger und Modelldateien stimmen überein
+- Art: Aufräumen
+- Bereich: test
+- Status: offen
+- Herkunft: Entscheidung 0010
+- Hängt ab von: B-005
+- Akzeptanzkriterien:
+  - Ein Test schlägt fehl, wenn eine Modelldatei von dem abweicht, was der Erzeuger liefert.
+- Anmerkung: Die ausgelieferten Kopien der App-Symbole prüft schon `game/tests/symbole.test.ts`, sie gehören nicht mehr dazu.
+
 ### B-033 Zahlentabellen im Design-Dokument durch Verweise ersetzen
 - Art: Aufräumen
 - Bereich: design
@@ -519,18 +626,41 @@ Alles für Phase 1.
 - Hängt ab von: B-061
 - Akzeptanzkriterien:
   - Wo Zahlen bereits in `balancing.json` oder `game/content/rezepte/` stehen, verweist das Design-Dokument darauf. Die Zielwerte in Abschnitt 6 bleiben.
+  - Der Satz „Tabelle zieht in die Balancing-Datendatei um" steht an keiner Tabelle mehr, deren Werte dort längst liegen.
+  - Der Vermerk bei M5 sagt genau, was offen ist (nur der Faktor 1,2, siehe B-082 und B-083), oder ist mit B-083 entfallen.
 
 ## Später
 
 Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. Alle beginnen mit der Beschreibung im Design-Dokument.
+
+### B-084 Schema: eigenes Feld für den tiefen Spiegel (vor der zweiten Spiegelfläche, spätestens Phase 2)
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: Architektur „Tiefer Spiegel", Team (code-reviewer, architekt)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Eine Spiegelfläche sagt in einem eigenen Feld, ob sie tief spiegelt. Die Höhe in `ort` hat keine zweite Bedeutung mehr.
+  - Aussehen des Lacks und Anheben lassen sich getrennt schalten, weil die Szene `symbol` nur das Aussehen nutzt.
+
+### B-085 Tiefer Spiegel über das eigene Feld (vor der zweiten Spiegelfläche, spätestens Phase 2)
+- Art: Aufräumen
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: Architektur „Tiefer Spiegel"
+- Hängt ab von: B-084
+- Zuschnitt: Die Szenendateien `theke` und `symbol` ziehen im selben Zug mit (auch technical-artist).
+- Akzeptanzkriterien:
+  - Theke und App-Symbol sehen für den Spieler unverändert aus (Vergleichsbild).
+  - Eine zweite Spiegelfläche, etwa am Boden, erscheint nicht als Schleier vor den Gästen.
 
 ### B-034 Restaurant-Sicht schräg von oben mit nahtlosem Wechsel (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
 - Herkunft: E-002, E-012, E-015, Design 1, Entscheidung 0008
-- Hängt ab von: B-032
-- Akzeptanzkriterien: noch offen. Leitplanke: Ein Tipp genügt in beide Richtungen, jederzeit, auch mitten im Teller, ohne Nachfrage und ohne Ladebildschirm. Derselbe Raum, dieselben Gäste, derselbe Teller.
+- Hängt ab von: B-032, B-085
+- Akzeptanzkriterien: noch offen. Leitplanke: Ein Tipp genügt in beide Richtungen, jederzeit, auch mitten im Teller, ohne Nachfrage und ohne Ladebildschirm. Derselbe Raum, dieselben Gäste, derselbe Teller. Für die Sicht von oben müssen neben `rueckwand` vermutlich auch `noren` und `laternen` ausgeblendet werden.
 
 ### B-039 Geld für Teller (Phase 2)
 - Art: Feature
@@ -556,12 +686,21 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-034, B-039
 - Akzeptanzkriterien: noch offen. Leitplanken: Der dritte Hocker ist der erste Kauf beim Planen (Vorschlag des Teams), Zielwert rund 10 Minuten an der Theke. Damit er spürbar ist, essen Gäste länger (Startwert 45 statt 6 Sekunden). Bestellkarten für mehr als drei Hocker passen nicht nebeneinander und brauchen eine neue Anordnung. Alle Gäste warten geduldig.
 
+### B-093 Schema: Qualitätsstufe ohne Blüte (Phase 2)
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: E-021, Design 3 „Der Chef", Team (game-designer)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Die Datendateien können eine Stufe mit 0 Blüten nennen („Schlichter Teller" für Teller vom Chef). Der Gast freut sich auch darüber.
+
 ### B-059 Der Chef macht langsam weiter (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
 - Herkunft: E-012, E-015, E-021, E-022, Design 3 „Automatik", Entscheidung 0009
-- Hängt ab von: B-034, B-039, B-040
+- Hängt ab von: B-034, B-039, B-040, B-093
 - Akzeptanzkriterien: noch offen. Leitplanken: Hat der Spieler die Theke verlassen, macht der Chef den angefangenen Teller fertig und beginnt von selbst neue. Er braucht deutlich länger als der Spieler und ist höchstens halb so schnell und halb so gut wie von Hand. Die Qualität eines Tellers ist das nach Anteil gewichtete Mittel aus den Handgriffen des Spielers und des Chefs. Geld und Erfahrung folgen für jeden Teller derselben Regel, egal wer ihn gemacht hat (B-039, B-040); einen eigenen Abzug für Automatik gibt es nicht. Ein Teller ganz vom Chef trägt keine Blüte (bisherige Festlegung des game-designer). Er gibt nichts aus und macht nie ein Minus. Er ist bevorzugt der eigene Avatar (vom Stakeholder als „vielleicht" genannt). Die Phase ist ein Vorschlag des Teams.
 
 ### B-036 Lager: Kühlhaus und Vorräte (Phase 2)
@@ -611,6 +750,7 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Herkunft: E-001, E-003
 - Hängt ab von: B-039
 - Akzeptanzkriterien: noch offen. Leitplanke: einmal gekauft (E-016, endgültig im Balancing).
+- **Offene Frage an den Stakeholder, vor der Ausarbeitung** (am 2026-12-31 gestellt, Antwort steht aus): Mit der 90-Prozent-Regel bringen Geschick und Ausrüstung kaum noch Geld. Soll bessere Ausrüstung vor allem schönere Teller und mehr Blüten bringen, oder noch etwas anderes können?
 
 ### B-042 Weitere Rezepte (Phase 3)
 - Art: Feature
@@ -648,9 +788,9 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: grafik
 - Status: offen
-- Herkunft: E-001, Stilvorgabe
+- Herkunft: E-001, E-023, Stilvorgabe
 - Hängt ab von: B-042
-- Akzeptanzkriterien: noch offen
+- Akzeptanzkriterien: noch offen. Leitplanke: Der Blickfang entsteht aus Spiegelung, Glanz und Leuchten, nicht aus mehr Geometrie (E-023).
 
 ### B-049 Personal automatisiert Arbeiten (Phase 4a)
 - Art: Feature
@@ -696,7 +836,7 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-019, Design 7
+- Herkunft: E-019, Design 3 „Restaurant planen"
 - Hängt ab von: B-039, B-043
 - Akzeptanzkriterien: noch offen. Leitplanke: Wer einen Wunsch erfüllt, verdient schnell und einmalig ein wenig Geld. Ein unerfüllter Wunsch hat keine Folgen.
 
@@ -729,15 +869,6 @@ Ideen, die nicht vom Stakeholder kommen. Sie werden erst eingeplant, wenn er zus
 - Hängt ab von: B-043
 - Akzeptanzkriterien:
   - Beschreibung im Design-Dokument: Der Spieler stellt die Speisekarte zusammen und sieht, was hereinkam und welcher Teller beliebt ist. Nie rote Zahlen, keine Preisgestaltung, keine Konkurrenz.
-
-### B-050 Schattierung in den Würfelecken
-- Art: Vorschlag
-- Bereich: engine
-- Status: offen
-- Herkunft: Team (technical-artist), passt zum Wunsch nach guten Shadern (E-001)
-- Hängt ab von: B-003
-- Akzeptanzkriterien:
-  - Ecken und Fugen wirken für den Spieler plastischer, ohne die Grenzen für das Handy zu überschreiten.
 
 ### B-052 Messwerte zum Sushi-Machen vom Handy ans Team schicken
 - Art: Vorschlag
@@ -776,6 +907,111 @@ Ideen, die nicht vom Stakeholder kommen. Sie werden erst eingeplant, wenn er zus
   - Beschreibung im Design-Dokument.
 
 ## Erledigt
+
+### B-060 Schema für die neue Theke und die entschärften Handgriffe
+- Art: Aufräumen
+- Bereich: architektur
+- Status: erledigt (v0.1.0)
+- Herkunft: E-006, E-010, E-018, Design 2.3, 2.4 (N2), 2.5 (M4), 2.7, Architektur „Balancing", Entscheidung 0007
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - „Reis formen" verlangt keine `abschnitte` mehr.
+  - `kreisenGreifabstand` heißt `kreisenHoechstabstand` (Abstände darüber zählen als 15 %B), neu ist `kreisenToteZone` (3 %B um die Mitte zählen nichts).
+  - Der Kommentar zu `rollen` beschreibt die eine Schräge über den ganzen Rollweg.
+  - Jede Palettenfarbe kennt das Feld `woelbung`, ohne Angabe 0.
+  - Die Balancing-Daten kennen `gaeste.hocker` (Kartenposition je Hocker) und `gaeste.arten` (Gast-Modelle), eine Szene kennt `plaetze` (Ort und Drehung des Gasts je Hocker).
+  - Keine Stelle schreibt eine feste Zahl von Hockern vor.
+  - Wird zusammen mit B-061 übernommen, damit Spiel und Tests nie auf einem halben Stand stehen.
+
+### B-061 Datendateien auf die neue Theke und die entschärften Handgriffe bringen
+- Art: Aufräumen
+- Bereich: design
+- Status: erledigt (v0.1.0)
+- Herkunft: E-006, E-010, E-018, Design 2.3, 2.4 (N2, N4), 2.5 (M4), 2.7, 5
+- Hängt ab von: B-060
+- Akzeptanzkriterien:
+  - In `lachs-nigiri.json` hat „Andrücken" zwei Markierungen bei (−10, 0) und (10, 0), und bei „Reis formen" ist `abschnitte` entfallen.
+  - In `balancing.json` gilt beim Rollen Sauber bis 15 und Ordentlich bis 25 Grad; die Felder zum Kreisen folgen B-060.
+  - `gaeste.hocker` hat zwei Einträge mit den Bestellkarten bei x = −20 und 20; `gaeste.arten` nennt die vorhandenen Tiere (Katze, Frosch).
+  - Das Design-Dokument sagt, welches Tier sich wann setzt, ohne Zufall in der ersten Version.
+  - Die Prüfungen der Datendateien laufen durch.
+
+### B-062 Regeln: Spielstand für beliebig viele Hocker und die neuen Handgriffe
+- Art: Aufräumen
+- Bereich: gameplay
+- Status: erledigt (v0.1.0)
+- Herkunft: E-006, E-010, E-015, E-018, Design 2.8, Architektur „Vereinbarungen, die der spätere Ausbau braucht", Entscheidung 0009
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Der Spielstand hält beim Reisformen den gekreisten Winkel fest, beim Rollen neben dem Weg eine Summe der seitlichen Bewegung.
+  - Je fertigem Handgriff steht fest, wer ihn gemacht hat (`handgriffe` mit `von`, in Phase 1 immer der Spieler).
+  - `plaetze` ist eine Liste ohne feste Länge, auch `teller.platz` hat keine Obergrenze.
+  - Je Platz sind der Gast (welches Tier) und bei bedienten Plätzen die Blüten festgehalten; `tellerFertig` nennt die Blüten.
+  - Tests belegen, dass ein Stand mit zwei und mit mehr Hockern gültig ist.
+
+### B-063 Palette: Glanzwölbung je Farbe
+- Art: Aufräumen
+- Bereich: grafik
+- Status: erledigt (v0.1.0)
+- Herkunft: Entscheidung 0007
+- Hängt ab von: B-060
+- Akzeptanzkriterien:
+  - `game/assets/palette.json` nennt für jede Farbe, die heute gewölbt glänzt, das Feld `woelbung` mit dem heutigen Wert. Für den Spieler ändert sich nichts.
+
+### B-064 Ein gemeinsames Material für alle Voxel
+- Art: Aufräumen
+- Bereich: grafik
+- Status: erledigt (v0.1.0)
+- Herkunft: Entscheidung 0007
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - `erzeugeVoxelmaterial()` in `game/src/grafik/` liefert das eine Material, das Farbe, Rauheit, Metall, Leuchten und Wölbung aus den Eckpunkten liest (Architektur „Ein Netz je Modell").
+  - Das bisherige Material bleibt bis B-003 bestehen, damit das Spiel lauffähig bleibt.
+
+### B-004 Schneidebrett oder Lack: Arbeitsfläche festlegen
+- Art: Aufräumen
+- Bereich: design
+- Status: erledigt (v0.1.0)
+- Herkunft: Team (Stilvorschlag), Design 5
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Das Design-Dokument sagt eindeutig, ob der Spieler auf einem dauerhaften Brett arbeitet oder direkt auf dem Lack, mit einem hellen Brett nur bei den Schneide-Handgriffen (Vorschlag des technical-artist, damit die Spiegelung sichtbar bleibt).
+- Ergebnis: direkt auf dem Lack, Brett nur bei N1 und M5.
+
+### B-003 Die Theke braucht weniger Rechenleistung
+- Art: Feature
+- Bereich: engine
+- Status: erledigt (v0.1.0)
+- Herkunft: Team (Risiko Geschwindigkeit auf dem Handy), Entscheidung 0007
+- Hängt ab von: B-060, B-063, B-064
+- Akzeptanzkriterien:
+  - Je Modell entsteht ein Netz, alle Modelle teilen sich ein Material, benachbarte Flächen gleicher Farbe und Richtung sind verschmolzen.
+  - Die Szene `stil-referenz` sieht für den Spieler unverändert aus (Vergleichsbild).
+  - Sie braucht laut Bild-Befehl höchstens 60 Zeichenaufrufe und 45.000 Dreiecke; vorher und nachher werden gemeldet.
+- Ergebnis: 51 statt 144 Zeichenaufrufe, 34.924 statt 146.272 Dreiecke.
+
+### B-065 Altes Material je Farbe entfernen
+- Art: Aufräumen
+- Bereich: grafik
+- Status: erledigt (v0.1.0)
+- Herkunft: Entscheidung 0007, Arbeitsregeln
+- Hängt ab von: B-003
+- Akzeptanzkriterien:
+  - `erzeugeMaterialien` gibt es in `game/src/grafik/` nicht mehr, Spiel und Bild-Befehl laufen unverändert.
+
+### B-005 Arbeits-Theke mit zwei Hockern, Lachsblock und Messer
+- Art: Feature
+- Bereich: grafik
+- Status: erledigt (v0.1.0)
+- Herkunft: E-001, E-005, E-018, E-023, Design 2.4, 2.7 und 5, Stilvorgabe, Entscheidung 0008
+- Hängt ab von: B-003, B-004, B-060
+- Akzeptanzkriterien:
+  - Der Spieler sieht in der neuen Szene `theke` eine Theke mit freier Arbeitsfläche, spiegelndem Lack und zwei als solche erkennbaren Hockern links und rechts dahinter, im Stil der Referenzszene (Abendstimmung).
+  - Vorläufig sitzen dort Katze und Frosch aus der Referenzszene. Die Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts.
+  - Die Rückwand ist ein eigenes, ausblendbares Modell.
+  - Lachsblock (Maße nach Design 2.4, N1), Messer und das Brett nach B-004 liegen als Modelle im Maßstab der Architektur vor. Lachsblock und Messer stehen nicht fest in der Szene.
+  - Die Szene bleibt innerhalb der Grenzen für das Handy; Zeichenaufrufe und Dreiecke werden gemeldet.
+- Ergebnis: Nach E-023 spiegeln sich auch die Gäste im Lack (tiefer Spiegel, dazu Lichtbahnen). Ob es gefällt und die Abweichungen von der Stilvorgabe passen, wird bei B-002 gefragt.
 
 ### B-051 Bildrate neben der Version anzeigen (abgelehnt, nicht gebaut)
 - Art: Vorschlag

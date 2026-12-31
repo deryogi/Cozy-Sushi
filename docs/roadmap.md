@@ -8,6 +8,8 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
+**Stand Phase 1 (2026-12-31):** Sprint 1 ist als Version 0.1.0 veröffentlicht. Die Theke mit zwei Hockern steht, noch bewegt sich nichts. M0 ist erreicht, sobald du sie auf deinem Handy gesehen hast. Als Nächstes kommt M1, das Lachsschneiden (Sprint 2).
+
 | Phase | Ziel | Status |
 |---|---|---|
 | 0. Einrichtung | Factory eingerichtet, Kickoff durchgeführt: Vision, Stil, Plattform und Weg aufs Handy stehen. | erledigt (2026-12-31) |
@@ -27,6 +29,8 @@ Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe 
 |---|---|---|
 | Sushi von Hand (der meiste Aufwand) | 1 | Meditativ, genau, zuverlässig, cozy (E-010). |
 | Theke mit zwei Hockern, Gäste mit Bestellungen, Teller über die Theke reichen, Anzeige der Tellerqualität | 1 | (E-009, E-018) |
+| Blickfang durch Spiegelung, Glanz und Leuchten statt mehr Geometrie | ab 1, in jeder Phase | Gäste und Laternen spiegeln sich seit 0.1.0 im Lack (E-023). |
+| Schattierung in Ecken und Fugen, vorab eingerechnet | 1 *(V: Zeitpunkt)* | Dein Wunsch (E-024). Kommt direkt nach dem Lachsschneiden. |
 | Sicht schräg von oben, nahtloser Wechsel in beide Richtungen | 2 | (E-012, E-015) |
 | Geld, Geldstand und Erfahrungsleiste | 2 | Geld und Erfahrung kommen aus der Arbeit als Chef (E-018). |
 | Dritter Hocker als erster Kauf *(V)* | 2 | Weitere Hocker in Phase 3. |
@@ -52,7 +56,7 @@ Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe 
 ## Regeln
 
 - Das Sushi-Machen bekommt den meisten Aufwand, in jeder Phase (E-010). Vorschlag des Teams, noch ohne dein Ja: In 4a und 4b darf das Planen in einzelnen Sprints den größeren Teil bekommen, weil es dort vollwertig wird. Bis zu deinem Ja gilt die Regel ohne Ausnahme.
-- In Phase 1 bleibt die Grafik Platzhalter. Wie sich die Handgriffe anfühlen (Genauigkeit, sofortige Reaktion, Ruhe), ist gerade der Gegenstand dieser Phase und wird so lange verbessert, bis es trägt. Trägt der Kern trotzdem nicht, wird die Idee geändert, nicht die Grafik verschönert.
+- In Phase 1 bleiben die Modelle Platzhalter. Ausnahme ist das Licht, das du dir gewünscht hast: Spiegelung, Leuchten und die Schattierung in den Ecken (E-023, E-024). Wie sich die Handgriffe anfühlen (Genauigkeit, sofortige Reaktion, Ruhe), ist gerade der Gegenstand dieser Phase und wird so lange verbessert, bis es trägt. Trägt der Kern trotzdem nicht, wird die Idee geändert, nicht die Grafik verschönert.
 - Kein Zeitdruck und kein Scheitern, in keiner Phase.
 - Ob das Spiel am Handy flüssig läuft, beurteilst du beim Anspielen. Eine Bildraten-Anzeige gibt es nicht (E-020).
 - Die in der Tabelle oben geplanten Teile kommen in ihrer Phase. Ungeplante neue Mechaniken kommen erst ab Phase 4 dazu, außer der Stakeholder ändert die Vision.
