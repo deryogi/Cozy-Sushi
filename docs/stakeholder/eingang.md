@@ -15,9 +15,23 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-034**.
+Die nächste freie Nummer ist **E-035**.
 
 ## Einträge
+
+### E-034 · 2026-12-31 · Richtungsänderung
+> Ich würde sagen, man macht ja immer 8 Sushi Stücke auf einmal und man kann das auch ein bisschen vorbereiten dann kommen Gäste und bestellen zB 2 maki, 2 nigiri und das machst du ihnen dann oder hast es schon gemacht. Du hast dann 8 Stücke und schiebst ihm 2 davon rüber und hast noch 6. Verstehst du wie ich das meine?
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: Antwort auf die Rückfrage aus E-033 (mehrere Teller nacheinander oder ein Teller mit mehreren Stücken). Er beschreibt etwas Drittes, das über die Frage hinausgeht. So liest es der Lead:
+  1. **Ein Durchgang ergibt 8 Stücke** einer Sorte („immer 8 Sushi Stücke auf einmal").
+  2. **Es gibt einen Vorrat fertiger Stücke.** Man kann vorarbeiten, auch ohne Bestellung; was übrig ist, bleibt liegen („hast noch 6").
+  3. **Gäste bestellen Stückzahlen, auch gemischt** („zB 2 maki, 2 nigiri"). Die Anzahl ist zufällig (E-033).
+  4. **Serviert wird aus dem Vorrat:** Man schiebt dem Gast die bestellten Stücke hinüber, frisch gemacht oder schon vorbereitet.
+  - **Das widerspricht dem Design-Dokument** und ist deshalb als Richtungsänderung eingetragen: Bisher gilt in 2.4 bis 2.7, dass jeder Teller für genau eine Bestellung gemacht wird, ein Gast genau einen Teller einer Sorte bestellt, die erste Version ohne Zufall auskommt und Qualität, Geld und Erfahrung je Teller zählen (E-021, E-022 sprechen von Tellern).
+  - **Betroffen, falls bestätigt:** Design 2.4 bis 2.7 und 6 (was ein Durchgang ist, Qualität je Stück oder je Durchgang, Geld je Stück, Zeitrechnung, Bestellkarten mit mehreren Sorten und Mengen, wie viel Vorrat Platz hat und ob er je verfällt); die Regeln B-013 und B-015; Karten und Anzeige B-016; das Servieren B-018; die Zeiten B-103 und B-104. **Schon gebaut und betroffen:** der Spielstand aus B-062 (er kennt je Platz einen Teller mit Handgriffen, keinen Vorrat). **Vor Sprint 3 zu klären:** ob für 8 Nigiri achtmal geschnitten wird oder ein Durchgang der Handgriffe alle 8 ergibt, denn davon hängen die Regeln fürs Lachsschneiden (B-007) und die Modelle für den zerlegten Lachsblock (B-076) ab. Nicht betroffen: die neue Theke (B-101, B-102, B-075) und die Kinderkrankheiten.
+  - **Rückfrage des Leads, Antwort steht aus:** Verständnis in vier Punkten zurückgespiegelt, gesagt, was sich ändert und was Gebautes betrifft, und gefragt: ob er es so meint, und ob für die 8 Stücke jeder Handgriff achtmal gemacht wird oder ein Durchgang alle 8 ergibt. Erst nach seiner Bestätigung arbeiten game-designer, architekt und product-owner daran.
 
 ### E-033 · 2026-12-31 · Antwort
 > Ein Gast isst mehr als 1 Sushi würde ich sagen. Die Anzahl ist zufällig und wenn er fertig ist hoppelt er raus
