@@ -27,8 +27,8 @@ Nachtrag kurz darauf, als eigene Nachricht (Antwort auf Frage 3):
 
 > 3. Okay ja, ich will es realistisch aber es wurde mehr Spaß machen sich einen kleinen Vorrat zu bauen und aus dem dann zu bedienen, das könnte sehr befriedigend sein. Und Tiere essen ja eh keine Menschen Portionen. 😅
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: (1) Servieren in Teilen: B-015, B-018, B-119. (2) Drei Schnitte: B-115, B-020, B-021, B-007. (3) Startwerte 2 bis 6 Stücke, Platz für 6 Nigiri und 16 Maki: B-104, B-118, B-123; „befriedigend" als Prüfkriterium: B-019, B-022. Kein Sprint ist gestartet
 - Anmerkung: Antwort auf die drei Fragen des game-designers zur neuen Richtung (E-034, E-035), die der Lead weitergegeben hatte. Drei Punkte, einzeln einzusortieren:
   1. **Antwort auf Frage 1:** Ein Gast darf seine Bestellung in Teilen bekommen und isst, was ihm hinübergereicht wird. Das Servieren in Teilen ist damit bestätigt und kein Vorschlag des Teams mehr.
   2. **Antwort auf Frage 2, mit Korrektur:** Ja, die Teile liegen so, dass ein Schnitt alle trifft. Aber es sind insgesamt **drei Schnitte**: die ganze Rolle, dann die Hälften, dann die Viertel, jeweils alles mit einem Schnitt. Der game-designer hatte vier Wischer vorgeschlagen (nach dem ersten Schnitt je zwei Teile zugleich); das ist zu ändern: drei Wischer ergeben 8 Stücke.
@@ -37,8 +37,8 @@ Nachtrag kurz darauf, als eigene Nachricht (Antwort auf Frage 3):
 ### E-036 · 2026-12-31 · Feedback
 > Wir brauchen irgendwas was spaß macht dazu in jedem sprint, das ist aus Kundensicht wichtig. Für sprint 2 könnte zumindest das reinhoppeln ein Spaß Faktor sein
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: (1) Regel in der Roadmap („Regeln"), Ausblick je Sprint mit etwas, das Spaß macht (Backlog „Als Nächstes"). (2) Hereinhoppeln als Auftritt in Sprint 2: B-108, B-109, B-101, B-105, B-110, B-111, B-102, B-112, B-113; der Rest bleibt in B-106. Kein Sprint ist gestartet, Start auf sein „passt"
 - Anmerkung: Reaktion auf die Übersicht des Leads, was er von Sprint 2 (neue Theke, wieder ein Standbild), Sprint 3 (Lachs schneiden) und Sprint 4 (Nigiri, Schatten) erwarten kann. Passt zu E-027 („Ich sehe da nur ein Standbild"). Zwei Punkte, einzeln einzusortieren:
   1. **Vorgabe für das Schneiden jedes Sprints, gilt ab jetzt:** Jeder Sprint bringt etwas mit, das Spaß macht, „aus Kundensicht". So liest es der Lead: Jede Version zeigt dem Spieler etwas Neues, das er sieht oder tut und an dem er Freude hat; ein Sprint nur aus Korrekturen und Umbauten im Hintergrund genügt nicht. Das steht neben der Regel aus E-025 (Kinderkrankheiten früh) und ersetzt sie nicht.
   2. **Wunsch für Sprint 2:** Mindestens das Hereinhoppeln der Gäste soll dabei sein. Bisher war es nach den Gästen mit Bestellen und Servieren eingeplant (B-106, nach B-018), weil der game-designer es als „idealerweise" gelesen hatte. Naheliegend ist eine reine Auftritts-Fassung: Beim Öffnen hoppeln Katze und Frosch zur Tür herein und setzen sich, noch ohne Bestellung (passt zu E-033: auch der erste Gast hoppelt herein). Was dafür mindestens nötig ist (Zeiten als Daten, Ort des Eingangs in der Szene, laufendes Bild, Spiegelbild in Bewegung nach B-102), schätzt der architekt; danach schneidet der product-owner Sprint 2 neu.
@@ -53,8 +53,8 @@ Zwei Nachträge kurz darauf, je als eigene Nachricht:
 
 > Nigiri ergibt immer 1
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: 8 Maki je Rolle durch Halbieren, 1 Nigiri je Durchgang: B-114, B-115, B-116 (Sprint 3), B-010, B-020, B-021, B-022. Kein Sprint ist gestartet
 - Anmerkung: Antwort auf die zweite Rückfrage aus E-034 (jeder Handgriff achtmal, oder ergibt ein Durchgang alle 8). So liest es der Lead:
   1. **Die 8 Stücke kommen vom Schneiden der Rolle:** Die fertige Rolle wird halbiert, die Teile wieder halbiert, bis es 8 Stücke sind. Die Handgriffe davor (Noriblatt, Reis, Zutaten, Rollen) macht man einmal je Rolle.
   2. **Zu den vier Punkten aus E-034 widerspricht er nicht** und baut darauf auf. Der Lead nimmt das als Bestätigung der Richtungsänderung (Vorrat, Stückzahlen, Servieren aus dem Vorrat) und hat ihm das so gesagt, damit er widersprechen kann.
@@ -64,8 +64,8 @@ Zwei Nachträge kurz darauf, je als eigene Nachricht:
 ### E-034 · 2026-12-31 · Richtungsänderung
 > Ich würde sagen, man macht ja immer 8 Sushi Stücke auf einmal und man kann das auch ein bisschen vorbereiten dann kommen Gäste und bestellen zB 2 maki, 2 nigiri und das machst du ihnen dann oder hast es schon gemacht. Du hast dann 8 Stücke und schiebst ihm 2 davon rüber und hast noch 6. Verstehst du wie ich das meine?
 
-- Status: Rückfrage
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Bestätigt mit E-035 und E-037. Vorrat und Spielstand: B-103, B-104, B-117, B-118; Gäste, Bestellungen, Servieren: B-015, B-016, B-018, B-119 bis B-123; Qualität: B-013; angepasst: B-014, B-019, B-022, B-023, B-027, B-029, B-030, B-032, B-039, B-040, B-059. Kein Sprint ist gestartet
 - Anmerkung: Antwort auf die Rückfrage aus E-033 (mehrere Teller nacheinander oder ein Teller mit mehreren Stücken). Er beschreibt etwas Drittes, das über die Frage hinausgeht. So liest es der Lead:
   1. **Ein Durchgang ergibt 8 Stücke** einer Sorte („immer 8 Sushi Stücke auf einmal").
   2. **Es gibt einen Vorrat fertiger Stücke.** Man kann vorarbeiten, auch ohne Bestellung; was übrig ist, bleibt liegen („hast noch 6").
@@ -85,8 +85,8 @@ Nachtrag kurz darauf, als eigene Nachricht (Antwort auf Frage 2 des Leads: „Pa
 
 > 2. Tür sitz bisschen tief und nah
 
-- Status: Rückfrage
-- Daraus wurde: (1) Fassung A samt Tür, Boden, Laternen, Tür höher und weiter hinten: B-101, B-075. (2) Hinaushoppeln: B-107, B-104 (Winken bleibt Vorschlag des Teams). (3) Auch der erste Gast hoppelt herein: B-015, B-106; das Design-Dokument 2.7 zieht der game-designer nach. (4) Mehr als ein Sushi, zufällige Anzahl: **noch nicht einsortiert**, wartet auf seine Antwort und den game-designer (Vermerk bei B-015)
+- Status: eingeplant
+- Daraus wurde: (1) Fassung A samt Tür, Boden, Laternen, Tür höher und weiter hinten: B-101, B-105, B-075. (2) Hinaushoppeln: B-107, B-104 (Winken bleibt Vorschlag des Teams). (3) Auch der erste Gast hoppelt herein: B-110, B-015, B-106; im Design-Dokument 2.7 nachgezogen. (4) Mehr als ein Sushi, zufällige Anzahl: mit E-034 bis E-037 geklärt, B-015, B-104, B-123
 - Anmerkung: Antwort auf die beiden Vorschaubilder zu E-032 (Fassung A ganz nah am Tresen, Fassung B etwas weiter weg) und auf die zwei Fragen des game-designers. Vier Punkte, einzeln einzusortieren:
   1. **Antwort, Aussehen:** Fassung A ist gewählt, „so hab ich mir das vorgestellt". Der Lead hatte dazugesagt, dass ein Ja zum Bild auch ein Ja zu Tür, Boden und tiefer hängenden Laternen ist. Damit sind diese drei Vorschläge des technical-artist bestätigt, mit einer Korrektur aus dem Nachtrag: **Die Tür sitzt ihm ein bisschen zu tief und zu nah.** Sie soll also höher und weiter hinten sitzen; um wie viel, zeigt der technical-artist am Bild. Boden und Laternen hat er nicht bemängelt. Nicht im Bild und damit nicht bestätigt: Handgriffleiste oben, Sprechblasen, servierter Teller, jede Bewegung.
   2. **Antwort:** Ist ein Gast fertig, hoppelt er hinaus. Das Hinausgehen durch den Eingang ist damit kein Vorschlag des Teams mehr, sondern gewollt. Zum Winken sagt er nichts.
