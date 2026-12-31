@@ -8,7 +8,7 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
-**Stand Phase 1 (2026-12-31):** Sprint 1 ist als Version 0.1.0 veröffentlicht. Die Theke mit zwei Hockern steht, noch bewegt sich nichts. M0 ist erreicht, sobald du sie auf deinem Handy gesehen hast. Als Nächstes kommt M1, das Lachsschneiden (Sprint 2).
+**Stand Phase 1 (2026-12-31):** Sprint 1 ist als Version 0.1.0 veröffentlicht. Die Theke mit zwei Hockern steht, noch bewegt sich nichts. M0 ist erreicht: Du hast sie auf deinem Handy gesehen. Als Nächstes kommt M1, das Lachsschneiden (Sprint 2), dazu das Sperren des Drehens, wo es geht.
 
 | Phase | Ziel | Status |
 |---|---|---|

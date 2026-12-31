@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-094**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-099**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -26,7 +26,7 @@ Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Ei
 
 ## In Arbeit
 
-Gebaut und mit v0.1.0 veröffentlicht, aber noch nicht in allen Kriterien belegt. Beide warten auf die Rückmeldung des Stakeholders und blockieren Sprint 2 nicht.
+Gebaut und mit v0.1.0 veröffentlicht, aber noch nicht in allen Kriterien belegt. Der Eintrag wartet auf die Rückmeldung des Stakeholders und blockiert Sprint 2 nicht.
 
 ### B-001 Startbild ist die Sushi-Theke im Hochformat
 - Art: Feature
@@ -38,42 +38,25 @@ Gebaut und mit v0.1.0 veröffentlicht, aber noch nicht in allen Kriterien belegt
   - Beim Öffnen sieht der Spieler die Theke mit zwei Hockern (Szene `theke`) statt der Beispielszene, ohne Titelbild und ohne Text vorab.
   - Das Bild füllt den Bildschirm im Hochformat. Wischen scrollt, zoomt oder lädt die Seite nicht neu.
   - Vom Home-Bildschirm gestartet dreht sich das Bild nicht mit, wenn der Spieler das Handy dreht. Ob das im normalen Browser ebenfalls geht, wird ehrlich gemeldet.
-- Stand:
-  - Erfüllt: Startbild ist `theke`, ohne Text vorab (Browsertest). Das Bild füllt das Fenster, Wischen scrollt und zoomt nicht (Chrome ohne Bildschirm). Das Spiel hat App-Symbole und ist laut Chrome installierbar. Gemeldet: Im normalen Browser dreht sich das Bild mit.
-  - Wartet auf den Stakeholder: Bleibt das Bild als installierte App auf seinem Android-Handy hochkant? Lädt Doppeltippen oder Herunterziehen dort nichts neu und zoomt nichts (ohne Handy nicht beweisbar)?
-
-### B-002 Die Theke aufs Handy bringen
-- Art: Feature
-- Bereich: build
-- Status: offen (gebaut und veröffentlicht mit v0.1.0, wartet auf den Stakeholder)
-- Herkunft: E-001, E-005, E-020, Entscheidung 0005
-- Hängt ab von: B-001
-- Akzeptanzkriterien:
-  - Der Spieler öffnet die feste Web-Adresse auf seinem Android-Handy und sieht die Theke; unten rechts steht die Version.
-  - Er hat die kurze Anleitung bekommen (Adresse am Handy öffnen, im Chrome-Menü „Installieren" oder „Zum Startbildschirm hinzufügen", nicht „Verknüpfung erstellen", und immer von dort starten), siehe README.
-  - Er wird gefragt, ob das Bild erscheint, richtig im Hochformat sitzt und ihm gefällt.
-  - Jede weitere Version, spätestens am Ende jedes Sprints, erscheint nach Entscheidung 0005 unter derselben Adresse.
-- Stand:
-  - Erfüllt: v0.1.0 liegt unter `https://deryogi.github.io/Cozy-Sushi/`, die Seite liefert das Manifest mit den App-Symbolen aus. Die Anleitung steht im README.
-  - Wartet auf den Stakeholder: Sieht er die Theke und die Version auf seinem Handy? Die Rückmeldung kann auch von seiner Playtesterin kommen (E-025).
-  - **Offene Fragen an den Stakeholder:**
-    1. Das App-Symbol ist bestätigt (E-025). Offen bleibt: Gefällt ihm die Theke (jetzt mit den Gästen im Lack)? Er kennt erst die erste Fassung der Theke ohne Gäste im Spiegelbild.
-    2. Passen die Abweichungen von der bisherigen Stilvorgabe: Gäste samt Hocker ganz zu sehen statt ab der Brust, Hocker feiner gerastert, keine Sojaschale und Stäbchen auf der Theke? Zur dritten Abweichung (im echten Spiegel nur die Laternen): Die Gäste spiegeln sich inzwischen über einen Kunstgriff, siehe B-005.
-  - Zur Anleitung dazusagen: Die untere Bildhälfte ist die freie Arbeitsfläche und bleibt in diesem Stand leer.
+- Stand (nach E-028 bis E-030, erste Belege von echten Geräten):
+  - Kriterium 1, erfüllt: Startbild ist `theke`, ohne Text vorab (Browsertest). Auf seinem Android-Handy (Chrome) erscheint die Theke vollständig (E-029).
+  - Kriterium 2, teils belegt: Das Bild füllt den Bildschirm (Browsertest, auf seinem Handy im normalen Browser nichts abgeschnitten), Wischen scrollt und zoomt nicht (nur Chrome ohne Bildschirm). Offen: Doppeltippen und Herunterziehen auf dem Handy.
+  - Kriterium 3, nicht belegt: Er meldet „Wenn man bei mir dreht geht's kaputt" (E-029). Ob im Browser oder in der installierten App, und wie „kaputt" aussieht, ist offen; der Screenshot dazu kam nicht an. Die Installation selbst klappt. Weiter in B-094 und B-095.
+  - Wartet auf den Stakeholder: Hat er im Browser oder in der installierten App gedreht, und was genau sieht man dann? Bleibt das Bild in der installierten App hochkant? Lädt Doppeltippen oder Herunterziehen dort etwas neu oder zoomt etwas?
 
 ## Als Nächstes
 
 Alles für Phase 1.
 
-**Sprint 2** (B-074, B-077, B-076, B-075, B-006 bis B-009, nebenbei B-078).
+**Sprint 2** (B-074, B-094, B-095, B-077, B-076, B-075, B-006 bis B-009, nebenbei B-078).
 Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
 
 Reihenfolge und was gleichzeitig geht:
 
-1. Gleichzeitig: B-077 (architekt), B-074 (technical-artist), B-006 (engine-entwickler), B-007 (gameplay-entwickler).
-2. Nacheinander beim technical-artist nach B-074: B-076, B-075 (B-076 darf schon neben B-006 und B-007 laufen).
+1. Gleichzeitig: B-094 (architekt), B-074 (technical-artist), B-006 (engine-entwickler), B-007 (gameplay-entwickler).
+2. Danach: B-077 (architekt, nach B-094). Nacheinander beim technical-artist nach B-074: B-076, B-075 (B-076 darf schon neben B-006 und B-007 laufen). B-095 (engine-entwickler, nach B-006 und B-094).
 3. B-008 (gameplay-entwickler), nach B-007, B-075, B-076 und B-077.
-4. B-009 (engine-entwickler), zuletzt Veröffentlichung nach B-002 (build-release).
+4. B-009 (engine-entwickler), zuletzt Veröffentlichung unter derselben Adresse nach Entscheidung 0005 (build-release).
 5. Nebenbei, ohne das Ziel zu blockieren: B-078 (architekt, nach B-077). Damit kann die Schattierung direkt nach Sprint 2 gebaut werden.
 
 Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet das Team, Design 2.1 gibt die Richtung vor.
@@ -89,6 +72,31 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
   - Kommt der Spieler zurück, nachdem das Handy den Grafikkontext entzogen hat, sieht die Theke ohne Neuladen wieder so hell aus wie vorher, samt Spiegelung und Leuchten.
   - Das gilt auch beim zweiten Verlust hintereinander.
   - Ein Test vergleicht die Helligkeit vor dem Verlust und nach der Wiederherstellung und schlägt ohne die Korrektur fehl.
+- Vermerk (E-029): Auf dem echten Handy sah das Bild nach einem App-Wechsel aus wie vorher. Das widerlegt den Fehler nicht, ein kurzer Wechsel entzieht den Grafikkontext nicht unbedingt. Er bleibt nachgestellt und offen.
+
+### B-094 Drehen: klären, wo es sich sperren lässt und was dabei kaputtgeht
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: E-029, E-025, B-001 (Kriterium 3)
+- Hängt ab von: nichts
+- Ausgangslage: Der Stakeholder meldet, beim Drehen gehe es „kaputt", und will das Drehen sperren, falls möglich; „wenn nicht ist erstmal egal". Der Screenshot fehlt, die Nachfrage des Leads läuft. Das Manifest nennt schon `orientation: portrait`, belegt ist die Wirkung nicht. Bekannt aus dem Gesamttest: Im normalen Browser dreht sich das Bild mit, im Querformat verbindet ein heller Streifen die Laternenspiegelungen.
+- Akzeptanzkriterien:
+  - Das Team kann für jeden der drei Fälle sagen, ob der Spieler beim Drehen ein hochkantes Bild behält: installierte App auf Android, normaler Browser auf Android, iPhone (Safari und vom Home-Bildschirm, nur zur Information, solange E-026 offen ist). Mit Quelle oder Beleg; was ohne Gerät nicht prüfbar ist, ist so benannt.
+  - Es ist beschrieben, was der Spieler beim Drehen heute sieht, auch nach dem Zurückdrehen. Die Antwort des Stakeholders auf die Nachfrage ist berücksichtigt, falls sie da ist; sonst steht da, dass sie fehlt.
+  - Die Architektur sagt, wie gesperrt wird und welcher Bereich es baut, oder dass nichts zu bauen ist. Ein neuer Hinweistext oder ein gedreht gezeichnetes Bild als Ersatz für eine echte Sperre wird nicht ohne Rückfrage beschlossen.
+
+### B-095 Das Bild bleibt beim Drehen hochkant, wo es sich sperren lässt
+- Art: Fehler
+- Bereich: engine
+- Status: offen
+- Herkunft: E-029, E-025, B-001 (Kriterium 3)
+- Hängt ab von: B-094 (nennt B-094 einen anderen Bereich, schneidet der product-owner neu; ist nichts zu bauen, entfällt der Eintrag)
+- Akzeptanzkriterien:
+  - Wo sich das Drehen laut B-094 auf Android sperren lässt, bleibt das Bild hochkant, wenn der Spieler das Handy dreht.
+  - Dreht er das Handy und wieder zurück, sieht die Theke ohne Neuladen wieder aus wie vorher.
+  - Ein Test belegt, was sich ohne Gerät belegen lässt, und schlägt ohne die Korrektur fehl.
+  - Der Stakeholder wird gefragt, ob das Bild auf seinem Handy jetzt hochkant bleibt. Ihm wird gesagt, wo es sich nicht sperren lässt.
 
 ### B-077 Vorgaben für die Nahansicht: Tiefen und Höhen auf dem Bildschirm
 - Art: Aufräumen
@@ -122,6 +130,7 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Akzeptanzkriterien:
   - Bei 360 × 640, 390 × 844, 412 × 915 und 430 × 932 füllen 100 Welteinheiten auf der Theke die Bildschirmbreite, und die Mitte der Arbeitsfläche liegt dort, wo Design 2.1 sie nennt, jeweils auf höchstens 1 %B genau. Ein Test belegt das.
   - Bei allen vier Formaten sind beide Gäste und beide Laternen zu sehen.
+- Vermerk (E-029): Im normalen Browser bleibt auf seinem Handy eine Bildfläche von rund 1080 × 1915 Bildpunkten, also rund 9:16 wie bei 360 × 640. Der Fall betrifft ihn dort vermutlich. Querformat gehört nicht zu diesem Eintrag (B-094, B-096).
 
 ### B-006 Das Spiel spürt den Finger
 - Art: Feature
@@ -168,8 +177,10 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Bereich: engine
 - Status: offen
 - Herkunft: Vision (erste spielbare Version), E-001, E-005, E-006, E-010, E-020
-- Hängt ab von: B-002 (gebaut), B-006, B-008, B-074
+- Hängt ab von: B-002 (erledigt), B-006, B-008, B-074, B-095
 - Akzeptanzkriterien:
+  - Er wird gefragt, ob ihm (und der Playtesterin) die Theke mit den Gästen im Lack gefällt. Die Frage stammt aus B-002 und ist noch unbeantwortet; „sieht auch korrekt aus" (E-028) ist noch kein Gefallen. Antwortet er früher, gilt das.
+  - Er wird gefragt, ob die Abweichungen von der ersten Stilvorgabe passen: Gäste samt Hocker ganz zu sehen statt ab der Brust, Hocker feiner gerastert, keine Sojaschale und Stäbchen auf der Theke (ebenfalls aus B-002).
   - Der Spieler öffnet das Spiel, der Lachsblock liegt ohne weiteres Antippen bereit, und er schneidet ihn mit dem Daumen.
   - Nach dem Anspielen urteilt der Stakeholder, dass sich das Schneiden weder hakelig noch kompliziert anfühlt.
   - Er urteilt außerdem, ob es ruhig und genau ist: Der Schnitt sitzt dort, wo der Finger fährt, und reagiert sofort. Was nicht trägt, wird nachgebessert, bevor der nächste Handgriff als gut gilt (E-010).
@@ -561,6 +572,20 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
   - Gespart wird in dieser Reihenfolge, nach jedem Schritt urteilt der Stakeholder: zuerst die Lichtbahn, dann der tiefe Spiegel aus.
   - Wird der tiefe Spiegel abgeschaltet (in `theke.json` y = 0,05, die Gäste verschwinden dann aus dem Lack), zieht `theke.test.ts` im selben Zug mit, und der Stakeholder wird vorher gefragt.
 
+### B-097 App-Symbol mit durchsichtigem Hintergrund, soweit das Handy es zeigt
+- Art: Feature
+- Bereich: grafik (`game/assets/`, Stilvorgabe)
+- Status: offen
+- Herkunft: E-030 (Verfeinerung, „wäre noch geil"), ändert die mit E-025 bestätigte Festlegung „Hintergrund `nacht`, deckend"
+- Hängt ab von: nichts
+- Ausgangslage: Nach Kenntnis des Leads machen Android-Starter aus einem durchsichtigen Hintergrund meist eine weiße oder selbst gewählte Fläche; geprüft ist das nicht. Der Lead hat gefragt, was er will, falls frei stehend nicht geht; die Antwort steht aus.
+- Akzeptanzkriterien:
+  - Zuerst ist geklärt und belegt, was der Spieler bei durchsichtigem Hintergrund auf seinem Android-Startbildschirm und auf einem iPhone tatsächlich sieht. Was ohne Gerät nicht prüfbar ist, ist so benannt.
+  - Der Stakeholder sieht Fassungen nebeneinander (mindestens die heutige und die durchsichtige, so wie das Handy sie zeigen würde) und wählt, bevor etwas veröffentlicht wird.
+  - Nach der Veröffentlichung sieht das Symbol auf seinem Startbildschirm aus wie die gewählte Fassung. Er erfährt, ob er dafür neu installieren muss. Die Stilvorgabe beschreibt den gebauten Stand.
+  - Bleibt er bei der heutigen Fassung, endet der Eintrag ohne Änderung am Spiel.
+- Anmerkung: Braucht es Änderungen am Manifest oder an `game/tests/symbole.test.ts`, meldet der technical-artist das dem Lead.
+
 ### B-089 Streifen und ausgefranste Ränder im Lack glätten
 - Art: Fehler
 - Bereich: grafik (`game/src/grafik/`)
@@ -569,7 +594,7 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Hängt ab von: B-009 (zuerst am Handy ansehen)
 - Akzeptanzkriterien:
   - Die Lichtbahnen zeigen auch vergrößert keine Querstreifen, die Spiegelbilder der Laternen keine ausgefransten Ränder.
-  - Im Querformat (normaler Browser) verbindet kein heller waagerechter Streifen die beiden Laternenspiegelungen.
+- Vermerk (E-029): Die stufigen Ränder der Laternenspiegelungen sind auf dem Screenshot vom echten Gerät zu sehen. Er hat sie nicht bemängelt, die Reihenfolge bleibt. Vorschlag: zusammen mit B-079 (gleicher Bereich) erledigen, damit es nach E-025 nicht liegen bleibt. Der Streifen im Querformat steht seit E-029 nicht mehr hier, sondern in B-096.
 
 ### B-088 Tests für Tiefenwirkung und Verkleinerungsstufen
 - Art: Aufräumen
@@ -850,7 +875,28 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 
 ## Vorschläge des Teams
 
-Ideen, die nicht vom Stakeholder kommen. Sie werden erst eingeplant, wenn er zustimmt.
+Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst eingeplant, wenn er zustimmt.
+
+### B-096 Querformat sieht ordentlich aus, wo sich das Drehen nicht sperren lässt
+- Art: Vorschlag
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: E-029 („Wenn nicht ist erstmal egal"), Team (qa-tester, Gesamttest Sprint 1)
+- Hängt ab von: B-094
+- Akzeptanzkriterien:
+  - Dreht der Spieler das Handy dort, wo sich nicht sperren lässt, wirkt das Bild nicht kaputt. Insbesondere verbindet kein heller waagerechter Streifen die beiden Laternenspiegelungen.
+- Anmerkung: Kein Pflichtpunkt, nur eine mögliche spätere Verfeinerung.
+
+### B-098 Das iPhone fest mittesten und sauber als App ablegen
+- Art: Vorschlag
+- Bereich: engine (`game/index.html`)
+- Status: offen (wartet auf die Antwort zu E-026)
+- Herkunft: E-026, E-029 (Frage nach dem Installieren auf iOS)
+- Hängt ab von: Antwort des Stakeholders zu E-026
+- Bekannt: v0.1.0 erscheint auf dem iPhone der Playtesterin in Safari vollständig (E-029), ohne dass dafür je getestet wurde. `game/index.html` hat keinen Verweis `apple-touch-icon`. Ob vom Home-Bildschirm unser Symbol erscheint und das Bild hochkant bleibt, ist ungeprüft. Die Browsertests laufen nur mit Chrome.
+- Akzeptanzkriterien:
+  - Legt die Spielerin das Spiel in Safari über Teilen und „Zum Home-Bildschirm" ab, sieht sie dort unser Symbol und startet das Spiel ohne Browserleisten.
+- Anmerkung: Sagt er Ja, ist das eine Erweiterung gegenüber E-005. Dann zuerst eine Einschätzung des architekt (Entscheidungen 0001, 0002, 0005, Architektur „Grenzen für das Handy") und je Bereich ein eigener Eintrag (etwa Tests). Sagt er Nein, kann der Verweis auf das Symbol trotzdem als kleiner Eintrag angeboten werden.
 
 ### B-073 Tische für mehr Gäste (ab Phase 3)
 - Art: Vorschlag
@@ -907,6 +953,23 @@ Ideen, die nicht vom Stakeholder kommen. Sie werden erst eingeplant, wenn er zus
   - Beschreibung im Design-Dokument.
 
 ## Erledigt
+
+### B-002 Die Theke aufs Handy bringen
+- Art: Feature
+- Bereich: build
+- Status: erledigt (v0.1.0)
+- Herkunft: E-001, E-005, E-020, Entscheidung 0005
+- Hängt ab von: B-001 (gebaut)
+- Akzeptanzkriterien:
+  - Der Spieler öffnet die feste Web-Adresse auf seinem Android-Handy und sieht die Theke; unten rechts steht die Version.
+  - Er hat die kurze Anleitung bekommen (Adresse am Handy öffnen, im Chrome-Menü „Installieren" oder „Zum Startbildschirm hinzufügen", nicht „Verknüpfung erstellen", und immer von dort starten), siehe README.
+  - Er wird gefragt, ob das Bild erscheint, richtig im Hochformat sitzt und ihm gefällt.
+  - Jede weitere Version, spätestens am Ende jedes Sprints, erscheint nach Entscheidung 0005 unter derselben Adresse.
+- Ergebnis:
+  - Theke und `v0.1.0` auf seinem Android-Handy gesehen (E-028, E-029).
+  - Anleitung steht im README; die Installation klappt, auf seinem Startbildschirm liegt die App mit unserem Symbol (E-029, E-030).
+  - Gefragt wurde er (Sprintbericht 001, E-027, E-028). Das Kriterium verlangt die Frage, nicht die Antwort. „Erscheint" und „sitzt richtig" hat er bejaht; ob es ihm gefällt, ist offen und wird mit den Abweichungen von der Stilvorgabe bei B-009 weitergeführt. Das App-Symbol ist bestätigt (E-025), Wunsch dazu in B-097.
+  - v0.1.0 liegt unter derselben Adresse wie zuvor v0.0.0. Die Pflicht für spätere Versionen gilt nach Entscheidung 0005 bei jedem Sprint weiter.
 
 ### B-060 Schema für die neue Theke und die entschärften Handgriffe
 - Art: Aufräumen
@@ -1011,7 +1074,7 @@ Ideen, die nicht vom Stakeholder kommen. Sie werden erst eingeplant, wenn er zus
   - Die Rückwand ist ein eigenes, ausblendbares Modell.
   - Lachsblock (Maße nach Design 2.4, N1), Messer und das Brett nach B-004 liegen als Modelle im Maßstab der Architektur vor. Lachsblock und Messer stehen nicht fest in der Szene.
   - Die Szene bleibt innerhalb der Grenzen für das Handy; Zeichenaufrufe und Dreiecke werden gemeldet.
-- Ergebnis: Nach E-023 spiegeln sich auch die Gäste im Lack (tiefer Spiegel, dazu Lichtbahnen). Ob es gefällt und die Abweichungen von der Stilvorgabe passen, wird bei B-002 gefragt.
+- Ergebnis: Nach E-023 spiegeln sich auch die Gäste im Lack (tiefer Spiegel, dazu Lichtbahnen). Ob es gefällt und die Abweichungen von der Stilvorgabe passen, wird bei B-009 gefragt.
 
 ### B-051 Bildrate neben der Version anzeigen (abgelehnt, nicht gebaut)
 - Art: Vorschlag

@@ -26,8 +26,8 @@ Mit einem Screenshot des Startbildschirms seines Android-Handys.
 >
 > Was fehlt dir noch für den Sprint 1 Abschluss von mir?
 
-- Status: offen
-- Daraus wurde:
+- Status: Rückfrage
+- Daraus wurde: Symbol: B-097 (nach Sprint 2; seine Antwort, was gelten soll, falls frei stehend nicht geht, steht aus). Frage zum Abschluss von Sprint 1: vom Lead beantwortet, kein eigener Eintrag; Stand bei B-001 (offen) und B-002 (erledigt)
 - Anmerkung: Kam drei Minuten nach E-029. Das Bild liegt nicht im Repo (privater Startbildschirm, das Repo ist öffentlich); hier steht, was fürs Spiel zählt. Zwei Punkte:
   1. **Beleg und Wunsch zum App-Symbol:** Auf seinem Startbildschirm liegt „Cozy Sushi" als installierte App mit unserem Symbol (Lachs-Nigiri auf dunklem Grund), ohne Chrome-Abzeichen, einmal im Raster und einmal in der unteren Leiste. Der Starter schneidet es wie alle anderen App-Symbole kreisrund zu; in der unteren Leiste legt er einen hellen Ring darum, wie bei den Nachbar-Symbolen. Er wünscht sich den Hintergrund des Symbols durchsichtig („wäre noch geil", also eine Verfeinerung, kein Muss). Das ändert eine Festlegung, die er in E-025 gerade bestätigt hat (Stilvorgabe „App-Symbol": Hintergrund `nacht`, deckend, ohne Transparenz). **Vorher zu klären (technical-artist):** Android-Starter zwingen App-Symbole in eine Form; ein durchsichtiger Hintergrund wird dort nach Kenntnis des Leads meist zu einer weißen oder vom Starter gewählten Fläche statt zu einem frei stehenden Nigiri. Was auf Android und auf dem iPhone wirklich geht, ist nicht geprüft. Der Lead hat ihm das so gesagt und gefragt, was er will, falls frei stehend nicht geht.
   2. **Frage:** was dem Lead von ihm für den Abschluss von Sprint 1 noch fehlt. Antwort des Leads: Sprint 1 ist abgeschlossen, nichts hält Sprint 2 auf. Zum Abhaken von B-001 und B-002 fehlen noch: Drehen in der installierten App (bleibt es hochkant, und was genau geht kaputt), Doppeltippen und Herunterziehen, ein Ja oder Nein, ob ihnen das Bild gefällt, und die Antwort zum iPhone (E-026).
@@ -41,8 +41,8 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 > Installieren auch
 > Kann man es auf iOS auch installieren?
 
-- Status: offen
-- Daraus wurde:
+- Status: Rückfrage
+- Daraus wurde: Belege vom Gerät: B-002 erledigt, B-001 nachgezogen, Vermerke bei B-075 und B-089; Drehen: B-094 und B-095 (Sprint 2), B-096 (Vorschlag, spätere Verfeinerung), Nachfrage zum Drehen steht aus; App-Wechsel: Vermerk bei B-074; iPhone installieren: vom Lead beantwortet, B-098 (Vorschlag, wartet auf E-026); Roadmap (M0 erreicht)
 - Anmerkung: Ergebnis der Prüfliste aus E-028, erste Belege von echten Geräten. Die Bilder liegen nicht im Repo (das Repo ist öffentlich, er wurde nicht gefragt); hier steht, was darauf zu sehen ist. Fünf Punkte, einzeln einzusortieren:
   1. **Beleg, Android (sein Handy), Chrome im normalen Browser:** Screenshot 1080 × 2400 Bildpunkte, Adresse `deryogi.github.io/Cozy-Sushi/`. Zwischen Adressleiste und unterer Leiste bleibt eine Bildfläche von rund 1080 × 1915 Bildpunkten, also ein eher kurzes Hochformat (rund 9:16). Zu sehen: Rückwand mit Noren, beide Laternen ganz, Katze links und Frosch rechts samt Hockern ganz, Thekenkante etwa auf halber Höhe, im Lack die Spiegelbilder der Gäste und der Laternen mit Lichtbahnen, unten rechts `v0.1.0`. Nichts ist abgeschnitten. Die Ränder der Laternenspiegelungen sind sichtbar stufig (deckt sich mit B-089).
   2. **Beleg, iPhone (Playtesterin), Safari im normalen Browser:** Foto des Geräts. Dieselbe Szene vollständig, `v0.1.0` unten rechts. Version 0.1.0 läuft also auf dem iPhone, ohne dass dafür je getestet wurde.
@@ -54,8 +54,8 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 ### E-028 · 2026-12-31 · Antwort
 > Beide Handys zeigen das, sieht auch korrekt aus. Was sollen wir prüfen?
 
-- Status: offen
-- Daraus wurde:
+- Status: erledigt
+- Daraus wurde: Beleg vom Gerät bei B-001 und B-002; die Prüffrage hat der Lead mit der Prüfliste beantwortet, Ergebnis in E-029. Offene Punkte: B-001, B-009 (Gefallen, Abweichungen), E-026
 - Anmerkung: Antwort auf die Rückfrage aus E-027. „Beide Handys" sind sein Android-Handy und das iPhone der Playtesterin (E-026). Erste Bestätigung von echten Geräten: Das Bild der Theke erscheint auf beiden und sieht für ihn richtig aus. Damit läuft Version 0.1.0 auch auf einem iPhone, obwohl dafür nie getestet wurde.
   - **Noch nicht gesagt:** ob unten rechts v0.1.0 steht, ob das Bild als installierte App hochkant bleibt, ob Doppeltippen oder Herunterziehen etwas auslösen, ob es nach einem App-Wechsel dunkel bleibt (B-074), ob ihm das Bild gefällt und ob die Abweichungen von der ersten Stilvorgabe passen. Die Rückfrage zum iPhone als festem Testgerät (E-026) ist ebenfalls offen.
   - **Antwort des Leads:** eine kurze Prüfliste für beide Handys (Version, Hochformat als App, Doppeltipp und Herunterziehen, App-Wechsel, Ausschnitt und Spiegelung, Symbol auf dem Startbildschirm), dazu die Bitte um je einen Screenshot und das Modell der Handys.
@@ -65,7 +65,7 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 > Ich sehe da nur ein Standbild
 
 - Status: Rückfrage
-- Daraus wurde:
+- Daraus wurde: Kein neuer Eintrag: Etwas zum Anfassen kommt mit Sprint 2 (B-006 bis B-009). Welches Handy ist beantwortet (E-028); ob ihm das Bild gefällt, steht aus und wird bei B-009 geführt
 - Anmerkung: Erste Rückmeldung nach dem Öffnen von Version 0.1.0 (Link aus E-026). Der Stand ist so gebaut: In 0.1.0 bewegt sich nichts und es gibt nichts zu tun, das Sprintziel war nur das Bild der Theke. Der Lead hatte das beim Abschluss von Sprint 1 gesagt; die Nachricht klingt trotzdem so, als habe er mehr erwartet.
   - **Was daraus folgt, ohne Deutung:** Auf mindestens einem Handy erscheint ein Bild. Auf welchem (sein Android oder das iPhone der Playtesterin, E-026), ob es die Theke mit Katze, Frosch und Laternen zeigt, ob unten rechts v0.1.0 steht und ob es ihm gefällt, hat er nicht gesagt. B-001 und B-002 sind damit noch nicht belegt.
   - **Rückfrage an ihn, Antwort steht aus:** auf welchem Handy, und ob ihm das Bild gefällt. Dazu das Angebot, Sprint 2 zu starten, mit dem der erste Handgriff (Lachs schneiden mit dem Finger) kommt.
@@ -75,7 +75,7 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 > Gib mir mal den Link, den sie öffnen kann. Kann sie auch an ihrem Handy (iOS)?
 
 - Status: Rückfrage
-- Daraus wurde:
+- Daraus wurde: Link genannt, sie hat die Version gesehen (E-029). Kein fester Eintrag, solange offen ist, ob das iPhone mitgetestet wird; vorgemerkt als B-098 (Vorschlag)
 - Anmerkung: „Sie" ist seine Freundin, die Playtesterin aus E-025. Als Frage gestellt; dahinter steht der Wunsch, dass sie die Version auf ihrem iPhone ansehen kann. Bisher gilt: nur Handy, Android (E-002, E-005). Auf einem iPhone hat das Team nie getestet, die Browsertests laufen nur mit Chrome.
   - **Antwort des Leads:** Link `https://deryogi.github.io/Cozy-Sushi/` genannt. Sie kann ihn in Safari öffnen und über Teilen → „Zum Home-Bildschirm" ablegen; ob das Bild dort erscheint, ist nicht belegt. Symbol und Hochkant-Bleiben können auf dem iPhone anders ausfallen. Er soll einen Screenshot schicken, wenn etwas komisch aussieht.
   - **Rückfrage an ihn, Antwort steht aus:** Soll das iPhone ab jetzt fest mitgetestet werden, oder bleibt Android das Ziel und das iPhone läuft nur nebenher mit? Ein festes Ja wäre eine Erweiterung der Plattform gegenüber E-005 und braucht eine Einschätzung des architekt (Entscheidungen 0001, 0002 und 0005, Architektur „Grenzen für das Handy").
