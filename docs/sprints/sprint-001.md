@@ -37,6 +37,22 @@ So wird gearbeitet:
 - **Ausnahme vom Dateibereich, nur für B-003:** Der engine-entwickler darf `game/src/ansicht/szene.ts` anfassen (Bereich des gameplay-entwicklers), weil der Umbau sonst nicht in einem Zug geht.
 - **Mitzunehmen aus der Planrunde** (Eingang, E-017): Der game-designer fasst mit B-004 auch den Ertrag der Automatik neu (E-021, E-022), trägt E-019 bei den Gästewünschen nach und legt fest, welches Tier sich wann setzt. Der architekt berichtigt mit B-060 den Satz zur Bildrate in der Architektur (E-020) und den Stand von Entscheidung 0005 (GitHub Pages ist aktiv). Der technical-artist zieht mit B-005 die Stilvorgabe nach (Zeichenaufrufe je Farbe, Messwerte).
 
+## Laufende Notizen des Leads
+
+Wird am Sprintende in Bericht und Backlog überführt.
+
+- **B-062:** vom code-reviewer ohne Nachbesserung freigegeben und zusammengeführt (27 schnelle Tests grün).
+- **B-004:** entschieden, direkt auf dem Lack, Brett nur bei N1 und M5.
+- **Für den product-owner, als Einträge oder Kriterien:**
+  - B-028 (Laden): Ein Stand, dessen Teller auf keinen vorhandenen Platz zeigt oder der keine Plätze hat, gilt als unlesbar. Auch festlegen, was bei einem Gast ohne vorhandenes Modell passiert. (code-reviewer)
+  - „Inhalte prüfen" erkennt weder Tippfehler in `gaeste.arten` noch eine Szene mit weniger Plätzen als Hockern. Kleiner Eintrag für den engine-entwickler, vor B-018. (architekt)
+  - Der Faktor 1,2 für die Sicht bei M5 braucht ein Feld in den Datendateien, bevor M5 gebaut wird. (architekt)
+  - Testdaten in `game/src/gameplay/spielstand.test.ts` bei der nächsten Berührung angleichen: Gast-Kennungen `gast-katze` und `gast-frosch`; im Fall mit zwei Hockern zeigt der Teller auf einen leeren Platz. (code-reviewer)
+  - B-072 verweist für die Gästewünsche noch auf Abschnitt 7 des Design-Dokuments, sie stehen jetzt in Abschnitt 3. (game-designer)
+- **Für den architekt:** `docs/architektur.md` sagt im Zweig `b-060` noch, der Spielstand verlange bis B-062 genau drei Plätze. Nach dem Zusammenführen berichtigen.
+- **Frage an den Stakeholder, vor B-041, nicht für diesen Sprint:** Mit der 90-Prozent-Regel bringen Geschick und Ausrüstung kaum noch Geld. Soll bessere Ausrüstung vor allem schönere Teller und mehr Blüten bringen, oder noch etwas anderes können? (game-designer; am 2026-12-31 schon gestellt, Antwort steht aus)
+- **Gebremst:** Getrennte Arbeitskopien über das Agenten-Werkzeug sind in dieser Sitzung gesperrt. Der Lead legt sie von Hand an (`git worktree`), die Aufträge nennen den Ordner.
+
 ## Ergebnis
 
 **Erreicht:**
