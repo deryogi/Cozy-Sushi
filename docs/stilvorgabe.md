@@ -101,18 +101,35 @@ Regeln:
 
 Die Szene `theke` ist der Platz, an dem gearbeitet wird.
 
+**Stand:** Die Gäste sollen **direkt am Tresen** sitzen, unmittelbar vor dem Sushi-Chef, also dem Spieler gegenüber, und zur Tür hereinkommen (E-032).
+Das ist **Vorgabe und noch nicht gebaut.** Version 0.1.0 zeigt die Gäste mit Abstand zur Theke, nah an der Rückwand und samt Hocker ganz; so will der Stakeholder es nicht.
+Was unten „Vorgabe (E-032)“ heißt, gibt es noch nicht. Die Zahlen dabei sind Richtwerte aus einem Vorschaubild, das er noch nicht bestätigt hat.
+
 - **Theke:** ein ganzes Möbel mit Korpus aus dunklen Latten, schwarzroter Lackfläche und hinten einer Holzleiste. Sie stimmt aus jeder Richtung.
 - **Arbeitsfläche bleibt leer.** Keine Dekoration auf dem Lack, dort liegt nur, was zu einem Handgriff gehört. Die Spiegelung ist der Schmuck.
-- **Spiegelung:** Im Lack sind Gäste, Hocker, Vorhang, Rückwand und Laternen zu sehen, siehe „Spiegelung in der Theke".
-- **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, damit das Polster rundum zu sehen ist. Beide Hocker sind gleich.
+- **Spiegelung:** Im Lack sind Gäste, Vorhang, Rückwand und Laternen zu sehen, siehe „Spiegelung in der Theke“. In 0.1.0 auch die Hocker.
+- **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast. Beide Hocker sind gleich.
 - **Sitzordnung:** Die Katze links, der Frosch rechts (Design-Dokument 2.7). Die Plätze stehen in der Szene unter `plaetze`.
-- **Abstand zur Theke:** Die Gäste sitzen so weit hinten, dass auch der leere Hocker samt Beinen über der Thekenkante und weitgehend über der Handgriffleiste zu sehen ist.
-- **Laternen:** vor den Gästen und über ihren Köpfen. Sie verdecken kein Gesicht. Im Lack erscheinen sie etwa in der Mitte der Arbeitsfläche, seitlich neben den Ablagen, mit einer Lichtbahn zum Spieler.
 - **Rückwand:** ein eigenes Modell, damit sie sich für die Sicht schräg von oben ausblenden lässt.
+
+**Vorgabe (E-032): am Tresen**
+
+- **Abstand:** Die Vorderseite des Gasts schließt mit der Hinterkante der Theke ab (Platz bei z = −72, Theke hinten bei z = −62; gebaut ist z = −116).
+- **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Gesichter sind immer frei.
+- **Hocker:** Er bleibt Modell und Platz und steht halb unter der Überkragung der Theke. In der Nahansicht ist er verdeckt, höchstens ein schmaler Rand des Polsters schaut seitlich hervor. In der Sicht schräg von oben ist er zu sehen.
+- **Ein leerer Platz** ist in der Nahansicht also nicht als Hocker zu erkennen. Das ist gewollt.
+- **Laternen:** seitlich über den Köpfen, sie verdecken kein Gesicht. Sie bleiben an der Wandseite und hängen dann hinter den Gästen, tiefer als heute (Höhe 46 statt 62), und rahmen die Tür. Gebaut hängen sie vor den Gästen.
+- **Oberfläche:** Weder Handgriffleiste noch Sprechblase oder Tellerzähler liegt über einem Gesicht. Eine Sprechblase sitzt über dem Kopf, höchstens etwa 16 %B breit und hoch.
+
+**Vorgabe (E-032): Eingang und Boden**
+
+- **Tür:** eine Öffnung in der Mitte der Rückwand, zwischen den beiden Plätzen, unter der mittleren Bahn des großen Vorhangs. Ein eigenes Modell vor der Wand (`voxel` 4, rund 40 breit und 68 hoch): Pfosten und Sturz in `holz-hell`, oberste Lage `holz-dunkel`, innen `nacht`, oben ein kurzer, geteilter Vorhang in `stoff-indigo` mit einem Streifen `porzellan-rand`.
+- **Boden:** eine glatte Fläche in `holz-nacht` in Höhe der Hockerbeine (y = −40), `voxel` 8, ein eigenes Modell. Ohne ihn liefen die Gäste über das Dunkel.
+- **Sicht schräg von oben:** Die Tür blendet mit der Rückwand zusammen aus.
 
 ### Spiegelung in der Theke
 
-Ein echter Spiegel auf Höhe des Lacks zeigt hier nur die Laternen: Von den Gästen läge das Spiegelbild hinter der Holzleiste.
+Bei der gebauten Sitzordnung zeigt ein echter Spiegel auf Höhe des Lacks nur die Laternen: Von den Gästen läge das Spiegelbild hinter der Holzleiste.
 Darum ist die Spiegelfläche der Szene `theke` ein **tiefer Spiegel**:
 
 - **Eingestellt** wird er über die Höhe der Spiegelfläche in der Szenendatei. `ort` mit y = 0,05 ist ein gewöhnlicher Spiegel. y unter 0 heißt: Die Lackschicht liegt weiter auf der Theke, und was ganz hinter der Theke steht, spiegelt sich, als läge der Spiegel so tief. In `theke` ist y = −42, knapp unter den Füßen der Hocker (−40).
@@ -123,13 +140,21 @@ Darum ist die Spiegelfläche der Szene `theke` ein **tiefer Spiegel**:
 - **Freier Lack:** zwei leise Lampenflecken vorn links und rechts und ein schmaler Glanzstreifen quer. Die Mitte bleibt ruhig, damit Werkstücke sich abheben.
 - Alles rechnet die Lackschicht selbst (`game/src/grafik/spiegelflaeche.ts`), ohne weiteres Netz und ohne weitere Spiegelfläche.
 
+**Vorgabe (E-032):** Am Tresen zeigt auch ein gewöhnlicher Spiegel die Köpfe der Gäste. Der tiefe Spiegel bleibt trotzdem:
+Ohne Anheben liegen die Spiegelbilder der Laternen direkt hinter denen der Gäste, und die Lichtbahnen gehören zum tiefen Spiegel.
+
+- Gäste am Tresen werden nur schwach angehoben (heute rechnerisch rund ein Sechstel bis ein Fünftel des vollen Werts).
+- Beim Gehen, Hinsetzen und Hoppeln darf das Spiegelbild nicht springen und nicht gegen den Gast rutschen. Heute hängt das Anheben vom Abstand zur Theke ab, das muss beim Bauen geprüft werden.
+
 `stil-referenz` benutzt den gewöhnlichen Spiegel.
 
 **Geplant, noch nicht gebaut (E-024):** Schattierung in den Ecken, vorab eingerechnet statt während des Spielens.
 
 ## Tiergäste
 
-Die Gäste sind Tiere (E-005). Sie sitzen aufrecht auf Hockern hinter der Theke, sind ganz zu sehen und schauen zum Spieler (+z).
+Die Gäste sind Tiere (E-005). Sie sitzen aufrecht auf Hockern hinter der Theke und schauen zum Spieler (+z).
+Nach E-032 sitzen sie direkt am Tresen: in der Nahansicht etwa ab der Brust zu sehen, in der Sicht schräg von oben ganz.
+Gebaut ist in 0.1.0 noch die Fassung mit Abstand, in der sie ganz zu sehen sind.
 
 **Maße**
 
@@ -141,6 +166,7 @@ Die Gäste sind Tiere (E-005). Sie sitzen aufrecht auf Hockern hinter der Theke,
 
 - Augen 1 × 2 Voxel in `nacht`. Liegen sie auf dunklem oder mittlerem Grund, bekommen sie einen hellen Rand aus `reis`.
 - Wangen in `wange`. Kein Mund, keine Zähne, keine Krallen.
+- Gesicht, Halstuch und das Merkmal der Art liegen oberhalb von Höhe 12 (6 Voxel), denn darunter verdeckt die Theke den Gast (E-032).
 - Jede Art hat ein Merkmal, das man am Umriss erkennt, am besten oben am Kopf, weil die Kamera von oben schaut: Ohren, Augenhöcker.
 - Fell oder Haut in einer Farbe, dazu eine helle Fläche an Schnauze oder Bauch und höchstens ein Fleck.
 
@@ -210,12 +236,22 @@ Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt,
 | Erlaubt | Beispiel | Richtwert |
 |---|---|---|
 | Verschieben und Drehen, weich an- und auslaufend | Teller gleitet zum Gast, Scheibe kippt | Zeiten aus dem Design-Dokument |
-| Kurzes Stauchen, höchstens 10 % | Fisch federt beim Andrücken, Teller setzt auf | 0,2 bis 0,3 Sekunden |
+| Kurzes Stauchen oder Strecken, höchstens 10 % | Fisch federt beim Andrücken, Teller setzt auf | 0,2 bis 0,3 Sekunden |
+| Gehen mit Hoppeln (Vorgabe E-032, noch nicht gebaut) | Gast kommt zur Tür herein oder geht | Je Schritt ein weicher Bogen, 4 Einheiten hoch und rund 18 weit: in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen. Richtwert 2,5 Schritte je Sekunde |
+| Hinsetzen (Vorgabe E-032, noch nicht gebaut) | Gast hüpft auf den Hocker | Ein Hüpfer von hinten auf den Sitz, Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und in 0,3 Sekunden zurück, ohne Nachwippen. Richtwert 0,5 Sekunden |
 | Hüpfen und Nicken | Gast freut sich | 1,5 Sekunden |
 | Ruhiges Schaukeln | Laterne höchstens 3°, Gast atmet 1 Einheit | 3 bis 5 Sekunden je Schwung |
 | Glanzstreifen | saubere Note | 0,5 Sekunden |
 
 Nicht erlaubt: Skelettanimation, verformte Netze, Kamerawackeln, hektisches Blinken.
+Strecken und Stauchen skaliert das ganze Modell um die Mitte seiner Unterseite; einzelne Teile oder Eckpunkte verbiegen sich nicht.
+
+**Kommen und Gehen der Gäste (Vorgabe E-032, noch nicht gebaut).** Wann und wie lange, steht im Design-Dokument; hier steht, wie es aussieht. Die Zeiten oben sind nur Richtwerte.
+
+- **Weg herein:** Der Gast taucht aus dem Dunkel der Tür auf, hoppelt über den Boden nach vorn zu seiner Seite (Katze links, Frosch rechts) bis hinter seinen Hocker und hüpft von dort auf den Sitz. Die Wege der beiden kreuzen sich nicht.
+- **Weg hinaus:** ein Hüpfer vom Hocker nach hinten, dann denselben Weg zurück ins Dunkel.
+- **Blick:** Herein schaut er zum Spieler, höchstens leicht in die Laufrichtung gedreht. Hinaus dreht er sich in 0,3 Sekunden zur Tür.
+- **Cozy:** Alle Bewegungen laufen weich an und aus. Kein Rennen, kein Zittern, kein Staub. Lieber einen Schritt weniger als schnellere Schritte.
 
 ## Oberfläche
 
@@ -265,7 +301,7 @@ Nur ein Vorschlag für die Richtung. Der Stakeholder hat dazu noch nichts gesagt
 - Tiere mit echter Anatomie, Zähnen oder Krallen
 - Rot als Warnung, Kreuze, Ausrufezeichen
 - glatte 3D-Formen neben Würfeln, gemalte Bildtexturen
-- gemischte Feinheit innerhalb eines Gegenstands, skalierte Modelle
+- gemischte Feinheit innerhalb eines Gegenstands, dauerhaft skalierte Modelle
 - Fotos, Emoji als Grafik, nachgeladene Schriften
 
 ## Fremde Assets
@@ -291,7 +327,7 @@ An diesen orientieren sich alle weiteren.
 | Hocker | `game/assets/modelle/hocker.json` | `game/assets/referenz/hocker.png` |
 
 Vom Stakeholder bestätigt ist die Referenzszene mit ihren Speisen. Lachsblock, Messer und Schneidebrett hat er noch nicht gesehen.
-Die Szene `theke` hat er in der ersten Fassung gesehen (E-023), die Fassung mit dem tiefen Spiegel noch nicht.
+Die Szene `theke` hat er in Version 0.1.0 mit tiefem Spiegel auf zwei Handys gesehen. Die Sitzordnung darin will er anders (E-032).
 
 **Referenzszene:** `game/assets/szenen/stil-referenz.json`, Bild `game/assets/referenz/stil-referenz.png`
 (Abendstimmung, 51 Zeichenaufrufe, 34.924 Dreiecke; Grenzen 150 und 150.000).
@@ -300,6 +336,7 @@ Laternen, Vorhang, Wand, Theke, Sojaschale und Stäbchen sind Beispiele für die
 
 **Theke im Spiel:** `game/assets/szenen/theke.json`, Bild `game/assets/referenz/theke.png`
 (Abendstimmung, 39 Zeichenaufrufe, 14.800 Dreiecke).
+Szene und Bild zeigen den gebauten Stand, noch nicht die Vorgabe aus E-032.
 Ohne Gäste: `game/assets/referenz/theke-leere-hocker.png`. Dafür eine kurzlebige Kopie der Szene ohne die beiden Gäste rendern.
 
 Neu rendern (Modelle mit `--drehung 35 --neigung 30`, Teller mit `--drehung 25 --neigung 40`, Messer mit `--drehung 30 --neigung 55`):
