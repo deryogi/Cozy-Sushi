@@ -15,9 +15,25 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-032**.
+Die nächste freie Nummer ist **E-033**.
 
 ## Einträge
+
+### E-032 · 2026-12-31 · Feedback
+Diktiert, Wortlaut samt Wiederholung unverändert.
+
+> Ich fände es gut, wenn die Figuren quasi direkt am Tresen sitzen, also man muss sie nicht auf dem Hocker sitzen sehen. Eigentlich ist der Hocker auch dann überflüssig. Zumindest in der Szene. Ne, wobei, der muss schon da sein, weil es gibt ja auch eine andere Ansicht. Aber zeige ich nochmal gerade drauf. Die sitzen Die sitzen relativ weit weg, die müssen halt nicht hinten an der Wand sitzen, sondern die sollen halt direkt vor dem Sushi-Chef sitzen. Idealerweise kommen die zur Tür rein und setzen sich dahin. Und für die Animation vom Laufen könnte man ja einfach das 3D-Modell so im Schrittrhythmus lang und kurz ziehen, so ein bisschen, dass die so ein bisschen hoppeln.
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Rückmeldung zum Bild der Theke in Version 0.1.0, nachdem er es auf beiden Handys gesehen hat. Beantwortet die offene Frage zu den Abweichungen von der ersten Stilvorgabe (steht bei B-009): Die Fassung, in der die Gäste mit Abstand sitzen und samt Hocker ganz zu sehen sind, will er nicht. Vier Punkte, einzeln einzusortieren:
+  1. **Feedback zum Aussehen:** Die Gäste sollen direkt am Tresen sitzen, unmittelbar vor dem Sushi-Chef (also dem Spieler gegenüber), nicht hinten an der Wand. Man muss sie nicht auf dem Hocker sitzen sehen. So liest es der Lead: wie im ersten Stilbild, Gäste etwa ab der Brust über der Thekenkante. Heute stehen die Plätze in `game/assets/szenen/theke.json` bei z = −116, die Rückwand bei z = −160; die Stilvorgabe beschreibt den Abstand ausdrücklich („Abstand zur Theke", „sind ganz zu sehen").
+  2. **Klarstellung von ihm selbst:** Der Hocker wirkt in dieser Sicht überflüssig, muss aber bleiben, weil es die andere Ansicht gibt (Sicht von oben). Er ist also weiter Modell und Platz, nur in der Nahansicht verdeckt.
+  3. **Wunsch („idealerweise"):** Die Gäste kommen zur Tür herein und setzen sich an ihren Platz. Bisher beschreibt Design 2.7 nur, dass nach 3 Sekunden ein neuer Gast „kommt".
+  4. **Idee zur Umsetzung:** Für das Gehen genügt es, das Modell im Schrittrhythmus etwas lang und kurz zu ziehen, sodass die Gäste ein wenig hoppeln. Keine aufwendige Laufanimation.
+  - **Angekündigt:** „zeige ich nochmal gerade drauf". Möglicherweise folgt ein Bild mit Markierung; der Lead hat ihn darum gebeten.
+  - **Antwort des Leads:** Verständnis in vier Punkten zurückgespiegelt. Game-designer und technical-artist bereiten vor (Design-Dokument, Stilvorgabe, Vorschaubild), dann sortiert der product-owner ein.
+  - **Zu prüfen bei der Vorbereitung:** Sitzen die Gäste direkt hinter der Theke, zeigt womöglich schon ein gewöhnlicher Spiegel sie im Lack; der „tiefe Spiegel" (B-084, B-085) wurde gebaut, weil sie zu weit hinten saßen. Betroffen sind auch die Lage der Laternen, der Bestellkarten und Sprechblasen und die Kamera (B-075).
 
 ### E-031 · 2026-12-31 · Antwort
 Mit zwei Bildern: ein Foto vom Startbildschirm des iPhones und ein Screenshot seines Android-Handys im Querformat.
