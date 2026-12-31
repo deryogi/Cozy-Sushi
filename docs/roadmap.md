@@ -8,7 +8,7 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
-**Stand Phase 1 (2026-12-31):** Sprint 1 ist als Version 0.1.0 veröffentlicht. Die Theke mit zwei Hockern steht, noch bewegt sich nichts. M0 ist erreicht: Du hast sie auf deinem Handy gesehen. Als Nächstes kommt M1, das Lachsschneiden (Sprint 2), dazu unser Symbol auf dem iPhone. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
+**Stand Phase 1 (2026-12-31):** Sprint 1 ist als Version 0.1.0 veröffentlicht. Die Theke mit zwei Hockern steht, noch bewegt sich nichts. M0 ist erreicht: Du hast sie auf deinem Handy gesehen. Du willst die Gäste direkt am Tresen und hast Fassung A gewählt (E-032, E-033). Vorschlag des Teams, noch ohne dein Ja: Sprint 2 bringt zuerst diese neue Theke und unser Symbol auf dem iPhone, Sprint 3 dann M1, das Lachsschneiden. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
 
 | Phase | Ziel | Status |
 |---|---|---|
@@ -29,6 +29,7 @@ Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe 
 |---|---|---|
 | Sushi von Hand (der meiste Aufwand) | 1 | Meditativ, genau, zuverlässig, cozy (E-010). |
 | Theke mit zwei Hockern, Gäste mit Bestellungen, Teller über die Theke reichen, Anzeige der Tellerqualität | 1 | (E-009, E-018) |
+| Gäste direkt am Tresen; später hoppeln sie zur Tür herein und wieder hinaus | 1 | Dein Feedback (E-032, E-033). Das Hoppeln kommt mit den Gästen und dem Servieren und hält nichts auf. |
 | Blickfang durch Spiegelung, Glanz und Leuchten statt mehr Geometrie | ab 1, in jeder Phase | Gäste und Laternen spiegeln sich seit 0.1.0 im Lack (E-023). |
 | Schattierung in Ecken und Fugen, vorab eingerechnet | 1 *(V: Zeitpunkt)* | Dein Wunsch (E-024). Kommt direkt nach dem Lachsschneiden. |
 | Sicht schräg von oben, nahtloser Wechsel in beide Richtungen | 2 | (E-012, E-015) |

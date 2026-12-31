@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-101**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-108**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -32,18 +32,30 @@ Nichts.
 
 Alles für Phase 1.
 
-**Sprint 2** (B-074, B-099, B-100, B-077, B-076, B-075, B-006 bis B-009, B-098, nebenbei B-078).
+**Vorschlag an den Stakeholder nach E-032, kein Sprint ist gestartet.** Das bisherige Sprint 2 wird geteilt: erst die neue Theke mit den Kinderkrankheiten, dann das Lachsschneiden.
+Gründe: Kamera (B-075) und Nahansicht (B-008) hängen davon ab, wo Gäste, Laternen und obere Leiste liegen. Er soll die neue Theke sehen, bevor darauf gebaut wird. Und das bisherige Sprint 2 wäre mit der Theke zu groß (allein beim technical-artist fünf Einträge).
+Preis: Die nächste Version ist noch einmal ein Bild ohne Handgriff (vergleiche E-027), das Lachsschneiden kommt einen Sprint später.
+Will er lieber zuerst schneiden, bleibt es ein großes Sprint 2: B-101 und B-102 kommen dann darin vor B-075 und B-008.
+
+**Sprint 2** (B-074, B-099, B-100, B-077, B-101, B-102, B-075, B-098).
+Ziel: Du öffnest das Spiel, Katze und Frosch sitzen direkt vor dir am Tresen, und das Bild passt auf deinem Handy auch im Browser.
+
+Reihenfolge und was gleichzeitig geht:
+
+1. Gleichzeitig: B-074 (technical-artist), B-077 (architekt), B-099 (ui-entwickler) zusammen mit B-100 (qa-tester).
+2. Danach nacheinander beim technical-artist: B-101, B-102, B-075. Seine Antwort zum Aussehen liegt vor (E-033: Fassung A). Die Laternenhöhe wird mit B-075 im kurzen Browserbild geprüft, B-101 und B-075 werden deshalb zusammen übernommen.
+3. Zuletzt Veröffentlichung unter derselben Adresse nach Entscheidung 0005 (build-release), dazu B-098 (build-release): das iPhone mit ansehen lassen.
+
+**Sprint 3** (B-076, B-006 bis B-009, nebenbei B-078).
 Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
 
 Reihenfolge und was gleichzeitig geht:
 
-1. Gleichzeitig: B-074 (technical-artist), B-006 (engine-entwickler), B-007 (gameplay-entwickler), B-077 (architekt), B-099 (ui-entwickler) zusammen mit B-100 (qa-tester).
-2. Nacheinander beim technical-artist nach B-074: B-076, B-075 (B-076 darf schon neben B-006 und B-007 laufen).
-3. B-008 (gameplay-entwickler), nach B-007, B-075, B-076 und B-077.
-4. B-009 (engine-entwickler), zuletzt Veröffentlichung unter derselben Adresse nach Entscheidung 0005 (build-release), dazu B-098 (build-release): das iPhone mit ansehen lassen.
-5. Nebenbei, ohne das Ziel zu blockieren: B-078 (architekt, nach B-077). Damit kann die Schattierung direkt nach Sprint 2 gebaut werden.
+1. Gleichzeitig: B-076 (technical-artist), B-006 (engine-entwickler), B-007 (gameplay-entwickler), B-078 (architekt, blockiert das Ziel nicht).
+2. B-008 (gameplay-entwickler), nach B-007, B-075, B-076, B-077 und B-101.
+3. B-009 (engine-entwickler), zuletzt Veröffentlichung (build-release).
 
-Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet das Team, Design 2.1 gibt die Richtung vor.
+**Grober Ausblick, noch nicht geschnitten:** Sprint 4 Schattierung (B-050, B-079) und das Nigiri ab B-010. Danach die Gäste mit Bestellungen und Servieren (B-103 bis B-105, B-015 bis B-019), nach B-018 auch das Herein- und Hinaushoppeln (B-106, B-107). Das Hereinkommen ist „idealerweise" gewünscht und hält nichts auf. Offen ist davor seine Antwort, wie viel ein Gast isst (Vermerk bei B-015).
 
 ### B-074 Nach Verlust des Grafikkontexts bleibt das Bild dunkel
 - Art: Fehler
@@ -91,6 +103,61 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
   - Die Architektur sagt eindeutig, wie erreicht wird, dass der Spieler Brett (72 × 48) und Block (60 × 30) in diesen Maßen sieht.
   - Sie sagt, wie ein Ort in %B zu einem Ort in der Welt wird (Design y = +44 bis −44 entspricht z = −56 bis +47) und wie die Höhe eines Gegenstands sein Bild verschiebt (die Oberseite des Blocks erscheint bei y = +8), damit Linie und Finger trotzdem auf dem Werkstück liegen.
 
+### B-101 Die Gäste sitzen direkt am Tresen
+- Art: Feature
+- Bereich: grafik (`game/assets/`, Stilvorgabe)
+- Status: offen
+- Herkunft: E-032, E-033 (Fassung A; Tür, Boden, tiefere Laternen bestätigt); Design 2.7 und 5, Stilvorgabe „Theke, Hocker und Sitzordnung"
+- Hängt ab von: nichts (geht ohne die Gästelogik)
+- Akzeptanzkriterien:
+  - Die Theke sieht aus wie die gewählte Fassung A: Der Spieler sieht beide Gäste direkt vor sich am Tresen, zwischen Gast und Theke keinen freien Boden.
+  - Über der Thekenkante sieht er Kopf, Halstuch und einen Streifen Brust. Die Hocker bleiben Modell und Platz, in der Nahansicht sind sie verdeckt. Keine Laterne verdeckt ein Gesicht.
+  - Jeder Gast sitzt über seiner Bestellkarte (x = −20 und 20, höchstens 2 %B daneben), die Arbeitsfläche bleibt frei.
+  - In der Mitte der Rückwand ist eine Tür mit kurzem Vorhang, davor dunkler Boden; die Laternen hängen tiefer und hinter den Gästen.
+  - Die Tür sitzt sichtbar höher und weiter hinten als auf dem Vorschaubild („bisschen tief und nah", E-033). Der technical-artist zeigt das am Bild, und der Stakeholder wird gefragt, ob es jetzt passt.
+  - Die Referenzbilder und die Stilvorgabe zeigen den gebauten Stand (Tür, Boden und Laternen nicht mehr als Vorschlag); Zeichenaufrufe und Dreiecke werden gemeldet und bleiben in den Grenzen für das Handy.
+  - Nach der Veröffentlichung wird er gefragt, ob ihm (und der Playtesterin) die Theke so gefällt, samt den Spiegelbildern im Lack.
+
+### B-102 Das Spiegelbild bleibt am Gast, am Tresen und in Bewegung
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: E-032, E-023, Stilvorgabe „Spiegelung in der Theke", Team (technical-artist)
+- Hängt ab von: B-101, B-074 (gleicher Bereich)
+- Ausgangslage: Das Anheben fürs Spiegelbild hängt vom Abstand zur Theke ab (am Tresen 13 bis 16 Einheiten, an der Tür 84). Beim Hereinkommen rutschte das Spiegelbild, beim Hoppeln hüpfte es übertrieben. Vorschlag des technical-artist: in Weltkoordinaten anheben. Der Spiegeltest in `theke.test.ts` rechnet mit vollem Anheben und prüft den Fall am Tresen nicht richtig.
+- Akzeptanzkriterien:
+  - Der Spieler sieht unter jedem sitzenden Gast sein Spiegelbild im Lack; die Spiegelbilder der Laternen und die Lichtbahnen sehen aus wie in der bestätigten Fassung.
+  - Bewegt sich ein Gast zwischen Eingang und Platz oder hüpft er, rutscht sein Spiegelbild nicht gegen ihn, springt nicht und hüpft nicht höher als er. Ein Test belegt das, auch bevor die Bewegung im Spiel zu sehen ist.
+  - Der Spiegeltest prüft den Fall am Tresen mit dem dort wirklichen Anheben und schlägt fehl, wenn das Spiegelbild dort verrutscht.
+
+### B-075 Die Arbeitsfläche sitzt bei jedem Hochformat richtig
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: offen
+- Herkunft: Design 2.1, Team (technical-artist)
+- Hängt ab von: B-074 (gleiche Datei), B-101 (Lage von Gästen, Tür und Laternen)
+- Ausgangslage: Die Kamera passt nur bei hohen Formaten. Bei 360 × 640 sind 100 Welteinheiten nur 82 % der Breite, die Mitte sitzt 29 Pixel zu tief. Vorschlag: waagerechten Bildwinkel festhalten und das Bild versetzen. Braucht es dafür auch `game/src/ansicht/szene.ts`, meldet der technical-artist das dem Lead.
+- Akzeptanzkriterien:
+  - Bei 360 × 640, 390 × 844, 412 × 915 und 430 × 932 füllen 100 Welteinheiten auf der Theke die Bildschirmbreite, und die Mitte der Arbeitsfläche liegt dort, wo Design 2.1 sie nennt, jeweils auf höchstens 1 %B genau. Ein Test belegt das.
+  - Bei allen vier Formaten sieht der Spieler von beiden Gästen Kopf, Halstuch und Brust wie in B-101, beide Laternen ganz und die Tür samt Oberkante.
+  - Bei allen vier Formaten ist unter dem freien Rand Platz für die obere Leiste (14 %B) und zwischen ihr und den Köpfen für eine Sprechblase von mindestens 14 × 12 %B (Design 5).
+- Vermerk (E-029): Im normalen Browser bleibt auf seinem Handy eine Bildfläche von rund 1080 × 1915 Bildpunkten, also rund 9:16 wie bei 360 × 640. Der Fall betrifft ihn dort vermutlich. Querformat gehört nicht zu diesem Eintrag und wird nicht gebaut (E-031).
+- Vermerk (E-032, E-033): Nach Einschätzung des technical-artist sind bei 9:16 heute Laternen und Türoberkante angeschnitten, und die Tür soll noch höher. Höhe von Tür und Laternen werden hier zusammen mit B-101 festgelegt.
+
+### B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen
+- Art: Aufräumen
+- Bereich: build
+- Status: offen
+- Herkunft: E-031 („mit ziehen wäre gut, aber ist nicht oberstes credo"), E-026, E-029
+- Hängt ab von: B-099, B-101, B-075
+- Ausgangslage: Android bleibt das Ziel (E-005). Das iPhone der Playtesterin läuft mit, ohne Vorrang; die Regel für jede Version steht in der Roadmap. Eigene automatische Tests fürs iPhone gibt es vorerst nicht, solange das Team sie nicht begründet vorschlägt. Nach Kenntnis des Teams (nicht geprüft) kann eine Webseite das iPhone nicht vibrieren lassen.
+- Akzeptanzkriterien:
+  - Mit der Veröffentlichung bekommt der Stakeholder eine kurze Prüfliste fürs iPhone: Symbol auf dem Startbildschirm, Start ohne Browserleisten, Bild beim Drehen der installierten App, Theke mit beiden Gästen vollständig.
+  - Er erfährt, was auf dem iPhone nicht geprüft ist.
+  - Was er oder die Playtesterin meldet, wird festgehalten. Mit wenig Aufwand Behebbares bekommt einen eigenen Eintrag; beim Rest erfährt er, warum es wartet. Die Version für Android wartet nicht darauf.
+
+*Ende Sprint 2.*
+
 ### B-076 Modelle für den zerlegten Lachsblock
 - Art: Feature
 - Bereich: grafik (`game/assets/`)
@@ -101,18 +168,6 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
   - Es gibt Restblock und Scheibe als eigene Modelle, je drei Fassungen für die Noten: Die Kante ist gerade, leicht schräg oder deutlich schräg, und der Spieler erkennt den Unterschied.
   - Aneinandergelegt sehen Rest und Scheibe wie der ganze Lachsblock aus, mit dem Schnitt bei x = 12.
   - Ein Test belegt, dass die Schneide des Messers auf seiner Achse liegt (heute fällt ein Fehler dort nicht auf).
-
-### B-075 Die Arbeitsfläche sitzt bei jedem Hochformat richtig
-- Art: Fehler
-- Bereich: grafik (`game/src/grafik/`)
-- Status: offen
-- Herkunft: Design 2.1, Team (technical-artist)
-- Hängt ab von: B-074 (gleiche Datei)
-- Ausgangslage: Die Kamera passt nur bei hohen Formaten. Bei 360 × 640 sind 100 Welteinheiten nur 82 % der Breite, die Mitte sitzt 29 Pixel zu tief. Vorschlag: waagerechten Bildwinkel festhalten und das Bild versetzen. Braucht es dafür auch `game/src/ansicht/szene.ts`, meldet der technical-artist das dem Lead.
-- Akzeptanzkriterien:
-  - Bei 360 × 640, 390 × 844, 412 × 915 und 430 × 932 füllen 100 Welteinheiten auf der Theke die Bildschirmbreite, und die Mitte der Arbeitsfläche liegt dort, wo Design 2.1 sie nennt, jeweils auf höchstens 1 %B genau. Ein Test belegt das.
-  - Bei allen vier Formaten sind beide Gäste und beide Laternen zu sehen.
-- Vermerk (E-029): Im normalen Browser bleibt auf seinem Handy eine Bildfläche von rund 1080 × 1915 Bildpunkten, also rund 9:16 wie bei 360 × 640. Der Fall betrifft ihn dort vermutlich. Querformat gehört nicht zu diesem Eintrag und wird nicht gebaut (E-031).
 
 ### B-006 Das Spiel spürt den Finger
 - Art: Feature
@@ -143,8 +198,9 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Bereich: gameplay
 - Status: offen
 - Herkunft: E-002, Design 2.1, 2.2, 2.4, 5
-- Hängt ab von: B-005, B-007, B-075, B-076, B-077
+- Hängt ab von: B-005, B-007, B-075, B-076, B-077, B-101
 - Akzeptanzkriterien:
+  - Auch beim Schneiden bleiben beide Gäste am Tresen zu sehen, nichts von der Arbeit verdeckt Gesicht oder Halstuch (E-032).
   - Gegenstände und Linie erscheinen auf dem Bildschirm genau dort, wo die Regeln sie erwarten (Koordinaten nach Design 2.1, trotz schräger Kamera, nach B-077). Ein Test belegt das für mehrere Punkte am Rand und in der Mitte.
   - Brett und Lachsblock erscheinen in den Maßen aus Design 2.4, auch in der Tiefe.
   - Als Ausgangswert dient die Kamera für 1 Welteinheit = 1 %B: Ort (0, 348, 212), Ziel (0, 0, -60), Bildwinkel 30.
@@ -162,8 +218,8 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Hängt ab von: B-002 (erledigt), B-006, B-008, B-074
 - Akzeptanzkriterien:
   - Er wird gefragt, ob auf seinem Handy Doppeltippen oder Herunterziehen etwas auslösen (Zoomen, Neuladen). Beim Schneiden löst beides nichts aus. (Aus B-001 übernommen; belegt ist das Wischen bisher nur im Browsertest, das Doppeltippen gar nicht.)
-  - Er wird gefragt, ob ihm (und der Playtesterin) die Theke mit den Gästen im Lack gefällt. Die Frage stammt aus B-002 und ist noch unbeantwortet; „sieht auch korrekt aus" (E-028) ist noch kein Gefallen. Antwortet er früher, gilt das.
-  - Er wird gefragt, ob die Abweichungen von der ersten Stilvorgabe passen: Gäste samt Hocker ganz zu sehen statt ab der Brust, Hocker feiner gerastert, keine Sojaschale und Stäbchen auf der Theke (ebenfalls aus B-002).
+  - Falls noch unbeantwortet (B-101): Er wird gefragt, ob ihm die Theke gefällt und ob es passt, dass keine Sojaschale und Stäbchen darauf liegen (aus B-002). Die Sitzordnung hat er mit E-032 und E-033 beantwortet.
+  - Mit der Veröffentlichung bekommt er auch fürs iPhone den Prüfpunkt: Lachs schneiden mit dem Finger, ohne dass die Seite scrollt oder zoomt (E-031).
   - Der Spieler öffnet das Spiel, der Lachsblock liegt ohne weiteres Antippen bereit, und er schneidet ihn mit dem Daumen.
   - Nach dem Anspielen urteilt der Stakeholder, dass sich das Schneiden weder hakelig noch kompliziert anfühlt.
   - Er urteilt außerdem, ob es ruhig und genau ist: Der Schnitt sitzt dort, wo der Finger fährt, und reagiert sofort. Was nicht trägt, wird nachgebessert, bevor der nächste Handgriff als gut gilt (E-010).
@@ -172,18 +228,6 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
   - Er wird gefragt, ob beim Bewegen Kanten flimmern oder feine Risse in Flächen zu sehen sind (Entscheidung 0007) und ob die Lichtbahnen im Lack gestreift wirken (B-089).
   - Solange der nächste Handgriff fehlt, kann er nach erneutem Öffnen wieder schneiden.
   - Er meldet für sein Android-Handy, ob es bei „Sauber" vibriert.
-
-### B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen
-- Art: Aufräumen
-- Bereich: build
-- Status: offen
-- Herkunft: E-031 („mit ziehen wäre gut, aber ist nicht oberstes credo"), E-026, E-029
-- Hängt ab von: B-009, B-099
-- Ausgangslage: Android bleibt das Ziel (E-005). Das iPhone der Playtesterin läuft mit, ohne Vorrang; die Regel für jede Version steht in der Roadmap. Eigene automatische Tests fürs iPhone gibt es vorerst nicht, solange das Team sie nicht begründet vorschlägt. Nach Kenntnis des Teams (nicht geprüft) kann eine Webseite das iPhone nicht vibrieren lassen.
-- Akzeptanzkriterien:
-  - Mit der Veröffentlichung bekommt der Stakeholder eine kurze Prüfliste fürs iPhone: Symbol auf dem Startbildschirm, Start ohne Browserleisten, Bild beim Drehen der installierten App, Theke vollständig, Lachs schneiden mit dem Finger, ohne dass die Seite scrollt oder zoomt.
-  - Er erfährt, was auf dem iPhone nicht geprüft ist.
-  - Was er oder die Playtesterin meldet, wird festgehalten. Mit wenig Aufwand Behebbares bekommt einen eigenen Eintrag; beim Rest erfährt er, warum es wartet. Die Version für Android wartet nicht darauf.
 
 ### B-078 Schattierung in Ecken und Fugen: Verfahren festlegen
 - Art: Aufräumen
@@ -196,9 +240,9 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
   - Sie sagt, ob nur innerhalb eines Modells schattiert wird oder auch zwischen feststehenden Dingen (Hocker, Theke, Wand), und was bei bewegten Dingen geschieht.
   - Sie nennt die Folgen für Dreiecke und Aufbauzeit gegen die Grenzen für das Handy und welche Bereiche etwas ändern müssen (B-050, B-079).
 
-*Ende Sprint 2.*
+*Ende Sprint 3.*
 
-**Direkt nach Sprint 2: Schattierung.** Reihenfolge für Sprint 3 vorgeschlagen: zuerst B-050 und B-079, parallel das Nigiri ab B-010.
+**Direkt nach dem Lachsschneiden: Schattierung.** Reihenfolge für Sprint 4 vorgeschlagen: zuerst B-050 und B-079, parallel das Nigiri ab B-010.
 
 ### B-050 Schattierung in Ecken und Fugen, vorab eingerechnet
 - Art: Feature
@@ -307,18 +351,54 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Hängt ab von: B-013
 - Akzeptanzkriterien:
   - Die Anzeigen halten die Aufteilung aus Design 5 ein; oben und unten bleibt der freie Rand.
+  - Handgriffleiste und Tellerzähler haben ihren Platz in der oberen Leiste direkt unter dem freien Rand (Folge aus E-032; Lage der Handgriffleiste ist Vorschlag des Teams (V)). Keine Anzeige verdeckt Gesicht, Halstuch oder Brust eines Gasts, auch nicht während der Arbeit.
   - Nach dem letzten Handgriff erscheinen nacheinander 1 bis 3 Blüten mit dem Namen der Stufe, ohne Zahl und ohne leere Plätze.
   - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Anzeige das Richtige.
+
+### B-103 Schema: Gäste, die kommen und gehen
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: E-032, E-033, Design 2.7, 2.8
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Damit der Spieler Gäste kommen und gehen sehen kann, kennen die Balancing-Daten die Dauern für Eintreten nach freiem Platz, Winken, Gehen, Hereinkommen, Hinsetzen und Schritt sowie den Durchmesser des servierten Tellers (Feldnamen legt der architekt fest).
+  - Eine Szene kann den Ort des Eingangs nennen.
+  - Der Spielstand hält je Platz auch „Gast ist unterwegs" (kommt oder geht) samt Fortschritt fest, auch beim allerersten Gast, und es gibt ein Ereignis für „tritt ein". Ältere Stände bleiben behandelbar.
+
+### B-104 Datendateien: Zeiten für Kommen und Gehen
+- Art: Aufräumen
+- Bereich: design
+- Status: offen
+- Herkunft: E-032, E-033, Design 2.7
+- Hängt ab von: B-103 (wird zusammen übernommen)
+- Akzeptanzkriterien:
+  - In `balancing.json` stehen die Werte aus Design 2.7: nächster Gast tritt 1 Sekunde nach Freiwerden ein, Hereinkommen 2, Hinsetzen 0,5, Schritt 0,5, Gehen 2,5 davon Winken 0,5 (Winken: Vorschlag des Teams (V)), servierter Teller 18 %B (V).
+  - Wann die Katze beim allerersten Start eintritt, ist im Design-Dokument festgelegt und steht in den Daten (E-033).
+  - Die Prüfungen der Datendateien laufen durch.
+
+### B-105 Die Szene nennt den Eingang
+- Art: Aufräumen
+- Bereich: grafik (`game/assets/`)
+- Status: offen
+- Herkunft: E-032, E-033, Design 5
+- Hängt ab von: B-101, B-103
+- Akzeptanzkriterien:
+  - Die Szene `theke` nennt die Tür als den Ort, an dem die Gäste für den Spieler auftauchen und verschwinden. Am Bild der Theke ändert sich nichts.
 
 ### B-015 Regeln: Gäste, Bestellungen und Servieren
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: E-001, E-002 (kein Druck), E-009, E-018, Design 2.7
-- Hängt ab von: B-013, B-061, B-062
+- Herkunft: E-001, E-002 (kein Druck), E-009, E-018, E-032, E-033, Design 2.7
+- Hängt ab von: B-013, B-061, B-062, B-103, B-104
+- **Wartet (E-033):** auf seine Antwort, ob ein Gast mehrere Teller nacheinander isst oder einen Teller mit mehreren Stücken (die Anzahl soll zufällig sein), und danach auf den game-designer (Design 2.7). Die Kriterien „ein Teller je Gast" und „ohne Zufall" gelten bis dahin nicht als gesichert; der Eintrag wird vorher nicht gebaut.
 - Akzeptanzkriterien:
+  - Ein neuer Gast tritt durch den Eingang, braucht zum Hocker 2 Sekunden und zum Hinsetzen 0,5 Sekunden. Erst wenn er sitzt, stehen seine Sorte, Sprechblase und Karte fest; vorher bewirkt Antippen nichts. Der Platz ist vergeben, sobald er im Eingang steht.
+  - Beim allerersten Start sitzt noch niemand: Auch die Katze kommt durch den Eingang herein (E-033). Der Frosch tritt 1 Sekunde nach dem ersten Servieren ein.
+  - Das Kommen und Gehen unterbricht keinen Handgriff und sperrt keine Eingabe. Die Zeiten kommen aus den Daten.
   - Gäste kommen an zwei Hockern, bestellen, werden bedient und gehen nach dem Ablauf in Design 2.7; sie warten unbegrenzt.
-  - Beim allerersten Start sitzt links ein Gast, seine Bestellung ist ausdrücklich `lachs-nigiri`, unabhängig von der Reihenfolge der Rezeptdateien. Danach wechseln sich Nigiri und Maki nach Design 2.7 ab, ohne Zufall.
+  - Die erste Bestellung links ist ausdrücklich `lachs-nigiri`, unabhängig von der Reihenfolge der Rezeptdateien. Danach wechseln sich Nigiri und Maki nach Design 2.7 ab, ohne Zufall.
   - Der Spieler sucht die Bestellung selbst aus und serviert mit einem Wisch nach oben.
   - Der Tellerzähler steigt mit jedem servierten Teller. Tests belegen Ablauf und Sortenwahl.
   - Ein Zeitschritt von 10 Sekunden ergibt dieselben Ereignisse in derselben Reihenfolge wie 100 Schritte von 0,1 Sekunden (Test).
@@ -335,7 +415,7 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
   - Zwischen zwei Tellern sieht der Spieler die offenen Bestellkarten an zwei festen Stellen (x = −20 und 20) und kann mit dem Daumen eine antippen; während der Arbeit sind sie ausgeblendet.
   - Jede Karte ist 28 %B breit und 36 %B hoch (Design 5). Diese Größe steht in keiner Datendatei und wird in `ui` festgelegt; braucht es ein Feld, meldet der ui-entwickler das.
   - Eine einzelne Karte bleibt an ihrer Stelle.
-  - Rechts oben steht der Tellerzähler auf einer eigenen dunklen Fläche und ist auch vor der leuchtenden Laterne gut lesbar.
+  - Rechts oben steht der Tellerzähler auf einer eigenen dunklen Fläche und ist auch vor der leuchtenden Laterne gut lesbar. Er sitzt in der oberen Leiste rechts neben der Handgriffleiste (ab x = 32, höchstens 16 %B breit, Design 5).
   - Es gibt keine Uhr, keine Warteanzeige, kein Geld.
   - Schrift, Farben und Größen folgen der Stilvorgabe.
   - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Anzeige das Richtige.
@@ -386,16 +466,42 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: E-005, E-009, E-018, Design 2.7
-- Hängt ab von: B-012, B-015, B-017, B-024, B-080
+- Herkunft: E-005, E-009, E-018, E-032, Design 2.7
+- Hängt ab von: B-012, B-015, B-017, B-024, B-080, B-101, B-102
 - Akzeptanzkriterien:
-  - Bis zu zwei Gäste sitzen auf den zwei Hockern, und der Spieler reicht ihnen den Teller über die Theke. Es gibt kein Laufband.
+  - Bis zu zwei Gäste sitzen direkt am Tresen, und der Spieler reicht ihnen den Teller über die Theke. Es gibt kein Laufband.
   - Die Hilfe-Hand macht auch das Servieren vor.
-  - Der Spieler sieht, wie sich ein Gast setzt, eine Sprechblase mit der Sorte zeigt, den Teller bekommt, sich je nach Blütenzahl freut, isst, winkt und geht.
+  - Der Spieler sieht einen Gast an seinem Platz erscheinen, eine Sprechblase mit der Sorte zeigen, den Teller bekommen, sich je nach Blütenzahl freuen, essen und wieder verschwinden. Das Hereinkommen folgt mit B-106, das Hinausgehen mit B-107.
+  - Die Sprechblase ist 16 × 14 %B groß (samt Zipfel), sitzt 2 %B über dem Kopf und verdeckt weder Gesicht noch Laterne; auf kurzen Bildschirmen wird sie nicht kleiner als 14 × 12 %B.
+  - Der servierte Teller schrumpft samt Sushi von 44 auf 18 %B (V) und steht vor seinem Gast, hinten bündig mit der Theke, nirgends unter y = 36. Halstuch und Gesicht bleiben frei, und am Bild wirkt er nicht schwebend. Braucht er dafür eine kleine Ablage, wird das dem Lead gemeldet.
   - Beim gewählten Gast leuchtet die Sprechblase. Die Ansicht sagt über `platzBei(ort)`, welcher Gast angetippt wurde.
-  - Der Teller gleitet zum Gast; bei drei Blüten leuchtet er kurz.
+  - Der Teller gleitet in 0,6 Sekunden zum Gast; bei drei Blüten leuchtet er kurz.
   - Jeder Gast spiegelt sich im Lack an der richtigen Stelle. Seine Teile liegen in einer `Group`, nie als Netz in einem Netz (sonst wird er im Spiegelbild doppelt angehoben). Wird ein Gast beim Hüpfen in der Höhe gestaucht, rutscht sein Spiegelbild nicht sichtbar.
   - Auch nur aus dem Spielstand, ohne Ereignisse, sitzen die richtigen Gäste an ihrem Platz.
+
+### B-106 Ansicht: Gäste kommen zur Tür herein und setzen sich
+- Art: Feature
+- Bereich: gameplay
+- Status: offen
+- Herkunft: E-032 („idealerweise"; im Schrittrhythmus lang und kurz ziehen), E-033 (auch der erste Gast), Design 2.7, Stilvorgabe „Animation"
+- Hängt ab von: B-015, B-018, B-102, B-105
+- Vorrang: nach B-018. Hält B-019 und alles Weitere nicht auf; bis dahin erscheint der Gast erst an seinem Platz.
+- Akzeptanzkriterien:
+  - Jeder neue Gast, auch der erste beim allerersten Start, taucht in der Tür auf, hoppelt in 2 Sekunden mit 4 Schritten zu seinem Hocker und hüpft in 0,5 Sekunden auf den Sitz. Erst dann zeigt er die Sprechblase.
+  - Beim Hoppeln wird das ganze Modell im Schrittrhythmus etwas länger und kürzer (höchstens 10 %), ohne Skelett und ohne verformte Teile.
+  - Der Spieler sieht mindestens die letzten 3 Schritte. Kein Gast läuft zwischen Theke und sitzendem Gast hindurch oder verdeckt unterwegs eine Sprechblase oder den Tellerzähler.
+  - Nach einer Unterbrechung geht ein Gast an derselben Stelle weiter; wer saß, kommt nicht noch einmal herein.
+  - Der Stakeholder wird gefragt, ob das Hoppeln gemütlich wirkt und ob sich das Warten auf den ersten und zweiten Gast nach Warten anfühlt. Falls ja, ändern sich nur Zahlen (Design 6).
+
+### B-107 Ansicht: Gäste hoppeln wieder hinaus
+- Art: Feature
+- Bereich: gameplay
+- Status: offen
+- Herkunft: E-033 („wenn er fertig ist hoppelt er raus"), Design 2.7; das Winken ist Vorschlag des Teams (V)
+- Hängt ab von: B-106
+- Akzeptanzkriterien:
+  - Ist ein Gast fertig, hoppelt er in 2 Sekunden auf demselben Weg durch die Tür hinaus, satt und zufrieden. Dann ist der Platz frei.
+  - Davor winkt er 0,5 Sekunden (V).
 
 ### B-087 Test für die Gäste an der Theke anpassen
 - Art: Aufräumen
@@ -491,7 +597,9 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Akzeptanzkriterien:
   - Während ein Teller entsteht, sieht der Spieler den Namen des Handgriffs und je Handgriff ein Symbol: Note, pulsierend oder kommend.
   - Es gibt kein Rot und kein Kreuz.
-  - Name und Symbole sind lesbar, auch dort, wo hinter der Leiste die Beine der Hocker enden.
+  - Die Leiste sitzt oben unter dem freien Rand, 60 × 14 %B, mittig (Vorschlag des Teams (V), Folge aus E-032). Sie verdeckt keinen Gast und keine Sprechblase.
+  - Name und Symbole sind auf eigenem dunklem Grund lesbar, auch vor Laternen und Vorhang.
+  - Beim ersten Anspielen wird der Stakeholder gefragt, ob die Leiste oben passt, obwohl sie Teile von Vorhang und Laternen verdeckt.
 
 ### B-027 Regeln: Unterbrechen mitten im Teller
 - Art: Feature
@@ -501,6 +609,7 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Hängt ab von: B-015, B-020
 - Akzeptanzkriterien:
   - Aus einem gespeicherten Stand geht es mitten im Handgriff mit allen Zwischenständen, Gästen und dem Tellerzähler weiter.
+  - War ein Gast gerade unterwegs, setzt er seinen Weg an derselben Stelle fort; eine Pause am freien Platz läuft mit der Restzeit weiter (E-032, Design 2.8).
   - Ein beim Abbruch gezogener Gegenstand liegt wieder an seinem Ausgangsort.
   - Ein unlesbarer Stand wird erkannt und führt nicht zum Absturz.
   - Als unlesbar gilt auch ein Stand ohne Plätze oder mit einem Teller, der auf keinen vorhandenen Platz zeigt.
@@ -565,7 +674,7 @@ Vorab zu entscheiden: die Tiefen auf der Arbeitsfläche (B-077). Das entscheidet
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
   - Gespart wird in dieser Reihenfolge, nach jedem Schritt urteilt der Stakeholder: zuerst die Lichtbahn, dann der tiefe Spiegel aus.
-  - Wird der tiefe Spiegel abgeschaltet (in `theke.json` y = 0,05, die Gäste verschwinden dann aus dem Lack), zieht `theke.test.ts` im selben Zug mit, und der Stakeholder wird vorher gefragt.
+  - Wird der tiefe Spiegel abgeschaltet (in `theke.json` y = 0,05; am Tresen blieben dann nur die Köpfe der Gäste im Lack), zieht `theke.test.ts` im selben Zug mit, und der Stakeholder wird vorher gefragt.
 
 ### B-097 App-Symbol mit durchsichtigem Hintergrund, soweit das Handy es zeigt
 - Art: Feature
@@ -680,7 +789,7 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Status: offen
 - Herkunft: E-002, E-012, E-015, Design 1, Entscheidung 0008
 - Hängt ab von: B-032, B-085
-- Akzeptanzkriterien: noch offen. Leitplanke: Ein Tipp genügt in beide Richtungen, jederzeit, auch mitten im Teller, ohne Nachfrage und ohne Ladebildschirm. Derselbe Raum, dieselben Gäste, derselbe Teller. Für die Sicht von oben müssen neben `rueckwand` vermutlich auch `noren` und `laternen` ausgeblendet werden.
+- Akzeptanzkriterien: noch offen. Leitplanke: Ein Tipp genügt in beide Richtungen, jederzeit, auch mitten im Teller, ohne Nachfrage und ohne Ladebildschirm. Derselbe Raum, dieselben Gäste, derselbe Teller. Für die Sicht von oben müssen neben `rueckwand` vermutlich auch `noren`, `laternen` und die Tür ausgeblendet werden. Hier sind die Hocker unter den Gästen zu sehen (E-032).
 
 ### B-039 Geld für Teller (Phase 2)
 - Art: Feature

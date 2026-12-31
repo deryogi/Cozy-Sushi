@@ -29,8 +29,8 @@ Nachtrag kurz darauf, als eigene Nachricht (Antwort auf Frage 2 des Leads: „Pa
 
 > 2. Tür sitz bisschen tief und nah
 
-- Status: offen
-- Daraus wurde:
+- Status: Rückfrage
+- Daraus wurde: (1) Fassung A samt Tür, Boden, Laternen, Tür höher und weiter hinten: B-101, B-075. (2) Hinaushoppeln: B-107, B-104 (Winken bleibt Vorschlag des Teams). (3) Auch der erste Gast hoppelt herein: B-015, B-106; das Design-Dokument 2.7 zieht der game-designer nach. (4) Mehr als ein Sushi, zufällige Anzahl: **noch nicht einsortiert**, wartet auf seine Antwort und den game-designer (Vermerk bei B-015)
 - Anmerkung: Antwort auf die beiden Vorschaubilder zu E-032 (Fassung A ganz nah am Tresen, Fassung B etwas weiter weg) und auf die zwei Fragen des game-designers. Vier Punkte, einzeln einzusortieren:
   1. **Antwort, Aussehen:** Fassung A ist gewählt, „so hab ich mir das vorgestellt". Der Lead hatte dazugesagt, dass ein Ja zum Bild auch ein Ja zu Tür, Boden und tiefer hängenden Laternen ist. Damit sind diese drei Vorschläge des technical-artist bestätigt, mit einer Korrektur aus dem Nachtrag: **Die Tür sitzt ihm ein bisschen zu tief und zu nah.** Sie soll also höher und weiter hinten sitzen; um wie viel, zeigt der technical-artist am Bild. Boden und Laternen hat er nicht bemängelt. Nicht im Bild und damit nicht bestätigt: Handgriffleiste oben, Sprechblasen, servierter Teller, jede Bewegung.
   2. **Antwort:** Ist ein Gast fertig, hoppelt er hinaus. Das Hinausgehen durch den Eingang ist damit kein Vorschlag des Teams mehr, sondern gewollt. Zum Winken sagt er nichts.
@@ -42,8 +42,8 @@ Diktiert, Wortlaut samt Wiederholung unverändert.
 
 > Ich fände es gut, wenn die Figuren quasi direkt am Tresen sitzen, also man muss sie nicht auf dem Hocker sitzen sehen. Eigentlich ist der Hocker auch dann überflüssig. Zumindest in der Szene. Ne, wobei, der muss schon da sein, weil es gibt ja auch eine andere Ansicht. Aber zeige ich nochmal gerade drauf. Die sitzen Die sitzen relativ weit weg, die müssen halt nicht hinten an der Wand sitzen, sondern die sollen halt direkt vor dem Sushi-Chef sitzen. Idealerweise kommen die zur Tür rein und setzen sich dahin. Und für die Animation vom Laufen könnte man ja einfach das 3D-Modell so im Schrittrhythmus lang und kurz ziehen, so ein bisschen, dass die so ein bisschen hoppeln.
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: (1) Direkt am Tresen: B-101, Spiegelbild B-102, Kamera B-075 (Vorschlag: neues Sprint 2); Anzeigen und Teller passend dazu: B-014, B-016, B-018, B-023. (2) Hocker bleibt: B-101, sichtbar mit B-034. (3) Zur Tür herein („idealerweise"): B-103, B-104, B-105, B-015, B-027, sichtbar mit B-106 (nach den Gästen mit Servieren, hält nichts auf). (4) Hoppeln: B-106, hinaus B-107. Fassung und Tür beantwortet mit E-033. Die Reihenfolge der Sprints ist ein Vorschlag (Backlog „Als Nächstes"), kein Sprint ist gestartet
 - Anmerkung: Rückmeldung zum Bild der Theke in Version 0.1.0, nachdem er es auf beiden Handys gesehen hat. Beantwortet die offene Frage zu den Abweichungen von der ersten Stilvorgabe (steht bei B-009): Die Fassung, in der die Gäste mit Abstand sitzen und samt Hocker ganz zu sehen sind, will er nicht. Vier Punkte, einzeln einzusortieren:
   1. **Feedback zum Aussehen:** Die Gäste sollen direkt am Tresen sitzen, unmittelbar vor dem Sushi-Chef (also dem Spieler gegenüber), nicht hinten an der Wand. Man muss sie nicht auf dem Hocker sitzen sehen. So liest es der Lead: wie im ersten Stilbild, Gäste etwa ab der Brust über der Thekenkante. Heute stehen die Plätze in `game/assets/szenen/theke.json` bei z = −116, die Rückwand bei z = −160; die Stilvorgabe beschreibt den Abstand ausdrücklich („Abstand zur Theke", „sind ganz zu sehen").
   2. **Klarstellung von ihm selbst:** Der Hocker wirkt in dieser Sicht überflüssig, muss aber bleiben, weil es die andere Ansicht gibt (Sicht von oben). Er ist also weiter Modell und Platz, nur in der Nahansicht verdeckt.
