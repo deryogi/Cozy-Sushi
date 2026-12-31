@@ -162,6 +162,10 @@ In der Nahansicht gilt: **1 Welteinheit = 1 %B** auf der Arbeitsfläche. Maße a
 Ein Lachsblock mit 60 %B Breite ist bei `"voxel": 1` genau 60 Zeichen breit, bei `"voxel": 2` sind es 30.
 Achsen: x nach rechts, y nach oben, z zum Spieler. Die Höhe „auf dem Bildschirm" ist auf der Theke die Tiefe.
 Die schräge Kamera staucht sie, das gleicht `ansicht` aus.
+
+**Ausnahme M5, Maki schneiden:** Die Sicht rückt auf das 1,2-Fache heran, 1 Welteinheit erscheint dann als 1,2 %B. Die Rolle wird 60 breit gebaut und erscheint 72 breit.
+Maße im Rezept und Fingerorte bleiben %B auf dem Bildschirm. `ansicht` teilt sie bei M5 durch 1,2, um den Ort in der Welt zu bekommen: Die Schnittlinie bei x = 18 liegt dort bei 15.
+
 Derselbe Maßstab gilt später für den ganzen Raum ([0008](entscheidungen/0008-zwei-sichten-ein-raum.md)).
 
 ### Grenzen für das Handy
@@ -269,7 +273,7 @@ Schemata entstehen, wenn das Design-Dokument den Teil beschreibt. Die Aufteilung
 | Sicht schräg von oben, nahtloser Wechsel | 2 | Eingabe `sichtWechseln` und Feld `sicht` in `gameplay`, Kamerafahrt in `ansicht` | Eine Szene, eine Kamera, ein Maßstab ([0008](entscheidungen/0008-zwei-sichten-ein-raum.md)). Eine laufende Geste endet beim Wechsel wie bei `abbrechen`. |
 | Der Chef macht weiter | 2 | `gameplay`, über `vergehen` | [0009](entscheidungen/0009-automatik-in-denselben-regeln.md). Sein Fortschritt steht neben dem Zwischenstand des Spielers, nie darin. |
 | Güte unter 50, „Schlichter Teller" | 2 | neue Stufe in `balancing.json` | Der Spielstand erlaubt schon jede ganze Zahl. Das Schema der Stufen verlangt noch mindestens eine Blüte und muss dann 0 erlauben. Die Blüten-Anzeige kommt mit 0 zurecht. |
-| Geld und Erfahrung | 2 | Spielstand, Werte in `balancing.json` | Nur `gameplay` ändert sie. Erfahrung gibt es nur für eigene Handgriffe, darum muss feststehen, wer sie gemacht hat. |
+| Geld und Erfahrung | 2 | Spielstand, Werte in `balancing.json` | Nur `gameplay` ändert sie. Für jeden Teller gilt dieselbe Regel, egal wer ihn gemacht hat (E-021, E-022): Grundwert × (90 + Qualität / 10) Prozent. Die Qualität ist der Durchschnitt aller Handgriffe des Tellers. Wer einen Handgriff gemacht hat, bleibt trotzdem festgehalten, denn davon hängen Qualität und Blüten ab. |
 | Mehr Hocker, später Tische | 2 und 3 | Liste `plaetze` im Spielstand, Orte in der Szene | Nirgends eine feste Zahl von Plätzen. Karten für mehr als drei Hocker passen nicht nebeneinander, das löst `ui` dann neu. |
 | Einkaufszettel, Einkauf, Einräumen, Lager | 2 | `gameplay` und `ui`, Lagerort als Feld in `zutaten.json` | Ziehen von Kisten benutzt den Baustein Ablegen, ohne Teller und ohne Note. |
 | Vorbereiten | 2 | eigene Abläufe aus Handgriffen in `game/content/` | Handgriffe hängen nicht fest an einem Teller. |
