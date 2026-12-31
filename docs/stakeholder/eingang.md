@@ -15,9 +15,28 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-031**.
+Die nächste freie Nummer ist **E-032**.
 
 ## Einträge
+
+### E-031 · 2026-12-31 · Antwort
+Mit zwei Bildern: ein Foto vom Startbildschirm des iPhones und ein Screenshot seines Android-Handys im Querformat.
+
+> Auf iOS funktioniert das symbol nicht. Gedrehtes Bild hast du jetzt dran.
+>
+> In der App geht drehen nicht was gut ist.
+> Ios mit ziehen wäre gut, aber ist nicht oberstes credo
+> Glaube auch dass der Browser nicht gut dreht ist auch egal
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Beantwortet die Rückfragen aus E-026 (iPhone) und E-029 (Drehen). Die Bilder liegen nicht im Repo (private Startbildschirme, das Repo ist öffentlich); hier steht, was fürs Spiel zählt. Fünf Punkte, einzeln einzusortieren:
+  1. **Fehler, iPhone:** Auf dem Startbildschirm des iPhones liegt „Cozy Sushi", aber statt unseres Symbols zeigt es ein dunkles Feld mit einem weißen „C". Das Ablegen auf dem Startbildschirm klappt dort also, das Symbol nicht. Passt zum bekannten Stand: `game/index.html` hat keinen Verweis `apple-touch-icon` (E-026).
+  2. **Beleg, Drehen im Browser (Android, Chrome, Querformat, 2400 × 1080 Bildpunkte):** Das Bild ist nicht zerstört. Die Szene steht klein und schmal in der Bildmitte (rund ein Fünftel der Breite), links und rechts ist alles dunkel. Zwischen den beiden Laternenspiegelungen liegt der helle waagerechte Streifen, den der qa-tester gemeldet hatte. `v0.1.0` steht unten rechts.
+  3. **Antwort:** In der installierten App dreht sich das Bild nicht mit, „was gut ist". Damit ist Kriterium 3 von B-001 auf seinem Android-Handy belegt. Für die installierte App auf dem iPhone sagt er dazu nichts.
+  4. **Antwort auf die Rückfrage aus E-026:** Das iPhone mitzuziehen wäre gut, ist aber nicht das Wichtigste. So liest es der Lead: Android bleibt das Ziel (E-005). Das iPhone wird mit angesehen, und was dort mit wenig Aufwand zu beheben ist, wird behoben; es bekommt keinen Vorrang vor dem Spiel.
+  5. **Antwort:** Dass der Browser beim Drehen kein gutes Bild zeigt, ist ihm egal. Zusammen mit Punkt 3 heißt das: Fürs Drehen ist auf Android nichts zu bauen. B-094 und B-095 (in Sprint 2 eingeplant) und der Vorschlag B-096 sind daran zu messen.
+  - **Weiter offen:** ob Doppeltippen oder Herunterziehen am Handy etwas auslösen (B-001, Kriterium 2), ob ihnen das Bild der Theke gefällt samt den Abweichungen von der ersten Stilvorgabe (steht bei B-009), was er beim App-Symbol will, falls ein frei stehendes Motiv nicht geht (E-030), der Start von Sprint 2.
 
 ### E-030 · 2026-12-31 · Wunsch
 Mit einem Screenshot des Startbildschirms seines Android-Handys.
