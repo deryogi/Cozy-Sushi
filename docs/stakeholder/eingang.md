@@ -15,9 +15,25 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-003**.
+Die nächste freie Nummer ist **E-004**.
 
 ## Einträge
+
+### E-003 · 2026-12-31 · Antwort
+Antworten auf den Vision-Entwurf des game-designer und vier Rückfragen dazu. Frage jeweils davor, die Antwort im Wortlaut.
+
+1. Passt die Vision so, samt der kleinen ersten Version? (Vorgelegt wurden die Kurzfassung der Vision und die Vorschläge: Hochformat, mit einer Hand spielbar, jederzeit unterbrechbar; Zutaten verderben nicht, keine Miete, keine Löhne; erste spielbare Version nur mit Sushi-Machen, Lachs-Nigiri und Gurken-Maki, Gästen mit Bestellungen und einer Anzeige, wie schön der Teller wurde.)
+   > Ja, würde gern bisschen Zutaten management Einführen später, also mit Einkauf im Großhandel und vllt Lieferung ins Lager räumen, also verschiedene cozy Minispiele die befriedigend sind
+2. Meinst du mit „ep bar" eine Erfahrungsleiste, die sich beim Sushi-Machen füllt und Neues freischaltet?
+   > Ja genau
+3. Soll dein Geschick zählen, also ein sauberer Schnitt einen schöneren Teller und mehr Geld bringen? Oder soll die Qualität nur von der Ausrüstung kommen?
+   > Beides
+4. Machst du immer jedes Sushi selbst, oder sollen später Helfer einen Teil übernehmen?
+   > Später Dinge mit Personal automatisieren
+
+- Status: offen
+- Daraus wurde: (Vision bestätigt; Zutaten-Minispiele und Personal als spätere Ausbaustufen)
+- Anmerkung: Damit ist die Vision bestätigt (Kickoff Schritt 2.2). Neu gegenüber dem Entwurf: Zutaten-Management als mehrere cozy Minispiele (Einkauf im Großhandel, Lieferung ins Lager räumen) und Personal, das später Dinge automatisiert.
 
 ### E-002 · 2026-12-31 · Antwort
 Antworten auf vier Rückfragen des Leads im Kickoff. Frage und angebotene Auswahl jeweils davor, die Antwort im Wortlaut.
