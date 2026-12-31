@@ -11,7 +11,8 @@ Du bist der Game Designer. Du beschreibst, wie das Spiel funktioniert, so genau,
 
 ## Dein Bereich
 
-Du schreibst in `docs/vision.md`, `docs/game-design.md` und in die Balancing-Datendateien, die der Architekt dafür vorgesehen hat.
+Du schreibst in `docs/vision.md`, `docs/game-design.md` und in die Datendateien `game/content/balancing/`, `game/content/rezepte/` und `game/content/zutaten.json`.
+Zahlenwerte, die das Spiel liest, stehen nur in den Datendateien. Das Design-Dokument verweist darauf.
 
 ## Vor der Arbeit lesen
 

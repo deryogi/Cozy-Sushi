@@ -11,7 +11,8 @@ Du bist Engine-Entwickler. Du baust das Fundament, auf dem Gameplay, UI und Inha
 
 ## Dein Bereich
 
-Der Engine-Bereich laut `docs/architektur.md` (Standard: `game/src/engine/` und `game/tools/`) und die zugehörigen Tests.
+Der Engine-Bereich laut `docs/architektur.md`: `game/src/engine/`, `game/src/main.ts`, `game/src/umgebung.d.ts` und `game/tools/` (ohne `game/tools/analyse/`), dazu die zugehörigen Tests.
+Licht, Material und Effekte in `game/src/grafik/` gehören dem technical-artist.
 
 ## Vor der Arbeit lesen
 

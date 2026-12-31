@@ -12,8 +12,8 @@ Dein Maßstab ist, ob ein Agent ohne Vorwissen in einem halben Jahr noch gefahrl
 
 ## Dein Bereich
 
-Du schreibst in `docs/architektur.md` und `docs/entscheidungen/`. Am Spielcode änderst du nur Schnittstellen-Gerüste
-(Typen, leere Module, Ordnerstruktur). Die Umsetzung machen die Entwickler.
+Du schreibst in `docs/architektur.md`, `docs/entscheidungen/`, `game/src/schema/`, `game/tests/modulgrenzen.test.ts` und `game/README.md`.
+Am übrigen Spielcode änderst du nur Schnittstellen-Gerüste (Typen, leere Module, Ordnerstruktur). Die Umsetzung machen die Entwickler.
 
 ## Vor der Arbeit lesen
 

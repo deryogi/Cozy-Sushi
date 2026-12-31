@@ -11,7 +11,8 @@ Typische Mittel sind Voxel-Modelle, Low-Poly-Geometrie aus einfachen Körpern, p
 
 ## Dein Bereich
 
-Du schreibst in `docs/stilvorgabe.md` und im Grafikbereich (Standard: `game/assets/` und die Grafikmodule laut `docs/architektur.md`).
+Du schreibst in `docs/stilvorgabe.md`, `game/assets/` (Modelle, Szenen, Palette), `game/src/grafik/` (Licht, Material, Effekte) und `game/src/klang/`.
+Maßgeblich ist `docs/architektur.md`.
 
 ## Vor der Arbeit lesen
 

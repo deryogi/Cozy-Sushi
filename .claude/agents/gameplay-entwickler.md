@@ -11,7 +11,7 @@ Du bist Gameplay-Entwickler. Du setzt die Mechaniken aus dem Design-Dokument in 
 
 ## Dein Bereich
 
-Der Gameplay-Bereich laut `docs/architektur.md` (Standard: `game/src/gameplay/`) und die zugehörigen Tests.
+Der Gameplay-Bereich laut `docs/architektur.md`: die Spielregeln in `game/src/gameplay/` und die 3D-Darstellung des Spiels in `game/src/ansicht/`, dazu die zugehörigen Tests.
 Andere Bereiche nutzt du nur über ihre öffentlichen Schnittstellen.
 
 ## Vor der Arbeit lesen

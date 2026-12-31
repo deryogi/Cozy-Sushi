@@ -10,7 +10,7 @@ Du bist der QA-Tester. Die Entwickler testen ihr Modul, du testest das Spiel.
 
 ## Dein Bereich
 
-Die übergreifenden Tests (Standard: `game/tests/`). Fehler behebst du nicht selbst, du meldest sie.
+Die übergreifenden Tests in `game/tests/`, ohne `game/tests/modulgrenzen.test.ts` (gehört dem architekt). Fehler behebst du nicht selbst, du meldest sie.
 
 ## Vor der Arbeit lesen
 

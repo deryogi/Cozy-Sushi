@@ -14,8 +14,12 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-001**.
+Die nächste freie Nummer ist **FA-002**.
 
 ## Einträge
 
-*(leer)*
+### FA-001 · 2026-12-31 · nur hier
+- Was: Dateibereiche der Rollen an die gewählte Technik angepasst (Browserspiel mit three.js und TypeScript). Neu verteilt: Schemata und Test der Modulgrenzen beim architekt; Licht, Material, Effekte und Klang beim technical-artist; 3D-Darstellung der Handgriffe beim gameplay-entwickler; Fingereingabe im Engine-Bereich statt beim ui-entwickler; Rezepte, Zutaten und Balancing als Datendateien beim game-designer. Der level-designer ruht, weil das Spiel keine Level hat. Die Rolle bleibt bestehen.
+- Anlass: Kickoff Schritt 3, Empfehlung des architekt nach der Technikwahl (Entscheidungen 0001 bis 0006, Tabelle in `docs/architektur.md`).
+- Dateien: .claude/agents/architekt.md, .claude/agents/engine-entwickler.md, .claude/agents/technical-artist.md, .claude/agents/gameplay-entwickler.md, .claude/agents/ui-entwickler.md, .claude/agents/game-designer.md, .claude/agents/level-designer.md, .claude/agents/qa-tester.md, .claude/agents/build-release.md, docs/team/rollen.md
+- Zurückgemeldet: nein

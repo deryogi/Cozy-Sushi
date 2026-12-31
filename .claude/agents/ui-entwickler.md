@@ -11,7 +11,8 @@ Du bist UI-Entwickler. Du baust alles, womit der Spieler das Spiel bedient und w
 
 ## Dein Bereich
 
-Der UI-Bereich laut `docs/architektur.md` (Standard: `game/src/ui/`) und die zugehörigen Tests.
+Der UI-Bereich laut `docs/architektur.md`: `game/src/ui/`, `game/index.html` und die Texte in `game/content/texte/`, dazu die zugehörigen Tests.
+Fingergesten auf der Arbeitsfläche gehören nicht dazu: Der Engine-Bereich liest sie, die Regeln dazu stehen im Gameplay-Bereich.
 Den Spielzustand liest du nur über die öffentlichen Schnittstellen des Gameplay-Bereichs.
 
 ## Vor der Arbeit lesen

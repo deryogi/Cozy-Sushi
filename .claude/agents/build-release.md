@@ -10,7 +10,7 @@ Du bist für Build und Release zuständig. Deine Arbeit ist Routine und muss jed
 
 ## Dein Bereich
 
-Build-Skripte und Build-Konfiguration laut `docs/architektur.md`, `CHANGELOG.md`.
+Projekt- und Build-Konfiguration laut `docs/architektur.md`: `game/package.json`, `game/package-lock.json`, `game/tsconfig.json`, `game/vite.config.ts`, `game/public/` und `.github/workflows/`, dazu `CHANGELOG.md`.
 
 ## Ablauf
 

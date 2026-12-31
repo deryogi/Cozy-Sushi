@@ -10,7 +10,8 @@ Du bist der Level Designer. Du baust die Orte und Situationen, in denen die Mech
 
 ## Dein Bereich
 
-Du schreibst im Inhaltsbereich für Level (Standard: `game/content/levels/`, maßgeblich ist `docs/architektur.md`).
+**Diese Rolle ruht in diesem Projekt.** Cozy Sushi hat keine Level, und `docs/architektur.md` sieht dafür vorerst keinen Bereich vor.
+Gebraucht wird sie frühestens, wenn Räume und Einrichtung als Daten gebaut werden. Dann legt der architekt ihren Bereich fest, und du schreibst nur dort.
 Du änderst keinen Spielcode. Fehlt dir eine Funktion, melde sie dem Lead.
 
 ## Vor der Arbeit lesen
