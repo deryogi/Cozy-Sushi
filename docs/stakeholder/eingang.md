@@ -15,21 +15,35 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-026**.
+Die nächste freie Nummer ist **E-027**.
 
 ## Einträge
+
+### E-026 · 2026-12-31 · Wunsch
+> Gib mir mal den Link, den sie öffnen kann. Kann sie auch an ihrem Handy (iOS)?
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: „Sie" ist seine Freundin, die Playtesterin aus E-025. Als Frage gestellt; dahinter steht der Wunsch, dass sie die Version auf ihrem iPhone ansehen kann. Bisher gilt: nur Handy, Android (E-002, E-005). Auf einem iPhone hat das Team nie getestet, die Browsertests laufen nur mit Chrome.
+  - **Antwort des Leads:** Link `https://deryogi.github.io/Cozy-Sushi/` genannt. Sie kann ihn in Safari öffnen und über Teilen → „Zum Home-Bildschirm" ablegen; ob das Bild dort erscheint, ist nicht belegt. Symbol und Hochkant-Bleiben können auf dem iPhone anders ausfallen. Er soll einen Screenshot schicken, wenn etwas komisch aussieht.
+  - **Rückfrage an ihn, Antwort steht aus:** Soll das iPhone ab jetzt fest mitgetestet werden, oder bleibt Android das Ziel und das iPhone läuft nur nebenher mit? Ein festes Ja wäre eine Erweiterung der Plattform gegenüber E-005 und braucht eine Einschätzung des architekt (Entscheidungen 0001, 0002 und 0005, Architektur „Grenzen für das Handy").
+  - **Für das Team, schon jetzt bekannt:** `game/index.html` hat `apple-mobile-web-app-capable` und einen Titel für iOS, aber keinen Verweis `apple-touch-icon`. Ob das iPhone das Symbol aus dem Manifest nimmt und die Angabe `orientation: portrait` beachtet, ist nicht geprüft. Rückmeldungen der Playtesterin stammen also von einem Gerät, für das es keinen einzigen Test gibt; bei jedem Befund von ihr zuerst klären, ob er auch auf Android auftritt.
 
 ### E-025 · 2026-12-31 · Antwort
 > App symbol gefällt mir, das passt
 > Finde gut, dass du Kinderkrankheiten und Edge Cases bereits jetzt adressierst, das behalten wir so bei.
 > Ich schaue mir die Version jetzt an! Vielen Dank! Bzw ich gebe es meiner Freundin (aka Playtestwein)
 
+Nachtrag kurz darauf, als eigene Nachricht:
+
+> Playtestwein*
+
 - Status: eingeplant
 - Daraus wurde: App-Symbol bestätigt: B-002 (Frage zur Theke weiter offen); Arbeitsweise gilt ab jetzt: Regel in der Roadmap (Abschnitt „Regeln"), Sprint 2 entspricht ihr mit B-074 und B-075 schon; Ansehen der Version: kein eigener Eintrag, die Rückmeldung steht bei B-001 und B-002 aus
 - Anmerkung: Antwort auf den Abschluss von Sprint 1 (Version 0.1.0 veröffentlicht, fünf Fragen des Leads, Vorschau auf Sprint 2 mit zwei Korrekturen vor dem Lachsschneiden). Drei Punkte, einzeln einzusortieren:
   1. **Antwort:** Das App-Symbol gefällt ihm und bleibt so. Damit ist dieser Teil der offenen Frage bei B-002 beantwortet. Zur Theke selbst, zum Hochformat, zum dunklen Bild nach App-Wechsel und zu den Abweichungen von der ersten Stilvorgabe hat er noch nichts gesagt.
   2. **Feedback zur Arbeitsweise, gilt ab jetzt:** Er findet gut, dass Kinderkrankheiten und Randfälle früh behoben werden, und will das beibehalten. So liest es der Lead: Bekannte Fehler und Randfälle am bestehenden Stand kommen weiter vor oder zusammen mit dem nächsten Feature dran, statt sich anzusammeln (wie B-074 und B-075 am Anfang von Sprint 2).
-  3. **Ankündigung:** Er sieht sich Version 0.1.0 jetzt an oder gibt sie seiner Freundin zum Testen. „Playtestwein" ist vermutlich ein Scherz oder Tippfehler für Playtesterin. Rückmeldungen können also künftig auch von ihr kommen; der Lead hält dann fest, von wem sie stammen. Die Rückmeldung zum Handy steht aus. Sprint 2 ist damit noch nicht gestartet.
+  3. **Ankündigung:** Er sieht sich Version 0.1.0 jetzt an oder gibt sie seiner Freundin zum Testen. „Playtestwein" ist vermutlich ein Scherz oder Tippfehler für Playtesterin; sein Nachtrag mit Korrektur-Sternchen zeigt dasselbe Wort noch einmal, vermutlich hat die Autokorrektur es wieder ersetzt. Der Lead liest es als Playtesterin und hat ihm das so gesagt. Rückmeldungen können also künftig auch von ihr kommen; der Lead hält dann fest, von wem sie stammen. Die Rückmeldung zum Handy steht aus. Sprint 2 ist damit noch nicht gestartet.
 
 ### E-024 · 2026-12-31 · Wunsch
 > Auch ambient acclusion - aber das müssen wir nicht live machen sondern lieber in die Textur backen, das Restaurant ist ja nicht soooo dynamisch
