@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-023**.
+Die nächste freie Nummer ist **E-024**.
 
 ## Einträge
+
+### E-023 · 2026-12-31 · Feedback
+> Also ich würde schon versuchen über sowas wie schöne Spiegelungen und glow eye candy zu erzeugen - lieber als über mehr Polygone
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Reaktion auf die Vorschau der neuen Theke (Bild `theke.png`, B-005, noch im Review) und auf den Hinweis des Leads, dass sich im Lack nur die Laternen spiegeln, nicht die Gäste. Bekräftigt E-001 („focus auf gute shader"). So liest es der Lead: Der Blickfang soll aus Spiegelungen und Leuchten kommen, nicht aus mehr Geometrie. Der technical-artist bessert die Theke noch in Sprint 1 nach (B-005) und nimmt den Grundsatz in die Stilvorgabe auf.
 
 ### E-022 · 2026-12-31 · Antwort
 Zwei Nachrichten kurz nacheinander, die zweite ändert die Zahl der ersten.
