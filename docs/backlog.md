@@ -73,7 +73,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-074 Nach Verlust des Grafikkontexts bleibt das Bild dunkel
 - Art: Fehler
 - Bereich: grafik (`game/src/grafik/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: Team (qa-tester, Gesamttest Sprint 1)
 - Hängt ab von: nichts
 - Nachstellen: Build öffnen, in der Konsole `const x = document.querySelector('#bild').getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 1000)`. Gemessen: mittlere Helligkeit 32,7 statt 68,4, auch nach 18 Sekunden. Neuladen hilft. Vermutete Ursache in `buehne.ts`: Das Umgebungsbild wird nur einmal erzeugt, `webglcontextrestored` wird nicht behandelt. Android kann den Kontext beim App-Wechsel oder bei knappem Speicher verlieren.
@@ -86,7 +86,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-099 Auf dem iPhone zeigt der Startbildschirm unser Symbol statt eines „C"
 - Art: Fehler
 - Bereich: ui (`game/index.html`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-031 (gemeldeter Fehler), E-026, E-029
 - Hängt ab von: nichts
 - Ausgangslage: `game/index.html` hat keinen Verweis `apple-touch-icon`; das iPhone zeigt stattdessen ein „C" auf dunklem Grund. Das deckende `symbol-192.png` wird schon ausgeliefert. Nach Kenntnis des Teams genügt ein Verweis darauf, weil das iPhone die Größe selbst anpasst; belegt ist das erst am Gerät. Eine neue Datei ist dafür nicht vorgesehen. Wirkt das Symbol dort unscharf oder falsch, meldet der ui-entwickler das dem Lead.
@@ -98,7 +98,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-100 Test: Die Seite nennt dem iPhone ein Symbol
 - Art: Aufräumen
 - Bereich: test (`game/tests/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-031, Arbeitsregeln (jeder behobene Fehler bekommt einen Test)
 - Hängt ab von: B-099 (wird zusammen mit ihm übernommen)
 - Akzeptanzkriterien:
@@ -108,7 +108,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-108 Schema: Zeiten und Orte für das Hereinhoppeln
 - Art: Aufräumen
 - Bereich: architektur
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-036, E-033, E-032 (Teil von B-103 für Sprint 2)
 - Hängt ab von: nichts (wird mit B-109 übernommen)
 - Akzeptanzkriterien:
@@ -120,7 +120,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-109 Datendateien: Zeiten für das Hereinhoppeln
 - Art: Aufräumen
 - Bereich: design
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-036, E-033, Design 2.7 (Teil von B-104 für Sprint 2)
 - Hängt ab von: B-108 (wird zusammen übernommen)
 - Akzeptanzkriterien:
@@ -131,7 +131,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-077 Vorgaben für die Nahansicht: Tiefen und Höhen auf dem Bildschirm
 - Art: Aufräumen
 - Bereich: architektur
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: Design 2.1, 5, Architektur „Maßstab", Team (technical-artist)
 - Hängt ab von: nichts
 - Ausgangslage: Die schräge Kamera staucht Tiefen. Das Brett (48 tief) sieht rund 41 %B hoch aus, der Lachsblock (30 tief) rund 26 %B. Design 2.1 sagt, die Maße gelten auf dem Bildschirm. Empfehlung: `ansicht` streckt in der Tiefe (rund 1,17); die Alternativen sind tiefere Modelle oder eine begründete Änderung an Design 2.1 durch den game-designer.
@@ -142,7 +142,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-101 Die Gäste sitzen direkt am Tresen
 - Art: Feature
 - Bereich: grafik (`game/assets/`, Stilvorgabe)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-032, E-033 (Fassung A; Tür, Boden, tiefere Laternen bestätigt); Design 2.7 und 5, Stilvorgabe „Theke, Hocker und Sitzordnung"
 - Hängt ab von: B-108 (ein Auftrag mit B-105; übernommen mit B-105, B-110, B-112)
 - Akzeptanzkriterien:
@@ -157,7 +157,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-105 Die Szene nennt Eingang und Absprungpunkte, die Tiere stehen nicht mehr fest darin
 - Art: Aufräumen
 - Bereich: grafik (`game/assets/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-032, E-033, E-036, Design 2.7 und 5
 - Hängt ab von: B-101, B-108 (ein Auftrag mit B-101)
 - Akzeptanzkriterien:
@@ -168,7 +168,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-110 Ansicht: Katze und Frosch hoppeln herein und setzen sich
 - Art: Feature
 - Bereich: gameplay (`game/src/ansicht/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-036 (Spaß in Sprint 2), E-032, E-033, Design 2.7, Stilvorgabe „Animation" (Teil von B-106 und B-018)
 - Hängt ab von: B-108, B-109 (arbeitet zuerst gegen erfundene Punkte, übernommen mit B-101, B-105, B-112)
 - Akzeptanzkriterien:
@@ -185,7 +185,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-112 Test: Der Auftritt rechnet richtig, die Gäste stehen nicht mehr fest in der Szene
 - Art: Aufräumen
 - Bereich: test (`game/tests/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-036, Arbeitsregeln (Teil von B-087)
 - Hängt ab von: B-108, B-109 (übernommen mit B-101, B-105, B-110)
 - Akzeptanzkriterien:
@@ -195,7 +195,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-111 Die Zeit läuft ins Bild, und der Bild-Befehl kennt `--zeit`
 - Art: Feature
 - Bereich: engine (`game/src/main.ts`, `game/tools/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-036, Team (architekt)
 - Hängt ab von: B-110
 - Akzeptanzkriterien:
@@ -205,7 +205,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-102 Das Spiegelbild bleibt am Gast, am Tresen und in Bewegung
 - Art: Fehler
 - Bereich: grafik (`game/src/grafik/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-032, E-023, Stilvorgabe „Spiegelung in der Theke", Team (technical-artist, architekt)
 - Hängt ab von: B-101, B-110, B-074 (gleicher Bereich)
 - Ausgangslage: Das Anheben fürs Spiegelbild hängt vom Abstand zur Theke ab. Nach der Rechnung des architekt läuft das Spiegelbild des Kopfs beim Hereinkommen nach vorn und auf den letzten 15 Einheiten zurück, es rutscht sichtbar gegen den Gast. Empfohlene Lösung: Gäste bekommen ein festes Anheben von rund 14 (der Wert am Sitzplatz); Laternen im Lack bleiben unverändert. Der Spiegeltest in `theke.test.ts` rechnet mit vollem Anheben und prüft den Fall am Tresen nicht richtig.
@@ -217,7 +217,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-113 Test: Der Auftritt ist im fertigen Spiel zu sehen
 - Art: Aufräumen
 - Bereich: test (`game/tests/`)
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-036, Team (architekt)
 - Hängt ab von: B-111
 - Akzeptanzkriterien:
@@ -227,7 +227,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen
 - Art: Aufräumen
 - Bereich: build
-- Status: offen
+- Status: in Arbeit (Sprint 2)
 - Herkunft: E-031 („mit ziehen wäre gut, aber ist nicht oberstes credo"), E-026, E-029
 - Hängt ab von: B-099, B-101, B-110, B-111
 - Ausgangslage: Android bleibt das Ziel (E-005). Das iPhone der Playtesterin läuft mit, ohne Vorrang; die Regel für jede Version steht in der Roadmap. Eigene automatische Tests fürs iPhone gibt es vorerst nicht, solange das Team sie nicht begründet vorschlägt. Nach Kenntnis des Teams (nicht geprüft) kann eine Webseite das iPhone nicht vibrieren lassen.
