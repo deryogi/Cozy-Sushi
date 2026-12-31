@@ -15,8 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-001**.
+Die nächste freie Nummer ist **E-002**.
 
 ## Einträge
 
-*(leer)*
+### E-001 · 2026-12-31 · Wunsch
+> Vorab für den Kickoff:
+> - Grafik: Voxel-Stil oder bewusst grobe, "schlechte" Modelle gefallen mir als Richtung.
+> - Ich arbeite oft vom Handy und möchte Builds dort anspielen können.
+> - Spielidee: ein cozy Sushi building Spiel. Man betreibt ein Sushi Restaurant und macht sushi für die Kunden. Voxel Grafik aber detailliert, focus auf gute shader (Spiegelungen, glow und so). Man kann sein restaurant managen, auch später in große umziehbmen, einrichten wie bei Pizza Syndicate zB. Resourcen kaufen, im Kühlhaus lagern, schneiden und dann Reis und Sushi vorbereiten. Gäste kommen rein und bestellen. Running Sushi bedienen, also ein Restaurant management und zwischendrin im Haupt gameloop macht man sushi (mit ep bar, ewuip upgrades die sich auf Qualität auswirken etc.) cozy also nicht stressig. Frag mich was du noch wissen willst
+
+- Status: offen
+- Daraus wurde: (Grundlage für den Kickoff: Vision, Design-Dokument, Stilvorgabe)
+- Anmerkung: Erste Vorgabe zum Spiel, mit dem Auftrag zum Kickoff eingegangen. Rückfragen des Leads dazu stehen in E-002.
