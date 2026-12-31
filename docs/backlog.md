@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-057**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-060**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -129,11 +129,12 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: engine
 - Status: offen
-- Herkunft: Vision (erste spielbare Version), E-001, E-005, E-006
+- Herkunft: Vision (erste spielbare Version), E-001, E-005, E-006, E-010
 - Hängt ab von: B-002, B-006, B-008
 - Akzeptanzkriterien:
   - Der Spieler öffnet das Spiel, der Lachsblock liegt ohne weiteres Antippen bereit, und er schneidet ihn mit dem Daumen.
   - Nach dem Anspielen urteilt der Stakeholder, dass sich das Schneiden weder hakelig noch kompliziert anfühlt.
+  - Er urteilt außerdem, ob es ruhig und genau ist: Der Schnitt sitzt dort, wo der Finger fährt, und reagiert sofort. Was nicht trägt, wird nachgebessert, bevor der nächste Handgriff als gut gilt (E-010).
   - Solange der nächste Handgriff fehlt, kann er nach erneutem Öffnen wieder schneiden.
   - Der Stakeholder meldet für sein Android-Handy: läuft es flüssig, vibriert es bei „Sauber", bleibt das Bild beim Drehen hochkant.
 
@@ -170,6 +171,36 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
   - Gezogene Gegenstände schweben über dem Finger, sodass der Daumen sie nicht verdeckt (Design 2.3).
   - Er kann am Handy ein Nigiri vom Block bis auf den Teller machen.
 
+### B-024 Ansicht: Rückmeldung und Hilfe-Hand
+- Art: Feature
+- Bereich: gameplay
+- Status: offen
+- Herkunft: Design 2.2, E-010
+- Hängt ab von: B-012
+- Akzeptanzkriterien:
+  - Jede Note zeigt ihre sichtbare Reaktion und Vibration nach Design 2.2, sofort beim Handgriff.
+  - Die Hilfe-Hand macht die Geste nach den Regeln in Design 2.2 vor und verschwindet, sobald der Finger aufsetzt.
+
+### B-025 Klänge für Noten und Handgriffe
+- Art: Feature
+- Bereich: grafik
+- Status: offen
+- Herkunft: Design 2.2 und 2.4, E-010, Stilvorgabe „Klang" (Richtung nur Vorschlag, Stakeholder hat sich noch nicht geäußert)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Jede Note hat einen eigenen freundlichen Ton, dazu kommen die im Design genannten Geräusche (Aufsetzen, Knistern). Es gibt keinen Fehlerton.
+  - Die Klänge werden im Browser erzeugt (`SpieleKlang` in `game/src/klang/`), ohne fremde Dateien und ohne Musik.
+
+### B-026 Ansicht: Klänge abspielen
+- Art: Feature
+- Bereich: gameplay
+- Status: offen
+- Herkunft: Design 2.2, E-010
+- Hängt ab von: B-024, B-025
+- Akzeptanzkriterien:
+  - Der Spieler hört am Handy zu jeder Note und zu den genannten Handgriffen den passenden Klang.
+  - Der Stakeholder spielt das Nigiri an und urteilt, ob es sich meditativ, genau, zuverlässig und cozy anfühlt. Was nicht trägt, wird zuerst nachgebessert, vor Gästen und Maki.
+
 ### B-013 Regeln: Tellerqualität berechnen
 - Art: Feature
 - Bereich: gameplay
@@ -194,7 +225,7 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: E-001, E-002 (kein Druck), Design 2.7
+- Herkunft: E-001, E-002 (kein Druck), E-009, Design 2.7
 - Hängt ab von: B-013
 - Akzeptanzkriterien:
   - Gäste kommen, bestellen, werden bedient und gehen nach dem Ablauf in Design 2.7; sie warten unbegrenzt.
@@ -226,9 +257,11 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: E-005, Design 2.7
-- Hängt ab von: B-012, B-015, B-017
+- Herkunft: E-005, E-009, Design 2.7
+- Hängt ab von: B-012, B-015, B-017, B-024
 - Akzeptanzkriterien:
+  - Die Gäste sitzen an der Theke, und der Spieler reicht ihnen den Teller über die Theke. Es gibt kein Laufband.
+  - Die Hilfe-Hand macht auch das Servieren vor.
   - Der Spieler sieht, wie sich ein Gast setzt, eine Sprechblase mit der Sorte zeigt, den Teller bekommt, sich je nach Blütenzahl freut, isst, winkt und geht.
   - Antippen eines Gasts wirkt wie Antippen seiner Karte; beim gewählten Gast leuchtet die Sprechblase.
   - Der Teller gleitet zum Gast; bei drei Blüten leuchtet er kurz.
@@ -237,11 +270,12 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: engine
 - Status: offen
-- Herkunft: Vision (erste spielbare Version), Design 1, E-006
-- Hängt ab von: B-009, B-016, B-018
+- Herkunft: Vision (erste spielbare Version), Design 1, E-006, E-009, E-010
+- Hängt ab von: B-009, B-016, B-018, B-026
 - Akzeptanzkriterien:
   - Der Spieler wählt eine Bestellung, macht den Teller, sieht die Blüten, serviert und wählt die nächste, ohne Ende.
   - Nach dem Anspielen urteilt der Stakeholder, dass sich kein Handgriff des Nigiri hakelig oder kompliziert anfühlt.
+  - Nach dem Anspielen urteilt der Stakeholder, ob das Sushi-Machen und das Reichen über die Theke ruhig und cozy sind.
   - Der vorläufige Sofortstart aus B-009 ist entfallen.
 
 ### B-020 Regeln: Gurken-Maki
@@ -268,9 +302,10 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: Design 2.5 und 5, E-006
+- Herkunft: Design 2.5 und 5, E-006, E-010
 - Hängt ab von: B-019, B-020, B-021
 - Akzeptanzkriterien:
+  - Noten, Vibration, Klang und Hilfe-Hand sind beim Maki so vollständig wie beim Nigiri.
   - Der Spieler sieht bei M1 bis M6 Führung und Reaktion wie in Design 2.5; die Matte rollt sich mit seinem Finger.
   - Beim Schneiden rückt die Sicht näher und danach zurück; die Schnitte liegen weiter genau unter dem Finger.
   - Er kann eine Maki-Bestellung am Handy vollständig erfüllen.
@@ -285,35 +320,6 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Akzeptanzkriterien:
   - Während ein Teller entsteht, sieht der Spieler den Namen des Handgriffs und je Handgriff ein Symbol: Note, pulsierend oder kommend.
   - Es gibt kein Rot und kein Kreuz.
-
-### B-024 Ansicht: Rückmeldung und Hilfe-Hand
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: Design 2.2
-- Hängt ab von: B-012, B-022
-- Akzeptanzkriterien:
-  - Jede Note zeigt ihre sichtbare Reaktion und Vibration nach Design 2.2.
-  - Die Hilfe-Hand macht die Geste (auch das Servieren) nach den Regeln in Design 2.2 vor und verschwindet, sobald der Finger aufsetzt.
-
-### B-025 Klänge für Noten und Handgriffe
-- Art: Feature
-- Bereich: grafik
-- Status: offen
-- Herkunft: Design 2.2 und 2.4, Stilvorgabe „Klang" (Richtung nur Vorschlag, Stakeholder hat sich noch nicht geäußert)
-- Hängt ab von: nichts
-- Akzeptanzkriterien:
-  - Jede Note hat einen eigenen freundlichen Ton, dazu kommen die im Design genannten Geräusche (Aufsetzen, Knistern). Es gibt keinen Fehlerton.
-  - Die Klänge werden im Browser erzeugt (`SpieleKlang` in `game/src/klang/`), ohne fremde Dateien und ohne Musik.
-
-### B-026 Ansicht: Klänge abspielen
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: Design 2.2
-- Hängt ab von: B-024, B-025
-- Akzeptanzkriterien:
-  - Der Spieler hört am Handy zu jeder Note und zu den genannten Handgriffen den passenden Klang.
 
 ### B-027 Regeln: Unterbrechen mitten im Teller
 - Art: Feature
@@ -391,17 +397,25 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-002, Vision
+- Herkunft: E-002, E-012, Vision
 - Hängt ab von: B-032
-- Akzeptanzkriterien: noch offen
+- Akzeptanzkriterien: noch offen. Leitplanke: Der Spieler kann jederzeit aus der Nahansicht heraus, ohne etwas zu verlieren.
+
+### B-057 Einkaufszettel schreiben (Phase 2)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-011
+- Hängt ab von: B-034
+- Akzeptanzkriterien: noch offen. Leitplanke: eigener, ruhiger Schritt vor dem Einkauf, als Auflockerung neben dem Sushi-Machen.
 
 ### B-035 Zutaten einkaufen (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, Vision
-- Hängt ab von: B-034
-- Akzeptanzkriterien: noch offen
+- Herkunft: E-001, E-011, Vision
+- Hängt ab von: B-057
+- Akzeptanzkriterien: noch offen. Leitplanke: Auflockerung, nicht Hauptsache.
 
 ### B-036 Lager: Kühlhaus und Vorräte (Phase 2)
 - Art: Feature
@@ -411,21 +425,21 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-035
 - Akzeptanzkriterien: noch offen. Leitplanken: Gekühltes kommt ins Kühlhaus, der Rest in die Vorräte. Am Anfang ist der Platz klein und wächst später (B-056); wenig Platz kostet nichts und lässt nichts verfallen.
 
+### B-048 Minispiel: Lieferung ins Lager räumen (Phase 2)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-003, E-007, E-011
+- Hängt ab von: B-036
+- Akzeptanzkriterien: noch offen. Leitplanke: Einkäufe werden ins Kühlhaus oder in die Vorräte geräumt, je nachdem, was gekühlt werden muss. Auflockerung, nicht Hauptsache.
+
 ### B-037 Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, E-006, Design 1
+- Herkunft: E-001, E-006, E-014, Design 1
 - Hängt ab von: B-036
-- Akzeptanzkriterien: noch offen. Leitplanke: realistisch, aber cozy, nicht hakelig oder kompliziert. Ob Reis kochen und Schneiden schon in die erste spielbare Version sollen, ist beim Stakeholder angefragt (E-006).
-
-### B-038 Laufband (Phase 2)
-- Art: Feature
-- Bereich: design
-- Status: offen
-- Herkunft: E-001, Vision
-- Hängt ab von: B-034
-- Akzeptanzkriterien: noch offen
+- Akzeptanzkriterien: noch offen. Leitplanke: realistisch, aber cozy, nicht hakelig oder kompliziert; meditativ wie das Sushi-Machen (E-010).
 
 ### B-039 Geld für Teller (Phase 2)
 - Art: Feature
@@ -499,21 +513,29 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-043
 - Akzeptanzkriterien: noch offen
 
+### B-038 Laufband: mehr Gäste im Restaurant (Phase 4)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-001, E-009, E-014
+- Hängt ab von: B-046
+- Akzeptanzkriterien: noch offen. Leitplanke: später Ausbau, mit dem mehr Gäste Platz finden; bis dahin wird über die Theke serviert.
+
+### B-058 Restaurant-Management wie bei Pizza Syndicate (Phase 4)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-013
+- Hängt ab von: B-043
+- Akzeptanzkriterien: noch offen. Der Zuschnitt folgt mit dem Vorschlag des game-designer und der Antwort des Stakeholders. Leitplanke: ohne Druck und ohne Scheitern.
+
 ### B-047 Minispiel: Einkauf im Großhandel (Phase 4)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-003
+- Herkunft: E-003, E-011
 - Hängt ab von: B-035
 - Akzeptanzkriterien: noch offen
-
-### B-048 Minispiel: Lieferung ins Lager räumen (Phase 4)
-- Art: Feature
-- Bereich: design
-- Status: offen
-- Herkunft: E-003, E-007
-- Hängt ab von: B-036
-- Akzeptanzkriterien: noch offen. Leitplanke: Einkäufe werden ins Kühlhaus oder in die Vorräte geräumt, je nachdem, was gekühlt werden muss.
 
 ### B-049 Personal automatisiert Arbeiten (Phase 4)
 - Art: Feature
@@ -522,6 +544,14 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Herkunft: E-003
 - Hängt ab von: B-037
 - Akzeptanzkriterien: noch offen
+
+### B-059 Sushi-Chef macht sehr langsam von allein weiter (Phase offen)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-012 (Idee des Stakeholders, als „vielleicht" genannt)
+- Hängt ab von: B-034
+- Akzeptanzkriterien: noch offen. Wird erst eingeplant, wenn der Vorschlag des game-designer vorliegt, wie das zu „Kein Spiel, das sich von allein spielt" passt.
 
 ## Vorschläge des Teams
 

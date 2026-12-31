@@ -22,43 +22,43 @@ Die nächste freie Nummer ist **E-015**.
 ### E-014 · 2026-12-31 · Antwort
 > Stückel das gut, muss nicht alles in Sprint 1, aber das ist die Richtung
 
-- Status: offen
-- Daraus wurde:
+- Status: erledigt
+- Daraus wurde: Verteilung auf Phasen in Roadmap und Backlog; E-006 eingeplant (B-037, Phase 2); Laufband in Phase 4 (B-038)
 - Anmerkung: Bezieht sich auf E-006 bis E-013. So liest es der Lead: (1) Die Wünsche geben die Richtung vor, das Team verteilt sie selbst auf Sprints und Phasen. (2) Das beantwortet die Rückfrage aus E-006: Reis kochen und Schneiden müssen nicht in die erste Version, das Team entscheidet den Zeitpunkt. (3) Es bestätigt die Richtungsänderung aus E-009: Serviert wird über die Theke, das Laufband kommt später; die Vision wird entsprechend angepasst. (4) Zu E-013 legt der game-designer einen konkreten Vorschlag vor, welche Teile des Managements gemeint sein können, statt abstrakt nachzufragen.
 
 ### E-013 · 2026-12-31 · Wunsch
 > Und dann Restaurant management wie bei Pizza syndicate
 
 - Status: Rückfrage
-- Daraus wurde:
+- Daraus wurde: B-058 (Phase 4, Zuschnitt folgt mit dem Vorschlag des game-designer); Roadmap-Tabelle
 - Anmerkung: Kam direkt nach E-012. Berührt die bestätigte Vision: Dort übernimmt das Team von Pizza Syndicate nur das Einrichten, ausdrücklich nicht Konkurrenzkampf und Geldsorgen, und das Spiel ist „keine Wirtschaftssimulation" (beides Annahmen des Teams). Rückfrage des Leads: Welche Teile des Managements sind gemeint, und sollen sie ebenfalls ohne Druck und ohne Scheitern bleiben?
 
 ### E-012 · 2026-12-31 · Wunsch
 > Zwischendrin kann man immer aus der Sicht raus und vielleicht macht der sushi chef (man selbst) mit gaaaaaaanz langsamen tempo von allein weiter
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Jederzeit aus der Nahansicht: B-034 (Phase 2); langsames Weitermachen: B-059 (Phase offen, wartet auf den Vorschlag des game-designer); Roadmap-Tabelle
 - Anmerkung: Zwei Teile. (1) Jederzeit aus der Nahansicht heraus können: steht so schon im Design-Dokument für das volle Spiel. (2) Der Sushi-Chef macht sehr langsam von allein weiter: neu, vom Stakeholder als „vielleicht" genannt. Berührt die Vision („Kein Spiel, das sich von allein spielt"). Der game-designer soll vorschlagen, wie beides zusammenpasst.
 
 ### E-011 · 2026-12-31 · Wunsch
 > Einkaufszettel schreiben, einkaufen, einräumen ist zum auflockern
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Einkaufszettel: B-057; Einkauf: B-035; Einräumen: B-048 (alle Phase 2); Großhandel-Minispiel: B-047 (Phase 4); Roadmap
 - Anmerkung: Kam direkt nach E-010. Neu gegenüber E-003 und E-007: Einkaufszettel schreiben als eigener Schritt. Stellenwert: Auflockerung neben dem Sushi-Machen, nicht Hauptsache.
 
 ### E-010 · 2026-12-31 · Wunsch
 > Das sushi machen muss sehr meditativ, akkurat, gut funktionierend und einfach cozy sein, da muss der meiste effort rein
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Roadmap-Regeln und Phasenziel 1; Reihenfolge B-024 bis B-026 direkt nach B-012; Kriterien in B-009, B-019, B-022, B-026
 - Anmerkung: Vorgabe zur Gewichtung: Der meiste Aufwand des Teams gehört dem Sushi-Machen. Zu prüfen durch den product-owner gegen die Roadmap-Regel „In Phase 1 wird nichts poliert".
 
 ### E-009 · 2026-12-31 · Wunsch
 > Focus liegt aber auf dem Sushi machen und wenn gäste servieren, man reicht es so über die Theke und die sitzen da. Running Sushi erst später, darüber kriegt man mehr Gäste im Restaurant unter
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Servieren über die Theke: B-015, B-018, B-019 (Phase 1); Laufband: B-038 (Phase 4); Roadmap
 - Anmerkung: Berührt die bestätigte Vision: Dort nehmen Gäste Teller vom Laufband, und das Laufband gilt als Mittelpunkt des Raums (Annahme des Teams). Neu: Serviert wird über die Theke an sitzende Gäste. Das Laufband kommt erst später und dient dazu, mehr Gäste unterzubringen. In der Roadmap steht das Laufband bisher in Phase 2.
 
 ### E-008 · 2026-12-31 · Wunsch
@@ -72,14 +72,14 @@ Die nächste freie Nummer ist **E-015**.
 > Und einkäufe ins Kühlhaus räumen wäre cool bzw in die Vorräte, nicht alles muss ja gekühlt werden
 
 - Status: eingeplant
-- Daraus wurde: Kühlhaus und Vorräte als Lagerorte: B-036 (Phase 2); Einkäufe einräumen: B-048 (Phase 4); Roadmap-Tabelle
+- Daraus wurde: Kühlhaus und Vorräte als Lagerorte: B-036 (Phase 2); Einkäufe einräumen: B-048 (Phase 2, mit E-011 vorgezogen); Roadmap-Tabelle
 - Anmerkung: Schließt an das Zutaten-Minispiel „Lieferung ins Lager räumen" aus E-003 an. Neu: zwei Lagerorte, Kühlhaus und Vorräte.
 
 ### E-006 · 2026-12-31 · Wunsch
 > Du weißt wie man ausgibt richtig macht oder? Reis kochen, alles klein schneiden, dann nori Blatt hinlegen, Reis ausbreiten, Zutaten nach und nach, dann rollen, dann schneiden etc. Ich will den Vorgang realistisch haben, aber cozy, nicht hakelig oder kompliziert.
 
-- Status: Rückfrage
-- Daraus wurde: Ablauf des Maki: B-020, B-022; nicht hakelig oder kompliziert: B-009, B-019, B-022; Reis kochen und klein schneiden: B-037 (Phase 2, bis zur Antwort); Zutaten nach und nach bei weiteren Rezepten: B-042
+- Status: eingeplant
+- Daraus wurde: Ablauf des Maki: B-020, B-022; nicht hakelig oder kompliziert: B-009, B-019, B-022; Reis kochen und klein schneiden: B-037 (Phase 2, Zeitpunkt nach E-014 vom Team bestimmt); Zutaten nach und nach bei weiteren Rezepten: B-042
 - Anmerkung: „ausgibt" liest der Lead als Sushi beziehungsweise Maki (Autokorrektur), die genannten Schritte sind die eines Maki. Rückfrage des Leads, noch ohne Antwort: Sollen Reis kochen und Zutaten klein schneiden schon in die erste spielbare Version, oder reicht Phase 2? In der bestätigten Vision (E-003) liegen Reis und Gurkenstreifen in der ersten Version fertig bereit. Bis zur Antwort gilt Phase 2.
 
 ### E-005 · 2026-12-31 · Antwort
