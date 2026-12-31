@@ -31,16 +31,16 @@ Antworten auf den Stilvorschlag des technical-artist (Bild `game/assets/referenz
 4. iPhone oder Android?
    > Android
 
-- Status: offen
-- Daraus wurde: (Stil bestätigt; neuer Wunsch: Lichtstimmung nach Uhrzeit des Handys; Gäste sind Tiere; Veröffentlichung über GitHub Pages freigegeben)
+- Status: eingeplant
+- Daraus wurde: Stil bestätigt (Stilvorgabe, B-005); Lichtstimmung nach Uhrzeit des Handys: B-044, Roadmap Phase 3; Gäste sind Tiere: B-017, B-018; Veröffentlichung freigegeben (Entscheidung 0005): B-002; Android: B-009
 - Anmerkung: So liest der Lead die Antworten und hat es dem Stakeholder so zurückgemeldet: (1) Der Stil passt, die Lichtstimmung richtet sich künftig nach der Uhrzeit des Handys, tagsüber hell, abends die Abendstimmung aus dem Bild. (2) Die Gäste sind Tiere, keine Menschen. (3) Das Ja gilt der öffentlichen Adresse, Entscheidung 0005 darf umgesetzt werden. (4) Getestet wird auf Android.
 
 ### E-004 · 2026-12-31 · Antwort
 > 1. Okay
 > 2. Android
 
-- Status: Rückfrage
-- Daraus wurde: (Handy des Stakeholders: Android)
+- Status: erledigt
+- Daraus wurde: Handy des Stakeholders ist Android (B-002, B-009); die offene Frage zum „Okay" ist durch E-005 geklärt
 - Anmerkung: Die Antwort kam, nachdem der Lead zwei Nachrichten mit nummerierten Fragen geschickt hatte. Sie passt genau auf die frühere mit zwei Punkten (1. öffentliche Adresse über GitHub Pages, 2. iPhone oder Android), könnte aber auch der späteren mit vier Fragen gelten (1. Stil und Abendstimmung, 2. Gäste, 3. öffentliche Adresse, 4. iPhone oder Android). Sicher ist nur: Android. Wofür das „Okay" gilt, wird nachgefragt, weil davon die Veröffentlichung abhängt.
 
 ### E-003 · 2026-12-31 · Antwort
@@ -55,8 +55,8 @@ Antworten auf den Vision-Entwurf des game-designer und vier Rückfragen dazu. Fr
 4. Machst du immer jedes Sushi selbst, oder sollen später Helfer einen Teil übernehmen?
    > Später Dinge mit Personal automatisieren
 
-- Status: offen
-- Daraus wurde: (Vision bestätigt; Zutaten-Minispiele und Personal als spätere Ausbaustufen)
+- Status: eingeplant
+- Daraus wurde: Vision bestätigt (Vision, Design-Dokument, Roadmap); Erfahrungsleiste: B-040; Geschick und Ausrüstung: B-013, B-041; Zutaten-Minispiele: B-047, B-048; Personal: B-049
 - Anmerkung: Damit ist die Vision bestätigt (Kickoff Schritt 2.2). Neu gegenüber dem Entwurf: Zutaten-Management als mehrere cozy Minispiele (Einkauf im Großhandel, Lieferung ins Lager räumen) und Personal, das später Dinge automatisiert.
 
 ### E-002 · 2026-12-31 · Antwort
@@ -71,8 +71,8 @@ Antworten auf vier Rückfragen des Leads im Kickoff. Frage und angebotene Auswah
 4. Was heißt cozy für dich: Wie viel Druck darf es im Restaurant geben? (Gar keiner: Gäste warten geduldig, man kann nicht scheitern / Sanfter Druck: langsamer Service kostet nur etwas Trinkgeld oder Ruf / Spürbar, aber fair: Stoßzeiten und Geldsorgen, Pleite ist möglich)
    > Gar keiner
 
-- Status: offen
-- Daraus wurde: (Grundlage für den Kickoff: Vision, Design-Dokument, Stilvorgabe, Architektur)
+- Status: erledigt
+- Daraus wurde: Vision, Design-Dokument, Stilvorgabe, Architektur (nur Handy, zwei Sichten, selbst Hand anlegen, kein Druck); umgesetzt ab B-006, Restaurant-Sicht B-034
 - Anmerkung: Antwort 1 ist eine eigene Formulierung des Stakeholders, strenger als die angebotene Auswahl: das Spiel ist nur fürs Handy gedacht.
 
 ### E-001 · 2026-12-31 · Wunsch
@@ -81,6 +81,6 @@ Antworten auf vier Rückfragen des Leads im Kickoff. Frage und angebotene Auswah
 > - Ich arbeite oft vom Handy und möchte Builds dort anspielen können.
 > - Spielidee: ein cozy Sushi building Spiel. Man betreibt ein Sushi Restaurant und macht sushi für die Kunden. Voxel Grafik aber detailliert, focus auf gute shader (Spiegelungen, glow und so). Man kann sein restaurant managen, auch später in große umziehbmen, einrichten wie bei Pizza Syndicate zB. Resourcen kaufen, im Kühlhaus lagern, schneiden und dann Reis und Sushi vorbereiten. Gäste kommen rein und bestellen. Running Sushi bedienen, also ein Restaurant management und zwischendrin im Haupt gameloop macht man sushi (mit ep bar, ewuip upgrades die sich auf Qualität auswirken etc.) cozy also nicht stressig. Frag mich was du noch wissen willst
 
-- Status: offen
-- Daraus wurde: (Grundlage für den Kickoff: Vision, Design-Dokument, Stilvorgabe)
+- Status: eingeplant
+- Daraus wurde: Vision, Design-Dokument, Stilvorgabe, Roadmap; Phase 1: B-001 bis B-033; spätere Teile: B-034 bis B-043, B-045, B-046
 - Anmerkung: Erste Vorgabe zum Spiel, mit dem Auftrag zum Kickoff eingegangen. Rückfragen des Leads dazu stehen in E-002.
