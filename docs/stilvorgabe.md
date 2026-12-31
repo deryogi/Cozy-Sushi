@@ -72,7 +72,7 @@ Regeln:
 | 4 | Theke und große Möbel |
 | 8 | ganz glatte Wandflächen |
 
-- `groesse` in Szenen ist immer 1. Skaliert wird nur kurz in Bewegungen.
+- `groesse` in Szenen ist immer 1. Skaliert wird nur kurz in Bewegungen. Einzige Ausnahme ist der servierte Teller samt Speise, der von 44 auf 18 %B schrumpft und so stehen bleibt (V, noch nicht gebaut).
 - Breite und Tiefe eines Modells sind gerade Zahlen, damit alle auf demselben Gitter stehen.
 - Höchstens 96 Voxel je Kante. Speisen und Werkzeug höchstens 72 Einheiten breit.
 - Höchstens 6 Farben je Modell. Das ist eine reine Stilfrage: Farben kosten keine Zeichenaufrufe (Entscheidung 0007).
@@ -103,7 +103,8 @@ Die Szene `theke` ist der Platz, an dem gearbeitet wird.
 
 **Stand:** Die Gäste sollen **direkt am Tresen** sitzen, unmittelbar vor dem Sushi-Chef, also dem Spieler gegenüber, und zur Tür hereinkommen (E-032).
 Das ist **Vorgabe und noch nicht gebaut.** Version 0.1.0 zeigt die Gäste mit Abstand zur Theke, nah an der Rückwand und samt Hocker ganz; so will der Stakeholder es nicht.
-Was unten „Vorgabe (E-032)“ heißt, gibt es noch nicht. Die Zahlen dabei sind Richtwerte aus einem Vorschaubild, das er noch nicht bestätigt hat.
+Bestätigt durch E-032 ist die Sitzordnung: direkt am Tresen. Was unten „Vorgabe (E-032)“ heißt, gibt es noch nicht; die Zahlen dabei sind Richtwerte.
+Tür, Boden und die tieferen Laternen sind dagegen ein **Vorschlag, wartet auf die Bestätigung des Stakeholders (Vorschaubild gezeigt am 2026-12-31)**.
 
 - **Theke:** ein ganzes Möbel mit Korpus aus dunklen Latten, schwarzroter Lackfläche und hinten einer Holzleiste. Sie stimmt aus jeder Richtung.
 - **Arbeitsfläche bleibt leer.** Keine Dekoration auf dem Lack, dort liegt nur, was zu einem Handgriff gehört. Die Spiegelung ist der Schmuck.
@@ -114,15 +115,17 @@ Was unten „Vorgabe (E-032)“ heißt, gibt es noch nicht. Die Zahlen dabei sin
 
 **Vorgabe (E-032): am Tresen**
 
-- **Abstand:** Die Vorderseite des Gasts schließt mit der Hinterkante der Theke ab (Platz bei z = −72, Theke hinten bei z = −62; gebaut ist z = −116).
-- **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Gesichter sind immer frei.
+- **Abstand:** Die Vorderseite des Gasts schließt mit der Hinterkante der Theke ab, vom Boden dazwischen ist nichts zu sehen (Platz bei z = −72, Theke hinten bei z = −62, gebaut ist z = −116).
+- **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur der servierte Teller steht unten vor der Brust.
+- **Seitlich:** Jeder Gast sitzt über seiner Bestellkarte, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
 - **Hocker:** Er bleibt Modell und Platz und steht halb unter der Überkragung der Theke. In der Nahansicht ist er verdeckt, höchstens ein schmaler Rand des Polsters schaut seitlich hervor. In der Sicht schräg von oben ist er zu sehen.
 - **Ein leerer Platz** ist in der Nahansicht also nicht als Hocker zu erkennen. Das ist gewollt.
+- **Oberfläche:** Handgriffleiste (V) und Tellerzähler liegen oben, über Rückwand und Laternen. Eine Sprechblase sitzt 2 %B über dem Kopf, samt Zipfel 16 breit und 14 hoch, liegt vor den Gästen und verdeckt weder Gesicht noch Laterne.
+- **Servierter Teller** (Vorschlag des Teams (V), Design-Dokument 2.7): schrumpft samt Speise von 44 auf 18 %B und steht vor seinem Gast auf Höhe der Holzleiste, hinten bündig mit der Theke, nirgends unter y = 36. Er lässt Halstuch und Gesicht frei. Weil er vorn über die schmale Leiste ragt, wird beim Bauen am Bild geprüft, dass er nicht zu schweben scheint.
+
+**Vorschlag, wartet auf die Bestätigung des Stakeholders (Vorschaubild gezeigt am 2026-12-31): Eingang, Boden und Laternen**
+
 - **Laternen:** seitlich über den Köpfen, sie verdecken kein Gesicht. Sie bleiben an der Wandseite und hängen dann hinter den Gästen, tiefer als heute (Höhe 46 statt 62), und rahmen die Tür. Gebaut hängen sie vor den Gästen.
-- **Oberfläche:** Weder Handgriffleiste noch Sprechblase oder Tellerzähler liegt über einem Gesicht. Eine Sprechblase sitzt über dem Kopf, höchstens etwa 16 %B breit und hoch.
-
-**Vorgabe (E-032): Eingang und Boden**
-
 - **Tür:** eine Öffnung in der Mitte der Rückwand, zwischen den beiden Plätzen, unter der mittleren Bahn des großen Vorhangs. Ein eigenes Modell vor der Wand (`voxel` 4, rund 40 breit und 68 hoch): Pfosten und Sturz in `holz-hell`, oberste Lage `holz-dunkel`, innen `nacht`, oben ein kurzer, geteilter Vorhang in `stoff-indigo` mit einem Streifen `porzellan-rand`.
 - **Boden:** eine glatte Fläche in `holz-nacht` in Höhe der Hockerbeine (y = −40), `voxel` 8, ein eigenes Modell. Ohne ihn liefen die Gäste über das Dunkel.
 - **Sicht schräg von oben:** Die Tür blendet mit der Rückwand zusammen aus.
@@ -235,10 +238,11 @@ Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt,
 
 | Erlaubt | Beispiel | Richtwert |
 |---|---|---|
-| Verschieben und Drehen, weich an- und auslaufend | Teller gleitet zum Gast, Scheibe kippt | Zeiten aus dem Design-Dokument |
+| Verschieben und Drehen, weich an- und auslaufend | Teller gleitet zum Gast (und schrumpft dabei, V), Scheibe kippt | Zeiten aus dem Design-Dokument |
 | Kurzes Stauchen oder Strecken, höchstens 10 % | Fisch federt beim Andrücken, Teller setzt auf | 0,2 bis 0,3 Sekunden |
-| Gehen mit Hoppeln (Vorgabe E-032, noch nicht gebaut) | Gast kommt zur Tür herein oder geht | Je Schritt ein weicher Bogen, 4 Einheiten hoch und rund 18 weit: in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen. Richtwert 2,5 Schritte je Sekunde |
-| Hinsetzen (Vorgabe E-032, noch nicht gebaut) | Gast hüpft auf den Hocker | Ein Hüpfer von hinten auf den Sitz, Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und in 0,3 Sekunden zurück, ohne Nachwippen. Richtwert 0,5 Sekunden |
+| Hereinkommen mit Hoppeln (Vorgabe E-032, noch nicht gebaut) | Gast kommt zur Tür herein | 2 Sekunden in 4 Schritten zu je 0,5 Sekunden (Design-Dokument 2.7). Je Schritt ein weicher Bogen, 4 Einheiten hoch und rund 14 bis 18 weit: in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen |
+| Hinsetzen (Vorgabe E-032, noch nicht gebaut) | Gast hüpft auf den Hocker | 0,5 Sekunden (Design-Dokument 2.7): ein Hüpfer von hinten auf den Sitz, Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und noch innerhalb der Zeit zurück, ohne Nachwippen |
+| Winken und Hinausgehen (Vorschlag des Teams (V), nicht bestätigt, noch nicht gebaut) | Gast verabschiedet sich und geht | 0,5 Sekunden Winken: die ganze Figur wiegt sich einmal hin und her, höchstens 8°. Dann 2 Sekunden auf demselben Weg hinaus: ein Schritttakt für den Hüpfer vom Hocker, drei Schritte wie beim Hereinkommen |
 | Hüpfen und Nicken | Gast freut sich | 1,5 Sekunden |
 | Ruhiges Schaukeln | Laterne höchstens 3°, Gast atmet 1 Einheit | 3 bis 5 Sekunden je Schwung |
 | Glanzstreifen | saubere Note | 0,5 Sekunden |
@@ -246,12 +250,12 @@ Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt,
 Nicht erlaubt: Skelettanimation, verformte Netze, Kamerawackeln, hektisches Blinken.
 Strecken und Stauchen skaliert das ganze Modell um die Mitte seiner Unterseite; einzelne Teile oder Eckpunkte verbiegen sich nicht.
 
-**Kommen und Gehen der Gäste (Vorgabe E-032, noch nicht gebaut).** Wann und wie lange, steht im Design-Dokument; hier steht, wie es aussieht. Die Zeiten oben sind nur Richtwerte.
+**Kommen und Gehen der Gäste (noch nicht gebaut; das Kommen ist Vorgabe E-032, das Gehen Vorschlag des Teams (V)).** Wann und wie lange, legt das Design-Dokument fest; hier steht, wie es aussieht.
 
-- **Weg herein:** Der Gast taucht aus dem Dunkel der Tür auf, hoppelt über den Boden nach vorn zu seiner Seite (Katze links, Frosch rechts) bis hinter seinen Hocker und hüpft von dort auf den Sitz. Die Wege der beiden kreuzen sich nicht.
-- **Weg hinaus:** ein Hüpfer vom Hocker nach hinten, dann denselben Weg zurück ins Dunkel.
+- **Weg herein:** Der Gast taucht aus dem Dunkel der Tür auf (Tür: Vorschlag, siehe oben), hoppelt hinter den Hockern entlang zu seiner Seite (Katze links, Frosch rechts) bis hinter seinen Hocker und hüpft von dort auf den Sitz. Mindestens die letzten 3 Schritte sind zu sehen. Die Wege der beiden kreuzen sich nicht.
+- **Weg hinaus (V):** ein Hüpfer vom Hocker nach hinten, dann denselben Weg zurück ins Dunkel.
 - **Blick:** Herein schaut er zum Spieler, höchstens leicht in die Laufrichtung gedreht. Hinaus dreht er sich in 0,3 Sekunden zur Tür.
-- **Cozy:** Alle Bewegungen laufen weich an und aus. Kein Rennen, kein Zittern, kein Staub. Lieber einen Schritt weniger als schnellere Schritte.
+- **Cozy:** Alle Bewegungen laufen weich an und aus. Kein Rennen, kein Zittern, kein Staub. Wirkt das Hoppeln im Spiel unruhig, werden zuerst Höhe und Strecken kleiner.
 
 ## Oberfläche
 
@@ -261,7 +265,7 @@ Noch nicht gebaut und nicht im Referenzbild zu sehen. Vorgabe für den ui-entwic
 - **Größen:** Name des Handgriffs 20 px fett, Kartentext 16 px, nichts unter 14 px.
 - **Bestellkarten:** Grund `porzellan-rand`, Schrift `nacht`, Rand 3 px `holz-dunkel`, Ecken 12 px.
 - **Anzeigen auf dunklem Grund** (Handgriffleiste, Tellerzähler): Schrift und Symbole `porzellan-rand`, aktiver Handgriff und Blüten `laterne`.
-- **Tellerzähler:** bringt seinen dunklen Grund selbst mit (`nacht`, Ecken 12 px), denn rechts oben leuchtet eine Laterne.
+- **Tellerzähler und Handgriffleiste:** bringen ihren dunklen Grund selbst mit (`nacht`, Ecken 12 px), denn oben leuchten die Laternen.
 - **Schaltflächen:** mindestens 48 × 48 px, Ecken 12 px, `holz-dunkel` mit Schrift `porzellan-rand`.
 - **Abstände:** in Schritten von 8 px. Die Aufteilung des Bildschirms steht im Design-Dokument, Abschnitt 5.
 - **Sprechblasen:** `porzellan-rand`, darin das Bild der Sorte.
