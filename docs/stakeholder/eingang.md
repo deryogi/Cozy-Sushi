@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-022**.
+Die nächste freie Nummer ist **E-023**.
 
 ## Einträge
+
+### E-022 · 2026-12-31 · Antwort
+Zwei Nachrichten kurz nacheinander, die zweite ändert die Zahl der ersten.
+
+> Würde sagen Qualität macht eher die letzten 15% aus von Geld und EP. 0 Quali würde immer noch 85% geben
+
+> Oder lieber 90% statt 85
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Beantwortet die Rückfrage aus E-021. Es gilt die zweite Zahl: Ein Teller bringt immer mindestens 90 Prozent von Geld und Erfahrung, die Qualität entscheidet nur über die letzten 10 Prozent. Als Startwert für das Balancing zu lesen („würde sagen", „lieber"). Zusammen mit E-021: Die Qualität eines Tellers ist das nach Anteil gewichtete Mittel aus den Handgriffen des Spielers und des Chefs; Automatik bremst damit fast nur über die Zeit, kaum über den Ertrag. Betrifft Phase 2 (B-059, Geld und Erfahrung), Sprint 1 nicht. Der game-designer zieht Design-Dokument Abschnitt 3 nach, der product-owner B-059.
 
 ### E-021 · 2026-12-31 · Feedback
 > Würde sagen der Chef braucht einfach nur deutlich länger wenn er automatisch macht, das Ergebnis sollte in EP und Geld gleich sein, Qualität wird halt anteilig schlechter je mehr er automatisch gemacht hatte. Wenn er 50% macht und ich 50% erhalten wir genau das mittel zwischen meiner Quali und der automatischen. Je nach Anteil dann entsprechend, verstehst du wie ich es meine?
