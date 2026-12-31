@@ -49,7 +49,18 @@ Wird am Sprintende in Bericht und Backlog überführt.
   - Der Faktor 1,2 für die Sicht bei M5 braucht ein Feld in den Datendateien, bevor M5 gebaut wird. (architekt)
   - Testdaten in `game/src/gameplay/spielstand.test.ts` bei der nächsten Berührung angleichen: Gast-Kennungen `gast-katze` und `gast-frosch`; im Fall mit zwei Hockern zeigt der Teller auf einen leeren Platz. (code-reviewer)
   - B-072 verweist für die Gästewünsche noch auf Abschnitt 7 des Design-Dokuments, sie stehen jetzt in Abschnitt 3. (game-designer)
-- **Für den architekt:** `docs/architektur.md` sagt im Zweig `b-060` noch, der Spielstand verlange bis B-062 genau drei Plätze. Nach dem Zusammenführen berichtigen.
+- **B-064:** vom code-reviewer ohne Nachbesserung freigegeben und übernommen. Er hat das Material achtmal absichtlich gebrochen, jedes Mal schlug ein Test fehl. Eigene Messung des Reviewers an `stil-referenz`: 144 auf 51 Zeichenaufrufe, 4 von 1.316.640 Bildpunkten weichen um mehr als 3 Stufen ab.
+- **B-060 und B-061:** B-061 freigegeben, B-060 eine Nachbesserungsrunde, nur im Architektur-Dokument (drei Stellen beschrieben den Spielstand noch als Vorhaben mit genau drei Plätzen). Danach zusammen übernommen, `pruefen` im Hauptzweig grün (33 schnelle Tests, 1 Browsertest).
+- **Weitere Punkte für den product-owner:**
+  - B-068 (weitere Tiergäste): Nach Design 2.7 behält jeder Hocker sein Tier. Ein drittes Tier käme bei zwei Hockern nie. Braucht eine neue Sitzregel im Design und eine Änderung in `gameplay`. (code-reviewer)
+  - B-008: Kriterien ergänzen für den Platzhalter bei fehlendem Modell (heute bricht `ladeModell` ab) und für das Anheben im `aufbau` (Lachsblock auf dem 4 dicken Brett, Noriblatt auf der Matte). (architekt, game-designer)
+  - B-015: Die erste Bestellung ist ausdrücklich `lachs-nigiri`, unabhängig von der Reihenfolge der Dateien. (game-designer)
+  - B-016: Die Kartengröße 28 × 36 steht in keiner Datendatei; gehört in `ui` oder braucht ein Feld. (game-designer)
+  - Phase 2: Das Schema erlaubt nur Qualitätsstufen mit mindestens einer Blüte. Für Teller vom Chef braucht es eine Stufe ohne Blüte. (game-designer)
+  - „Inhalte prüfen" soll Tippfehler bei Modellen in Rezepten als Fehler melden, sobald alle Modelle da sind. (code-reviewer)
+- **Für den game-designer:** Der Vermerk bei M5 soll genau sagen, was offen ist (nur der Faktor 1,2). Der Satz „Tabelle zieht in die Balancing-Datendatei um" steht noch an Tabellen, deren Werte längst dort liegen.
+- **Für den architekt:** Entscheidung 0004 nennt die Testgruppe `schnell` „ohne Browser"; seit B-064 startet einer ihrer Tests Chrome. Nach B-063, B-003 und B-065 die Zeile „Modelle zeichnen", den Abschnitt „Ein Netz je Modell" und die Messwerte nachziehen.
+- **Für den technical-artist:** Mit B-065 die ungenutzten `bilder` und `groesste` in `voxelmaterial.probe.ts` entfernen oder nutzen. In der Szene `theke` sitzt die Katze links und der Frosch rechts (in `stil-referenz` ist es umgekehrt).
 - **Frage an den Stakeholder, vor B-041, nicht für diesen Sprint:** Mit der 90-Prozent-Regel bringen Geschick und Ausrüstung kaum noch Geld. Soll bessere Ausrüstung vor allem schönere Teller und mehr Blüten bringen, oder noch etwas anderes können? (game-designer; am 2026-12-31 schon gestellt, Antwort steht aus)
 - **Gebremst:** Getrennte Arbeitskopien über das Agenten-Werkzeug sind in dieser Sitzung gesperrt. Der Lead legt sie von Hand an (`git worktree`), die Aufträge nennen den Ordner.
 
