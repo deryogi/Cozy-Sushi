@@ -15,9 +15,30 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-009**.
+Die nächste freie Nummer ist **E-012**.
 
 ## Einträge
+
+### E-011 · 2026-12-31 · Wunsch
+> Einkaufszettel schreiben, einkaufen, einräumen ist zum auflockern
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Kam direkt nach E-010. Neu gegenüber E-003 und E-007: Einkaufszettel schreiben als eigener Schritt. Stellenwert: Auflockerung neben dem Sushi-Machen, nicht Hauptsache.
+
+### E-010 · 2026-12-31 · Wunsch
+> Das sushi machen muss sehr meditativ, akkurat, gut funktionierend und einfach cozy sein, da muss der meiste effort rein
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Vorgabe zur Gewichtung: Der meiste Aufwand des Teams gehört dem Sushi-Machen. Zu prüfen durch den product-owner gegen die Roadmap-Regel „In Phase 1 wird nichts poliert".
+
+### E-009 · 2026-12-31 · Wunsch
+> Focus liegt aber auf dem Sushi machen und wenn gäste servieren, man reicht es so über die Theke und die sitzen da. Running Sushi erst später, darüber kriegt man mehr Gäste im Restaurant unter
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Berührt die bestätigte Vision: Dort nehmen Gäste Teller vom Laufband, und das Laufband gilt als Mittelpunkt des Raums (Annahme des Teams). Neu: Serviert wird über die Theke an sitzende Gäste. Das Laufband kommt erst später und dient dazu, mehr Gäste unterzubringen. In der Roadmap steht das Laufband bisher in Phase 2.
 
 ### E-008 · 2026-12-31 · Wunsch
 > Am Anfang sollte man nicht so viel Platz haben für Zutaten, man muss später erst das Kühlhaus ausbauen
