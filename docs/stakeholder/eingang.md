@@ -22,12 +22,18 @@ Die nächste freie Nummer ist **E-036**.
 ### E-035 · 2026-12-31 · Antwort
 > Man macht eine Rolle sushi fertig und schneidet sie: jeweils halbieren bis es 8 Stücke sind
 
+Zwei Nachträge kurz darauf, je als eigene Nachricht:
+
+> Das ergibt 8 maki aus einer rolle
+
+> Nigiri ergibt immer 1
+
 - Status: offen
 - Daraus wurde:
 - Anmerkung: Antwort auf die zweite Rückfrage aus E-034 (jeder Handgriff achtmal, oder ergibt ein Durchgang alle 8). So liest es der Lead:
   1. **Die 8 Stücke kommen vom Schneiden der Rolle:** Die fertige Rolle wird halbiert, die Teile wieder halbiert, bis es 8 Stücke sind. Die Handgriffe davor (Noriblatt, Reis, Zutaten, Rollen) macht man einmal je Rolle.
   2. **Zu den vier Punkten aus E-034 widerspricht er nicht** und baut darauf auf. Der Lead nimmt das als Bestätigung der Richtungsänderung (Vorrat, Stückzahlen, Servieren aus dem Vorrat) und hat ihm das so gesagt, damit er widersprechen kann.
-  3. **Offen bleibt das Nigiri:** Es ist keine Rolle. Wie dort 8 Stücke entstehen (acht Scheiben vom Lachsblock und achtmal Reis formen, oder ein Durchgang für alle), hat er nicht gesagt. Der game-designer macht einen Vorschlag; davon hängen die Regeln fürs Lachsschneiden (B-007) und die Modelle für den zerlegten Lachsblock (B-076) ab, also das geplante Sprint 3.
+  3. **Mit den Nachträgen geklärt:** Eine Maki-Rolle ergibt 8 Stücke. Ein Nigiri-Durchgang ergibt immer 1 Stück. „Immer 8 auf einmal" aus E-034 gilt also nur für die Rolle. Für das Lachsschneiden bleibt es damit bei einem Schnitt und einer Scheibe je Nigiri; die Regeln B-007 und die Modelle B-076 sind davon nicht betroffen. Beim Maki ändert sich das Schneiden (heute drei Schnitte, vier Stücke; neu Halbieren bis 8).
   - **Nächster Schritt:** Der game-designer arbeitet E-033 (Punkt 4), E-034 und E-035 ins Design-Dokument ein, danach schätzt der architekt die Folgen für Spielstand und Schema, dann sortiert der product-owner ein.
 
 ### E-034 · 2026-12-31 · Richtungsänderung
