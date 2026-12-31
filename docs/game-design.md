@@ -374,8 +374,9 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 - Der fertige Teller wartet, bis der Spieler irgendwo in der Arbeitsfläche mindestens 12 %B nach oben wischt. Das geht ab dem Erscheinen der letzten Blüte. Diese Geste wird nicht bewertet. Die Hilfe-Hand gilt auch hier.
 - Der Teller gleitet in 0,6 Sekunden zum Gast. Der Weg ist kurz, denn der Gast sitzt direkt am Tresen [V1, E-032]. Die Zeit bleibt trotzdem bei 0,6 Sekunden, so gleitet der Teller ruhiger.
 - Mit der Ankunft gilt der Teller als serviert, alle Zeiten unter „Ablauf" zählen ab hier. Danach erscheinen sofort die verbleibenden Bestellkarten.
-- Der servierte Teller steht vor seinem Gast am hinteren Rand der Theke [V1, E-032]. Beim Gleiten wird er kleiner, von 44 auf 22 %B Durchmesser (V). So passt er zum Gast, und zwei Teller stehen nebeneinander, ohne sich zu berühren.
-- Er ragt nicht unter y = 38 in die Arbeitsfläche. Darunter liegen die Werkstücke des nächsten Tellers. *Genaue Stelle: Abstimmung mit der Stilvorgabe.*
+- **Der servierte Teller [V1, E-032]** steht direkt vor seinem Gast, bei dessen x-Position. Sein hinterer Rand schließt mit der Hinterkante der Theke ab, und er steht auf Höhe der Holzleiste.
+- Beim Gleiten schrumpft er samt Sushi gleichmäßig von 44 auf 18 %B Durchmesser (V). Er bleibt so klein, bis er verschwindet. Zwei servierte Teller haben damit gut 20 %B Luft zwischen sich.
+- Kein Teil von ihm liegt unter y = 36. Bis dorthin reicht die Bambusmatte des nächsten Tellers. Er liegt also nie auf einem Werkstück und nie auf dem Anrichte-Teller bei (0, 16).
 - Der Gast reagiert 1,5 Sekunden lang, immer erfreut: bei 1 Blüte lächelt er, bei 2 Blüten nickt er und strahlt, bei 3 Blüten hüpft er und 5 Herzen steigen auf.
 - Dann isst er 6 Sekunden. Der leere Teller verschwindet, sobald der Gast aufsteht.
 - **Gehen, 2,5 Sekunden [V1] (V):** Der Gast winkt 0,5 Sekunden, dann hoppelt er in 2 Sekunden auf demselben Weg durch den Eingang hinaus. Er geht satt und zufrieden. Ist er draußen, ist der Platz frei.
@@ -391,7 +392,7 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 | Gehen (V) | 2,5 Sekunden, davon 0,5 Winken |
 | Ein Schritt beim Hoppeln | 0,5 Sekunden |
 | Wischweg zum Servieren | 12 %B |
-| Durchmesser des servierten Tellers (V) | 22 %B |
+| Durchmesser des servierten Tellers (V) | 18 %B |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
 
@@ -668,8 +669,8 @@ Beschreibt die erste spielbare Version [V1].
 | Bereich | Lage | Inhalt |
 |---|---|---|
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
-| Gäste | bis zur Handgriffleiste | hinterer Rand der Theke, direkt dahinter die 2 Gäste, darüber ihre Sprechblasen, dahinter der Eingang, rechts oben der Tellerzähler |
-| Handgriffleiste | 14 %B hoch, direkt über der Arbeitsfläche | Name des Handgriffs, darunter ein Symbol pro Handgriff |
+| Obere Leiste | 14 %B hoch, direkt unter dem freien Rand | in der Mitte die Handgriffleiste (V), rechts der Tellerzähler |
+| Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen die servierten Teller. Die Hocker sind verdeckt |
 | Arbeitsfläche | 88 %B hoch | Lack der Theke mit den Handgriffen, nur bei N1 und M5 das Schneidebrett, zwischen zwei Tellern die Bestellkarten |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
 
@@ -677,12 +678,13 @@ Beschreibt die erste spielbare Version [V1].
 
 **Gäste im Bild [V1, E-032]**
 
-Den Rahmen setzt dieses Dokument. Wie viel vom Gast über der Thekenkante zu sehen ist und wie der Eingang aussieht, legt die Stilvorgabe fest. *Abstimmung nötig, sobald das Vorschaubild da ist.*
+Den Rahmen setzt dieses Dokument, das Aussehen die Stilvorgabe.
 
 - Jeder Gast sitzt über seiner Bestellkarte, also bei x = −20 und 20, höchstens 2 %B daneben.
-- Kopf und Gesicht liegen immer ganz über der Handgriffleiste. Weiter unten darf die Leiste den Gast verdecken.
-- Der Hocker muss in der Nahansicht nicht zu sehen sein.
-- Der Eingang liegt im Bild oder am Bildrand, hinter den Gästen. Der Spieler sieht mindestens die letzten 3 Schritte (1,5 Sekunden) des Wegs.
+- Über der Thekenkante sind Kopf, Halstuch und ein Streifen Brust zu sehen. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit. Nur der servierte Teller steht vor der Brust.
+- Die Hocker sind in der Nahansicht verdeckt.
+- **Eingang (V):** eine Tür mit kurzem Vorhang in der Mitte der Rückwand, zwischen den beiden Plätzen. So sind beide Wege gleich lang. Davor liegt ein dunkler Boden, über den die Gäste gehen (V). Beides ist ein Vorschlag des Teams, der Stakeholder hat die Vorschaubilder noch nicht bestätigt.
+- Der Spieler sieht mindestens die letzten 3 Schritte (1,5 Sekunden) des Wegs.
 - Unterwegs verdeckt kein Gast eine Sprechblase oder den Tellerzähler.
 
 **Untergrund (B-004)**
@@ -706,10 +708,13 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 
 **Anzeigen**
 - **Handgriffleiste:** nur während ein Teller entsteht. Erledigte Handgriffe zeigen das Symbol ihrer Note, der aktive pulsiert, kommende sind kleine Punkte. Der Name hat höchstens drei Wörter, zum Beispiel „Fisch schneiden".
+  **Lage [V1, E-032] (V):** in der oberen Leiste, 60 breit, Mitte bei x = 0, auf eigenem dunklem Grund. Bisher lag sie direkt über der Arbeitsfläche. Dort säßen jetzt die Gäste dahinter, und sie verdeckte Halstuch, Brust und den servierten Teller. Oben verdeckt sie nur Rückwand und Laternen.
+  Der Spieler muss sie zum Spielen nicht lesen: Was zu tun ist, zeigt die Hilfe-Hand, und die Note zeigt sich sofort am Werkstück.
 - **Bestellkarten:** zwei feste Stellen, passend zu den Hockern: x = −20 und 20, y = −10. Jede Karte ist 28 breit und 36 hoch und zeigt Gast, Bild und Name der Sorte. Freie oder bereits bediente Plätze haben keine Karte. Eine einzelne Karte bleibt an ihrer Stelle und rückt nicht in die Mitte. Lage und Größe ändern sich durch E-032 nicht, denn die Karten liegen in der Arbeitsfläche und nicht bei den Gästen.
-- **Sprechblasen [V1, E-032]:** 18 breit und 16 hoch, mittig über dem Gast, 2 %B über seinem Kopf. Sie zeigen nur das Bild der Sorte, keinen Text. Sie bleiben unter dem oberen freien Rand und überdecken weder ein Gesicht noch den Tellerzähler. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch.
+- **Sprechblasen [V1, E-032]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen nur das Bild der Sorte, keinen Text.
+  Sie bleiben unter der oberen Leiste und überdecken weder ein Gesicht noch eine Laterne. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch. Rückt die Sicht bei M5 heran, darf die obere Leiste eine Blase überdecken.
 - **Tellerqualität:** 1 bis 3 Blüten über dem fertigen Teller, siehe 2.6.
-- **Tellerzähler:** Tellersymbol und Zahl der bisher servierten Teller. Kein Ziel, kein Höchstwert.
+- **Tellerzähler:** rechts in der oberen Leiste, ab x = 32, höchstens 16 breit. Tellersymbol und Zahl der bisher servierten Teller. Kein Ziel, kein Höchstwert.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Geld, Erfahrungsleiste, Menü, Einstellungen.
 
 **Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht. Nur bei M5 rückt sie auf das 1,2-Fache heran.
