@@ -1,0 +1,7 @@
+{
+  "id": "symbol",
+  "hintergrund": "nacht",
+  "kamera": { "ort": [-0.45, 83.89, 125.18], "ziel": [-0.45, -0.55, 0], "bildwinkel": 20 },
+  "modelle": [{ "modell": "lachs-nigiri", "ort": [0, 0, 0], "drehung": 32 }],
+  "spiegelflaechen": [{ "ort": [0, -0.01, 0], "breite": 400, "tiefe": 400, "staerke": 0.55 }]
+}

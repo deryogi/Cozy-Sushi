@@ -230,6 +230,26 @@ Noch nicht gebaut und nicht im Referenzbild zu sehen. Vorgabe für den ui-entwic
 - **Abstände:** in Schritten von 8 px. Die Aufteilung des Bildschirms steht im Design-Dokument, Abschnitt 5.
 - **Sprechblasen:** `porzellan-rand`, darin das Bild der Sorte.
 
+## App-Symbol
+
+Das Symbol für den Startbildschirm des Handys. Der Stakeholder hat es noch nicht gesehen.
+
+| Was | Wert |
+|---|---|
+| Motiv | das Modell `lachs-nigiri`, schräg gestellt, mit Spiegelbild im Lack (tiefer Spiegel, Stärke 0,55). Kein Text |
+| Hintergrund | `nacht`, deckend, im Bild genau `#1d1512` |
+| Sicherer Bereich | Motiv samt Spiegelbild in einem Kreis mit 80 % der Kantenlänge um die Mitte. Android schneidet rund oder abgerundet zu |
+| Dateien | `game/assets/symbol/symbol-512.png` und `symbol-192.png`, ohne Transparenz |
+| Szene | `game/assets/szenen/symbol.json` |
+
+Neu erzeugen (beide Dateien auf einmal, die PNG nicht von Hand ändern):
+
+```
+node game/assets/erzeuger/baue-symbole.mjs
+```
+
+Der Erzeuger rendert die Szene groß mit dem Bild-Befehl, verkleinert auf beide Größen und hebt die Tiefen so an, dass der Hintergrund trotz Tonwertkurve genau die Palettenfarbe hat.
+
 ## Klang
 
 Nur ein Vorschlag für die Richtung. Der Stakeholder hat dazu noch nichts gesagt, gebaut ist nichts.
