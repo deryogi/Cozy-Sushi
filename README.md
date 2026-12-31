@@ -10,8 +10,8 @@ Ein cozy Sushi-Restaurant fürs Handy: Du machst Sushi von Hand und baust in Ruh
 
 - Letzte Version: 0.0.0 (Grundgerüst mit Beispielszene, noch nichts zum Spielen)
 - So spielst du den aktuellen Build an: am Handy `https://deryogi.github.io/Cozy-Sushi/` öffnen, zum Home-Bildschirm hinzufügen und immer von dort starten.
-  Einmalig vorher auf github.com im Repo: Settings → Pages → „Deploy from a branch", Zweig `gh-pages`, Ordner `/ (root)`, Save.
-  Stand 2026-12-31: Der Build liegt auf dem Zweig `gh-pages`. Ob die Seite schon erreichbar ist, hat das Team noch nicht gesehen.
+  Stand 2026-12-31: Die Seite ist erreichbar. GitHub hat den Zweig `gh-pages` von selbst veröffentlicht, die Einstellung unter Settings → Pages musste niemand vornehmen.
+  Das Team hat von seinem Arbeitsplatz aus gesehen, dass Startseite und Manifest ausgeliefert werden. Ob das Bild auf dem Handy erscheint, hat noch niemand gesehen.
   Einzelheiten stehen in `docs/entscheidungen/0005-weg-aufs-handy.md`.
 
 ## Herkunft der Factory
