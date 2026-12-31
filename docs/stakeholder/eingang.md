@@ -28,8 +28,8 @@ Mit zwei Bildern: ein Foto vom Startbildschirm des iPhones und ein Screenshot se
 > Ios mit ziehen wäre gut, aber ist nicht oberstes credo
 > Glaube auch dass der Browser nicht gut dreht ist auch egal
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: (1) Symbol auf dem iPhone: B-099 und Test B-100 (Sprint 2); (2) und (5) Drehen im Browser: B-096 gestrichen; (3) Drehen in der App: B-001 erledigt, B-094 und B-095 entfallen, die Nachfrage zum Doppeltippen und Herunterziehen steht bei B-009; (4) iPhone: B-098 neu gefasst (Sprint 2), Regel in der Roadmap
 - Anmerkung: Beantwortet die Rückfragen aus E-026 (iPhone) und E-029 (Drehen). Die Bilder liegen nicht im Repo (private Startbildschirme, das Repo ist öffentlich); hier steht, was fürs Spiel zählt. Fünf Punkte, einzeln einzusortieren:
   1. **Fehler, iPhone:** Auf dem Startbildschirm des iPhones liegt „Cozy Sushi", aber statt unseres Symbols zeigt es ein dunkles Feld mit einem weißen „C". Das Ablegen auf dem Startbildschirm klappt dort also, das Symbol nicht. Passt zum bekannten Stand: `game/index.html` hat keinen Verweis `apple-touch-icon` (E-026).
   2. **Beleg, Drehen im Browser (Android, Chrome, Querformat, 2400 × 1080 Bildpunkte):** Das Bild ist nicht zerstört. Die Szene steht klein und schmal in der Bildmitte (rund ein Fünftel der Breite), links und rechts ist alles dunkel. Zwischen den beiden Laternenspiegelungen liegt der helle waagerechte Streifen, den der qa-tester gemeldet hatte. `v0.1.0` steht unten rechts.
@@ -60,8 +60,8 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 > Installieren auch
 > Kann man es auf iOS auch installieren?
 
-- Status: Rückfrage
-- Daraus wurde: Belege vom Gerät: B-002 erledigt, B-001 nachgezogen, Vermerke bei B-075 und B-089; Drehen: B-094 und B-095 (Sprint 2), B-096 (Vorschlag, spätere Verfeinerung), Nachfrage zum Drehen steht aus; App-Wechsel: Vermerk bei B-074; iPhone installieren: vom Lead beantwortet, B-098 (Vorschlag, wartet auf E-026); Roadmap (M0 erreicht)
+- Status: eingeplant
+- Daraus wurde: Belege vom Gerät: B-002 erledigt, B-001 erledigt (mit E-031), Vermerke bei B-075 und B-089; Drehen: Nachfrage mit E-031 beantwortet, B-094 und B-095 entfallen, B-096 gestrichen; App-Wechsel: Vermerk bei B-074; iPhone installieren: vom Lead beantwortet, B-098, B-099; Roadmap (M0 erreicht)
 - Anmerkung: Ergebnis der Prüfliste aus E-028, erste Belege von echten Geräten. Die Bilder liegen nicht im Repo (das Repo ist öffentlich, er wurde nicht gefragt); hier steht, was darauf zu sehen ist. Fünf Punkte, einzeln einzusortieren:
   1. **Beleg, Android (sein Handy), Chrome im normalen Browser:** Screenshot 1080 × 2400 Bildpunkte, Adresse `deryogi.github.io/Cozy-Sushi/`. Zwischen Adressleiste und unterer Leiste bleibt eine Bildfläche von rund 1080 × 1915 Bildpunkten, also ein eher kurzes Hochformat (rund 9:16). Zu sehen: Rückwand mit Noren, beide Laternen ganz, Katze links und Frosch rechts samt Hockern ganz, Thekenkante etwa auf halber Höhe, im Lack die Spiegelbilder der Gäste und der Laternen mit Lichtbahnen, unten rechts `v0.1.0`. Nichts ist abgeschnitten. Die Ränder der Laternenspiegelungen sind sichtbar stufig (deckt sich mit B-089).
   2. **Beleg, iPhone (Playtesterin), Safari im normalen Browser:** Foto des Geräts. Dieselbe Szene vollständig, `v0.1.0` unten rechts. Version 0.1.0 läuft also auf dem iPhone, ohne dass dafür je getestet wurde.
@@ -93,8 +93,8 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 ### E-026 · 2026-12-31 · Wunsch
 > Gib mir mal den Link, den sie öffnen kann. Kann sie auch an ihrem Handy (iOS)?
 
-- Status: Rückfrage
-- Daraus wurde: Link genannt, sie hat die Version gesehen (E-029). Kein fester Eintrag, solange offen ist, ob das iPhone mitgetestet wird; vorgemerkt als B-098 (Vorschlag)
+- Status: eingeplant
+- Daraus wurde: Link genannt, sie hat die Version gesehen (E-029). Rückfrage mit E-031 beantwortet (mitziehen ja, ohne Vorrang): B-098, B-099, B-100, Regel in der Roadmap
 - Anmerkung: „Sie" ist seine Freundin, die Playtesterin aus E-025. Als Frage gestellt; dahinter steht der Wunsch, dass sie die Version auf ihrem iPhone ansehen kann. Bisher gilt: nur Handy, Android (E-002, E-005). Auf einem iPhone hat das Team nie getestet, die Browsertests laufen nur mit Chrome.
   - **Antwort des Leads:** Link `https://deryogi.github.io/Cozy-Sushi/` genannt. Sie kann ihn in Safari öffnen und über Teilen → „Zum Home-Bildschirm" ablegen; ob das Bild dort erscheint, ist nicht belegt. Symbol und Hochkant-Bleiben können auf dem iPhone anders ausfallen. Er soll einen Screenshot schicken, wenn etwas komisch aussieht.
   - **Rückfrage an ihn, Antwort steht aus:** Soll das iPhone ab jetzt fest mitgetestet werden, oder bleibt Android das Ziel und das iPhone läuft nur nebenher mit? Ein festes Ja wäre eine Erweiterung der Plattform gegenüber E-005 und braucht eine Einschätzung des architekt (Entscheidungen 0001, 0002 und 0005, Architektur „Grenzen für das Handy").
