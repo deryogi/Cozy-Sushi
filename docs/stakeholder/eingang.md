@@ -24,8 +24,8 @@ Die nächste freie Nummer ist **E-026**.
 > Finde gut, dass du Kinderkrankheiten und Edge Cases bereits jetzt adressierst, das behalten wir so bei.
 > Ich schaue mir die Version jetzt an! Vielen Dank! Bzw ich gebe es meiner Freundin (aka Playtestwein)
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: App-Symbol bestätigt: B-002 (Frage zur Theke weiter offen); Arbeitsweise gilt ab jetzt: Regel in der Roadmap (Abschnitt „Regeln"), Sprint 2 entspricht ihr mit B-074 und B-075 schon; Ansehen der Version: kein eigener Eintrag, die Rückmeldung steht bei B-001 und B-002 aus
 - Anmerkung: Antwort auf den Abschluss von Sprint 1 (Version 0.1.0 veröffentlicht, fünf Fragen des Leads, Vorschau auf Sprint 2 mit zwei Korrekturen vor dem Lachsschneiden). Drei Punkte, einzeln einzusortieren:
   1. **Antwort:** Das App-Symbol gefällt ihm und bleibt so. Damit ist dieser Teil der offenen Frage bei B-002 beantwortet. Zur Theke selbst, zum Hochformat, zum dunklen Bild nach App-Wechsel und zu den Abweichungen von der ersten Stilvorgabe hat er noch nichts gesagt.
   2. **Feedback zur Arbeitsweise, gilt ab jetzt:** Er findet gut, dass Kinderkrankheiten und Randfälle früh behoben werden, und will das beibehalten. So liest es der Lead: Bekannte Fehler und Randfälle am bestehenden Stand kommen weiter vor oder zusammen mit dem nächsten Feature dran, statt sich anzusammeln (wie B-074 und B-075 am Anfang von Sprint 2).

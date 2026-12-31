@@ -58,6 +58,7 @@ Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe 
 - Das Sushi-Machen bekommt den meisten Aufwand, in jeder Phase (E-010). Vorschlag des Teams, noch ohne dein Ja: In 4a und 4b darf das Planen in einzelnen Sprints den größeren Teil bekommen, weil es dort vollwertig wird. Bis zu deinem Ja gilt die Regel ohne Ausnahme.
 - In Phase 1 bleiben die Modelle Platzhalter. Ausnahme ist das Licht, das du dir gewünscht hast: Spiegelung, Leuchten und die Schattierung in den Ecken (E-023, E-024). Wie sich die Handgriffe anfühlen (Genauigkeit, sofortige Reaktion, Ruhe), ist gerade der Gegenstand dieser Phase und wird so lange verbessert, bis es trägt. Trägt der Kern trotzdem nicht, wird die Idee geändert, nicht die Grafik verschönert.
 - Kein Zeitdruck und kein Scheitern, in keiner Phase.
+- Bekannte Kinderkrankheiten und Edge Cases am bestehenden Stand kommen vor oder zusammen mit dem nächsten Feature dran, statt sich anzusammeln (E-025).
 - Ob das Spiel am Handy flüssig läuft, beurteilst du beim Anspielen. Eine Bildraten-Anzeige gibt es nicht (E-020).
 - Die in der Tabelle oben geplanten Teile kommen in ihrer Phase. Ungeplante neue Mechaniken kommen erst ab Phase 4 dazu, außer der Stakeholder ändert die Vision.
 - Etwa jeder vierte bis fünfte Sprint ist ein Aufräum-Sprint, in jeder Phase.

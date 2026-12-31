@@ -55,9 +55,9 @@ Gebaut und mit v0.1.0 veröffentlicht, aber noch nicht in allen Kriterien belegt
   - Jede weitere Version, spätestens am Ende jedes Sprints, erscheint nach Entscheidung 0005 unter derselben Adresse.
 - Stand:
   - Erfüllt: v0.1.0 liegt unter `https://deryogi.github.io/Cozy-Sushi/`, die Seite liefert das Manifest mit den App-Symbolen aus. Die Anleitung steht im README.
-  - Wartet auf den Stakeholder: Sieht er die Theke und die Version auf seinem Handy?
+  - Wartet auf den Stakeholder: Sieht er die Theke und die Version auf seinem Handy? Die Rückmeldung kann auch von seiner Playtesterin kommen (E-025).
   - **Offene Fragen an den Stakeholder:**
-    1. Gefallen ihm die Theke (jetzt mit den Gästen im Lack) und das App-Symbol? Er kennt erst die erste Fassung der Theke ohne Gäste im Spiegelbild.
+    1. Das App-Symbol ist bestätigt (E-025). Offen bleibt: Gefällt ihm die Theke (jetzt mit den Gästen im Lack)? Er kennt erst die erste Fassung der Theke ohne Gäste im Spiegelbild.
     2. Passen die Abweichungen von der bisherigen Stilvorgabe: Gäste samt Hocker ganz zu sehen statt ab der Brust, Hocker feiner gerastert, keine Sojaschale und Stäbchen auf der Theke? Zur dritten Abweichung (im echten Spiegel nur die Laternen): Die Gäste spiegeln sich inzwischen über einen Kunstgriff, siehe B-005.
   - Zur Anleitung dazusagen: Die untere Bildhälfte ist die freie Arbeitsfläche und bleibt in diesem Stand leer.
 
