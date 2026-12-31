@@ -15,9 +15,22 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-030**.
+Die nächste freie Nummer ist **E-031**.
 
 ## Einträge
+
+### E-030 · 2026-12-31 · Wunsch
+Mit einem Screenshot des Startbildschirms seines Android-Handys.
+
+> Wenn man den app Hintergrund transparent machen würde wäre noch geil.
+>
+> Was fehlt dir noch für den Sprint 1 Abschluss von mir?
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Kam drei Minuten nach E-029. Das Bild liegt nicht im Repo (privater Startbildschirm, das Repo ist öffentlich); hier steht, was fürs Spiel zählt. Zwei Punkte:
+  1. **Beleg und Wunsch zum App-Symbol:** Auf seinem Startbildschirm liegt „Cozy Sushi" als installierte App mit unserem Symbol (Lachs-Nigiri auf dunklem Grund), ohne Chrome-Abzeichen, einmal im Raster und einmal in der unteren Leiste. Der Starter schneidet es wie alle anderen App-Symbole kreisrund zu; in der unteren Leiste legt er einen hellen Ring darum, wie bei den Nachbar-Symbolen. Er wünscht sich den Hintergrund des Symbols durchsichtig („wäre noch geil", also eine Verfeinerung, kein Muss). Das ändert eine Festlegung, die er in E-025 gerade bestätigt hat (Stilvorgabe „App-Symbol": Hintergrund `nacht`, deckend, ohne Transparenz). **Vorher zu klären (technical-artist):** Android-Starter zwingen App-Symbole in eine Form; ein durchsichtiger Hintergrund wird dort nach Kenntnis des Leads meist zu einer weißen oder vom Starter gewählten Fläche statt zu einem frei stehenden Nigiri. Was auf Android und auf dem iPhone wirklich geht, ist nicht geprüft. Der Lead hat ihm das so gesagt und gefragt, was er will, falls frei stehend nicht geht.
+  2. **Frage:** was dem Lead von ihm für den Abschluss von Sprint 1 noch fehlt. Antwort des Leads: Sprint 1 ist abgeschlossen, nichts hält Sprint 2 auf. Zum Abhaken von B-001 und B-002 fehlen noch: Drehen in der installierten App (bleibt es hochkant, und was genau geht kaputt), Doppeltippen und Herunterziehen, ein Ja oder Nein, ob ihnen das Bild gefällt, und die Antwort zum iPhone (E-026).
 
 ### E-029 · 2026-12-31 · Feedback
 Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handys.
