@@ -11,7 +11,7 @@ Eine warme Sushi-Theke aus kleinen Würfeln, an der Tiere zu Gast sind: tagsübe
 ## Palette
 
 Feste Farbwerte mit Verwendungszweck. Andere Farben kommen im Spiel nicht vor, auch nicht in der Oberfläche.
-Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`, `metall` und `leuchten`.
+Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`, `metall`, `leuchten` und, wo nötig, `woelbung`.
 
 | Name | Wert | Verwendung |
 |---|---|---|
@@ -48,6 +48,7 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 Regeln:
 - Nur `laterne` und `laterne-rippe` leuchten selbst.
 - Glanz über `rauheit`: Flüssigkeit 0,03, Fisch, Glasur und Lack 0,15 bis 0,2, Holz 0,4 bis 0,8, Stoff und Fell ab 0,85.
+- Glanzwölbung über `woelbung` (ohne Angabe 0): `lachs`, `lachs-hell` und `lachs-fett` 0,035; `porzellan`, `porzellan-hell` und `porzellan-rand` 0,012; `nori`, `nori-glanz` und `gurke` 0,02; `sojasauce` 0,08. Alle anderen Farben haben keine.
 - Eine neue Farbe kommt zuerst in `palette.json` und in diese Tabelle.
 
 ## Formen und Maße
@@ -152,7 +153,7 @@ Gebaut ist bisher nur der Abend. **Die Spalte Tag ist ein Vorschlag, noch ohne R
 | Gegenlicht | von hinten. Setzt den Glanz auf Lack, Fisch und Glasur |
 | Umgebungsspiegelung | gedachter Raum |
 | Spiegelung | eine Fläche je Szene, leicht weichgezeichnet, Stärke 0,9 in der Szene |
-| Glanzwölbung | Fisch, Glasur, Nori, Gurke und Sojasauce kippen den Glanz zum Rand, damit er nicht flächig wirkt |
+| Glanzwölbung | Fisch, Glasur, Nori, Gurke und Sojasauce kippen den Glanz zum Rand, damit er nicht flächig wirkt. Werte je Farbe unter „Palette" |
 | Tonwerte | `NeutralToneMapping` |
 
 - **Kamera Nahansicht:** Bildwinkel 30°, rund 52° von oben, fest (`stil-referenz`).
