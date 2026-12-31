@@ -1,12 +1,12 @@
 import { Box3, MathUtils, Sphere, Vector3 } from 'three';
 import { stelleSzeneAuf } from '../../src/ansicht/index.ts';
 import { baueModell, ladeModell, palette } from '../../src/engine/index.ts';
-import { type Buehne, erzeugeBuehne, erzeugeMaterialien } from '../../src/grafik/index.ts';
+import { type Buehne, erzeugeBuehne, erzeugeVoxelmaterial } from '../../src/grafik/index.ts';
 
 /** Zeigt ein einzelnes Modell formatfüllend, mit derselben Beleuchtung wie im Spiel. */
 function stelleModellAuf(canvas: HTMLCanvasElement, id: string, drehung: number, neigung: number): Buehne {
   const buehne = erzeugeBuehne(canvas, '#6f675f');
-  const modell = baueModell(ladeModell(id), erzeugeMaterialien(palette));
+  const modell = baueModell(ladeModell(id), palette, erzeugeVoxelmaterial());
   buehne.szene.add(modell);
 
   const umfang = new Box3().setFromObject(modell).getBoundingSphere(new Sphere());
