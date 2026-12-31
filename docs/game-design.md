@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), ergänzt um E-006 bis E-008. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), geändert und ergänzt um E-006 bis E-014. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -13,6 +13,9 @@ Was tut der Spieler alle paar Sekunden, alle paar Minuten, über eine ganze Sitz
 
 Alle Zeiten beschreiben, wie lange etwas bei ruhigem Spiel dauert.
 Es sind keine Zeitlimits: Im Spiel läuft nie eine Uhr gegen den Spieler.
+
+**Gewichtung (E-010, E-011):** Das Sushi-Machen ist die Hauptsache und bekommt den meisten Aufwand.
+Einkaufszettel, Einkauf und Einräumen lockern auf. Sie bleiben kürzer und einfacher als das Sushi-Machen.
 
 ### Alle paar Sekunden: der Handgriff (2 bis 5 Sekunden) [V1]
 
@@ -36,15 +39,20 @@ Das wiederholt sich ohne Ende und ohne Abschluss. Zehn Teller dauern rund fünf 
 
 **Im vollen Spiel [Später], 3 bis 5 Minuten:**
 
-1. **Vorbereiten (E-006, Phase 2):** Zutaten aus dem Lager holen, Reis kochen, Zutaten klein schneiden, in ruhigen, einfachen Handgriffen.
-   Offene Rückfrage an den Stakeholder: Sollen Reis kochen und Schneiden schon in die erste Version? Bis zur Antwort gilt Phase 2.
-2. **Sushi machen:** vier bis fünf Teller, teils für Bestellungen, teils fürs Laufband.
-3. **Restaurant, Sicht schräg von oben:** Gästen zusehen, Einnahmen ansehen, etwas aufstellen oder verbessern.
-4. **Einkaufen und einräumen (E-007):** Der Spieler kauft Zutaten nach und räumt sie selbst ein, Gekühltes ins Kühlhaus, alles andere in die Vorräte.
-   Einfacher Einkauf und beide Lagerorte kommen in Phase 2, die cozy Minispiele „Einkauf im Großhandel" und „Lieferung ins Lager räumen" in Phase 4.
-   Der Platz ist am Anfang klein und wächst mit dem Ausbau des Kühlhauses (E-008, Phase 3), siehe Abschnitt 3.
+1. **Vorbereiten (E-006, geplant für Phase 2):** Zutaten aus dem Lager holen, Reis kochen, Zutaten klein schneiden, in ruhigen, einfachen Handgriffen.
+2. **Sushi machen:** vier bis fünf Teller auf Bestellung. Der Spieler reicht sie über die Theke, die Gäste sitzen dort (E-009).
+3. **Restaurant, Sicht schräg von oben (Phase 2):** Gästen zusehen, Einnahmen ansehen, etwas aufstellen oder verbessern.
+4. **Auflockerung (E-007, E-011, Phase 2), wenn der Spieler Nachschub möchte:**
+   - **Einkaufszettel schreiben:** Der Spieler sieht seinen Vorrat und den freien Platz und schreibt auf, was er haben möchte.
+   - **Einkaufen:** In Phase 2 wird einfach gekauft, was auf dem Zettel steht. In Phase 4 kommt der Einkauf im Großhandel als Minispiel dazu.
+   - **Einräumen:** Der Spieler räumt selbst ein, Gekühltes ins Kühlhaus, alles andere in die Vorräte. Siehe Abschnitt 3.
 
-Der Spieler wechselt dann jederzeit selbst zwischen den Sichten. Mindestens 60 Prozent der Spielzeit gehören der Nahansicht.
+**Laufband (E-009, Phase 4):** Es kommt erst mit größeren Räumen und bringt mehr Gäste unter. Die Theke bleibt daneben bestehen.
+
+**Jederzeit heraus (E-012):** Sobald es die Sicht schräg von oben gibt, kann der Spieler die Nahansicht jederzeit verlassen, auch mitten in einem Teller.
+Der Teller bleibt liegen, wie er ist, und kein Gast wird ungeduldig. Ob der Chef dann langsam weitermacht, steht als Vorschlag in Abschnitt 3.
+
+Mindestens 60 Prozent der Spielzeit gehören der Nahansicht.
 Mit Personal kann er einzelne Arbeiten abgeben. Was er nicht abgibt, macht er weiter von Hand.
 
 ### Über eine Sitzung: der Besuch im Restaurant
@@ -85,7 +93,8 @@ Dieser Abschnitt beschreibt nur die erste spielbare Version [V1]. Zutaten sind d
 **Zweck:** Jeder Handgriff soll sich wie echte Handarbeit anfühlen und nie bestrafen.
 
 **Grundsatz (E-006):** Reihenfolge und Handgriffe folgen der echten Zubereitung. Jeder Handgriff ist eine einfache, verzeihende Geste.
-Nichts ist hakelig oder kompliziert. Das gilt für alle jetzigen und alle künftigen Handgriffe.
+Nichts ist hakelig oder kompliziert. Das Sushi-Machen ist meditativ und akkurat: Das Werkstück reagiert sofort und genau auf den Finger (E-010).
+Das gilt für alle jetzigen und alle künftigen Handgriffe.
 
 1. Die Handgriffe eines Tellers haben eine feste Reihenfolge. Es ist immer genau einer aktiv.
 2. Es zählt ein Finger. Weitere Finger werden ignoriert.
@@ -135,8 +144,11 @@ Sie verschwindet, sobald ein Finger aufsetzt. Hilfe zu sehen hat keinen Einfluss
 
 **Tippen** (andrücken)
 
-- Ein Tipp zählt für die nächstgelegene noch offene Markierung, wenn er höchstens 12 %B von ihr entfernt ist. Er zählt beim Aufsetzen des Fingers.
-- Gemessen wird der Abstand zwischen Tipp und Markierung.
+- Ein Tipp gehört zur nächstgelegenen Markierung, ob offen oder schon gedrückt, wenn er höchstens 12 %B von ihr entfernt ist. Er wirkt beim Aufsetzen des Fingers. Bei gleichem Abstand gehört er zur offenen Markierung, sind beide offen, zur linken.
+- Ist die Markierung offen, zählt der Tipp. Gemessen wird der Abstand zwischen Tipp und Markierung.
+- Ist sie schon gedrückt, federt das Werkstück nur. Der Tipp zählt nicht und ändert keine Note.
+- Weiter als 12 %B von jeder Markierung entfernt passiert nichts.
+- *Datendateien ziehen nach.*
 
 Grenzwerte dieser Gesten:
 
@@ -161,12 +173,14 @@ Ein Teller trägt ein Nigiri, groß dargestellt.
 
 **N2 Reis formen** (kreisen)
 - Aufbau: lockeres Reishäufchen, Mitte (0, 0). Darum eine Ellipse als Führung, 44 breit, 34 hoch.
-- Geste: mit dem Finger zwei Runden auf der Ellipse kreisen. Richtung frei, Absetzen erlaubt.
-- Zählweise: Die Ellipse ist in 16 gleich große Winkelabschnitte geteilt. Eine Runde ist voll, wenn alle 16 berührt wurden, dann beginnt die Zählung neu. Ein Abschnitt gilt als berührt, wenn der Finger in ihm höchstens 15 %B von der Ellipse entfernt ist.
-- Messung: Abstand zwischen Finger und Ellipse auf der Geraden durch die Mitte, gemittelt über beide Runden. Fingerweg, der weiter als 15 %B von der Ellipse entfernt ist, zählt nicht mit.
+- Geste: mit dem Finger zwei Runden um die Mitte des Reises kreisen. Der Finger darf überall in der Arbeitsfläche aufsetzen, der Kreis darf klein oder groß sein. Richtung frei, Richtungswechsel und Absetzen erlaubt.
+- Zählweise: Gezählt wird der Winkel, um den sich der Finger um die Mitte (0, 0) bewegt. Beide Richtungen zählen als Fortschritt, nichts wird abgezogen. Nötig sind insgesamt 720 Grad, also zwei Runden. Auch Kreise neben der Mitte bringen Fortschritt, nur weniger. Ein Kreis muss nicht geschlossen sein.
+- Nicht gezählt und nicht gemessen wird, solange der Finger näher als 3 %B an der Mitte oder außerhalb der Arbeitsfläche ist, denn dort ist der Winkel nicht sinnvoll. Kommt der Finger zurück, zählt es ab dieser Stelle weiter.
+- Messung: Abstand zwischen Finger und Ellipse auf der Geraden durch die Mitte, gemittelt über den ganzen gezählten Fingerweg. Abstände über 15 %B zählen als 15 %B. Der Abstand bestimmt nur die Note, nie den Fortschritt.
 - Noten: Sauber bis 5 %B, Ordentlich bis 10 %B, sonst Eigenwillig.
-- Sofort: Der Reis dreht sich mit dem Finger und wird mit jedem neuen Abschnitt um 1/32 kompakter.
-- Erledigt: fertiger Reisballen, 32 breit, 16 hoch. Je nach Note glatt, leicht uneben oder knubbelig.
+- Sofort: Der Reis dreht sich mit dem Finger und wird im selben Maß kompakter, von locker bei 0 Grad bis fertig bei 720 Grad.
+- Erledigt bei 720 Grad: fertiger Reisballen, 32 breit, 16 hoch. Je nach Note glatt, leicht uneben oder knubbelig.
+- *Datendateien ziehen nach.*
 
 **N3 Fisch auflegen** (Ablegen)
 - Aufbau: Reisballen bei (0, 10), Fischscheibe (34 breit, 16 hoch) bei (0, −30). Ziel: (0, 10).
@@ -174,10 +188,11 @@ Ein Teller trägt ein Nigiri, groß dargestellt.
 - Erledigt: Die Scheibe sinkt ab und schmiegt sich an den Reis.
 
 **N4 Andrücken** (Tippen)
-- Aufbau: Nigiri bei (0, 0). Drei Markierungen bei (−12, 0), (0, 0) und (12, 0).
-- Geste: jede Markierung einmal antippen, Reihenfolge frei.
-- Sofort: Der Fisch gibt unter jedem Tipp nach und federt in 0,2 Sekunden zurück. Die Markierung verschwindet.
-- Erledigt nach dem dritten gültigen Tipp. Note aus dem Mittel der drei Abstände.
+- Aufbau: Nigiri bei (0, 0). Zwei Markierungen bei (−10, 0) und (10, 0), wie zwei Finger, die den Fisch andrücken.
+- Geste: jede Markierung einmal antippen, Reihenfolge frei. Welcher Tipp zählt, steht in 2.3.
+- Sofort: Der Fisch gibt unter jedem Tipp nach und federt in 0,2 Sekunden zurück. Zählt der Tipp, verschwindet die Markierung. Tipps auf schon Gedrücktes federn nur.
+- Erledigt nach dem zweiten gezählten Tipp. Note aus dem Mittel der zwei Abstände.
+- *Datendateien ziehen nach.*
 
 **N5 Anrichten** (Ablegen)
 - Aufbau: Teller, Durchmesser 44, bei (0, 16). Nigiri bei (0, −26). Ziel: (0, 16).
@@ -191,6 +206,7 @@ Ein Teller trägt vier Maki aus einer Rolle. Die Gurke liegt fertig in Streifen 
 - Aufbau: Bambusmatte, 72 breit, 60 hoch, bei (0, 6). Noristapel, 24 breit, 18 hoch, bei (0, −35). Ziel: (0, 6).
 - Sofort: Das oberste Blatt löst sich und wächst beim Ziehen in 0,2 Sekunden auf 60 breit, 48 hoch.
 - Erledigt: Das Blatt legt sich flach auf die Matte.
+
 **M2 Reis verteilen** (ausstreichen)
 - Aufbau: Noriblatt bei (0, 6). Reisfeld darauf 60 breit, von y = −18 bis y = 20. Der Streifen darüber bis y = 30 bleibt frei. Ein Reisklumpen liegt in der Mitte des Reisfelds.
 - Geste: mit dem Finger frei über das Feld streichen, Absetzen erlaubt.
@@ -209,11 +225,12 @@ Ein Teller trägt vier Maki aus einer Rolle. Die Gurke liegt fertig in Streifen 
 **M4 Rollen** (nach oben schieben)
 - Aufbau: Matte mit belegtem Noriblatt, Unterkante bei y = −18.
 - Geste: nach oben wischen, in einem Zug oder mehreren. Der Finger darf überall in der Arbeitsfläche aufsetzen.
-- Zählweise: Es zählt nur neuer Weg nach oben, insgesamt 48 %B, geteilt in drei Abschnitte zu 16 %B. Weg nach unten dreht die Rolle nicht zurück.
-- Messung: Je Abschnitt wird die seitliche Bewegung während des gezählten Wegs addiert, links negativ, rechts positiv. Schräge = Winkel, dessen Tangens der Betrag dieser Summe geteilt durch 16 ist. Es zählt das Mittel der drei Winkel.
-- Noten: Sauber bis 10 Grad, Ordentlich bis 20 Grad, sonst Eigenwillig.
-- Sofort: Die Matte rollt sich im selben Maß mit dem Finger auf. Am Ende jedes Abschnitts knistert das Noriblatt.
-- Erledigt: Die Rolle schließt sich mit einem Ruck, die Matte klappt weg. Je nach Note ist die Rolle gerade, leicht konisch oder deutlich konisch.
+- Zählweise: Es zählt nur neuer Weg nach oben, insgesamt 48 %B. Weg nach unten dreht die Rolle nicht zurück.
+- Messung: einmal über den ganzen Rollweg. Die seitliche Bewegung während des gezählten Wegs wird addiert, links negativ, rechts positiv, über alle Züge hinweg. Schräge = Winkel, dessen Tangens der Betrag dieser Summe geteilt durch 48 ist. Ein Bogen, der wieder zur Mitte zurückführt, gleicht sich also aus.
+- Noten: Sauber bis 15 Grad (rund 13 %B seitlich), Ordentlich bis 25 Grad (rund 22 %B seitlich), sonst Eigenwillig.
+- Sofort: Die Matte rollt sich im selben Maß mit dem Finger auf. Nach je 16 %B Rollweg, also dreimal, knistert das Noriblatt. Das ist nur Klang und wird nicht bewertet.
+- Erledigt bei 48 %B: Die Rolle schließt sich mit einem Ruck, die Matte klappt weg. Je nach Note ist die Rolle gerade, leicht konisch oder deutlich konisch.
+- *Datendateien ziehen nach.*
 
 **M5 Schneiden** (Linie folgen)
 - Aufbau: Die Sicht rückt näher. Rolle 72 breit, 14 hoch, bei (0, 0). Drei senkrechte Linien bei x = −18, 0 und 18, je von y = 17 bis y = −17.
@@ -299,7 +316,7 @@ Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken ge
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
-- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (Schnitte, Tipps, bedeckte Kästchen, Winkelabschnitte, Rollweg, bisherige Messwerte), Noten des Tellers, Gäste, Bestellungen, Tellerzähler.
+- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (Schnitte, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten des Tellers, Gäste, Bestellungen, Tellerzähler.
 - Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder an seinem Ausgangsort.
 - In der Abwesenheit steht alles still. Niemand kommt, niemand geht.
 - Beim Weiterspielen erscheint die Hilfe-Hand sofort, damit der Spieler wieder hineinfindet.
@@ -308,26 +325,67 @@ Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken ge
 
 **[Später], wird nach dem Prototyp ausgearbeitet.** Fest steht: Beim Sushi-Machen füllt sich eine Erfahrungsleiste, die Neues freischaltet.
 Bessere Ausrüstung hebt die Qualität zusätzlich zum Geschick. Das Restaurant wird eingerichtet und zieht später in größere Räume um.
-Als spätere Schritte sind außerdem bestätigt: Zutaten-Management als mehrere cozy Minispiele (Einkauf im Großhandel, Lieferung ins Lager räumen)
-und Personal, das Arbeiten automatisiert, die der Spieler abgibt. In der ersten Version gibt es keine Progression.
+Als spätere Schritte sind außerdem bestätigt: Zutaten-Management als mehrere cozy Minispiele (Einkaufszettel und Einräumen in Phase 2, Großhandel in Phase 4)
+und Personal, das Arbeiten automatisiert, die der Spieler abgibt (Phase 4). In der ersten Version gibt es keine Progression.
 
-**Vorbereiten (E-006) [Später, Phase 2].** Reis kochen und Zutaten klein schneiden kommen als neue, ruhige Handgriffe dazu.
-Ob sie schon in die erste Version sollen, ist beim Stakeholder angefragt.
+**Vorbereiten (E-006, E-014) [Später, geplant für Phase 2].** Reis kochen und Zutaten klein schneiden kommen als neue, ruhige Handgriffe dazu.
+
+**Laufband (E-009) [Später, Phase 4].** Am Anfang wird nur über die Theke serviert. Das Laufband ist ein Ausbau für größere Räume.
+Es bringt mehr Gäste unter, als an der Theke Platz haben. Auch diese Gäste warten geduldig. Ohne Laufband geht nichts verloren.
 
 **Lager und Ausbau (E-007, E-008) [Später].** Vorgaben des Stakeholders:
 
-- Es gibt zwei Lagerorte, Kühlhaus und Vorräte (Phase 2). Der Spieler räumt Einkäufe selbst ein (Minispiel in Phase 4).
+- Es gibt zwei Lagerorte, Kühlhaus und Vorräte (Phase 2). Der Spieler räumt Einkäufe selbst ein (Phase 2).
 - Am Anfang ist wenig Platz für Zutaten (Phase 2). Das Kühlhaus baut der Spieler später aus (Phase 3).
+
+**Einräumen von Anfang an (Entscheidung des game-designer) [Später, Phase 2].** Das Einräumen kommt in einfacher Form zusammen mit dem ersten Einkauf.
+Einkäufe landen nie von selbst im Lager. Grund: Einräumen soll auflockern (E-011). Ohne den Handgriff wäre der Einkauf nur eine Liste.
+
+- Die Lieferung besteht aus einigen Kisten. Der Spieler zieht jede Kiste ins Kühlhaus oder in die Vorräte.
+- Am falschen Ort gleitet die Kiste sanft zurück. Es gibt keine Note, keine Strafe und keine Uhr.
+- Kisten, die stehen bleiben, warten unbegrenzt. Nichts verdirbt.
+- Zahlen folgen, wenn die Phase ansteht. Mehr Schmuck und Abwechslung kann später dazukommen.
 
 **Volles Lager (Vorschlag des Teams, noch nicht bestätigt).** Wenig Platz begrenzt nur, wie viel auf einmal auf Vorrat liegt. Er nimmt nie etwas weg:
 
-1. Der Spieler kann nur so viel kaufen, wie noch in den passenden Lagerort passt. Den freien Platz sieht er vor dem Kauf. Was er kauft, passt also immer hinein.
+1. Der Spieler kann nur so viel kaufen, wie noch in den passenden Lagerort passt. Den freien Platz sieht er schon beim Schreiben des Einkaufszettels. Was er kauft, passt also immer hinein.
 2. Ist ein Lagerort voll, sagt das Spiel das freundlich. Es wird nichts weggeworfen, nichts berechnet, und keine Uhr läuft.
 3. Platz entsteht von selbst, wenn der Spieler Sushi macht. Er muss nie etwas aussortieren.
 4. Einfache Zutaten, die es auch ohne Geld gibt (Abschnitt 1, Regel 3), brauchen keinen Lagerplatz. So kann ein volles Lager niemanden festsetzen.
 
 Der Ausbau ist damit ein Gewinn und keine Rettung: mehr Vorrat, mehr Auswahl, seltener einkaufen. Ohne Ausbau geht alles weiter, nur in kleineren Mengen.
 Zahlen (Plätze, Preise, Ausbaustufen) folgen, wenn die Phase ansteht.
+
+### Vorschlag 1: Der Chef macht langsam weiter (E-012)
+
+**Vorschlag, noch nicht bestätigt. Wird erst gebaut, wenn der Stakeholder Ja sagt, frühestens nach der Sicht schräg von oben.**
+
+Verlässt der Spieler mitten in einem Teller die Nahansicht, macht der Chef diesen einen Teller fertig:
+
+- **Wann:** nur bei geöffnetem Spiel, nur in der Sicht schräg von oben, nur beim angefangenen Teller. Danach serviert er ihn und wartet. Einen neuen Teller beginnt er nie.
+- **Wie langsam:** ein Handgriff in 30 Sekunden. Ein ganzes Nigiri dauert so 2,5 Minuten, ein Maki 3 Minuten. Von Hand sind es 15 bis 40 Sekunden.
+- **Qualität:** Seine Handgriffe sind immer „Ordentlich". Noten, die der Spieler schon hat, bleiben. Ein Prachtstück gelingt nur mit eigener Hand.
+- **Was der Spieler davon hat:** Der Laden lebt weiter, und der Teller bringt Geld. Erfahrung gibt es nur für eigene Handgriffe.
+- **Zurückkommen:** jederzeit. Der Spieler übernimmt genau dort, wo der Chef gerade ist.
+
+**Warum es zur Vision passt:** Der Chef beginnt nichts selbst und ist fünf- bis zehnmal langsamer. Das Spiel spielt sich also nicht von allein.
+**Was dagegen spricht:** Wer lange wegbleibt, findet seinen Teller fertig vor, obwohl er ihn selbst beenden wollte. Außerdem ähnelt es dem Personal, das später kommt.
+
+### Vorschlag 2: Management wie bei Pizza Syndicate, ohne Druck (E-013)
+
+**Das Management ist gewünscht, der Zuschnitt ist ein Vorschlag und noch nicht bestätigt. Geplant für Phase 4, das Einrichten für Phase 3.**
+
+| Teil | Dabei? | Wie es ohne Druck geht |
+|---|---|---|
+| Einrichten | ja, bestätigt (E-001) | Möbel und Schmuck kaufen und frei aufstellen. |
+| Personal | ja, bestätigt (E-003) | Einmal einstellen, keine Löhne. Helfer kündigen nie und sind nie unzufrieden. |
+| Umzug in größere Räume | ja, bestätigt (E-001) | Der Spieler zieht um, wenn er möchte. Alles Gekaufte kommt mit. |
+| Speisekarte zusammenstellen | ja, Vorschlag | Der Spieler wählt aus seinen Rezepten. Gäste bestellen nur, was auf der Karte steht. So bestimmt er, welches Sushi er macht. |
+| Einnahmen-Überblick | ja, Vorschlag | Zeigt, was hereinkam und welcher Teller beliebt ist. Nie rote Zahlen. |
+| Preise festlegen | nein, Vorschlag | Bleiben Gäste bei hohen Preisen weg, entsteht Druck. Bleiben sie nie weg, ist die Wahl sinnlos. Der Preis ergibt sich aus Rezept und Qualität. |
+| Mehrere Restaurants | nein, Vorschlag | Die anderen müssten sich von allein spielen. Ein Umzug gibt dasselbe Gefühl von Wachstum. |
+| Konkurrenz, Sabotage | nein, Vorschlag | Das wäre Druck von außen. |
+| Kredite, Miete, Löhne, Pleite | nein | Kein Druck und kein Scheitern (E-002). |
 
 ## 4. Inhalte
 
@@ -403,7 +461,19 @@ Dafür hält das Spiel je Handgriff Sorte, Note, gemessene Abweichung und Dauer 
 Stellschrauben: Liegen Nr. 3 bis 5 daneben, zuerst die Grenzwerte der Handgriffe ändern, nicht die Punkte.
 Liegt Nr. 1 daneben, zuerst die Hilfe-Hand verbessern.
 
+N2, N4 und M4 wurden nach E-006 und E-010 entschärft. Die Zielwerte bleiben gleich, denn sie sind noch nie gemessen worden.
+Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff wieder hakelig zu machen. Dann zuerst den Zielwert prüfen.
+
+**Am Handy zu prüfen.** Diese Handgriffe bleiben vorerst, wie sie sind. Ändern wir etwas, dann nur Zahlen:
+
+| Handgriff | Frage | Wenn ja |
+|---|---|---|
+| M2 Reis verteilen | Sucht der Spieler am Ende die letzten Lücken? | Erledigt schon ab 50 statt 57 Kästchen |
+| M3 Gurke legen | Verdirbt der natürliche Bogen des Daumens die Note? | Grenzen 7 und 12 statt 5 und 10 %B |
+| N1 Fisch schneiden, M5 Schneiden | Verdeckt der Finger die Linie so, dass „Sauber" Glück ist? | „Sauber" bis 5 oder 6 statt 4 %B |
+
 ## 7. Ideen (nicht Teil der Spezifikation)
 
+- Eigene Sushi-Kreationen zusammenstellen und auf die Speisekarte setzen
 - Stammgäste mit Lieblingssushi
 - Fotomodus für besonders schöne Teller und das eigene Restaurant
