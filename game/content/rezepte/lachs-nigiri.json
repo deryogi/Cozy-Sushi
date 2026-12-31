@@ -6,7 +6,7 @@
       "id": "fisch-schneiden",
       "geste": "linie",
       "grenzwert": "schnitt",
-      "aufbau": [{ "modell": "lachsblock", "ort": [0, 0] }],
+      "aufbau": [{ "modell": "schneidebrett", "ort": [0, 0] }, { "modell": "lachsblock", "ort": [0, 0] }],
       "linien": [{ "von": [12, 20], "bis": [12, -20], "messVon": [12, 15], "messBis": [12, -15] }]
     },
     {
@@ -16,8 +16,7 @@
       "mitte": [0, 0],
       "breite": 44,
       "hoehe": 34,
-      "runden": 2,
-      "abschnitte": 16
+      "runden": 2
     },
     {
       "id": "fisch-auflegen",
@@ -31,7 +30,7 @@
       "id": "andruecken",
       "geste": "tippen",
       "aufbau": [{ "modell": "lachs-nigiri", "ort": [0, 0] }],
-      "markierungen": [[-12, 0], [0, 0], [12, 0]]
+      "markierungen": [[-10, 0], [10, 0]]
     },
     {
       "id": "anrichten",
