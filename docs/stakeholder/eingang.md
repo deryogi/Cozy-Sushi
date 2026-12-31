@@ -15,9 +15,23 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-012**.
+Die nächste freie Nummer ist **E-014**.
 
 ## Einträge
+
+### E-013 · 2026-12-31 · Wunsch
+> Und dann Restaurant management wie bei Pizza syndicate
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: Kam direkt nach E-012. Berührt die bestätigte Vision: Dort übernimmt das Team von Pizza Syndicate nur das Einrichten, ausdrücklich nicht Konkurrenzkampf und Geldsorgen, und das Spiel ist „keine Wirtschaftssimulation" (beides Annahmen des Teams). Rückfrage des Leads: Welche Teile des Managements sind gemeint, und sollen sie ebenfalls ohne Druck und ohne Scheitern bleiben?
+
+### E-012 · 2026-12-31 · Wunsch
+> Zwischendrin kann man immer aus der Sicht raus und vielleicht macht der sushi chef (man selbst) mit gaaaaaaanz langsamen tempo von allein weiter
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Zwei Teile. (1) Jederzeit aus der Nahansicht heraus können: steht so schon im Design-Dokument für das volle Spiel. (2) Der Sushi-Chef macht sehr langsam von allein weiter: neu, vom Stakeholder als „vielleicht" genannt. Berührt die Vision („Kein Spiel, das sich von allein spielt"). Der game-designer soll vorschlagen, wie beides zusammenpasst.
 
 ### E-011 · 2026-12-31 · Wunsch
 > Einkaufszettel schreiben, einkaufen, einräumen ist zum auflockern
@@ -43,22 +57,22 @@ Die nächste freie Nummer ist **E-012**.
 ### E-008 · 2026-12-31 · Wunsch
 > Am Anfang sollte man nicht so viel Platz haben für Zutaten, man muss später erst das Kühlhaus ausbauen
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Wenig Platz am Anfang: B-036 (Phase 2); Kühlhaus ausbauen: B-056 (Phase 3); Roadmap-Tabelle
 - Anmerkung: Kam direkt nach E-007. Zu prüfen durch den game-designer: Wenig Platz darf nach der Vision nichts kosten und nichts verfallen lassen (kein Druck, kein Scheitern).
 
 ### E-007 · 2026-12-31 · Wunsch
 > Und einkäufe ins Kühlhaus räumen wäre cool bzw in die Vorräte, nicht alles muss ja gekühlt werden
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Kühlhaus und Vorräte als Lagerorte: B-036 (Phase 2); Einkäufe einräumen: B-048 (Phase 4); Roadmap-Tabelle
 - Anmerkung: Schließt an das Zutaten-Minispiel „Lieferung ins Lager räumen" aus E-003 an. Neu: zwei Lagerorte, Kühlhaus und Vorräte.
 
 ### E-006 · 2026-12-31 · Wunsch
 > Du weißt wie man ausgibt richtig macht oder? Reis kochen, alles klein schneiden, dann nori Blatt hinlegen, Reis ausbreiten, Zutaten nach und nach, dann rollen, dann schneiden etc. Ich will den Vorgang realistisch haben, aber cozy, nicht hakelig oder kompliziert.
 
 - Status: Rückfrage
-- Daraus wurde:
+- Daraus wurde: Ablauf des Maki: B-020, B-022; nicht hakelig oder kompliziert: B-009, B-019, B-022; Reis kochen und klein schneiden: B-037 (Phase 2, bis zur Antwort); Zutaten nach und nach bei weiteren Rezepten: B-042
 - Anmerkung: „ausgibt" liest der Lead als Sushi beziehungsweise Maki (Autokorrektur), die genannten Schritte sind die eines Maki. Rückfrage des Leads, noch ohne Antwort: Sollen Reis kochen und Zutaten klein schneiden schon in die erste spielbare Version, oder reicht Phase 2? In der bestätigten Vision (E-003) liegen Reis und Gurkenstreifen in der ersten Version fertig bereit. Bis zur Antwort gilt Phase 2.
 
 ### E-005 · 2026-12-31 · Antwort
