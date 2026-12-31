@@ -14,9 +14,15 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-004**.
+Die nächste freie Nummer ist **FA-005**.
 
 ## Einträge
+
+### FA-004 · 2026-12-31 · für alle
+- Was: Neue Regel unter „Fertig heißt": Kann ein Kriterium nur der Stakeholder an seinem eigenen Gerät belegen, bleibt der Eintrag nach der Veröffentlichung offen mit dem Vermerk „gebaut, wartet auf den Stakeholder" und hält den nächsten Sprint nicht auf. build-release führt solche Einträge im `CHANGELOG.md` in einer eigenen Zeile statt unter den erledigten.
+- Anlass: Sprint 1. B-001 und B-002 waren gebaut und veröffentlicht, aber ob die Theke auf dem Handy des Stakeholders erscheint und hochkant bleibt, konnte das Team nicht belegen. Das CHANGELOG nannte beide trotzdem als erledigt, das Backlog führte sie als offen.
+- Dateien: docs/team/arbeitsregeln.md, .claude/agents/build-release.md
+- Zurückgemeldet: nein
 
 ### FA-003 · 2026-12-31 · für alle
 - Was: Die Übersicht in `docs/team/rollen.md` nennt jetzt zwei Schreibrechte, die bisher nur in den Rollendateien standen: Der product-owner setzt im Stakeholder-Eingang Status und „Daraus wurde", der spielspass-analyst legt seine Berichte in `docs/sprints/` ab.

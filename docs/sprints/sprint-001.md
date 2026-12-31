@@ -18,106 +18,130 @@ Vom Stakeholder gestartet am 2026-12-31 („Ja, Sprint 1 starten!"). Zuschnitt d
 
 | Eintrag | Rolle | Läuft parallel zu | Ergebnis |
 |---|---|---|---|
-| B-060 Schema für die neue Theke und die entschärften Handgriffe | architekt | B-062, B-004, B-064 | |
-| B-062 Spielstand für beliebig viele Hocker und die neuen Handgriffe | gameplay-entwickler | B-060, B-004, B-064 | |
-| B-004 Schneidebrett oder Lack | game-designer | B-060, B-062, B-064 | |
-| B-064 Ein gemeinsames Material für alle Voxel | technical-artist | B-060, B-062, B-004 | |
-| B-061 Datendateien nachziehen | game-designer | B-063 | |
-| B-063 Palette: Glanzwölbung je Farbe | technical-artist | B-061 | |
-| B-003 Die Theke braucht weniger Rechenleistung | engine-entwickler | – | |
-| B-065 Altes Material je Farbe entfernen | technical-artist | – | |
-| B-005 Arbeits-Theke mit zwei Hockern, Lachsblock und Messer | technical-artist | – | |
-| B-001 Startbild ist die Sushi-Theke im Hochformat | engine-entwickler | – | |
-| B-002 Die Theke aufs Handy bringen | build-release | – | |
+| B-060 Schema für die neue Theke und die entschärften Handgriffe | architekt | B-062, B-004, B-064 | erledigt, eine Nachbesserung am Architektur-Dokument |
+| B-062 Spielstand für beliebig viele Hocker und die neuen Handgriffe | gameplay-entwickler | B-060, B-004, B-064 | erledigt |
+| B-004 Schneidebrett oder Lack | game-designer | B-060, B-062, B-064 | erledigt: direkt auf dem Lack, Brett nur bei N1 und M5 |
+| B-064 Ein gemeinsames Material für alle Voxel | technical-artist | B-060, B-062, B-004 | erledigt |
+| B-061 Datendateien nachziehen | game-designer | B-063 | erledigt |
+| B-063 Palette: Glanzwölbung je Farbe | technical-artist | B-061 | erledigt |
+| B-003 Die Theke braucht weniger Rechenleistung | engine-entwickler | – | erledigt |
+| B-065 Altes Material je Farbe entfernen | technical-artist | – | erledigt |
+| B-005 Arbeits-Theke mit zwei Hockern, Lachsblock und Messer | technical-artist | – | erledigt, nach E-023 im Sprint nachgebessert |
+| B-001 Startbild ist die Sushi-Theke im Hochformat | engine-entwickler | – | gebaut und veröffentlicht, wartet auf den Stakeholder |
+| B-002 Die Theke aufs Handy bringen | build-release | – | gebaut und veröffentlicht, wartet auf den Stakeholder |
+| ohne eigene ID: App-Symbole und Eintrag im Manifest | technical-artist, build-release | – | erledigt, im Sprint dazugenommen (gehört zu B-001) |
 
-So wird gearbeitet:
+So wurde gearbeitet:
 
-- **Eigene Arbeitskopien:** B-060, B-062, B-003 und B-001 entstehen in eigenen Arbeitskopien und kommen erst nach der Freigabe des code-reviewer in den Hauptzweig.
-- **B-060 und B-061 zusammen:** Der game-designer zieht die Datendateien in der Arbeitskopie von B-060 nach. Beide werden gemeinsam geprüft und übernommen, damit der Hauptzweig nie auf halbem Stand steht.
-- **Ausnahme vom Dateibereich, nur für B-003:** Der engine-entwickler darf `game/src/ansicht/szene.ts` anfassen (Bereich des gameplay-entwicklers), weil der Umbau sonst nicht in einem Zug geht.
-- **Mitzunehmen aus der Planrunde** (Eingang, E-017): Der game-designer fasst mit B-004 auch den Ertrag der Automatik neu (E-021, E-022), trägt E-019 bei den Gästewünschen nach und legt fest, welches Tier sich wann setzt. Der architekt berichtigt mit B-060 den Satz zur Bildrate in der Architektur (E-020) und den Stand von Entscheidung 0005 (GitHub Pages ist aktiv). Der technical-artist zieht mit B-005 die Stilvorgabe nach (Zeichenaufrufe je Farbe, Messwerte).
-
-## Laufende Notizen des Leads
-
-Wird am Sprintende in Bericht und Backlog überführt.
-
-- **B-062:** vom code-reviewer ohne Nachbesserung freigegeben und zusammengeführt (27 schnelle Tests grün).
-- **B-004:** entschieden, direkt auf dem Lack, Brett nur bei N1 und M5.
-- **Für den product-owner, als Einträge oder Kriterien:**
-  - B-028 (Laden): Ein Stand, dessen Teller auf keinen vorhandenen Platz zeigt oder der keine Plätze hat, gilt als unlesbar. Auch festlegen, was bei einem Gast ohne vorhandenes Modell passiert. (code-reviewer)
-  - „Inhalte prüfen" erkennt weder Tippfehler in `gaeste.arten` noch eine Szene mit weniger Plätzen als Hockern. Kleiner Eintrag für den engine-entwickler, vor B-018. (architekt)
-  - Der Faktor 1,2 für die Sicht bei M5 braucht ein Feld in den Datendateien, bevor M5 gebaut wird. (architekt)
-  - Testdaten in `game/src/gameplay/spielstand.test.ts` bei der nächsten Berührung angleichen: Gast-Kennungen `gast-katze` und `gast-frosch`; im Fall mit zwei Hockern zeigt der Teller auf einen leeren Platz. (code-reviewer)
-  - B-072 verweist für die Gästewünsche noch auf Abschnitt 7 des Design-Dokuments, sie stehen jetzt in Abschnitt 3. (game-designer)
-- **B-064:** vom code-reviewer ohne Nachbesserung freigegeben und übernommen. Er hat das Material achtmal absichtlich gebrochen, jedes Mal schlug ein Test fehl. Eigene Messung des Reviewers an `stil-referenz`: 144 auf 51 Zeichenaufrufe, 4 von 1.316.640 Bildpunkten weichen um mehr als 3 Stufen ab.
-- **B-060 und B-061:** B-061 freigegeben, B-060 eine Nachbesserungsrunde, nur im Architektur-Dokument (drei Stellen beschrieben den Spielstand noch als Vorhaben mit genau drei Plätzen). Danach zusammen übernommen, `pruefen` im Hauptzweig grün (33 schnelle Tests, 1 Browsertest).
-- **B-063 und B-003:** beide vom code-reviewer ohne Nachbesserung freigegeben und zusammen übernommen. Gemessen im Hauptzweig: `stil-referenz` 51 Zeichenaufrufe und 34.924 Dreiecke (vorher 144 und 146.272), `beispiel` 30 und 5.800. Bildvergleich: 112 von rund 1,3 Mio. Bildpunkten über 3 Stufen, 16 über 30; der Reviewer hat die stärksten vergrößert angesehen, es sind verschobene Kantenglättungen, keine Löcher. `pruefen` im Hauptzweig grün (70 schnelle Tests, 1 Browsertest). Der Reviewer hat elf Fehler einzeln eingebaut und 400 Zufallsmodelle geprüft.
-- **Bekannte Folgen von B-003, am Handy zu beobachten:** schwache Risse an T-Stößen verschmolzener Flächen (bei fester Kamera unsichtbar, in Bewegung laut Reviewer wahrscheinlich nicht auffällig, am häufigsten bei `teller` und `gurken-maki`); der erste Aufbau der Szene dauert einmalig etwa doppelt so lang (in Chrome 43 bis 50 ms statt 20 bis 25 ms).
-- **Zweite Ausnahme vom Dateibereich, nur für B-065:** Der technical-artist darf den Typ `Materialquelle` aus `game/src/engine/voxel.ts` und `game/src/engine/index.ts` entfernen. Er blieb nach B-003 nur stehen, weil das alte Material ihn importierte.
-- **B-065 und B-005** entstehen zusammen in einer Arbeitskopie und werden zusammen geprüft. Der architekt gleicht parallel die Architektur und die Entscheidungen 0004 und 0007 an den gebauten Stand von B-003 an.
-- **B-065 und B-005 gebaut** (Zweig `b-005`, Review steht aus): altes Material entfernt, Bilder bytegleich. Szene `theke` mit 37 Zeichenaufrufen und 13.944 Dreiecken, Katze links, Frosch rechts, `plaetze` bei (−22, −8, −116) und (22, −8, −116). Modelle `lachsblock` 60 × 11 × 30, `messer` 8 × 4 × 52, `schneidebrett` 72 × 4 × 48.
-- **Abweichungen des technical-artist von der bisherigen Stilvorgabe, dort jetzt eingetragen, vom Stakeholder noch nicht gesehen:** Gäste sind samt Hocker ganz zu sehen statt ab der Brust; Hocker mit Voxelgröße 2 statt 4; in `theke` fehlen Sojaschale und Stäbchen, damit die Arbeitsfläche frei bleibt; im Lack spiegeln sich nur die Laternen, nicht die Gäste (sie sitzen dafür zu weit hinten).
-- **Vor Sprint 2 zu klären (product-owner, game-designer, architekt):**
-  - Die Kamera sitzt nur bei hohen Formaten genau (390 × 844, 430 × 932). Bei 360 × 640 sind 100 Welteinheiten nur 82 % der Breite, die Mitte sitzt 29 px zu tief. Braucht einen eigenen Eintrag vor B-008 (Bereich grafik; Vorschlag des technical-artist: waagerechten Bildwinkel festhalten und das Bild versetzen).
-  - Der zerlegte Lachsblock fehlt: Für „Schnitt öffnet sich, Scheibe kippt" braucht es eigene Modelle (Rest und Scheibe, je drei Varianten für die Kantennoten). Steht weder in B-005 noch in B-011. Eintrag für den technical-artist vor B-008.
-  - Tiefen erscheinen durch die schräge Kamera gestaucht: Das Brett (48 tief) sieht rund 41 %B hoch aus, der Block (30 tief) rund 26 %B. Entscheiden: in der Tiefe strecken (rund 1,17), tiefere Modelle oder so lassen.
-  - Für B-008: Design y = +44 bis −44 entspricht z = −56 bis +47; die Höhe eines Gegenstands verschiebt sein Bild (Oberseite des Blocks erscheint bei y = +8); das Messer liegt flach, Ursprung auf der Schneide; für die Sicht von oben müssen neben `rueckwand` vermutlich auch `noren` und `laternen` ausgeblendet werden.
-  - Für B-016 (ui): Der Tellerzähler braucht eine eigene dunkle Fläche, weil rechts oben eine Laterne leuchtet. Die Beinenden der Hocker liegen hinter der Handgriffleiste.
-- **B-001 gebaut** (Zweig `b-005`, Commit `c6532f3`, Review steht aus): eine Zeile in `main.ts`, Startbild ist `theke`. Kriterium 1 erfüllt (pixelgleich mit der Szene). Kriterium 2 im Chrome ohne Bildschirm erfüllt (Scrollen, Seitwärtswischen und Zoomen bleiben aus); Doppeltipp und Neuladen durch Herunterziehen ließen sich dort nicht beweisen, dafür sprechen nur die gesetzten CSS-Regeln. **Kriterium 3 nicht belegt:** Dem Manifest fehlen App-Symbole (192 und 512), Chrome stuft den Build deshalb als nicht installierbar ein. Im normalen Browser dreht sich das Bild mit.
-- **Zusätzlich in diesen Sprint genommen (Lead):** App-Symbole. Der technical-artist liefert das Motiv, build-release trägt es ins Manifest ein, vor B-002. Ohne sie ist nicht gesichert, dass das Spiel vom Home-Bildschirm als App im Hochformat startet.
-- **Nachbesserung B-005 nach E-023:** Der technical-artist überarbeitet Spiegelung und Leuchten der Theke (Gäste sollen sich im Lack spiegeln).
-- **Für den qa-tester (Gesamttest), aus B-001:** In `game/tests/start.browser.ts` prüfen: (1) richtige Szene, Vergleich des Startbilds mit der gerenderten Szene `theke` ohne die untersten 5 %, höchstens 1 % abweichende Bildpunkte (gemessen: `theke` 0 %, `beispiel` 97,8 %); (2) sichtbarer Text ist nur die Version; (3) `#bild` füllt das Fenster bei 360 × 640 und 412 × 915; (4) Gesten über `Input.dispatchTouchEvent`, danach `scrollY` 0, Zoom 1, nicht neu geladen (Vorlage `/tmp/cozy-sushi/b001/skripte/probe.mjs`, nur in dieser Sitzung vorhanden); (5) nach Ergänzung der Symbole: `Page.getInstallabilityErrors` leer (nur mit `launchPersistentContext`).
-- **Für B-002, Anleitung an den Stakeholder:** im Chrome-Menü „Installieren" oder „Zum Startbildschirm hinzufügen" wählen, nicht „Verknüpfung erstellen". Dazusagen, dass die untere Bildhälfte die leere Arbeitsfläche ist.
-- **Für den architekt:** Der Satz im Abschnitt „Modell", `beispiel` sei das Startbild, stimmt nach B-001 nicht mehr.
-- **B-065, B-005 und B-001:** alle drei vom code-reviewer ohne Nachbesserung am Code freigegeben und zusammengeführt. `pruefen` im Hauptzweig grün (89 schnelle Tests, 1 Browsertest). `theke` gemessen im Hauptzweig: 39 Zeichenaufrufe, 14.800 Dreiecke; mit Brett, Lachsblock und Messer laut Reviewer 48 und 23.662. Der Reviewer hat 15 Fehler einzeln eingebaut: 10 erkannt, 5 nicht (falsche Startszene, beide Gäste fehlen, Tiefenwirkung im Shader aus, Verkleinerungsstufen aus, Schneide des Messers neben der Achse).
-- **Vor dem Abhaken noch offen:** B-005 braucht den Hinweis im Schema zum „tiefen Spiegel" (architekt, läuft). B-001 braucht den Test für die richtige Startszene (qa-tester), die App-Symbole im Manifest (build-release, läuft) und die Berichtigung der Architektur (architekt, läuft). Kriterium 3 von B-001 (dreht sich nicht mit) bleibt „nicht belegt", bis der Stakeholder es am Handy gesehen hat.
-- **Tiefer Spiegel:** Die Spiegelung der Gäste ist ein Kunstgriff. Liegt die Spiegelfläche mit y unter 0, bleibt die Lackschicht auf der Theke, und was hinter der Theke steht, wird nur fürs Spiegelbild um 84 Einheiten angehoben. Vom Reviewer als vertretbar beurteilt, ein Backlog-Eintrag für ein eigenes Feld (etwa `hub`) reicht, spätestens mit der Sicht von oben. Abschaltbar in der Szenendatei (y = 0,05 ergibt den gewöhnlichen Spiegel). Die Lackschicht liest 25 statt 9 Bildproben je Punkt; die Zeit am Handy ist nicht belegt.
-- **App-Symbol:** Lachs-Nigiri mit Spiegelbild im Lack, `game/assets/symbol/`, Erzeuger `game/assets/erzeuger/baue-symbole.mjs`. Dem Stakeholder gezeigt, Antwort steht aus.
-- **Weitere Vorschläge aus dem letzten Review, für den product-owner:** Test, dass die Schneide des Messers auf der Achse liegt, vor B-008 (technical-artist). `game/assets/referenz/stil-referenz.png` neu rendern, das Bild ist älter als B-003 (technical-artist). Die Lichtbahnen unter den Laternen zeigen vergrößert feine Querstreifen, am Handy ansehen. Für B-018: Teile eines Gasts in eine `Group` legen, nicht als Netz in ein Netz, sonst hebt der tiefe Spiegel sie doppelt an. Ein Befehl, die Szene ohne Gäste zu rendern (engine-entwickler).
-- **Gesamttest (qa-tester): auslieferbar, kein blockierender Befund.** `pruefen` grün mit 92 schnellen Tests und 11 Browsertests, Dauer jetzt rund 2 min 20 s. Neue Tests in `game/tests/`: richtige Startszene (Bildvergleich gegen die gerenderte Szene), kein Text vorab, Bild füllt das Fenster, Gesten scrollen und zoomen nicht, Build läuft im Unterordner `/Cozy-Sushi/`, installierbar laut Chrome, Symbole bytegleich, je Hocker der richtige Gast. Zwölf Gegenproben mit eingebautem Fehler schlugen jeweils fehl.
-- **Befunde des qa-tester, für den product-owner:**
-  - **Störend:** Nach Verlust des Grafikkontexts bleibt das Bild dunkel (mittlere Helligkeit 32,7 statt 68,4, auch nach 18 s; Neuladen behebt es). Vermuteter Bereich `game/src/grafik/buehne.ts`: Das Umgebungsbild wird nur einmal erzeugt, `webglcontextrestored` wird nicht behandelt. Nachstellen: Build öffnen, in der Konsole `const x = document.querySelector('#bild').getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 1000)`. Der Test dazu (Helligkeit vor und nach Verlust und Wiederherstellung) gehört zur Korrektur. Android kann den Kontext beim App-Wechsel oder bei knappem Speicher verlieren.
-  - **Störend:** Die Anleitung im README nannte „Installieren, nicht Verknüpfung erstellen" nicht und noch Version 0.0.0. Vom Lead mit der Veröffentlichung nachgezogen.
-  - **Kosmetisch:** Im Querformat verbindet ein heller waagerechter Streifen die beiden Laternenspiegelungen. Die Ränder der Laternenspiegelungen sind ausgefranst, die Lichtbahnen quer gestreift.
-  - **Weiter ohne Test:** Tiefenwirkung im Shader aus, Verkleinerungsstufen aus, Schneide des Messers neben der Achse. Der Szenenvergleich merkt keine Fehler, die Spiel und Werkstatt gleich treffen.
-  - `game/tests/theke-gaeste.test.ts` muss mit B-018 angepasst werden, wenn die Gäste aus dem Spielstand kommen.
-- **Veröffentlicht (build-release): Version 0.1.0**, Commit `9768ee4`, Zweig `gh-pages` bei `b2ce396`. Die veröffentlichte Seite liefert das Manifest mit den vier Symbol-Einträgen aus (vom Lead abgerufen). Der Git-Tag `v0.1.0` ließ sich wieder nicht übertragen (HTTP 403); maßgeblich ist die Kennung im CHANGELOG. Git meldet beim Push, das Repo sei nach `deryogi/Cozy-Sushi` umgezogen (die Adresse im Klon schreibt den Namen klein), die Pushes gehen durch.
-- **B-001 und B-002 sind gebaut und veröffentlicht, aber nicht in allen Kriterien belegt:** Ob der Stakeholder die Theke auf seinem Android-Handy sieht, ob das Bild als installierte App hochkant bleibt und ob es ihm gefällt, kann nur er sagen. Bis dahin bleiben diese Kriterien offen.
-- **Weitere Punkte für den product-owner:**
-  - B-068 (weitere Tiergäste): Nach Design 2.7 behält jeder Hocker sein Tier. Ein drittes Tier käme bei zwei Hockern nie. Braucht eine neue Sitzregel im Design und eine Änderung in `gameplay`. (code-reviewer)
-  - B-008: Kriterien ergänzen für den Platzhalter bei fehlendem Modell (heute bricht `ladeModell` ab) und für das Anheben im `aufbau` (Lachsblock auf dem 4 dicken Brett, Noriblatt auf der Matte). (architekt, game-designer)
-  - B-015: Die erste Bestellung ist ausdrücklich `lachs-nigiri`, unabhängig von der Reihenfolge der Dateien. (game-designer)
-  - B-016: Die Kartengröße 28 × 36 steht in keiner Datendatei; gehört in `ui` oder braucht ein Feld. (game-designer)
-  - Phase 2: Das Schema erlaubt nur Qualitätsstufen mit mindestens einer Blüte. Für Teller vom Chef braucht es eine Stufe ohne Blüte. (game-designer)
-  - „Inhalte prüfen" soll Tippfehler bei Modellen in Rezepten als Fehler melden, sobald alle Modelle da sind. (code-reviewer)
-- **Für den game-designer:** Der Vermerk bei M5 soll genau sagen, was offen ist (nur der Faktor 1,2). Der Satz „Tabelle zieht in die Balancing-Datendatei um" steht noch an Tabellen, deren Werte längst dort liegen.
-- **Für den architekt:** Entscheidung 0004 nennt die Testgruppe `schnell` „ohne Browser"; seit B-064 startet einer ihrer Tests Chrome. Nach B-063, B-003 und B-065 die Zeile „Modelle zeichnen", den Abschnitt „Ein Netz je Modell" und die Messwerte nachziehen.
-- **Für den technical-artist:** Mit B-065 die ungenutzten `bilder` und `groesste` in `voxelmaterial.probe.ts` entfernen oder nutzen. In der Szene `theke` sitzt die Katze links und der Frosch rechts (in `stil-referenz` ist es umgekehrt).
-- **Frage an den Stakeholder, vor B-041, nicht für diesen Sprint:** Mit der 90-Prozent-Regel bringen Geschick und Ausrüstung kaum noch Geld. Soll bessere Ausrüstung vor allem schönere Teller und mehr Blüten bringen, oder noch etwas anderes können? (game-designer; am 2026-12-31 schon gestellt, Antwort steht aus)
-- **Gebremst:** Getrennte Arbeitskopien über das Agenten-Werkzeug sind in dieser Sitzung gesperrt. Der Lead legt sie von Hand an (`git worktree`), die Aufträge nennen den Ordner.
+- **Eigene Arbeitskopien:** B-060 mit B-061, B-062, B-003 mit B-063 sowie B-065 mit B-005 und B-001 entstanden in eigenen Arbeitskopien und kamen erst nach der Freigabe des code-reviewer in den Hauptzweig.
+- **Zwei Ausnahmen vom Dateibereich,** jeweils nur für einen Eintrag: Für B-003 durfte der engine-entwickler `game/src/ansicht/szene.ts` anfassen (Bereich des gameplay-entwicklers), weil der Umbau sonst nicht in einem Zug ging. Für B-065 durfte der technical-artist den Typ `Materialquelle` aus `game/src/engine/voxel.ts` und `game/src/engine/index.ts` entfernen.
+- **Im Sprint dazugekommen:** die App-Symbole (ohne sie stuft Chrome das Spiel als nicht installierbar ein) und die Nachbesserung der Spiegelung nach der Rückmeldung E-023.
 
 ## Ergebnis
 
 **Erreicht:**
 
+- **Version 0.1.0 ist veröffentlicht** unter `https://deryogi.github.io/Cozy-Sushi/`. Der Lead hat nachgesehen, dass die Seite das Manifest dieser Version ausliefert.
+- **Das Startbild ist die Theke am Abend:** zwei Hocker, links die Katze, rechts der Frosch, darüber zwei Laternen. Gäste und Laternen spiegeln sich im Lack, unter den Laternen liegen Lichtbahnen. Die untere Bildhälfte ist die freie Arbeitsfläche.
+- **Modelle für Sprint 2 liegen bereit:** Hocker, Lachsblock, Messer und Schneidebrett.
+- **Das Bild braucht deutlich weniger Rechenleistung:** Jedes Modell ist ein einziges Netz mit einem gemeinsamen Material. An der Szene `stil-referenz` gemessen: 51 statt 144 Zeichenaufrufe, 34.924 statt 146.272 Dreiecke, das Bild sieht gleich aus. Die Theke kommt auf 39 Zeichenaufrufe und 14.800 Dreiecke.
+- **Regeln und Daten passen zur neuen Richtung:** Start mit zwei Hockern statt drei Plätzen, die entschärften Handgriffe, Schneidebrett nur bei den beiden Schneide-Handgriffen.
+- **Das Spiel lässt sich als App installieren:** eigenes Symbol (Lachs-Nigiri mit Spiegelbild im Lack), Chrome stuft den Build als installierbar ein.
+- **Tests:** 92 schnelle Tests und 11 Browsertests, alle grün (beim Kickoff 9 und 1).
+
 **Nicht erreicht, und warum:**
+
+- **Der zweite Teil des Sprintziels steht aus:** Ob die Theke auf dem Android-Handy des Stakeholders erscheint und ihm gefällt, kann nur er sagen. Das Team hat keinen Bildschirm und kein Handy.
+- **B-001, Kriterium 3, ist nicht belegt:** Ob das Bild als installierte App hochkant bleibt, lässt sich ohne Handy nicht zeigen. Im normalen Browser dreht es sich mit. Ebenfalls nur am Handy zu sehen: ob Doppeltippen zoomt und Herunterziehen neu lädt.
+- B-001 und B-002 bleiben deshalb im Backlog offen, mit dem Vermerk „wartet auf den Stakeholder". Sie halten Sprint 2 nicht auf.
 
 ## Prüfung
 
-- Review:
-- QA:
-- Spielspaß-Analyse: nicht vorgesehen, in diesem Sprint kommt keine Mechanik dazu.
+- **Review:** Jede Änderung am Spielcode ist vom code-reviewer freigegeben. Es gab eine Nachbesserungsrunde. Sie betraf nur das Architektur-Dokument zu B-060 (drei Stellen beschrieben den Spielstand noch mit genau drei Plätzen). Am Code gab es keine Nachbesserung.
+  - Der code-reviewer hat in jeder Runde absichtlich Fehler eingebaut, um zu sehen, ob ein Test sie bemerkt: 8 von 8 bei B-064, 11 von 11 bei B-003 (dazu 400 Zufallsmodelle), 10 von 15 bei B-065, B-005 und B-001.
+  - Von den fünf unbemerkten Fehlern deckt der Gesamttest inzwischen zwei ab (falsche Startszene, fehlende Gäste). Drei stehen im Backlog: Schneide des Messers neben der Achse (B-076), Tiefenwirkung im Shader aus und Verkleinerungsstufen aus (B-088).
+  - Die Spiegelung der Gäste („tiefer Spiegel") ist ein Kunstgriff. Der Reviewer hält ihn für vertretbar, verlangt aber ein eigenes Feld im Schema vor der zweiten Spiegelfläche (B-084, B-085).
+  - Ohne Code-Review, weil kein Spielcode: die App-Symbole im Manifest. Der Lead hat nachgesehen, dass der Commit nur drei Dateien ändert und die ausgelieferten Symbole bytegleich mit den erzeugten sind. Der Gesamttest prüft die Installierbarkeit.
+- **QA:** auslieferbar, kein blockierender Befund. `pruefen` grün mit 92 schnellen Tests und 11 Browsertests, Dauer rund 2 min 20 s. Zwölf Gegenproben mit eingebautem Fehler schlugen jeweils fehl.
+  - Neue Tests in `game/tests/`: richtige Startszene (Bildvergleich gegen die gerenderte Szene), kein Text vorab, Bild füllt das Fenster, Gesten scrollen und zoomen nicht, Build läuft im Unterordner `/Cozy-Sushi/`, installierbar laut Chrome, Symbole bytegleich, je Hocker der richtige Gast.
+  - **Störend:** Nach Verlust des Grafikkontexts bleibt das Bild dunkel, bis man neu lädt (mittlere Helligkeit 32,7 statt 68,4). Android kann den Kontext beim App-Wechsel oder bei knappem Speicher entziehen. Steht als B-074 am Anfang von Sprint 2.
+  - **Störend:** Die Anleitung in der README nannte noch Version 0.0.0 und nicht „Installieren statt Verknüpfung erstellen". Mit der Veröffentlichung berichtigt.
+  - **Kosmetisch:** Im Querformat verbindet ein heller Streifen die beiden Laternenspiegelungen. Die Ränder der Laternenspiegelungen sind ausgefranst, die Lichtbahnen vergrößert quer gestreift (B-089).
+  - **Nicht prüfbar ohne Handy:** Hochformat in der installierten App, Doppeltipp-Zoom, Neuladen durch Herunterziehen, und wie viel Rechenzeit der tiefe Spiegel dort kostet (25 statt 9 Bildproben je Punkt).
+- **Spielspaß-Analyse:** nicht durchgeführt, in diesem Sprint kam keine Mechanik dazu.
 
 ## Für den Stakeholder
 
-- **Neu im Spiel:**
-- **So startest du den Build:**
+- **Neu im Spiel:** Beim Öffnen siehst du deine Theke am Abend mit zwei Hockern, Katze und Frosch und zwei Laternen. Gäste und Laternen spiegeln sich im Lack. Das Spiel hat ein eigenes App-Symbol. Zu spielen gibt es noch nichts, es bewegt sich auch noch nichts.
+- **So startest du den Build:** Am Android-Handy in Chrome `https://deryogi.github.io/Cozy-Sushi/` öffnen. Im Menü (drei Punkte) „App installieren" oder „Zum Startbildschirm hinzufügen" wählen, nicht „Verknüpfung erstellen". Danach über das Symbol starten. Unten rechts muss v0.1.0 stehen. Ein früher angelegtes Symbol vorher entfernen.
 - **Achte beim Anspielen auf:**
+  - Erscheint das Bild, und gefallen dir Spiegelung und Leuchten?
+  - Bleibt das Bild hochkant, wenn du die installierte App startest und das Handy drehst?
+  - Sieht es nach einem App-Wechsel dunkler aus als vorher? Das ist ein bekannter Fehler (B-074). Ganz schließen und neu öffnen hilft.
+  - Die untere Bildhälfte ist absichtlich leer, dort machst du ab Sprint 2 Sushi.
 - **Offene Fragen an dich:**
+  1. Gefallen dir die Theke (jetzt mit den Gästen im Lack) und das App-Symbol?
+  2. Anders als im ersten Stilbild sieht man die Gäste samt Hocker ganz, die Hocker sind feiner gerastert, und auf der Theke liegen keine Sojaschale und keine Stäbchen. Passt das so?
+  3. Nicht eilig: Soll bessere Ausrüstung vor allem schönere Teller und mehr Blüten bringen, oder noch etwas anderes können? Mehr Geld bringt sie nach deiner 90-Prozent-Regel kaum (zu klären vor B-041).
+  4. Nicht eilig: Ist der Sushi-Chef sicher deine eigene Spielfigur? Du hattest „vielleicht" gesagt (E-015).
+- **Auf Wunsch zu zeigen:** eine zweite Fassung der Theke, bei der die Laternen die Szene wirklich beleuchten, statt nur zu leuchten. Der technical-artist hat sie als Alternative genannt, gebaut ist sie nicht.
 
 ## Für das Team
 
-- Modell-Eskalationen:
-- Was gut lief:
-- Was gebremst hat:
-- Daraus folgende Regeländerung:
+- **Modell-Eskalationen:** keine.
+- **Was gut lief:**
+  - Vier Einträge in vier Dateibereichen liefen gleichzeitig an, ohne sich zu berühren.
+  - Der code-reviewer baut absichtlich Fehler ein. Das hat fünf Lücken in den Tests gezeigt, die sonst niemand bemerkt hätte.
+  - Die Rückmeldung E-023 kam mitten im Sprint und ließ sich noch einarbeiten, weil der Bereich `grafik` gerade frei war.
+  - Jede Rolle hat ihre Hinweise für andere Rollen in der Rückmeldung genannt, der Lead hat sie hier gesammelt, der product-owner hat am Ende 20 Einträge daraus gemacht (B-074 bis B-093).
+- **Was gebremst hat:**
+  - Getrennte Arbeitskopien über das Agenten-Werkzeug waren in dieser Sitzung gesperrt. Der Lead hat sie von Hand angelegt (`git worktree add -b <zweig> /home/claude/wt/<zweig> main`), die Aufträge nannten den Ordner, zusammengeführt wurde mit `--no-ff` nach der Freigabe.
+  - Das Material je Farbe aus dem Kickoff musste gleich wieder umgebaut werden (B-064, B-065, B-003), weil die Grenzen fürs Handy erst danach feststanden.
+  - Dass dem Manifest die App-Symbole fehlten, fiel erst bei B-001 auf. Seitdem prüft ein Browsertest die Installierbarkeit.
+  - B-063 lag zunächst ungeprüft im Hauptzweig und musste in die Arbeitskopie von B-003 umziehen.
+  - Ein Nachtrag an einen laufenden Agenten kam nicht an, weil er vorher fertig war. Nachträge gehen seitdem als neue Nachricht an den beendeten Agenten.
+  - Die Umgebung darf weder Git-Tags übertragen (HTTP 403) noch die Einstellungen des Repos ändern. Maßgeblich bleibt die Kennung im CHANGELOG.
+  - Beim Nachsehen der veröffentlichten Seite lieferte der Abruf zunächst eine alte Kopie. Ein Anhang an der Adresse (`?v=0.1.0`) holt den frischen Stand.
+- **Daraus folgende Regeländerung:** FA-004 in `docs/factory-aenderungen.md`. Kann ein Kriterium nur der Stakeholder an seinem Gerät belegen, bleibt der Eintrag offen mit „gebaut, wartet auf den Stakeholder" und steht im CHANGELOG getrennt von den erledigten (`docs/team/arbeitsregeln.md`, `.claude/agents/build-release.md`).
+- **Vorschläge für die Vorlage, nicht umgesetzt** (für `/factory-rueckmelden`):
+  - Im Kickoff legt der architekt die Grenzen fürs Zielgerät fest, bevor der technical-artist die Stil-Referenz baut.
+  - Der Sprint-Ablauf sagt, wie Arbeitskopien von Hand angelegt werden, wenn das Werkzeug keine hergibt.
+  - Der qa-tester prüft im Gesamttest die Anleitung in der README mit.
+
+## Festgehalten für später
+
+**Sprint 2** ist vom product-owner geschnitten, steht im Backlog unter „Als Nächstes" und wartet auf das Ja des Stakeholders.
+Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
+Einträge: B-074, B-077, B-076, B-075, B-006, B-007, B-008, B-009, nebenbei B-078.
+Vorab entscheidet das Team die Tiefen auf der Arbeitsfläche (B-077).
+
+**Wohin die Hinweise aus dem Sprint gewandert sind:**
+
+| Hinweis | Backlog |
+|---|---|
+| Bild bleibt nach Kontextverlust dunkel | B-074 |
+| Kamera sitzt nur bei hohen Formaten genau (bei 360 × 640 nur 82 % der Breite, Mitte 29 px zu tief) | B-075 |
+| Zerlegter Lachsblock fehlt (Rest und Scheibe, je drei Fassungen), Test für die Messerschneide | B-076 |
+| Tiefen wirken gestaucht (Brett rund 41 %B statt 48, Block rund 26 %B statt 30), Umrechnung Bildschirm zu Welt | B-077 |
+| Schattierung in Ecken und Fugen, vorab eingerechnet (E-024) | B-078, B-050, B-079 |
+| „Inhalte prüfen" für Gäste, Platzzahl und Modellnamen in Rezepten | B-080, B-081 |
+| Feld für die nähere Sicht bei M5 (Faktor 1,2) | B-082, B-083 |
+| Eigenes Feld für den tiefen Spiegel | B-084, B-085 |
+| Drittes Tier braucht eine neue Sitzregel | B-068, B-086 |
+| Gäste-Test anpassen, wenn die Gäste aus dem Spielstand kommen | B-087 |
+| Tests für Tiefenwirkung und Verkleinerungsstufen | B-088 |
+| Streifen und ausgefranste Ränder im Lack | B-089 |
+| Sparmaßnahmen für den Lack, nur falls es ruckelt (zuerst die Lichtbahn, dann der tiefe Spiegel) | B-090 |
+| Szene ohne Gäste rendern, nur benutzte Szenen ausliefern | B-091, B-092 |
+| Qualitätsstufe ohne Blüte für Teller vom Chef | B-093 |
+| Kriterien ergänzt | B-008, B-015, B-016, B-018, B-027, B-028, B-033, B-066 |
+
+**Nicht im Backlog, aber wissenswert:**
+
+- **Tiefer Spiegel:** Liegt eine Spiegelfläche in der Szenendatei mit y unter 0, bleibt die Lackschicht auf der Theke, und was hinter der Theke steht, wird nur fürs Spiegelbild um 84 Einheiten angehoben. Abschaltbar in der Szenendatei (y = 0,05 ergibt den gewöhnlichen Spiegel). Auch die Szene `symbol` nutzt ihn, dort nur wegen des Aussehens.
+- **Schwache Risse an verschmolzenen Flächen** (T-Stöße) sind seit B-003 möglich. Bei fester Kamera unsichtbar, in Bewegung laut Reviewer wahrscheinlich nicht auffällig, am ehesten bei `teller` und `gurken-maki`. Ab Sprint 2 am Handy beobachten.
+- **Der erste Aufbau der Szene** dauert seit B-003 einmalig etwa doppelt so lang (in Chrome 43 bis 50 ms statt 20 bis 25 ms). Für Phase 1 unkritisch; B-050 muss die Aufbauzeit neu melden.
+- **Theke mit Brett, Lachsblock und Messer** laut Reviewer: 48 Zeichenaufrufe, 23.662 Dreiecke.
+- **Abweichungen von der ersten Stilvorgabe,** dort eingetragen, vom Stakeholder noch nicht bestätigt: Gäste samt Hocker ganz zu sehen statt ab der Brust; Hocker mit Voxelgröße 2 statt 4; in `theke` keine Sojaschale und Stäbchen. In `theke` sitzt die Katze links und der Frosch rechts, in `stil-referenz` umgekehrt.
+- **Für den technical-artist bei der nächsten Berührung:** Der Satz in `docs/stilvorgabe.md`, der Stakeholder habe das App-Symbol noch nicht gesehen, ist überholt: Er hat es gezeigt bekommen, seine Antwort steht aus.
+- **Git:** Beim Push meldet Git, das Repo sei nach `deryogi/Cozy-Sushi` umgezogen (die Adresse im Klon schreibt den Namen klein). Die Pushes gehen durch.

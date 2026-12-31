@@ -11,7 +11,8 @@ Die Sushi-Theke steht. Zu spielen gibt es noch nichts, es bewegt sich auch noch 
 - Im schwarzroten Lack spiegeln sich Gäste und Laternen. Die untere Bildhälfte ist die freie Arbeitsfläche, dort machst du später Sushi.
 - Das Spiel hat ein eigenes Symbol und lässt sich als App auf den Startbildschirm legen.
 - Das Bild braucht deutlich weniger Rechenleistung als bisher.
-- Erledigte Einträge: B-060, B-061, B-062, B-063, B-064, B-065, B-004, B-003, B-005, B-001, B-002.
+- Erledigte Einträge: B-060, B-061, B-062, B-063, B-064, B-065, B-004, B-003, B-005.
+- Gebaut, wartet auf Rückmeldung: B-001, B-002 (ob die Theke auf dem Handy erscheint und als App hochkant bleibt, kann nur der Stakeholder sagen).
 - Commit: 9768ee4
 
 ## 0.0.0 · 2026-12-31

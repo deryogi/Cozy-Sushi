@@ -14,6 +14,9 @@ Ein Backlog-Eintrag ist erst erledigt, wenn alles davon zutrifft:
 - [ ] Betroffene Dokumente (Design, Architektur) stimmen mit dem Gebauten überein.
 - [ ] Die Änderung ist committet, mit der Backlog-ID in der Commit-Nachricht.
 
+Kann ein Kriterium nur der Stakeholder an seinem eigenen Gerät belegen (etwa: Bild erscheint auf seinem Handy, gefällt ihm), bleibt der Eintrag nach der Veröffentlichung offen, mit dem Vermerk „gebaut, wartet auf den Stakeholder" und der genauen Frage an ihn.
+Ein solcher Eintrag hält den nächsten Sprint nicht auf. Im `CHANGELOG.md` steht er getrennt von den erledigten Einträgen.
+
 ## Code
 
 - **Modulgrenzen einhalten.** Zugriff auf andere Bereiche nur über deren öffentliche Schnittstellen.

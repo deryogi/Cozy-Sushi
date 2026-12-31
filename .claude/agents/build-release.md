@@ -22,6 +22,7 @@ Alle Befehle laufen im Wurzelordner des Repos.
 3. Führe `npm --prefix game ci` und danach `npm --prefix game run pruefen` aus (Tests, Build, Browsertest). Der Browsertest ist der Startversuch.
    Schlägt etwas fehl, brich ab und melde die Fehlermeldung. Dann wird nichts veröffentlicht.
 4. Ergänze `CHANGELOG.md` oben um die Version mit Datum und den erledigten Backlog-Einträgen, aus Spielersicht formuliert.
+   Einträge, die gebaut sind, aber noch auf die Rückmeldung des Stakeholders warten (der Lead nennt sie dir), stehen in einer eigenen Zeile „Gebaut, wartet auf Rückmeldung", nicht unter den erledigten.
 5. Committe mit der Nachricht `Version <Version>` und pushe. Trage danach die Kennung des letzten Commits, der zum Spielstand gehört, im Eintrag der Version nach und committe das mit.
 6. Veröffentliche den Build aus `game/dist/` auf dem Zweig `gh-pages`, genau mit den Befehlen aus `docs/entscheidungen/0005-weg-aufs-handy.md`.
    Der Stakeholder hat die öffentliche Adresse freigegeben (E-005). Der Zweig `gh-pages` enthält nur Build-Dateien und wird nie mit `main` zusammengeführt.
