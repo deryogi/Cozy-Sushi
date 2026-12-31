@@ -1,0 +1,20 @@
+{
+  "id": "theke",
+  "hintergrund": "nacht",
+  "kamera": { "ort": [0, 348, 212], "ziel": [0, 0, -60], "bildwinkel": 30 },
+  "modelle": [
+    { "modell": "rueckwand", "ort": [0, -72, -160] },
+    { "modell": "noren", "ort": [0, 46, -146] },
+    { "modell": "laternen", "ort": [0, 62, -104] },
+    { "modell": "hocker", "ort": [-22, -40, -116] },
+    { "modell": "hocker", "ort": [22, -40, -116] },
+    { "modell": "gast-katze", "ort": [-22, -8, -116], "drehung": 8 },
+    { "modell": "gast-frosch", "ort": [22, -8, -116], "drehung": -10 },
+    { "modell": "arbeitstheke", "ort": [0, -40, 10] }
+  ],
+  "plaetze": [
+    { "ort": [-22, -8, -116], "drehung": 8 },
+    { "ort": [22, -8, -116], "drehung": -10 }
+  ],
+  "spiegelflaechen": [{ "ort": [0, -42, 8], "breite": 128, "tiefe": 130, "staerke": 0.9 }]
+}

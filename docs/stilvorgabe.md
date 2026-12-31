@@ -8,6 +8,14 @@
 
 Eine warme Sushi-Theke aus kleinen Würfeln, an der Tiere zu Gast sind: tagsüber hell, abends im Schein der Papierlaternen, immer mit glänzenden Speisen und Glasuren und spiegelndem schwarzrotem Lack.
 
+## Blickfang: Spiegelung und Leuchten
+
+Vorgabe des Stakeholders (E-023). **Was das Auge fangen soll, entsteht aus Spiegelung, Glanz und Leuchten, nicht aus mehr Geometrie.**
+
+- Wirkt eine Fläche leer, bekommt sie zuerst etwas zu spiegeln oder ein Licht, nicht mehr Würfel oder Gegenstände.
+- Leuchten tun nur Dinge, die auch in Wirklichkeit leuchten, und ihr Widerschein auf Holz, Fell und Lack.
+- Cozy ist die Grenze: warm und ruhig, nichts Grelles, nichts Flackerndes, keine weißen Glanzpunkte mit Lichtschein auf großen Flächen.
+
 ## Palette
 
 Feste Farbwerte mit Verwendungszweck. Andere Farben kommen im Spiel nicht vor, auch nicht in der Oberfläche.
@@ -15,12 +23,12 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 
 | Name | Wert | Verwendung |
 |---|---|---|
-| nacht | `#1d1512` | Hintergrund am Abend, Augen, Schrift auf hellen Karten |
-| holz-nacht | `#33211a` | Rückwand |
-| holz-dunkel | `#5a3522` | Latten, Stange, Thekenkante, Schaltflächen |
-| holz-hell | `#b57a48` | helles Holz (Möbel, Beispielmodelle, Wandlatten am Tag) |
+| nacht | `#1d1512` | Hintergrund am Abend, Augen, Schrift auf hellen Karten, Zwinge am Messer |
+| holz-nacht | `#33211a` | Rückwand, Korpus der Theke |
+| holz-dunkel | `#5a3522` | Latten, Stange, Thekenkante, Fußring der Hocker, Schaltflächen |
+| holz-hell | `#b57a48` | helles Holz (Hocker, Beispielmodelle, Wandlatten am Tag) |
 | lack | `#2b1512` | Arbeitsfläche der Theke |
-| lack-rot | `#8e3024` | Stäbchen, Laternenkappen, Halstuch der Katze |
+| lack-rot | `#8e3024` | Stäbchen, Laternenkappen, Halstuch der Katze, Polster der Hocker |
 | reis | `#f1ebdf` | Reis, Schnauze und Bauch der Tiere, Augenweiß |
 | reis-schatten | `#ddd2bd` | Reiskorn, etwa ein Fünftel der Reisvoxel |
 | lachs | `#f2784b` | Lachs |
@@ -31,12 +39,12 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 | gurke-schale | `#3f7a39` | Gurkenschale |
 | gurke | `#a9d078` | Gurkenfleisch |
 | sojasauce | `#2a1006` | Sojasauce |
-| holz-hinoki | `#d6a873` | Schneidebrett, Wand am Tag |
+| holz-hinoki | `#d6a873` | Schneidebrett, Messergriff, Wand am Tag |
 | bambus | `#c6a45e` | Bambusmatte |
 | stahl | `#c3c9d0` | Messerklinge (Metall) |
 | porzellan | `#2f5d73` | Teller, Schalen |
 | porzellan-hell | `#5d8c9c` | Glasurring und Sprenkel |
-| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag |
+| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster, Schneide des Messers, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag |
 | stoff-indigo | `#2c3a60` | Vorhang, Halstuch des Froschs |
 | wange | `#e8837a` | Wangen, Katzennase, Herzen |
 | gast-gruen | `#65855f` | Frosch |
@@ -60,14 +68,14 @@ Regeln:
 | `voxel` | Wofür |
 |---|---|
 | 1 | alles zum Anfassen und Essen: Zutaten, Speisen, Geschirr, Werkzeug |
-| 2 | Gäste und Dekoration |
-| 4 | Theke und Möbel |
+| 2 | Gäste, Hocker und Dekoration |
+| 4 | Theke und große Möbel |
 | 8 | ganz glatte Wandflächen |
 
 - `groesse` in Szenen ist immer 1. Skaliert wird nur kurz in Bewegungen.
 - Breite und Tiefe eines Modells sind gerade Zahlen, damit alle auf demselben Gitter stehen.
 - Höchstens 96 Voxel je Kante. Speisen und Werkzeug höchstens 72 Einheiten breit.
-- Höchstens 6 Farben je Modell. Jede Farbe kostet Zeichenaufrufe.
+- Höchstens 6 Farben je Modell. Das ist eine reine Stilfrage: Farben kosten keine Zeichenaufrufe (Entscheidung 0007).
 
 **Maße der Referenzen** (Breite × Höhe × Tiefe in Einheiten):
 
@@ -76,6 +84,11 @@ Regeln:
 | `lachs-nigiri` | 34 × 14 × 17, Reis 32 × 10 × 16, Fisch 34 × 16 in der Aufsicht |
 | `gurken-maki` | vier Stücke, zusammen 28 × 10 × 28, jedes 13 im Durchmesser |
 | `teller` | 44 × 3 × 44. Speisen stehen bei Höhe 2 |
+| `lachsblock` | 60 × 11 × 30, obere Kanten gebrochen, Streifen schräg durch den ganzen Block |
+| `schneidebrett` | 72 × 4 × 48, eine Farbe, gerundete Ecken |
+| `messer` | 8 × 4 × 52, davon 34 Klinge. Liegt flach, Spitze hinten, die Schneide auf der Längsachse durch den Ursprung |
+| `hocker` | 36 × 32 × 36, Sitzfläche oben bei 32 |
+| `arbeitstheke` | 128 × 44 × 144, Lackfläche oben bei 40, Holzleiste hinten 4 höher |
 
 **Formen:**
 - Speisen sind rundlich und etwas unregelmäßig. Fisch hängt an den Enden leicht herab.
@@ -84,9 +97,39 @@ Regeln:
 
 **Gebaut werden Modelle** mit `node game/assets/erzeuger/baue-modelle.mjs`. Die erzeugten JSON-Dateien nicht von Hand ändern.
 
+## Theke, Hocker und Sitzordnung
+
+Die Szene `theke` ist der Platz, an dem gearbeitet wird.
+
+- **Theke:** ein ganzes Möbel mit Korpus aus dunklen Latten, schwarzroter Lackfläche und hinten einer Holzleiste. Sie stimmt aus jeder Richtung.
+- **Arbeitsfläche bleibt leer.** Keine Dekoration auf dem Lack, dort liegt nur, was zu einem Handgriff gehört. Die Spiegelung ist der Schmuck.
+- **Spiegelung:** Im Lack sind Gäste, Hocker, Vorhang, Rückwand und Laternen zu sehen, siehe „Spiegelung in der Theke".
+- **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, damit das Polster rundum zu sehen ist. Beide Hocker sind gleich.
+- **Sitzordnung:** Die Katze links, der Frosch rechts (Design-Dokument 2.7). Die Plätze stehen in der Szene unter `plaetze`.
+- **Abstand zur Theke:** Die Gäste sitzen so weit hinten, dass auch der leere Hocker samt Beinen über der Thekenkante und weitgehend über der Handgriffleiste zu sehen ist.
+- **Laternen:** vor den Gästen und über ihren Köpfen. Sie verdecken kein Gesicht. Im Lack erscheinen sie etwa in der Mitte der Arbeitsfläche, seitlich neben den Ablagen, mit einer Lichtbahn zum Spieler.
+- **Rückwand:** ein eigenes Modell, damit sie sich für die Sicht schräg von oben ausblenden lässt.
+
+### Spiegelung in der Theke
+
+Ein echter Spiegel auf Höhe des Lacks zeigt hier nur die Laternen: Von den Gästen läge das Spiegelbild hinter der Holzleiste.
+Darum ist die Spiegelfläche der Szene `theke` ein **tiefer Spiegel**:
+
+- **Eingestellt** wird er über die Höhe der Spiegelfläche in der Szenendatei. `ort` mit y = 0,05 ist ein gewöhnlicher Spiegel. y unter 0 heißt: Die Lackschicht liegt weiter auf der Theke, und was ganz hinter der Theke steht, spiegelt sich, als läge der Spiegel so tief. In `theke` ist y = −42, knapp unter den Füßen der Hocker (−40).
+- **Was auf dem Lack liegt,** spiegelt sich richtig, direkt an seiner Unterkante.
+- **Was hinter der Theke steht,** wird nur für das Spiegelbild angehoben (um 84 Einheiten). Das ist ein Kunstgriff und soll nicht auffallen.
+- **Nach vorn** wird das Spiegelbild weicher und schwächer, direkt unter der Holzleiste setzt es gedämpft an.
+- **Lichtbahn und Schimmer:** Warmes, helles Licht zieht sich im Lack zum Spieler hin in die Länge. Weißlicher Glanz tut das nicht und wird gekappt.
+- **Freier Lack:** zwei leise Lampenflecken vorn links und rechts und ein schmaler Glanzstreifen quer. Die Mitte bleibt ruhig, damit Werkstücke sich abheben.
+- Alles rechnet die Lackschicht selbst (`game/src/grafik/spiegelflaeche.ts`), ohne weiteres Netz und ohne weitere Spiegelfläche.
+
+`stil-referenz` benutzt den gewöhnlichen Spiegel.
+
+**Geplant, noch nicht gebaut (E-024):** Schattierung in den Ecken, vorab eingerechnet statt während des Spielens.
+
 ## Tiergäste
 
-Die Gäste sind Tiere (E-005). Sie sitzen aufrecht hinter der Theke, sind ab der Brust zu sehen und schauen zum Spieler (+z).
+Die Gäste sind Tiere (E-005). Sie sitzen aufrecht auf Hockern hinter der Theke, sind ganz zu sehen und schauen zum Spieler (+z).
 
 **Maße**
 
@@ -152,11 +195,11 @@ Gebaut ist bisher nur der Abend. **Die Spalte Tag ist ein Vorschlag, noch ohne R
 | Hauptlicht | von links oben vorn, einziger Schattenwerfer (1024 × 1024) |
 | Gegenlicht | von hinten. Setzt den Glanz auf Lack, Fisch und Glasur |
 | Umgebungsspiegelung | gedachter Raum |
-| Spiegelung | eine Fläche je Szene, leicht weichgezeichnet, Stärke 0,9 in der Szene |
+| Spiegelung | eine Fläche je Szene, leicht weichgezeichnet, Stärke 0,9 in der Szene. In `theke` als tiefer Spiegel |
 | Glanzwölbung | Fisch, Glasur, Nori, Gurke und Sojasauce kippen den Glanz zum Rand, damit er nicht flächig wirkt. Werte je Farbe unter „Palette" |
 | Tonwerte | `NeutralToneMapping` |
 
-- **Kamera Nahansicht:** Bildwinkel 30°, rund 52° von oben, fest (`stil-referenz`).
+- **Kamera Nahansicht:** Bildwinkel 30°, rund 52° von oben, fest (`theke`, ebenso `stil-referenz`).
 - **Partikel:** einzelne Würfel mit `voxel` 1 in `laterne`, `porzellan-rand` oder `wange`. Für Funken, Herzen, Dampf.
 - **Nicht benutzt:** Unschärfe nach Tiefe, Bewegungsunschärfe, Filmkorn, Randabdunklung, Umrisslinien.
 
@@ -182,9 +225,30 @@ Noch nicht gebaut und nicht im Referenzbild zu sehen. Vorgabe für den ui-entwic
 - **Größen:** Name des Handgriffs 20 px fett, Kartentext 16 px, nichts unter 14 px.
 - **Bestellkarten:** Grund `porzellan-rand`, Schrift `nacht`, Rand 3 px `holz-dunkel`, Ecken 12 px.
 - **Anzeigen auf dunklem Grund** (Handgriffleiste, Tellerzähler): Schrift und Symbole `porzellan-rand`, aktiver Handgriff und Blüten `laterne`.
+- **Tellerzähler:** bringt seinen dunklen Grund selbst mit (`nacht`, Ecken 12 px), denn rechts oben leuchtet eine Laterne.
 - **Schaltflächen:** mindestens 48 × 48 px, Ecken 12 px, `holz-dunkel` mit Schrift `porzellan-rand`.
 - **Abstände:** in Schritten von 8 px. Die Aufteilung des Bildschirms steht im Design-Dokument, Abschnitt 5.
 - **Sprechblasen:** `porzellan-rand`, darin das Bild der Sorte.
+
+## App-Symbol
+
+Das Symbol für den Startbildschirm des Handys. Der Stakeholder hat es noch nicht gesehen.
+
+| Was | Wert |
+|---|---|
+| Motiv | das Modell `lachs-nigiri`, schräg gestellt, mit Spiegelbild im Lack (tiefer Spiegel, Stärke 0,55). Kein Text |
+| Hintergrund | `nacht`, deckend, im Bild genau `#1d1512` |
+| Sicherer Bereich | Motiv samt Spiegelbild in einem Kreis mit 80 % der Kantenlänge um die Mitte. Android schneidet rund oder abgerundet zu |
+| Dateien | `game/assets/symbol/symbol-512.png` und `symbol-192.png`, ohne Transparenz |
+| Szene | `game/assets/szenen/symbol.json` |
+
+Neu erzeugen (beide Dateien auf einmal, die PNG nicht von Hand ändern):
+
+```
+node game/assets/erzeuger/baue-symbole.mjs
+```
+
+Der Erzeuger rendert die Szene groß mit dem Bild-Befehl, verkleinert auf beide Größen und hebt die Tiefen so an, dass der Hintergrund trotz Tonwertkurve genau die Palettenfarbe hat.
 
 ## Klang
 
@@ -221,15 +285,27 @@ An diesen orientieren sich alle weiteren.
 | Lachs-Nigiri | `game/assets/modelle/lachs-nigiri.json` | `game/assets/referenz/lachs-nigiri.png` |
 | Gurken-Maki | `game/assets/modelle/gurken-maki.json` | `game/assets/referenz/gurken-maki.png` |
 | Teller | `game/assets/modelle/teller.json` | `game/assets/referenz/teller.png` |
+| Lachsblock | `game/assets/modelle/lachsblock.json` | `game/assets/referenz/lachsblock.png` |
+| Messer | `game/assets/modelle/messer.json` | `game/assets/referenz/messer.png` |
+| Schneidebrett | `game/assets/modelle/schneidebrett.json` | `game/assets/referenz/schneidebrett.png` |
+| Hocker | `game/assets/modelle/hocker.json` | `game/assets/referenz/hocker.png` |
+
+Vom Stakeholder bestätigt ist die Referenzszene mit ihren Speisen. Lachsblock, Messer und Schneidebrett hat er noch nicht gesehen.
+Die Szene `theke` hat er in der ersten Fassung gesehen (E-023), die Fassung mit dem tiefen Spiegel noch nicht.
 
 **Referenzszene:** `game/assets/szenen/stil-referenz.json`, Bild `game/assets/referenz/stil-referenz.png`
-(Abendstimmung, 144 Zeichenaufrufe, 146.272 Dreiecke; Grenzen 150 und 150.000).
+(Abendstimmung, 51 Zeichenaufrufe, 34.924 Dreiecke; Grenzen 150 und 150.000).
 Katze und Frosch darin sind die Vorlage für weitere Tiergäste. Den Frosch hat der Stakeholder noch nicht gesehen.
 Laternen, Vorhang, Wand, Theke, Sojaschale und Stäbchen sind Beispiele für die Stimmung, noch keine abgenommenen Vorlagen.
 
-Neu rendern (Modelle mit `--drehung 35 --neigung 30`, Teller mit `--drehung 25 --neigung 40`):
+**Theke im Spiel:** `game/assets/szenen/theke.json`, Bild `game/assets/referenz/theke.png`
+(Abendstimmung, 39 Zeichenaufrufe, 14.800 Dreiecke).
+Ohne Gäste: `game/assets/referenz/theke-leere-hocker.png`. Dafür eine kurzlebige Kopie der Szene ohne die beiden Gäste rendern.
+
+Neu rendern (Modelle mit `--drehung 35 --neigung 30`, Teller mit `--drehung 25 --neigung 40`, Messer mit `--drehung 30 --neigung 55`):
 
 ```
 npm --prefix game run bild -- --modell lachs-nigiri --aus game/assets/referenz/lachs-nigiri.png
 npm --prefix game run bild -- --szene stil-referenz --aus game/assets/referenz/stil-referenz.png
+npm --prefix game run bild -- --szene theke --aus game/assets/referenz/theke.png
 ```

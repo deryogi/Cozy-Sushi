@@ -5,7 +5,7 @@ import { zeigeVersion } from './ui/index.ts';
 const canvas = document.querySelector<HTMLCanvasElement>('#bild')!;
 const oberflaeche = document.querySelector<HTMLElement>('#oberflaeche')!;
 
-const buehne = stelleSzeneAuf(canvas, 'beispiel');
+const buehne = stelleSzeneAuf(canvas, 'theke');
 const passeAn = () => buehne.setzeGroesse(window.innerWidth, window.innerHeight, window.devicePixelRatio);
 window.addEventListener('resize', passeAn);
 passeAn();

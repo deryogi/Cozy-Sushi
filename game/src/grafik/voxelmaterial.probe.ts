@@ -110,18 +110,12 @@ function voxelnetz(schritt: number, material: MeshStandardMaterial): Mesh {
   return mitSchatten(new Mesh(netz, material));
 }
 
-export type Abweichung = {
-  /** Größter Unterschied eines Farbkanals, 0 bis 255. */
-  groesste: number;
-  /** Anteil der Bildpunkte, die sich um mehr als 3 Stufen unterscheiden. */
-  anteil: number;
-};
+/** Je Variante der Anteil der Bildpunkte, die sich vom Vorbild um mehr als 3 von 255 Stufen unterscheiden. */
 export type Ergebnis = {
   farbenImVorbild: number;
-  jeVoxel: Abweichung;
-  verschmolzen: Abweichung;
-  kopie: Abweichung;
-  bilder: Record<string, string>;
+  jeVoxel: number;
+  verschmolzen: number;
+  kopie: number;
 };
 
 export function vergleiche(): Ergebnis {
@@ -134,27 +128,23 @@ export function vergleiche(): Ergebnis {
   buehne.beleuchte(new Vector3(), 24);
 
   const lesen = new OffscreenCanvas(BREITE, HOEHE).getContext('2d', { willReadFrequently: true })!;
-  const bilder: Record<string, string> = {};
-  const foto = (name: string, inhalt: Group | Mesh): Uint8ClampedArray => {
+  const foto = (inhalt: Group | Mesh): Uint8ClampedArray => {
     buehne.szene.add(inhalt);
     buehne.zeichne();
     // Sofort lesen: Danach darf der Browser die Zeichenfläche leeren.
     lesen.drawImage(canvas, 0, 0);
-    bilder[name] = canvas.toDataURL();
     buehne.szene.remove(inhalt);
     return lesen.getImageData(0, 0, BREITE, HOEHE).data;
   };
 
-  const soll = foto('vorbild', vorbild());
-  const abweichung = (ist: Uint8ClampedArray): Abweichung => {
-    let groesste = 0;
+  const soll = foto(vorbild());
+  const abweichung = (ist: Uint8ClampedArray): number => {
     let verschieden = 0;
     for (let i = 0; i < soll.length; i += 4) {
       const hier = Math.max(...[0, 1, 2].map((k) => Math.abs(soll[i + k]! - ist[i + k]!)));
-      groesste = Math.max(groesste, hier);
       if (hier > 3) verschieden++;
     }
-    return { groesste, anteil: verschieden / (BREITE * HOEHE) };
+    return verschieden / (BREITE * HOEHE);
   };
   const farben = new Set<number>();
   for (let i = 0; i < soll.length; i += 4) farben.add((soll[i]! << 16) | (soll[i + 1]! << 8) | soll[i + 2]!);
@@ -162,9 +152,8 @@ export function vergleiche(): Ergebnis {
   const material = erzeugeVoxelmaterial();
   return {
     farbenImVorbild: farben.size,
-    jeVoxel: abweichung(foto('je-voxel', voxelnetz(1, material))),
-    verschmolzen: abweichung(foto('verschmolzen', voxelnetz(Infinity, material))),
-    kopie: abweichung(foto('kopie', voxelnetz(Infinity, material.clone()))),
-    bilder,
+    jeVoxel: abweichung(foto(voxelnetz(1, material))),
+    verschmolzen: abweichung(foto(voxelnetz(Infinity, material))),
+    kopie: abweichung(foto(voxelnetz(Infinity, material.clone()))),
   };
 }
