@@ -36,7 +36,6 @@ export const Handgriff = z.discriminatedUnion('geste', [
     breite: Mass,
     hoehe: Mass,
     runden: z.int().positive(),
-    abschnitte: z.int().min(4),
   }),
   z.strictObject({ ...gemeinsam, geste: z.literal('tippen'), markierungen: z.array(Ort).min(1) }),
   z.strictObject({
@@ -50,7 +49,13 @@ export const Handgriff = z.discriminatedUnion('geste', [
     /** So viele Kästchen müssen bedeckt sein. */
     noetig: z.int().positive(),
   }),
-  z.strictObject({ ...gemeinsam, geste: z.literal('rollen'), weg: Mass, abschnitte: z.int().positive() }),
+  z.strictObject({
+    ...gemeinsam,
+    geste: z.literal('rollen'),
+    weg: Mass,
+    /** So oft knistert das Noriblatt, gleichmäßig über den Weg verteilt. Zählt nicht für die Note. */
+    abschnitte: z.int().positive(),
+  }),
 ]);
 export type Handgriff = z.infer<typeof Handgriff>;
 
@@ -83,7 +88,7 @@ export const Balancing = z.strictObject({
     kreisen: Grenzwert,
     /** Anteil des Fingerwegs außerhalb des Felds in Prozent */
     ausstreichen: Grenzwert,
-    /** Mittlere Schräge in Grad */
+    /** Eine Schräge in Grad über den ganzen Rollweg: Ihr Tangens ist der Betrag der summierten seitlichen Bewegung geteilt durch `weg`. */
     rollen: Grenzwert,
   }),
   gesten: z.strictObject({
@@ -91,14 +96,27 @@ export const Balancing = z.strictObject({
     ablegenSchwebehoehe: Mass,
     ablegenZielradius: Mass,
     linieGreifabstand: Mass,
-    kreisenGreifabstand: Mass,
+    /** Größere Abstände zur Führung zählen als dieser Wert. */
+    kreisenHoechstabstand: Mass,
+    /** Näher an der Mitte zählt der Fingerweg weder als Fortschritt noch für die Note. */
+    kreisenToteZone: Mass,
     tippenRadius: Mass,
     ausstreichenFingerradius: Mass,
     ausstreichenRand: Mass,
     servierenWeg: Mass,
   }),
   ablauf: z.strictObject({ uebergang: Mass, hilfeNach: Mass, bluetenAbstand: Mass, tellerGleitet: Mass }),
-  gaeste: z.strictObject({ ersterNachbarNach: Mass, neuerGastNach: Mass, reaktion: Mass, essen: Mass, gehen: Mass }),
+  gaeste: z.strictObject({
+    /** Die Hocker zu Beginn eines neuen Spiels, von links nach rechts. `karte` ist die Mitte der Bestellkarte. */
+    hocker: z.array(z.strictObject({ karte: Ort })).min(1),
+    /** Modelle, die als Gast kommen können. */
+    arten: z.array(Kennung).min(1),
+    ersterNachbarNach: Mass,
+    neuerGastNach: Mass,
+    reaktion: Mass,
+    essen: Mass,
+    gehen: Mass,
+  }),
   /** Aufsteigend nach `ab`. Die erste Stufe beginnt bei 0, damit jeder Teller eine Stufe hat. */
   qualitaetsstufen: z
     .array(z.strictObject({ id: Kennung, ab: z.number().min(0), blueten: z.int().positive() }))

@@ -11,21 +11,30 @@
     "tippen": { "sauber": 5, "ordentlich": 9 },
     "kreisen": { "sauber": 5, "ordentlich": 10 },
     "ausstreichen": { "sauber": 10, "ordentlich": 25 },
-    "rollen": { "sauber": 10, "ordentlich": 20 }
+    "rollen": { "sauber": 15, "ordentlich": 25 }
   },
   "gesten": {
     "ablegenGreifradius": 14,
     "ablegenSchwebehoehe": 10,
     "ablegenZielradius": 20,
     "linieGreifabstand": 15,
-    "kreisenGreifabstand": 15,
+    "kreisenHoechstabstand": 15,
+    "kreisenToteZone": 3,
     "tippenRadius": 12,
     "ausstreichenFingerradius": 8,
     "ausstreichenRand": 3,
     "servierenWeg": 12
   },
   "ablauf": { "uebergang": 0.4, "hilfeNach": 4, "bluetenAbstand": 0.3, "tellerGleitet": 0.6 },
-  "gaeste": { "ersterNachbarNach": 1, "neuerGastNach": 3, "reaktion": 1.5, "essen": 6, "gehen": 1 },
+  "gaeste": {
+    "hocker": [{ "karte": [-20, -10] }, { "karte": [20, -10] }],
+    "arten": ["gast-katze", "gast-frosch"],
+    "ersterNachbarNach": 1,
+    "neuerGastNach": 3,
+    "reaktion": 1.5,
+    "essen": 6,
+    "gehen": 1
+  },
   "qualitaetsstufen": [
     { "id": "hausgemacht", "ab": 0, "blueten": 1 },
     { "id": "schoener-teller", "ab": 70, "blueten": 2 },

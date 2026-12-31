@@ -19,6 +19,8 @@ export const Palette = z.strictObject({
       metall: Anteil,
       /** Eigenleuchten. 0 = keins. Je weiter über 1, desto stärker der Lichtschein. */
       leuchten: z.number().min(0).max(20),
+      /** Kippt die Flächennormale von der Modellmitte weg, je Welteinheit. So läuft ein weicher Glanz über ebene Flächen. 0 = eben. */
+      woelbung: Anteil.default(0),
     }),
   ),
 });
@@ -74,6 +76,11 @@ export const Szene = z.strictObject({
       groesse: z.number().positive().default(1),
     }),
   ),
+  /**
+   * Wo die Gäste sitzen, je Hocker ein Eintrag, in derselben Reihenfolge wie `gaeste.hocker` in den Balancing-Daten.
+   * `ort` ist die Mitte der Unterseite des Gasts, `drehung` wie bei `modelle`.
+   */
+  plaetze: z.array(z.strictObject({ ort: Punkt3, drehung: z.number().default(0) })).default([]),
   /** Waagerechte Flächen, die ihre Umgebung zeigen. Jede kostet einen zusätzlichen Zeichendurchlauf, darum höchstens eine. */
   spiegelflaechen: z
     .array(z.strictObject({ ort: Punkt3, breite: z.number().positive(), tiefe: z.number().positive(), staerke: Anteil }))

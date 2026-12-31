@@ -38,7 +38,7 @@
       "id": "schneiden",
       "geste": "linie",
       "grenzwert": "schnitt",
-      "aufbau": [{ "modell": "makirolle", "ort": [0, 0] }],
+      "aufbau": [{ "modell": "schneidebrett", "ort": [0, 0] }, { "modell": "makirolle", "ort": [0, 0] }],
       "linien": [
         { "von": [-18, 17], "bis": [-18, -17], "messVon": [-18, 7], "messBis": [-18, -7] },
         { "von": [0, 17], "bis": [0, -17], "messVon": [0, 7], "messBis": [0, -7] },
