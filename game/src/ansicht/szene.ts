@@ -1,6 +1,6 @@
 import { Box3, Sphere, Vector3 } from 'three';
 import { baueSzene, ladeModell, ladeSzene, palette } from '../engine/index.ts';
-import { type Buehne, erzeugeBuehne, erzeugeMaterialien, erzeugeSpiegelflaeche } from '../grafik/index.ts';
+import { type Buehne, erzeugeBuehne, erzeugeSpiegelflaeche, erzeugeVoxelmaterial } from '../grafik/index.ts';
 
 /** Baut eine Szenendatei vollständig auf: Modelle, Kamera, Licht, Spiegelflächen. */
 export function stelleSzeneAuf(canvas: HTMLCanvasElement, id: string): Buehne {
@@ -9,7 +9,7 @@ export function stelleSzeneAuf(canvas: HTMLCanvasElement, id: string): Buehne {
   if (!hintergrund) throw new Error(`Farbe "${daten.hintergrund}" fehlt in assets/palette.json`);
 
   const buehne = erzeugeBuehne(canvas, hintergrund.farbe);
-  const modelle = baueSzene(daten, ladeModell, erzeugeMaterialien(palette));
+  const modelle = baueSzene(daten, ladeModell, palette, erzeugeVoxelmaterial());
   buehne.szene.add(modelle);
   for (const flaeche of daten.spiegelflaechen) {
     const spiegel = erzeugeSpiegelflaeche(flaeche.breite, flaeche.tiefe, flaeche.staerke);
