@@ -150,6 +150,40 @@ baue('staebchen', 1, 46, 5, 10, (x, y, z) => {
   return x > 16 ? 'porzellan-rand' : 'lack-rot';
 });
 
+// Helles Schneidebrett, 72 breit, 48 tief, 4 dick. Liegt nur bei den Schneide-Handgriffen da.
+baue('schneidebrett', 1, 72, 4, 48, (x, y, z) =>
+  Math.hypot(Math.max(0, Math.abs(x) - 31), Math.max(0, Math.abs(z) - 19)) <= 5.2 ? 'holz-hinoki' : null,
+);
+
+// Lachsblock, 60 breit und 30 tief (Design 2.4, N1), oben mit gebrochenen Kanten.
+// Die Streifen laufen schräg durch den ganzen Block, damit auch eine Schnittfläche gemasert ist.
+baue('lachsblock', 1, 60, 11, 30, (x, y, z) => {
+  const fase = Math.max(0, y - 8);
+  if (Math.abs(x) > 30 - fase || Math.abs(z) > 15 - fase) return null;
+  if (Math.abs(x) > 28 && Math.abs(z) > 13) return null;
+  const s = rest(x + 0.6 * z + 0.015 * z * z - 0.5 * y, 9);
+  if (s < 1.2) return 'lachs-fett';
+  return s < 2.6 ? 'lachs-hell' : 'lachs';
+});
+
+// Sushi-Messer, liegt flach, Spitze hinten (-z), Griff vorn (+z).
+// Die Schneide liegt auf der Längsachse durch den Ursprung: Wird das Messer um z aufgestellt, bleibt sie auf der Linie.
+// Die leere linke Hälfte des Rasters sorgt dafür.
+baue('messer', 1, 16, 4, 68, (x, y, z) => {
+  if (z > -18 && z < 16) {
+    // Zur Spitze hin läuft die Schneide in einem Bogen zum Rücken.
+    const spitze = 7.5 * Math.max(0, (-z - 8) / 10) ** 2;
+    if (y > 1 || x <= spitze || x >= 8) return null;
+    // Der helle Anschliff an der Schneide macht aus der grauen Fläche eine Klinge.
+    return x < spitze + 2 ? 'porzellan-rand' : 'stahl';
+  }
+  if (z > 16 && z < 34 && x > 1 && x < 7) {
+    if ((y === 0 || y === 3) && (x < 2 || x > 6)) return null;
+    return z < 19 ? 'nacht' : 'holz-hinoki';
+  }
+  return null;
+});
+
 // ---------------------------------------------------------------------------
 // Raum und Figuren (voxel 2), große glatte Flächen (voxel 4)
 // ---------------------------------------------------------------------------
@@ -158,6 +192,29 @@ baue('staebchen', 1, 46, 5, 10, (x, y, z) => {
 baue('theke', 4, 32, 2, 36, (x, y, z) => {
   if (y === 0) return 'lack';
   return z < -17 ? 'holz-dunkel' : null;
+});
+
+// Arbeits-Theke: ein ganzes Möbel, damit es auch aus der Sicht schräg von oben stimmt.
+// Von unten: Korpus mit Latten (zurückgesetzt), Lackfläche, hinten die Holzleiste. Höhe 40 bis zur Lackfläche.
+baue('arbeitstheke', 4, 32, 11, 36, (x, y, z) => {
+  if (y === 9) return 'lack';
+  if (y === 10) return z < -17 ? 'holz-dunkel' : null;
+  // Hinten ist mehr Platz für die Knie der Gäste als vorn.
+  if (Math.abs(x) > 15 || z < -15 || z > 16) return null;
+  if (y === 8) return 'holz-dunkel';
+  const latte = Math.abs(x) > 14 || z < -14 || z > 15 ? Math.floor(x + z) : 1;
+  return rest(latte, 3) === 0 ? 'holz-dunkel' : 'holz-nacht';
+});
+
+// Hocker: vier Beine mit Fußring, runde Holzplatte, rotes Lackpolster. Sitzfläche 32 über dem Boden.
+baue('hocker', 2, 18, 16, 18, (x, y, z) => {
+  const d = abstand(x, z);
+  if (y >= 14) return d <= (y === 14 ? 8 : 7.3) ? 'lack-rot' : null;
+  if (y >= 12) return d <= 9 ? 'holz-hell' : null;
+  const [ax, az] = [Math.abs(x), Math.abs(z)];
+  if (ax > 4 && ax < 6 && az > 4 && az < 6) return 'holz-hell';
+  const ring = y === 6 && Math.max(ax, az) > 4 && Math.max(ax, az) < 6;
+  return ring ? 'holz-dunkel' : null;
 });
 
 // Lattenwand, ganz glatt, darum das gröbste Raster.
