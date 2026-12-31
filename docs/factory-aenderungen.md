@@ -14,9 +14,15 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-002**.
+Die nächste freie Nummer ist **FA-003**.
 
 ## Einträge
+
+### FA-002 · 2026-12-31 · nur hier
+- Was: Ablauf von build-release an Technik und Auslieferung angepasst. Die Version wird zuerst in `game/package.json` und `game/package-lock.json` eingetragen, weil das Spiel sie anzeigt. Gebaut und geprüft wird mit `npm --prefix game run pruefen`. Neu ist Schritt 6: Jede Version wird auf dem Zweig `gh-pages` veröffentlicht.
+- Anlass: Kickoff. Entscheidung 0005 (Weg aufs Handy), vom Stakeholder freigegeben in E-005.
+- Dateien: .claude/agents/build-release.md
+- Zurückgemeldet: nein
 
 ### FA-001 · 2026-12-31 · nur hier
 - Was: Dateibereiche der Rollen an die gewählte Technik angepasst (Browserspiel mit three.js und TypeScript). Neu verteilt: Schemata und Test der Modulgrenzen beim architekt; Licht, Material, Effekte und Klang beim technical-artist; 3D-Darstellung der Handgriffe beim gameplay-entwickler; Fingereingabe im Engine-Bereich statt beim ui-entwickler; Rezepte, Zutaten und Balancing als Datendateien beim game-designer. Der level-designer ruht, weil das Spiel keine Level hat. Die Rolle bleibt bestehen.
