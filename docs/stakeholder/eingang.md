@@ -15,9 +15,25 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-002**.
+Die nächste freie Nummer ist **E-003**.
 
 ## Einträge
+
+### E-002 · 2026-12-31 · Antwort
+Antworten auf vier Rückfragen des Leads im Kickoff. Frage und angebotene Auswahl jeweils davor, die Antwort im Wortlaut.
+
+1. Wo soll Cozy Sushi am Ende hauptsächlich gespielt werden? (Handy zuerst / PC zuerst / Beides gleichwertig)
+   > Würde sagen nur Handy
+2. Aus welcher Sicht spielt man Cozy Sushi? (Schräg von oben, ganzes Restaurant im Blick wie bei Pizza Syndicate / Nah an der Theke, man steht selbst am Schneidebrett / Mix aus beidem: Restaurant von oben, zum Sushi-Machen Nahansicht)
+   > Mix aus beidem
+3. Wie handfest soll das Sushi-Machen selbst sein? (Selbst Hand anlegen: schneiden, formen, rollen per Wischen und Tippen / Leichte Minispiele mit Timing / Zutaten kombinieren, der Rest läuft von selbst)
+   > Selbst Hand anlegen
+4. Was heißt cozy für dich: Wie viel Druck darf es im Restaurant geben? (Gar keiner: Gäste warten geduldig, man kann nicht scheitern / Sanfter Druck: langsamer Service kostet nur etwas Trinkgeld oder Ruf / Spürbar, aber fair: Stoßzeiten und Geldsorgen, Pleite ist möglich)
+   > Gar keiner
+
+- Status: offen
+- Daraus wurde: (Grundlage für den Kickoff: Vision, Design-Dokument, Stilvorgabe, Architektur)
+- Anmerkung: Antwort 1 ist eine eigene Formulierung des Stakeholders, strenger als die angebotene Auswahl: das Spiel ist nur fürs Handy gedacht.
 
 ### E-001 · 2026-12-31 · Wunsch
 > Vorab für den Kickoff:
