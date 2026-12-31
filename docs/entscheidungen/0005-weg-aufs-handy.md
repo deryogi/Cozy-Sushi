@@ -1,8 +1,15 @@
 # 0005 Builds kommen über GitHub Pages aufs Handy
 
 - Datum: 2026-12-31
-- Status: gültig, **Umsetzung wartet auf das Ja des Stakeholders** (öffentliche Web-Adresse)
+- Status: gültig, vom Stakeholder freigegeben (E-005). **Der Build liegt bereit, GitHub Pages muss der Stakeholder noch einschalten.**
 - Entschieden von: architekt
+
+## Stand am 2026-12-31
+
+- Erledigt: Version 0.0.0 liegt auf dem Zweig `gh-pages`. Der erste Push ging ohne Ausweichlösung durch.
+- Offen: Schritt 2 und 3 unten. Das kann nur der Stakeholder, die GitHub-Schnittstelle für diese Einstellung ist von diesem Arbeitsplatz aus gesperrt (HTTP 403).
+- Die Seite hat das Team noch nicht gesehen, auch nicht auf einem Handy.
+- Git-Tags lassen sich von hier nicht übertragen (HTTP 403). Maßgeblich ist die Commit-Kennung in `CHANGELOG.md`.
 
 ## Kontext
 
@@ -17,16 +24,14 @@ Der Zweig enthält nur Build-Dateien und wird nie mit `main` zusammengeführt. E
 
 ### Was der Stakeholder einmalig tut
 
-1. Zustimmen, dass das Spiel unter einer öffentlichen Adresse steht. Wer sie kennt, kann mitspielen.
-2. Nach dem ersten Hochladen im Handy-Browser das Repo auf github.com öffnen: **Settings → Pages → „Deploy from a branch"**, Zweig **gh-pages**, Ordner **/ (root)**, **Save**.
+1. Zustimmen, dass das Spiel unter einer öffentlichen Adresse steht. Wer sie kennt, kann mitspielen. **Erledigt (E-005).**
+2. Im Handy-Browser das Repo auf github.com öffnen: **Settings → Pages → „Deploy from a branch"**, Zweig **gh-pages**, Ordner **/ (root)**, **Save**.
 3. Die Adresse öffnen und über das Teilen-Menü oder das Browser-Menü **zum Home-Bildschirm** hinzufügen. Danach immer über dieses Symbol starten.
 
 Schritt 3 ist auf dem iPhone wichtig: Safari löscht gespeicherte Daten von Webseiten, die sieben Tage lang nicht benutzt wurden.
 Seiten auf dem Home-Bildschirm nimmt WebKit davon aus. Der Spielstand im Browser und der unter dem Symbol sind getrennt.
 
 ### Was build-release bei jeder Version tut
-
-**Ohne das Ja aus Schritt 1 wird auch der Zweig nicht gepusht.** GitHub kann einen Zweig mit diesem Namen von sich aus veröffentlichen.
 
 Im Wurzelordner des Repos, nachdem die Version in `game/package.json` und `game/package-lock.json` hochgezählt ist:
 
@@ -35,11 +40,8 @@ npm --prefix game ci
 npm --prefix game run pruefen
 SEITE="$(mktemp -d)/seite"
 
-# nur beim allerersten Mal:
-git worktree add --orphan -b gh-pages "$SEITE"
-# bei jedem weiteren Mal stattdessen:
 git fetch origin gh-pages
-git worktree add -B gh-pages "$SEITE" origin/gh-pages
+git worktree add -B gh-pages "$SEITE" FETCH_HEAD
 git -C "$SEITE" rm -rqf .
 
 cp -r game/dist/. "$SEITE"
@@ -48,6 +50,9 @@ git -C "$SEITE" commit -m "Version <Version>"
 git -C "$SEITE" push origin gh-pages
 git worktree remove "$SEITE"
 ```
+
+`FETCH_HEAD` statt `origin/gh-pages` ist Absicht: Klone, die nur `main` holen, kennen `origin/gh-pages` nicht, und der Befehl bricht ab.
+Der Zweig wurde einmalig mit `git worktree add --orphan -b gh-pages` angelegt. Das ist nicht noch einmal nötig.
 
 Schlägt `pruefen` fehl, wird nicht veröffentlicht. Zurück zu einer alten Version geht es mit `git revert` auf dem Zweig `gh-pages`.
 Im Spiel steht unten rechts die Version. Zeigt das Handy noch die alte, einige Minuten warten und neu öffnen.
@@ -73,7 +78,8 @@ Im Spiel steht unten rechts die Version. Zeigt das Handy noch die alte, einige M
 - Eine feste Adresse, ein Symbol auf dem Handy, immer die neueste Version.
 - Alle Pages-Seiten des Kontos `deryogi` teilen sich einen Browserspeicher. Jeder Eintrag beginnt deshalb mit `cozy-sushi/`.
 - Im Build dürfen keine Geheimnisse stehen.
-- Geprüft: der Ablauf oben gegen ein örtliches Test-Repo, erstes und zweites Hochladen. Nicht geprüft: der Push zu GitHub, die Einstellung und die Seite auf einem Handy.
+- Geprüft: das erste Hochladen zu GitHub. Das Holen über `FETCH_HEAD` nur gegen ein örtliches Test-Repo, die zweite Version bei GitHub steht noch aus.
+  Nicht geprüft: die Pages-Einstellung und die Seite auf einem Handy.
 
 ## Quellen
 

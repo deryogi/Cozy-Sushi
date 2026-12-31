@@ -1,6 +1,6 @@
 # Architektur
 
-> **Gültig seit dem Kickoff, 2026-12-31.** Gepflegt vom architekt.
+> **Gültig seit dem Kickoff, geprüft gegen die Richtung aus E-006 bis E-018 am 2026-12-31.** Gepflegt vom architekt.
 > Dieses Dokument legt fest, wo was liegt, wer wo schreibt und wie gebaut und getestet wird. Alle Rollen richten sich danach.
 > Was vereinbart, aber noch nicht gebaut ist, ist so gekennzeichnet.
 
@@ -12,6 +12,9 @@
 | Spiegelungen und Glow | Umgebungsbild, eine Spiegelfläche je Szene, Bloom | [0002](entscheidungen/0002-spiegelungen-und-glow.md) |
 | Sprache | TypeScript 7, strenger Modus | [0001](entscheidungen/0001-browserspiel-mit-threejs.md) |
 | Inhalte | JSON, geprüft mit `zod` | [0003](entscheidungen/0003-inhalte-als-json.md) |
+| Modelle zeichnen | Ein Netz je Modell, ein gemeinsames Material (vereinbart, B-003) | [0007](entscheidungen/0007-ein-netz-je-modell.md) |
+| Zwei Sichten | Eine Szene, eine bewegte Kamera (ab Phase 2) | [0008](entscheidungen/0008-zwei-sichten-ein-raum.md) |
+| Chef und Personal | In denselben Spielregeln (ab Phase 2) | [0009](entscheidungen/0009-automatik-in-denselben-regeln.md) |
 | Testwerkzeug | Vitest, dazu Chrome ohne Bildschirm über playwright-core | [0004](entscheidungen/0004-werkzeuge-fuer-build-und-test.md) |
 | Build | Vite, Ergebnis in `game/dist/` | [0004](entscheidungen/0004-werkzeuge-fuer-build-und-test.md) |
 | Weg aufs Handy | GitHub Pages, Zweig `gh-pages` | [0005](entscheidungen/0005-weg-aufs-handy.md) |
@@ -35,6 +38,7 @@ Alle Befehle laufen per Kommandozeile ohne Bildschirm und werden im Wurzelordner
 | Fertigen Build lokal ansehen | `npm --prefix game run vorschau` |
 | Modell als Bild rendern | `npm --prefix game run bild -- --modell <id>` |
 | Szene als Bild rendern | `npm --prefix game run bild -- --szene <id>` |
+| Modelle neu erzeugen | `node game/assets/erzeuger/baue-modelle.mjs` |
 
 Der Bild-Befehl kennt `--aus <datei.png>`, `--breite`, `--hoehe` und für Modelle `--drehung` und `--neigung` in Grad.
 Ohne `--aus` landet das Bild in `/tmp/cozy-sushi/<id>.png`. Modelle sind 700 × 700 groß, Szenen 390 × 844, jeweils mit doppelter Pixeldichte.
@@ -62,6 +66,8 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 | Rezepte und Zutaten | `game/content/rezepte/`, `game/content/zutaten.json` | game-designer | Schemata |
 | Balancing-Daten | `game/content/balancing/` | game-designer | Schemata |
 | Modelle, Szenen, Palette | `game/assets/` | technical-artist | Schemata |
+| Erzeuger der Modelle | `game/assets/erzeuger/` | technical-artist | nichts |
+| Kontrollbilder | `game/assets/referenz/` | technical-artist | nichts |
 | Werkzeuge | `game/tools/` | engine-entwickler | alles unter `game/src/` |
 | Analyse | `game/tools/analyse/` | spielspass-analyst | Schemata, Gameplay, `game/tools/inhalte-lesen.ts` |
 | Übergreifende Tests | `game/tests/` | qa-tester | alles |
@@ -70,7 +76,8 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 | Hinweis im Spielordner | `game/README.md` | architekt | nichts |
 
 - **`main.ts`** darf alle Module benutzen. Dort werden sie verbunden, Spielregeln stehen dort nicht.
-- **Der Bereich „Level" ist gestrichen.** Phase 1 spielt an einer festen Theke. Räume und Einrichtung brauchen später ein eigenes Schema.
+- **Der Bereich „Level" ist gestrichen.** Phase 1 spielt an einer festen Theke mit zwei Hockern. Räume und Einrichtung brauchen ab Phase 3 ein eigenes Schema.
+- **Erzeuger und Kontrollbilder** gehören nicht zum ausgelieferten Spiel. Modelle aus dem Erzeuger nie in der JSON-Datei ändern ([0010](entscheidungen/0010-modelle-aus-dem-erzeuger.md)).
 - **Ein neues Paket** braucht erst eine Entscheidung des architekt, dann trägt build-release es ein.
 - Der Test der Modulgrenzen erzwingt die letzte Spalte für alles unter `game/src/`. Ändert sich die Tabelle, ändert sich der Test mit.
 
@@ -116,6 +123,38 @@ Ereignisse + Spiel.stand → ansicht (3D, Klang, Vibration) und ui (Leiste, Kart
 - **Aufteilung der Anzeige:** `ui` zeigt Handgriffleiste, Bestellkarten, Tellerzähler, Blüten und Stufenname.
   `ansicht` zeigt Werkstücke, Führungslinien, Hilfe-Hand, Gäste, Sprechblasen, Funken und Glanzstreifen und löst Klang und Vibration aus.
 - **Karte angetippt:** `ui` meldet das über eine Funktion, die `main.ts` übergibt. Daraus wird die Eingabe `bestellungWaehlen`.
+- **Gast angetippt** (B-018, B-019): `ansicht` bietet `platzBei(ort): number | null`, denn nur sie weiß, wo ein Gast zu sehen ist. `main.ts` fragt beim Aufsetzen und schickt bei einem Treffer zusätzlich `bestellungWaehlen`.
+  Die Regeln ignorieren diese Eingabe, solange ein Teller in Arbeit ist.
+
+#### Vereinbarungen, die der spätere Ausbau braucht
+
+Sie kosten jetzt wenig. Nachgerüstet träfen sie Regeln, Ansicht, Oberfläche und gespeicherte Stände zugleich.
+Die Typen im Code zeigen noch den alten Stand, bis der genannte Backlog-Eintrag umgesetzt ist.
+
+| Vereinbarung | Wo | Eintrag |
+|---|---|---|
+| **Wer hat den Handgriff gemacht:** `teller.noten` wird zu `teller.handgriffe`, je Eintrag `{ von: 'spieler', note }`. Später kommt `{ von: 'chef', punkte }` dazu. | `spielstand.ts` | B-062, vor B-007 |
+| **Beliebig viele Hocker:** `plaetze` ist eine Liste statt genau drei, `teller.platz` hat keine Obergrenze. Die Länge der Liste im Spielstand sagt, wie viele Hocker es gibt. Kein Modul nimmt eine feste Zahl an. | `spielstand.ts` | B-062 |
+| **Welches Tier sitzt da:** `wartet` und `bedient` nennen das Modell des Gasts (`gast`), damit nach dem Öffnen derselbe Gast dasitzt. | `spielstand.ts` | B-062 |
+| **Qualität an einer Stelle:** `gameplay` bietet `bewerteTeller(handgriffe, balancing)` mit `qualitaet`, `stufe`, `blueten`. Es rechnet mit Punkten, nicht mit Noten. Die Blüten stehen auch in `tellerFertig` und bei `bedient`. Niemand leitet sie selbst aus der Zahl ab, denn ein Teller ganz vom Chef trägt nie eine Blüte. | `gameplay` | B-013; Feld `blueten` in B-062 |
+| **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | B-015 |
+| **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | B-008, B-012, B-014, B-016, B-018 |
+| **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Einräumen und Vorbereiten benutzen sie später. | `gameplay` | B-007, B-010 |
+| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | B-060, dann B-005 und B-018 |
+
+**Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert Gäste, später Chef und Personal.
+Bildzeit ist der Wert `sekunden` in `Anzeige.aktualisiere` und steuert Bewegungen, Kamerafahrt und Licht. Eine Regel hängt nie an der Bildzeit, eine Bewegung nie an der Spielzeit.
+In Phase 1 laufen beide gleich schnell.
+
+#### Ein Netz je Modell (B-003)
+
+Ablauf und Messwerte stehen in [0007](entscheidungen/0007-ein-netz-je-modell.md). Vereinbart ist:
+
+- **Schema:** Jede Palettenfarbe bekommt das Feld `woelbung`, ohne Angabe 0.
+- **engine:** `baueModell(modell, palette, material)` und `baueSzene(szene, holeModell, palette, material)`. Die Eckpunkte tragen `color` (Farbe) und `eigen` (Rauheit, Metall, Leuchten, Wölbung).
+- **grafik:** `erzeugeVoxelmaterial()` liefert das eine Material, das diese Werte liest. Es ersetzt `erzeugeMaterialien(palette)`.
+- **Aufrufer:** `game/src/ansicht/szene.ts` und `game/tools/werkstatt/werkstatt.ts` ziehen mit um.
+- **Reihenfolge:** Schema (architekt), Werte in `palette.json` und Material (technical-artist), Netzaufbau und Aufrufer in einem Zug. So bleibt jeder Zwischenstand lauffähig.
 
 ### Maßstab
 
@@ -123,6 +162,7 @@ In der Nahansicht gilt: **1 Welteinheit = 1 %B** auf der Arbeitsfläche. Maße a
 Ein Lachsblock mit 60 %B Breite ist bei `"voxel": 1` genau 60 Zeichen breit, bei `"voxel": 2` sind es 30.
 Achsen: x nach rechts, y nach oben, z zum Spieler. Die Höhe „auf dem Bildschirm" ist auf der Theke die Tiefe.
 Die schräge Kamera staucht sie, das gleicht `ansicht` aus.
+Derselbe Maßstab gilt später für den ganzen Raum ([0008](entscheidungen/0008-zwei-sichten-ein-raum.md)).
 
 ### Grenzen für das Handy
 
@@ -132,9 +172,17 @@ Startwerte des Teams, noch an keinem Handy gemessen. Der Bild-Befehl zeigt die Z
 |---|---|
 | Zeichenaufrufe je Bild | 150 |
 | Dreiecke je Bild | 150.000 |
-| Spiegelflächen je Szene | 1 |
+| Sichtbare Spiegelflächen je Bild | 1 |
 | Kantenlänge eines Modells | 96 Voxel |
-| Ausgelieferte Größe, gepackt | 1 MB (Stand jetzt: 0,17 MB) |
+| Ausgelieferte Größe, gepackt | 1 MB (Stand jetzt: 0,18 MB) |
+
+Stand der Referenzszene mit zwei Gästen: 144 Aufrufe, 146.272 Dreiecke. Nach B-003 sind rund 51 Aufrufe und 35.000 Dreiecke zu erwarten (Probeaufbau, [0007](entscheidungen/0007-ein-netz-je-modell.md)).
+
+- **Faustregel nach B-003:** 15 Aufrufe fest, dazu 3 je sichtbarem Modell. Rund 45 Modelle passen unter die Grenze.
+- **Erste spielbare Version:** zwei Hocker, zwei Gäste, dazu Teller, Matte, Messer und Werkstücke. Geschätzt sind das 20 Modelle, also etwa 75 Aufrufe.
+- **Größeres Restaurant:** Zehn zusätzliche Gäste mit Teller und Sushi blieben im Probeaufbau bei 141 Aufrufen, lagen mit 170.764 Dreiecken aber über der Grenze.
+  Ohne Spiegelung waren es 98 und 113.846. In der Sicht schräg von oben ist die Spiegelung aus. Reicht das nicht, sind einfachere Speisen für die Ferne der nächste Schritt.
+- **Was die Zahlen nicht sagen:** wie lange das Handy für Glow, Spiegelung und Pixeldichte braucht. Das zeigt nur die gemessene Bildrate auf dem Android-Handy des Stakeholders.
 
 ## Datenschemata
 
@@ -142,7 +190,7 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 
 | Datei | Schema | Inhalt |
 |---|---|---|
-| `game/assets/palette.json` | `Palette` | Je Farbname: `farbe`, `rauheit` (0 glatt bis 1 matt), `metall`, `leuchten` (0 aus, ab etwa 2 deutlicher Schein) |
+| `game/assets/palette.json` | `Palette` | Je Farbname: `farbe`, `rauheit` (0 glatt bis 1 matt), `metall`, `leuchten` (0 aus, ab etwa 1,1 mit Lichtschein) |
 | `game/assets/modelle/<id>.json` | `Modell` | Voxel-Bauplan, siehe unten |
 | `game/assets/szenen/<id>.json` | `Szene` | Hintergrund, Kamera, Modelle mit Ort, Drehung, Größe, höchstens eine Spiegelfläche |
 | `game/content/rezepte/<id>.json` | `Rezept` | Zutaten und Handgriffe in Reihenfolge, mit Aufbau und Maßen |
@@ -169,7 +217,7 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 - `voxel` ist die Kantenlänge eines Voxels in Welteinheiten. Welche Werte erlaubt sind, legt die Stilvorgabe fest.
 - Der Ursprung ist die Mitte der Unterseite. Ein Modell ist starr. Was sich einzeln bewegt, ist ein eigenes Modell.
 - Die Modelle `beispiel-*` und die Szene `beispiel` belegen nur die Technik. Der technical-artist ersetzt sie.
-  Die Szene `beispiel` ist zurzeit das Startbild in `main.ts` und fällt erst weg, wenn die Theke steht.
+  Die Szene `beispiel` ist zurzeit das Startbild in `main.ts`. Mit B-001 tritt `stil-referenz` an ihre Stelle, danach können `beispiel` und `beispiel-*` entfallen.
 
 ### Rezept
 
@@ -181,13 +229,54 @@ Solange ein Modell fehlt, zeigt `ansicht` einen einfachen Platzhalter.
 
 ### Balancing
 
-`balancing.json` ist der einzige Ort für diese Zahlen. Die Startwerte und die Maße in den Rezepten stammen aus dem Design-Dokument vom 2026-12-31.
+`balancing.json` ist der einzige Ort für diese Zahlen. Die Startwerte und die Maße in den Rezepten stammen aus dem Design-Dokument vom Kickoff.
 Die Zielwerte (Design-Dokument, Abschnitt 6) bleiben dort, weil das Spiel sie nicht liest.
 
-### Später
+**Noch nicht nachgezogen (B-060, B-061).** Bis dahin gilt bei Abweichungen das Design-Dokument:
 
-Preise, Lager, Laufband, Einrichtung, Erfahrung, Ausrüstung, Minispiele und Personal bekommen ihr Schema, wenn das Design-Dokument sie beschreibt.
-Sie erweitern Spielstand und Inhalte, die Aufteilung der Module bleibt.
+| Feld | Änderung |
+|---|---|
+| Rezept, Geste `kreisen` | `abschnitte` entfällt |
+| `gesten.kreisenGreifabstand` | heißt künftig `kreisenHoechstabstand`: Abstände darüber zählen als 15 %B |
+| `gesten.kreisenToteZone` | neu, 3 %B: So nah an der Mitte zählt nichts |
+| `grenzwerte.rollen` | eine Schräge über den ganzen Rollweg, nicht mehr das Mittel der Abschnitte |
+| Rezept, Geste `rollen` | `abschnitte` bleibt, bedeutet aber nur noch, wie oft das Noriblatt knistert |
+| `gaeste.hocker` | neu, Liste mit der Kartenposition je Hocker. Ihre Länge ist die Zahl der Hocker zu Beginn, also zwei (E-018) |
+| `gaeste.arten` | neu, Liste der Gast-Modelle. Wer sich setzt, entscheiden die Regeln |
+| Szene, `plaetze` | neu, siehe „Vereinbarungen, die der spätere Ausbau braucht" |
+
+## Später: Leitplanken für die geplanten Teile
+
+Nichts davon wird jetzt gebaut. Die Tabelle sagt, wo ein Teil hinkommt und was bis dahin nicht verbaut werden darf.
+Schemata entstehen, wenn das Design-Dokument den Teil beschreibt. Die Aufteilung der Module bleibt.
+
+| Teil | Phase | Wo es hinkommt | Leitplanke ab jetzt |
+|---|---|---|---|
+| Sicht schräg von oben, nahtloser Wechsel | 2 | Eingabe `sichtWechseln` und Feld `sicht` in `gameplay`, Kamerafahrt in `ansicht` | Eine Szene, eine Kamera, ein Maßstab ([0008](entscheidungen/0008-zwei-sichten-ein-raum.md)). Eine laufende Geste endet beim Wechsel wie bei `abbrechen`. |
+| Der Chef macht weiter | 2 | `gameplay`, über `vergehen` | [0009](entscheidungen/0009-automatik-in-denselben-regeln.md). Sein Fortschritt steht neben dem Zwischenstand des Spielers, nie darin. |
+| Güte unter 50, „Schlichter Teller" | 2 | neue Stufe in `balancing.json` | Der Spielstand erlaubt schon jede ganze Zahl. Das Schema der Stufen verlangt noch mindestens eine Blüte und muss dann 0 erlauben. Die Blüten-Anzeige kommt mit 0 zurecht. |
+| Geld und Erfahrung | 2 | Spielstand, Werte in `balancing.json` | Nur `gameplay` ändert sie. Erfahrung gibt es nur für eigene Handgriffe, darum muss feststehen, wer sie gemacht hat. |
+| Mehr Hocker, später Tische | 2 und 3 | Liste `plaetze` im Spielstand, Orte in der Szene | Nirgends eine feste Zahl von Plätzen. Karten für mehr als drei Hocker passen nicht nebeneinander, das löst `ui` dann neu. |
+| Einkaufszettel, Einkauf, Einräumen, Lager | 2 | `gameplay` und `ui`, Lagerort als Feld in `zutaten.json` | Ziehen von Kisten benutzt den Baustein Ablegen, ohne Teller und ohne Note. |
+| Vorbereiten | 2 | eigene Abläufe aus Handgriffen in `game/content/` | Handgriffe hängen nicht fest an einem Teller. |
+| Lichtstimmung nach Uhrzeit | 3 | siehe unten | Die Regeln erfahren die Uhrzeit nie. |
+| Einrichten | 3 | eigenes Schema, eigener Dateibereich | Vom Spieler aufgestellte Dinge stehen im Spielstand, nicht in Szenendateien. |
+| Personal | 4 | `gameplay`, über `vergehen` | Mehrere arbeiten gleichzeitig, auch während der Spieler schneidet. Das trägt, weil Finger und Zeit getrennt in die Regeln gehen. |
+| Laufband | 4 | `gameplay` und `ansicht` | Fertige Teller warten dann in einer Liste. In Phase 1 bleibt es bei einem Teller. |
+| Umzug in größere Räume | 4 | neue Szenendatei, gleicher Spielstand | Der Spielstand enthält keine Orte in Welteinheiten, die nur in einem Raum gelten. |
+| Hintergrundlauf (vielleicht) | offen | `main.ts` und ein eigener Speichereintrag mit Uhrzeit | Jetzt nichts speichern. `vergehen` muss große Schritte vertragen ([0009](entscheidungen/0009-automatik-in-denselben-regeln.md)). |
+| Mehrere Restaurants | Endgame | Spielstand, neue Version | Kein Zustand außerhalb des Spielstands. Alles Weitere erst dann. |
+
+### Lichtstimmung nach Uhrzeit
+
+So greift es in Phase 3 ineinander (B-044):
+
+- **Uhr:** Nur `engine` liest die Uhr des Handys und sagt, ob Tag oder Abend gilt. Die Umschaltzeiten stehen in `balancing.json`, die Werte legt der game-designer fest.
+- **Übergang:** `ansicht` gleitet in Bildzeit über 8 Sekunden. Beim Öffnen und Zurückkehren springt sie sofort auf den richtigen Wert.
+- **Licht:** `grafik` bietet `Buehne.setzeStimmung(tag)`, von 0 (Abend) bis 1 (Tag), für Lichter, Hintergrund, Glow und das Leuchten der Laternen.
+- **Farbtausch:** Ein Szenen-Eintrag nennt unter `tagfarben`, welche Farbe tagsüber durch welche ersetzt wird, etwa bei der Rückwand. So bleibt dieselbe Farbe an der Theke unverändert.
+  Mit einem Netz je Modell ist das eine zweite Farbe in den Eckpunkten.
+- **Werkzeug:** Der Bild-Befehl bekommt `--stimmung tag|abend` (engine-entwickler), damit die Tagstimmung als Referenzbild prüfbar ist.
 
 ## Spielstände
 
@@ -199,7 +288,7 @@ Vereinbart für Phase 1, noch nicht gebaut:
 - **Wann:** nach jedem Absetzen, nach jedem Ereignis und wenn die Seite in den Hintergrund geht. Im letzten Fall erhält gameplay zuerst `abbrechen`.
 - **Laden:** `main.ts` liest, `gameplay` prüft gegen das Schema.
 - **Versionen:** Das Feld `version` zählt hoch, sobald sich der Aufbau ändert. Für jeden Schritt gibt es in `gameplay` eine Funktion von n nach n+1.
-  Das gilt ab dem ersten Build, den der Stakeholder bekommt. Bis dahin darf sich Version 1 noch ändern.
+  Das gilt ab dem ersten ausgelieferten Build, der speichert (B-028). Bis dahin darf sich Version 1 noch ändern. Änderungen aus B-062 kosten deshalb jetzt keine Umwandlung.
 - **Test:** Zu jeder ausgelieferten Version liegt ein Beispielstand in `game/tests/spielstaende/`, der sich weiter laden lassen muss.
 - **Unlesbarer Stand:** nie löschen, sondern unter `cozy-sushi/spielstand-defekt` ablegen und neu beginnen.
-- **Grenze:** Der Stand liegt nur auf diesem Handy. Auf dem iPhone schützt der Start über den Home-Bildschirm vor dem Löschen nach sieben Tagen ([0005](entscheidungen/0005-weg-aufs-handy.md)).
+- **Grenze:** Der Stand liegt nur auf diesem Handy. Getestet wird auf Android (E-005). Auf einem iPhone schützt der Start über den Home-Bildschirm vor dem Löschen nach sieben Tagen ([0005](entscheidungen/0005-weg-aufs-handy.md)).

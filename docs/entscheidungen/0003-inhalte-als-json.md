@@ -1,7 +1,7 @@
 # 0003 Modelle und Inhalte als JSON mit geprüftem Schema
 
 - Datum: 2026-12-31
-- Status: gültig
+- Status: gültig, in zwei Punkten abgelöst: Zeichenaufrufe je Farbe durch [0007](0007-ein-netz-je-modell.md), Maßgeblichkeit der Modelldateien durch [0010](0010-modelle-aus-dem-erzeuger.md)
 - Entschieden von: architekt
 
 ## Kontext
