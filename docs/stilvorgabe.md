@@ -232,7 +232,7 @@ Noch nicht gebaut und nicht im Referenzbild zu sehen. Vorgabe für den ui-entwic
 
 ## App-Symbol
 
-Das Symbol für den Startbildschirm des Handys. Der Stakeholder hat es noch nicht gesehen.
+Das Symbol für den Startbildschirm des Handys. **Bestätigt vom Stakeholder am 2026-12-31 (E-025).**
 
 | Was | Wert |
 |---|---|
