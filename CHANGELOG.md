@@ -12,7 +12,7 @@ Die Sushi-Theke steht. Zu spielen gibt es noch nichts, es bewegt sich auch noch 
 - Das Spiel hat ein eigenes Symbol und lässt sich als App auf den Startbildschirm legen.
 - Das Bild braucht deutlich weniger Rechenleistung als bisher.
 - Erledigte Einträge: B-060, B-061, B-062, B-063, B-064, B-065, B-004, B-003, B-005, B-001, B-002.
-- Commit: (wird nachgetragen)
+- Commit: 9768ee4
 
 ## 0.0.0 · 2026-12-31
 
