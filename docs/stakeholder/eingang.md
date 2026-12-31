@@ -15,9 +15,19 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-036**.
+Die nächste freie Nummer ist **E-037**.
 
 ## Einträge
+
+### E-036 · 2026-12-31 · Feedback
+> Wir brauchen irgendwas was spaß macht dazu in jedem sprint, das ist aus Kundensicht wichtig. Für sprint 2 könnte zumindest das reinhoppeln ein Spaß Faktor sein
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Reaktion auf die Übersicht des Leads, was er von Sprint 2 (neue Theke, wieder ein Standbild), Sprint 3 (Lachs schneiden) und Sprint 4 (Nigiri, Schatten) erwarten kann. Passt zu E-027 („Ich sehe da nur ein Standbild"). Zwei Punkte, einzeln einzusortieren:
+  1. **Vorgabe für das Schneiden jedes Sprints, gilt ab jetzt:** Jeder Sprint bringt etwas mit, das Spaß macht, „aus Kundensicht". So liest es der Lead: Jede Version zeigt dem Spieler etwas Neues, das er sieht oder tut und an dem er Freude hat; ein Sprint nur aus Korrekturen und Umbauten im Hintergrund genügt nicht. Das steht neben der Regel aus E-025 (Kinderkrankheiten früh) und ersetzt sie nicht.
+  2. **Wunsch für Sprint 2:** Mindestens das Hereinhoppeln der Gäste soll dabei sein. Bisher war es nach den Gästen mit Bestellen und Servieren eingeplant (B-106, nach B-018), weil der game-designer es als „idealerweise" gelesen hatte. Naheliegend ist eine reine Auftritts-Fassung: Beim Öffnen hoppeln Katze und Frosch zur Tür herein und setzen sich, noch ohne Bestellung (passt zu E-033: auch der erste Gast hoppelt herein). Was dafür mindestens nötig ist (Zeiten als Daten, Ort des Eingangs in der Szene, laufendes Bild, Spiegelbild in Bewegung nach B-102), schätzt der architekt; danach schneidet der product-owner Sprint 2 neu.
+  - **Antwort des Leads:** Verstanden als feste Regel und als Auftrag, Sprint 2 um das Hereinhoppeln zu erweitern. Er bekommt den neuen Zuschnitt, gestartet wird erst auf sein „passt".
 
 ### E-035 · 2026-12-31 · Antwort
 > Man macht eine Rolle sushi fertig und schneidet sie: jeweils halbieren bis es 8 Stücke sind
