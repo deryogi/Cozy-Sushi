@@ -18,7 +18,7 @@ export type Ereignis =
   | { art: 'teilschritt'; nummer: number }
   /** `abweichung` in der Einheit des Grenzwerts, `dauer` in Sekunden. Beides braucht die Auswertung. */
   | { art: 'handgriffFertig'; handgriff: string; note: Note; abweichung: number; dauer: number }
-  | { art: 'tellerFertig'; qualitaet: number; stufe: string }
+  | { art: 'tellerFertig'; qualitaet: number; stufe: string; blueten: number }
   | { art: 'serviert'; platz: number }
   | { art: 'gastGeht'; platz: number };
 
