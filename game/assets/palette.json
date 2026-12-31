@@ -23,8 +23,6 @@
     "porzellan-hell": { "farbe": "#5d8c9c", "rauheit": 0.18, "metall": 0, "leuchten": 0 },
     "porzellan-rand": { "farbe": "#e6d8bd", "rauheit": 0.14, "metall": 0, "leuchten": 0 },
     "stoff-indigo": { "farbe": "#2c3a60", "rauheit": 0.95, "metall": 0, "leuchten": 0 },
-    "haut": { "farbe": "#edbb92", "rauheit": 0.75, "metall": 0, "leuchten": 0 },
-    "haar": { "farbe": "#3d251a", "rauheit": 0.5, "metall": 0, "leuchten": 0 },
     "wange": { "farbe": "#e8837a", "rauheit": 0.7, "metall": 0, "leuchten": 0 },
     "gast-gruen": { "farbe": "#65855f", "rauheit": 0.85, "metall": 0, "leuchten": 0 },
     "fell": { "farbe": "#e39a4f", "rauheit": 0.85, "metall": 0, "leuchten": 0 },

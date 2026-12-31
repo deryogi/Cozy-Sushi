@@ -6,7 +6,7 @@
     { "modell": "rueckwand", "ort": [0, -48, -132] },
     { "modell": "noren", "ort": [0, 52, -116] },
     { "modell": "laternen", "ort": [0, 34, -92] },
-    { "modell": "gast-mensch", "ort": [-20, -8, -82], "drehung": 8 },
+    { "modell": "gast-frosch", "ort": [-19, -8, -82], "drehung": 8 },
     { "modell": "gast-katze", "ort": [19, -8, -82], "drehung": -10 },
     { "modell": "theke", "ort": [0, -4, 10] },
     { "modell": "teller", "ort": [17, 0, -24] },

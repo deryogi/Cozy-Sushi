@@ -196,29 +196,9 @@ baue('laternen', 2, 48, 19, 12, (x, y, z) => {
   return y % 3 === 1 ? 'laterne-rippe' : 'laterne';
 });
 
-// Gäste: großer Kopf, kleiner Körper, Gesicht nach vorn (+z).
+// Gäste sind Tiere: großer Kopf, kleiner Körper, Gesicht nach vorn (+z), kein Mund.
 const rund = (x, y, z, rx, ry, rz, p = 3) =>
   Math.abs(x / rx) ** p + Math.abs(y / ry) ** p + Math.abs(z / rz) ** p <= 1;
-
-baue('gast-mensch', 2, 16, 24, 12, (x, y, z) => {
-  const kopf = rund(x, y - 17, z, 6, 6, 5.2);
-  if (rund(x, y - 17.8, z + 0.6, 7, 6.6, 6)) {
-    const gesicht = z > 1.5 && y < 19.5 - (x > 1 ? 1 : 0) && Math.abs(x) < 5.5;
-    if (!gesicht && y > 13) return 'haar';
-  }
-  if (kopf) {
-    const vorn = z > 3.5;
-    if (vorn && y >= 16 && y <= 17 && Math.abs(Math.abs(x) - 2.5) < 0.6) return 'nacht';
-    if (vorn && y === 14 && Math.abs(Math.abs(x) - 3.5) < 1.1) return 'wange';
-    return 'haut';
-  }
-  if (y <= 11 && rund(x, y - 2, z, 7.4, 10, 4.6)) {
-    const kragen = z > 1 && y > 4 && Math.abs(Math.abs(x) - (y - 4) * 0.45) < 0.8;
-    if (kragen) return 'porzellan-rand';
-    return 'gast-gruen';
-  }
-  return null;
-});
 
 baue('gast-katze', 2, 16, 24, 12, (x, y, z) => {
   const ohr = y >= 21 && y <= 23 && Math.abs(z) < 1.5 && Math.abs(Math.abs(x) - 4) <= (23 - y) + 0.6;
@@ -235,6 +215,28 @@ baue('gast-katze', 2, 16, 24, 12, (x, y, z) => {
     if (y >= 9 && y <= 10) return 'lack-rot';
     if (z > 2 && Math.abs(x) < 3) return 'reis';
     return 'fell';
+  }
+  return null;
+});
+
+// Frosch: flacher, breiter Kopf, zwei Augenhöcker obenauf, heller Bauch, Halstuch.
+baue('gast-frosch', 2, 16, 24, 12, (x, y, z) => {
+  const seite = Math.abs(x);
+  if (rund(seite - 4, y - 20.7, z - 1.6, 3, 3, 3.3, 2.6)) {
+    // Vorderste Lage des Höckers: weißer Augenring mit dunkler Pupille.
+    if (z > 3.5 && Math.abs(seite - 3.5) <= 1 && y >= 20 && y <= 22) {
+      return Math.abs(seite - 3.5) < 0.6 && y <= 21 ? 'nacht' : 'reis';
+    }
+    return 'gast-gruen';
+  }
+  if (rund(x, y - 14.3, z, 7.4, 4.5, 5.4)) {
+    if (z > 3.5 && y === 14 && Math.abs(seite - 4.5) < 1.1) return 'wange';
+    return 'gast-gruen';
+  }
+  if (y <= 11 && rund(x, y - 2, z, 7.4, 10, 4.6)) {
+    if (y >= 9 && y <= 10) return 'stoff-indigo';
+    if (z > 2 && seite < 4) return 'reis';
+    return 'gast-gruen';
   }
   return null;
 });

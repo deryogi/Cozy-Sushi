@@ -1,11 +1,12 @@
 # Stilvorgabe
 
-> **Entwurf vom 2026-12-31, wartet auf Bestätigung des Stakeholders.** Gepflegt vom technical-artist.
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-005).** Gepflegt vom technical-artist.
+> Bestätigt sind der Stil und die Abendstimmung aus dem Referenzbild. Die Tagstimmung ist noch ein Vorschlag.
 > Alle Rollen, die etwas Sichtbares bauen, halten sich daran. Konsistenz geht vor Detail.
 
 ## Stil in einem Satz
 
-Ein warmer Abend an der Sushi-Theke aus kleinen Würfeln: Speisen und Glasuren glänzen, der schwarzrote Lack spiegelt, Papierlaternen leuchten.
+Eine warme Sushi-Theke aus kleinen Würfeln, an der Tiere zu Gast sind: tagsüber hell, abends im Schein der Papierlaternen, immer mit glänzenden Speisen und Glasuren und spiegelndem schwarzrotem Lack.
 
 ## Palette
 
@@ -14,13 +15,13 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 
 | Name | Wert | Verwendung |
 |---|---|---|
-| nacht | `#1d1512` | Hintergrund, Augen, Schrift auf hellen Karten |
+| nacht | `#1d1512` | Hintergrund am Abend, Augen, Schrift auf hellen Karten |
 | holz-nacht | `#33211a` | Rückwand |
 | holz-dunkel | `#5a3522` | Latten, Stange, Thekenkante, Schaltflächen |
-| holz-hell | `#b57a48` | helles Holz (Möbel, Beispielmodelle) |
+| holz-hell | `#b57a48` | helles Holz (Möbel, Beispielmodelle, Wandlatten am Tag) |
 | lack | `#2b1512` | Arbeitsfläche der Theke |
-| lack-rot | `#8e3024` | Stäbchen, Laternenkappen, Halstuch |
-| reis | `#f1ebdf` | Reis, Weiß am Fell |
+| lack-rot | `#8e3024` | Stäbchen, Laternenkappen, Halstuch der Katze |
+| reis | `#f1ebdf` | Reis, Schnauze und Bauch der Tiere, Augenweiß |
 | reis-schatten | `#ddd2bd` | Reiskorn, etwa ein Fünftel der Reisvoxel |
 | lachs | `#f2784b` | Lachs |
 | lachs-hell | `#f9a27a` | Rand der Fettstreifen |
@@ -30,17 +31,15 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 | gurke-schale | `#3f7a39` | Gurkenschale |
 | gurke | `#a9d078` | Gurkenfleisch |
 | sojasauce | `#2a1006` | Sojasauce |
-| holz-hinoki | `#d6a873` | Schneidebrett |
+| holz-hinoki | `#d6a873` | Schneidebrett, Wand am Tag |
 | bambus | `#c6a45e` | Bambusmatte |
 | stahl | `#c3c9d0` | Messerklinge (Metall) |
 | porzellan | `#2f5d73` | Teller, Schalen |
 | porzellan-hell | `#5d8c9c` | Glasurring und Sprenkel |
-| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster, Kartengrund, Schrift auf Dunkel |
-| stoff-indigo | `#2c3a60` | Vorhang |
-| haut | `#edbb92` | Haut |
-| haar | `#3d251a` | Haare |
-| wange | `#e8837a` | Wangen, Nase, Herzen |
-| gast-gruen | `#65855f` | Kleidung |
+| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag |
+| stoff-indigo | `#2c3a60` | Vorhang, Halstuch des Froschs |
+| wange | `#e8837a` | Wangen, Katzennase, Herzen |
+| gast-gruen | `#65855f` | Frosch |
 | fell | `#e39a4f` | Katze |
 | fell-dunkel | `#a9622f` | Katzenfleck |
 | laterne | `#ffb04a` | Laternenpapier, Funken, Blüten, Hervorhebung (leuchtet, 1,15) |
@@ -82,27 +81,80 @@ Regeln:
 - Korn und Maserung entstehen durch eine zweite Farbe, nicht durch abstehende Einzelwürfel.
 - Teller haben einen hellen Rand und einen Glasurring.
 
-**Figuren:** Zwei Köpfe hoch, Kopf so breit wie der Körper (12 bis 14 Voxel bei `voxel` 2), sichtbar ab der Brust.
-Augen 1 × 2 Voxel in `nacht`, Wangen in `wange`, kein Mund. Blick zum Spieler (+z).
-
 **Gebaut werden Modelle** mit `node game/assets/erzeuger/baue-modelle.mjs`. Die erzeugten JSON-Dateien nicht von Hand ändern.
+
+## Tiergäste
+
+Die Gäste sind Tiere (E-005). Sie sitzen aufrecht hinter der Theke, sind ab der Brust zu sehen und schauen zum Spieler (+z).
+
+**Maße**
+
+- `voxel` 2. Raster 16 × 24 × 12 Voxel (Breite × Höhe × Tiefe), die Figur darin höchstens 14 × 24 × 10, also 28 × 48 × 20 Einheiten.
+- Zwei Köpfe hoch. Der Kopf ist 12 bis 14 Voxel breit und so breit wie der Körper.
+- Höchstens 6 Farben.
+
+**Gesicht und Form**
+
+- Augen 1 × 2 Voxel in `nacht`. Liegen sie auf dunklem oder mittlerem Grund, bekommen sie einen hellen Rand aus `reis`.
+- Wangen in `wange`. Kein Mund, keine Zähne, keine Krallen.
+- Jede Art hat ein Merkmal, das man am Umriss erkennt, am besten oben am Kopf, weil die Kamera von oben schaut: Ohren, Augenhöcker.
+- Fell oder Haut in einer Farbe, dazu eine helle Fläche an Schnauze oder Bauch und höchstens ein Fleck.
+
+**Was sie cozy macht**
+
+- Rund und gedrungen: großer Kopf, kleiner Körper, keine echte Tieranatomie.
+- Ein einfarbiges Halstuch.
+- Sie sitzen ruhig, atmen langsam und freuen sich über jeden Teller. Keiner schaut böse oder ungeduldig.
+- Keine Tiere, die selbst auf den Teller kommen (Fische, Garnelen, Tintenfische).
+
+**Beispielarten**
+
+| Art | Merkmal | Farben | Stand |
+|---|---|---|---|
+| Katze | spitze Ohren, Fleck | `fell`, `fell-dunkel`, `reis`, `lack-rot`, `wange`, `nacht` | gebaut: `gast-katze` |
+| Frosch | zwei Augenhöcker | `gast-gruen`, `reis`, `stoff-indigo`, `wange`, `nacht` | gebaut: `gast-frosch` |
+| Panda | runde Ohren, Augenflecken | `reis`, `nacht`, `wange`, ein Halstuch | Idee, noch nicht gebaut |
 
 ## Licht und Effekte
 
 Die Werte stehen in `game/src/grafik/`.
 
+### Lichtstimmung nach der Uhrzeit
+
+Es gibt zwei Stimmungen, **Tag** und **Abend**. Welche gilt, richtet sich nach der Uhrzeit des Handys (E-005).
+Der Wechsel ist weich: Geschieht er während des Spielens, gleiten alle Werte gemeinsam über etwa 8 Sekunden.
+Beim Öffnen und beim Zurückkehren ins Spiel ist die passende Stimmung sofort da.
+
+**Offen:** Die Uhrzeiten, zu denen umgeschaltet wird, legt der game-designer fest.
+
+Gebaut ist bisher nur der Abend. **Die Spalte Tag ist ein Vorschlag, noch ohne Referenzbild**, und ihre Werte sind nie gerendert worden.
+
+| Was | Abend (bestätigt) | Tag (Vorschlag, noch ohne Referenzbild) |
+|---|---|---|
+| Hintergrund | `nacht` | `porzellan-rand` |
+| Rückwand | `holz-nacht` mit Latten in `holz-dunkel` | `holz-hinoki` mit Latten in `holz-hell` |
+| Hauptlicht | `#ffe2bd`, Stärke 2,2 | `#fff3df`, Stärke 2,4 |
+| Gegenlicht | `#ff9d5c`, Stärke 0,5 | `#ffe6c4`, Stärke 0,35 |
+| Grundlicht | `#ffd9b0`, Stärke 0,25 | `#fff0d8`, Stärke 0,6 |
+| Umgebungsspiegelung | Stärke 0,45 | Stärke 0,7 |
+| Glow | Stärke 0,28, Radius 0,55, Schwelle 1,1 | Stärke 0,12, Radius 0,55, Schwelle 1,2 |
+| Laternen | leuchten (`laterne` 1,15, `laterne-rippe` 0,6) | hängen aus: Eigenleuchten beider Farben auf 15 % |
+
+- **Abend:** warm, der Hintergrund ist dunkel, die Theke mit den Speisen ist das Hellste.
+- **Tag:** hell und warm, wie Sonne durch ein Papierfenster, nie kühl oder bläulich. Der Lack bleibt schwarzrot und spiegelt jetzt die helle Wand.
+- Gleich in beiden: alle Modelle, die Richtung der Lichter (Schatten springen nicht), Spiegelung, Glanz, Tonwerte und die Oberfläche mit Karten und Schaltflächen.
+
+### Gleich in beiden Stimmungen
+
 | Was | Wert |
 |---|---|
-| Hauptlicht | `#ffe2bd`, Stärke 2,2, von links oben vorn, einziger Schattenwerfer (1024 × 1024) |
-| Gegenlicht | `#ff9d5c`, Stärke 0,5, von hinten. Setzt den Glanz auf Lack, Fisch und Glasur |
-| Grundlicht | `#ffd9b0`, Stärke 0,25 |
-| Umgebungsspiegelung | gedachter Raum, Stärke 0,45 |
-| Glow | Stärke 0,28, Radius 0,55, Schwelle 1,1 |
+| Hauptlicht | von links oben vorn, einziger Schattenwerfer (1024 × 1024) |
+| Gegenlicht | von hinten. Setzt den Glanz auf Lack, Fisch und Glasur |
+| Umgebungsspiegelung | gedachter Raum |
 | Spiegelung | eine Fläche je Szene, leicht weichgezeichnet, Stärke 0,9 in der Szene |
 | Glanzwölbung | Fisch, Glasur, Nori, Gurke und Sojasauce kippen den Glanz zum Rand, damit er nicht flächig wirkt |
 | Tonwerte | `NeutralToneMapping` |
 
-- **Lichtstimmung:** Abend, warm. Der Hintergrund ist dunkel, die Theke mit den Speisen ist das Hellste.
 - **Kamera Nahansicht:** Bildwinkel 30°, rund 52° von oben, fest (`stil-referenz`).
 - **Partikel:** einzelne Würfel mit `voxel` 1 in `laterne`, `porzellan-rand` oder `wange`. Für Funken, Herzen, Dampf.
 - **Nicht benutzt:** Unschärfe nach Tiefe, Bewegungsunschärfe, Filmkorn, Randabdunklung, Umrisslinien.
@@ -144,7 +196,8 @@ Nur ein Vorschlag für die Richtung. Der Stakeholder hat dazu noch nichts gesagt
 ## Gehört nicht zum Stil
 
 - grelle Neonfarben, reines Weiß, reines Schwarz
-- kaltes Tageslicht
+- kaltes, bläuliches Tageslicht
+- Tiere mit echter Anatomie, Zähnen oder Krallen
 - Rot als Warnung, Kreuze, Ausrufezeichen
 - glatte 3D-Formen neben Würfeln, gemalte Bildtexturen
 - gemischte Feinheit innerhalb eines Gegenstands, skalierte Modelle
@@ -169,8 +222,9 @@ An diesen orientieren sich alle weiteren.
 | Teller | `game/assets/modelle/teller.json` | `game/assets/referenz/teller.png` |
 
 **Referenzszene:** `game/assets/szenen/stil-referenz.json`, Bild `game/assets/referenz/stil-referenz.png`
-(147 Zeichenaufrufe, 146.248 Dreiecke; Grenzen 150 und 150.000).
-Gäste, Laternen, Vorhang, Wand, Theke, Sojaschale und Stäbchen darin sind Beispiele für die Stimmung, noch keine abgenommenen Vorlagen.
+(Abendstimmung, 144 Zeichenaufrufe, 146.272 Dreiecke; Grenzen 150 und 150.000).
+Katze und Frosch darin sind die Vorlage für weitere Tiergäste. Den Frosch hat der Stakeholder noch nicht gesehen.
+Laternen, Vorhang, Wand, Theke, Sojaschale und Stäbchen sind Beispiele für die Stimmung, noch keine abgenommenen Vorlagen.
 
 Neu rendern (Modelle mit `--drehung 35 --neigung 30`, Teller mit `--drehung 25 --neigung 40`):
 
