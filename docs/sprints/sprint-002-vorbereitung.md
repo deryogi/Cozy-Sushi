@@ -137,7 +137,7 @@ Beide laufen als architekt (Schema), dann game-designer (Daten) und gameplay-ent
 5. Linien dürfen senkrecht oder waagerecht liegen (Gurke).
 6. Der Zwischenstand bleibt eine flache Liste über alle Schritte, wie heute gebaut.
 
-Die Auswahl der nächstgelegenen offenen Linie darf bis B-020 warten.
+Die Auswahl der nächstgelegenen offenen Linie braucht M5 nach E-037 nicht mehr: Es gibt je Schritt nur eine Linie (Nachtrag des game-designers).
 
 **Regel für den Zufall:**
 
@@ -158,6 +158,16 @@ Das Design-Dokument ist umgestellt (Begriffe am Anfang, 2.4 bis 2.9, 3, 5, 6). E
 - **Neue Einträge:** Vorrat (Regeln), Vorratsbretter und Schieben (Ansicht), Knöpfe „Nigiri machen" und „Maki machen" (ui), Umbau des Spielstands.
 - **Für den technical-artist:** neue Modelle (zwei Vorratsbretter 40 × 32 %B bei (±22, −9), Servierbrett 30 × 16, einzelnes Maki, halbe Rolle, Viertel, Achtel; das heutige `gurken-maki` zeigt vier Stücke, nötig sind acht). Größe der Stücke im Vorrat und beim Gast: Nigiri 14 × 7, Maki 6 im Durchmesser. Servierbrett vor der Brust, hinten bündig mit der Theke; am Bild prüfen, dass Halstuch und Gesicht frei bleiben. In der Stilvorgabe veraltet: Teller 44 auf 18 %B, Tellerzähler, Tür, Boden und Laternen als Vorschlag, Hinausgehen als (V), „Arbeitsfläche bleibt leer" (gilt nur noch während eines Durchgangs). Sprechblase: zwei Zeilen müssen auch bei 14 × 12 %B lesbar sein.
 - **Zu beobachten:** Weil ein Nigiri nur 1 Stück ergibt, macht der Spieler etwa zwei- bis dreimal so oft Nigiri wie Rollen. Nigiri werden deshalb seltener bestellt; ob es sich trotzdem wiederholt, ist ein Prüfpunkt in Design 6.
+
+## Nachtrag des game-designers nach E-037
+
+Im Design-Dokument nachgezogen (2.5, 2.7, 6):
+
+- **Auftritt in Sprint 2** (Design 2.7, „Vorstufe"), Zeit nach dem ersten Bild: 0 s leere Theke; 0,5 s Katze tritt ein; 1,5 s Frosch tritt ein; 3 s Katze sitzt; 4 s beide sitzen. Hereinkommen 2 s in 4 Schritten zu 0,5 s, der Hüpfer auf den Hocker 0,5 s. Keine Sprechblase, keine Karte, niemand geht wieder. Der Auftritt läuft bei jedem neuen Öffnen; nach einem App-Wechsel ohne Neuladen geht er an derselben Stelle weiter. Er sperrt keine Eingabe. Die Vorstufe endet, sobald es Bestellungen gibt (B-015). Im vollen Spiel tritt der Frosch beim allerersten Start erst 1 s nach dem ersten servierten Stück ein.
+- **M5:** drei Schnitte bei x = 0, die Linie wird nur länger (Messstrecken 14, 28 und 56 %B). Die Teile liegen dicht hintereinander: eine Rolle, zwei Hälften, vier Viertel. Dazwischen je 0,4 s, in denen sie sich von selbst ordnen. Note: einfaches Mittel der drei Schnittwerte. Vier Viertel sind 56 %B hoch, das Schneidebrett 58 %B; der technical-artist prüft am Bild, ob das zu knapp wirkt (B-021).
+- **Servieren in Teilen** ist bestätigt; der Gast isst, sobald das erste Stück vor ihm liegt. Vorschlag (V) bleiben 3 s je Stück und „ein Schub je Sorte".
+- **Zufall:** 12 gleich wahrscheinliche Bestellungen in fester Reihenfolge (Design 2.7), statt Prozentwerten. Gestrichen wird die zuletzt entstandene Bestellung und was der Spieler noch nicht machen kann. Die ersten beiden Bestellungen sind fest.
+- **Anspielen von Vorrat und Servieren (B-019, B-022):** Kriterium, dass der Stakeholder urteilt, ob sich das Aufbauen und Bedienen befriedigend anfühlt.
 
 ## Offen beim Stakeholder
 

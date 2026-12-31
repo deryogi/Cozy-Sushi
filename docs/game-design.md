@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032, E-033, E-034 und E-035. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-037. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -283,22 +283,24 @@ Ein Durchgang ergibt eine Rolle, und aus der Rolle werden immer 8 Maki (E-035). 
 
 **M5 Schneiden** (Linie folgen, dreimal halbieren)
 
-Die Rolle wird halbiert, die Teile werden wieder halbiert, bis es 8 Stücke sind (E-035). Das geht mit vier Wischern (V): Die beiden Hälften liegen nach dem ersten Schnitt hintereinander, so teilt jeder weitere Wisch zwei Teile zugleich. So machen es auch Sushi-Köche.
+Die Rolle wird halbiert, die Teile werden wieder halbiert, bis es 8 Stücke sind (E-035). Das sind genau drei Schnitte (E-037): einer durch die ganze Rolle, einer durch beide Hälften, einer durch alle vier Viertel. Dafür legen sich die Teile zwischen den Schnitten von selbst hintereinander, sodass jeder Wisch alle zugleich trifft.
 
 - Aufbau: Im Übergang gleitet das Schneidebrett von links unter die Rolle, und die Sicht rückt auf das 1,2-Fache heran. So erscheint die Rolle, die so breit ist wie das Noriblatt (60), 72 breit und 14 hoch, bei (0, 0). Das Brett erscheint rund 86 breit und 58 hoch, Mitte (0, 0).
 
-| Halbierung | Was daliegt | Linien (senkrecht) | Messstrecke je Linie | Wischer | Danach |
+| Schnitt | Was daliegt | Mitten der Teile | Linie (senkrecht, x = 0) | Messstrecke | Danach |
 |---|---|---|---|---|---|
-| 1 | die ganze Rolle, 72 breit, 14 hoch, bei (0, 0) | x = 0, von y = 17 bis −17 | y = 7 bis −7 | 1 | 2 Stücke |
-| 2 | zwei Hälften hintereinander, je 36 breit und 14 hoch, bei (0, 8) und (0, −8) | x = 0, von y = 25 bis −25 | y = 15 bis −15 | 1 | 4 Stücke |
-| 3 | vier Viertel, je 18 breit, bei x = −9,5 und 9,5, y = 8 und −8 | x = −9,5 und 9,5, je von y = 25 bis −25 | y = 15 bis −15 | 2 | 8 Stücke |
+| 1 | die ganze Rolle, 72 breit, 14 hoch | (0, 0) | von y = 17 bis −17 | y = 7 bis −7 | 2 Hälften |
+| 2 | zwei Hälften, je 36 breit, 14 hoch | (0, 7) und (0, −7) | von y = 24 bis −24 | y = 14 bis −14 | 4 Viertel |
+| 3 | vier Viertel, je 18 breit, 14 hoch | (0, 21), (0, 7), (0, −7) und (0, −21) | von y = 38 bis −38 | y = 28 bis −28 | 8 Stücke, je 9 breit |
 
-- Geste: je Linie einmal senkrecht darüberwischen. Zu sehen sind immer nur die Linien der laufenden Halbierung.
-- Bei der dritten Halbierung ist die Reihenfolge frei. Beim Aufsetzen wird die nächstgelegene offene Linie gewählt, bei gleichem Abstand die linke. Ein begonnener Schnitt wird zuerst beendet.
-- Die Lücke zwischen den hintereinanderliegenden Teilen zählt zur Messstrecke. Der Finger muss dort nicht absetzen.
+- Geste: je Schnitt einmal senkrecht über alles wischen, was daliegt. Die Linie liegt immer in der Mitte, sie wird nur länger. So bleibt die Bewegung jedes Mal dieselbe. Absetzen und Weitermachen ist wie bei jeder Linie erlaubt (2.3).
+- Die Teile liegen dicht an dicht, ohne Lücke. Alle vier Viertel zusammen sind 56 hoch und passen mit je 1 %B Rand auf das Brett.
 - Sofort: Das Messer folgt dem Finger, die Teile rücken nach jedem Schnitt 1 %B auseinander, je zur Hälfte nach links und rechts.
-- **Zwischen zwei Halbierungen** liegen 0,4 Sekunden, für sie gilt Regel 5 aus 2.2. Nach der ersten gleiten die Hälften von selbst hintereinander. Nach der zweiten bleibt alles liegen, nur die zwei neuen Linien erscheinen. Der Spieler muss nichts umlegen.
-- Erledigt nach dem vierten Schnitt. Eine einzige Note für den ganzen Handgriff, aus dem einfachen Mittel der vier Schnittwerte. Die Grenzwerte bleiben die für Schnitte.
+- **Zwischen zwei Schnitten** liegen 0,4 Sekunden, für sie gilt Regel 5 aus 2.2. In dieser Zeit ordnen sich die Teile von selbst, der Spieler muss nichts umlegen:
+  - Immer erst nach hinten oder vorn (0,2 Sekunden), dann zur Mitte (0,2 Sekunden). So schiebt sich kein Teil durch ein anderes.
+  - Nach Schnitt 1: die rechte Hälfte nach hinten, die linke nach vorn, dann beide zur Mitte auf (0, 7) und (0, −7).
+  - Nach Schnitt 2: das hintere rechte Viertel ganz nach hinten, das vordere rechte ganz nach vorn, die beiden linken warten. Dann alle zur Mitte, die rechten auf (0, 21) und (0, −21), die linken auf (0, 7) und (0, −7).
+- Erledigt nach dem dritten Schnitt. Eine einzige Note für den ganzen Handgriff, aus dem einfachen Mittel der drei Schnittwerte. Jeder Schnitt zählt gleich viel, auch wenn die Strecken verschieden lang sind. Die Grenzwerte bleiben die für Schnitte.
 - Es werden immer genau 8 Stücke, auch bei krummen Schnitten. Kein Stück geht verloren.
 - Übergang zu M6: Die Stücke gleiten vom Brett auf den Lack, das Brett gleitet leer nach links aus dem Bild, die Sicht rückt zurück.
 - *Datendateien ziehen nach.*
@@ -348,13 +350,16 @@ Beispiel: 2 Nigiri mit 90 und 80, dazu 2 Maki mit je 88, sind 346 / 4 = 86,5, ge
 
 **Zweck:** Jedes Stück hat jemanden, der sich darauf freut. Der Spieler bestimmt, was er wann macht, und darf in Ruhe vorarbeiten.
 
-#### Vorrat [V1, E-034]
+**Leitgedanke (E-037):** Sich einen kleinen Vorrat aufzubauen und daraus zu bedienen soll sich befriedigend anfühlen. Die Handgriffe bleiben realistisch, beim Vorrat geht der Spaß vor. Kleine Portionen passen dazu, denn Tiere essen keine Menschenportionen.
+Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich einen kleinen Vorrat zu bauen und aus dem dann zu bedienen, das könnte sehr befriedigend sein."
+
+#### Vorrat [V1, E-034, E-037]
 
 - Fertige Stücke kommen immer zuerst in den Vorrat, auch wenn schon jemand darauf wartet. Serviert wird nur von dort.
 - Der Spieler darf jederzeit vorarbeiten, auch ohne Bestellung und ohne Gast. Was übrig ist, bleibt liegen.
 - **Nichts verdirbt.** Stücke bleiben unbegrenzt liegen, verlieren keine Qualität und werden nie weggeräumt.
 - **Ort (V):** zwei Vorratsbretter auf der Theke, links Nigiri, rechts Maki. Zu sehen sind sie zwischen zwei Durchgängen. Beginnt ein Durchgang, gleiten sie im Übergang von 0,4 Sekunden seitlich aus dem Bild, jedes zu seiner Seite. So bleibt die Arbeitsfläche frei. Maße stehen in Abschnitt 5.
-- **Platz (V):** 6 Nigiri und 16 Maki, also zwei Rollen. Jede Sorte hat ihren eigenen Platz, keine nimmt der anderen etwas weg.
+- **Platz (E-037, Startwert):** 6 Nigiri und 16 Maki, also zwei Rollen. Jede Sorte hat ihren eigenen Platz, keine nimmt der anderen etwas weg.
 - **Größe der Stücke im Vorrat und beim Gast (V):** Nigiri 14 breit und 7 hoch, Maki 6 im Durchmesser.
 
 **In den Vorrat [V1] (V):** 1 Sekunde nach der letzten Blüte gleiten die Stücke von selbst in 0,6 Sekunden vom Teller auf ihr Brett und schrumpfen dabei. Gleichzeitig gleiten die Bretter herein und der leere Teller hinaus. Ab dann nimmt das Spiel wieder Eingaben an.
@@ -372,19 +377,20 @@ Beispiel: 2 Nigiri mit 90 und 80, dazu 2 Maki mit je 88, sind 346 / 4 = 86,5, ge
 #### Bestellung [V1, E-033, E-034]
 
 - An der Theke stehen 2 Hocker: links und rechts (E-018). Ein Hocker ist ein Platz.
-- Ein Gast bestellt Stückzahlen, eine Sorte oder beide gemischt, zum Beispiel 2 Maki und 2 Nigiri. Er isst immer mehr als ein Stück. Die Anzahl ist zufällig.
-- **Spannen (V):**
+- Ein Gast bestellt Stückzahlen, eine Sorte oder beide gemischt, zum Beispiel 2 Maki und 2 Nigiri. Die Anzahl ist zufällig.
+- **Größe (E-037, Startwert):** zusammen 2 bis 6 Stücke. Ein Gast isst also immer mehr als eins.
+- **Diese 12 Bestellungen gibt es (V), alle gleich wahrscheinlich:**
 
-| Art der Bestellung | Wie oft | Nigiri | Maki |
-|---|---|---|---|
-| Gemischt | 50 Prozent | 1 bis 2 | 2 bis 4 |
-| Nur Maki | 40 Prozent | keine | 2 bis 6 |
-| Nur Nigiri | 10 Prozent | 2 | keine |
+| Art | Nigiri | Maki | Ergibt | Anteil |
+|---|---|---|---|---|
+| Gemischt | 1 oder 2 | 2, 3 oder 4 | 6 Bestellungen: 1+2, 1+3, 1+4, 2+2, 2+3, 2+4 | 6 von 12 |
+| Nur Maki | keine | 2, 3, 4, 5 oder 6 | 5 Bestellungen | 5 von 12 |
+| Nur Nigiri | 2 | keine | 1 Bestellung | 1 von 12 |
 
-- Innerhalb einer Spanne ist jede Zahl gleich wahrscheinlich.
+- Wie daraus gewählt wird, steht unten unter „Zufall".
 - Im Mittel sind das rund 1 Nigiri und 3 Maki je Gast, also rund 30 bis 45 Sekunden Arbeit. Nigiri wird bewusst seltener verlangt, denn jedes einzelne braucht einen eigenen Durchgang. So kommen auf eine Rolle zwei bis drei Nigiri, und die Handgriffe wechseln sich ab.
-- Zwei Gäste, die nacheinander kommen, haben nie genau dieselbe Bestellung (V).
-- **Die ersten beiden Bestellungen sind fest (V):** die Katze 2 Nigiri, der Frosch 2 Maki. So lernt der Spieler zuerst eine Sorte und dann die andere, und nach der ersten Rolle bleiben 6 Maki übrig: Er sieht von selbst, wozu der Vorrat gut ist.
+- Zwei Bestellungen, die nacheinander entstehen, sind nie genau gleich (V).
+- **Die ersten beiden Bestellungen sind fest (V):** zuerst 2 Nigiri für die Katze, dann 2 Maki für den Frosch. So lernt der Spieler zuerst eine Sorte und dann die andere, und nach der ersten Rolle bleiben 6 Maki übrig: Er sieht von selbst, wozu der Vorrat gut ist.
 - Die Bestellung steht in dem Moment fest, in dem der Gast sitzt, und ändert sich danach nicht mehr. Dann erscheinen über ihm die Sprechblase und in der Arbeitsfläche seine Bestellkarte.
 - Karte und Sprechblase zeigen je Sorte ein Bild und die Zahl der Stücke, die **noch fehlen**. Hat der Gast alles von einer Sorte, steht auf der Karte dort ein Häkchen, in der Sprechblase entfällt die Zeile.
 - Gäste warten unbegrenzt. Sie zeigen nie Ungeduld, haben keine Warteanzeige und gehen nie ohne ihr Sushi.
@@ -401,7 +407,7 @@ Beispiel: 2 Nigiri mit 90 und 80, dazu 2 Maki mit je 88, sind 346 / 4 = 86,5, ge
 - **Falsches Servieren ist nicht möglich.** Niemand bekommt mehr oder etwas anderes, als er bestellt hat.
 - **Zu kurz geschoben:** Die Stücke gleiten in 0,2 Sekunden zurück aufs Brett.
 - **Sorte gerade nicht gefragt:** Das vorderste Stück wippt einmal, sonst passiert nichts.
-- **Der Vorrat reicht nicht, Servieren in Teilen (V):** Der Gast bekommt, was da ist. Karte und Sprechblase zeigen, was noch fehlt, und er freut sich in Ruhe auf den Rest. Der Spieler muss nichts zurückhalten.
+- **Servieren in Teilen (E-037):** Reicht der Vorrat nicht, bekommt der Gast, was da ist, und fängt gleich an zu essen. Karte und Sprechblase zeigen, was noch fehlt, und er freut sich in Ruhe auf den Rest. Der Spieler muss nichts zurückhalten.
 - Ab dem Loslassen zählen die Stücke für diesen Gast. Ein schneller zweiter Schub gibt ihm also nichts doppelt.
 - **Bedient** ist eine Bestellung, wenn das letzte bestellte Stück angekommen ist. Dann verschwindet die Karte samt Sprechblase, und der Gästezähler steigt um 1. Geld und Erfahrung gibt es in dieser Version nicht.
 - Diese Geste wird nicht bewertet.
@@ -425,7 +431,23 @@ Beim ersten Gast und beim ersten Schub erscheint sie sofort, danach nach 4 Sekun
 
 1. Beim allerersten Start sitzt noch niemand (E-033). 0,5 Sekunden nach dem ersten Bild tritt die Katze durch den Eingang, nach 3 Sekunden sitzt sie links und bestellt. Die Knöpfe gehen sofort, der Spieler darf schon vorher anfangen.
 2. 1 Sekunde nachdem das allererste Stück serviert ist, tritt der Frosch für den rechten Hocker ein. Die Bestellung der Katze muss dafür noch nicht vollständig sein.
+   Grund: So hat der Spieler am Anfang nur eine Bestellung vor sich und lernt in Ruhe.
 3. Für beide Hocker gilt: Wird ein Platz frei, tritt nach 1 Sekunde der nächste Gast für diesen Platz durch den Eingang.
+
+**Vorstufe ab Sprint 2: der reine Auftritt (E-036).** Solange es noch keine Bestellungen gibt, hoppeln beide Gäste gleich beim Öffnen herein und setzen sich. Der Frosch wartet dann nicht auf ein Servieren.
+
+| Zeit nach dem ersten Bild | Was der Spieler sieht |
+|---|---|
+| 0 Sekunden | die leere Theke, niemand sitzt |
+| 0,5 Sekunden | die Katze tritt durch den Eingang |
+| 1,5 Sekunden | der Frosch tritt durch den Eingang, 1 Sekunde nach der Katze (Mindestabstand im Eingang) |
+| 2,5 bis 3 Sekunden | die Katze hüpft links auf ihren Hocker |
+| 3,5 bis 4 Sekunden | der Frosch hüpft rechts auf seinen Hocker. Ab 4 Sekunden sitzen beide |
+
+- Weg, Hüpfer und Gangart sind dieselben wie im vollen Spiel (unten). Es gibt weder Sprechblase noch Karte, und niemand steht wieder auf.
+- Der Auftritt kommt bei jedem neuen Öffnen. Nach einem App-Wechsel ohne Neuladen geht er an derselben Stelle weiter. Wer schon saß, bleibt sitzen.
+- Er sperrt keine Eingabe: Kommt in dieser Zeit schon ein Handgriff dazu, darf der Spieler sofort anfangen.
+- Mit den Bestellungen endet die Vorstufe. Dann gelten Schritt 1 bis 3 und nach dem Schließen die Regeln aus 2.8.
 
 #### Hereinkommen und Hinsetzen [V1, E-032, E-033]
 
@@ -460,19 +482,20 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 
 #### Essen, freuen, gehen [V1, E-033]
 
-- **Essen (V):** Sobald etwas auf seinem Servierbrett liegt, isst der Gast ein Stück nach dem anderen, 3 Sekunden je Stück. Das Stück verschwindet, wenn er damit fertig ist. Ist das Brett leer und fehlt noch etwas, sitzt er zufrieden da und wartet.
+- **Essen (E-037):** Der Gast isst, was ihm hinübergereicht wird. Er beginnt, sobald das erste Stück auf seinem Servierbrett liegt, auch wenn der Rest noch fehlt. Er isst eins nach dem anderen, 3 Sekunden je Stück (V). Das Stück verschwindet, wenn er damit fertig ist. Ist das Brett leer und fehlt noch etwas, sitzt er zufrieden da und wartet.
 - **Freuen:** Ist die Bestellung bedient, reagiert er 1,5 Sekunden lang, immer erfreut: bei 1 Blüte lächelt er, bei 2 Blüten nickt er und strahlt, bei 3 Blüten hüpft er und 5 Herzen steigen auf. Die Blüten kommen aus der Qualität der Bestellung (2.6). Das Essen macht so lange Pause und geht danach weiter. Bei einem Teil der Bestellung lächelt er nur kurz und isst.
 - **Gehen, 2,5 Sekunden:** Ist die Bestellung bedient und alles aufgegessen, winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033). Er geht satt und zufrieden. Ist er draußen, ist der Platz frei.
 
 | Wert | Zahl |
 |---|---|
 | Hocker | 2 |
-| Platz im Vorrat (V) | 6 Nigiri, 16 Maki |
+| Platz im Vorrat | 6 Nigiri, 16 Maki |
+| Stücke je Bestellung | 2 bis 6 |
 | Stücke je Durchgang | 1 Nigiri, 8 Maki |
 | Teller bleibt nach der letzten Blüte stehen (V) | 1 Sekunde |
 | Weg in den Vorrat, Weg zum Gast | je 0,6 Sekunden |
 | Erster Gast tritt ein, nach dem ersten Bild (V) | 0,5 Sekunden |
-| Zweiter Gast tritt ein, nach dem allerersten Servieren | 1 Sekunde |
+| Zweiter Gast tritt ein, nach dem allerersten Servieren (in der Vorstufe: nach dem ersten Gast) | 1 Sekunde |
 | Nächster Gast tritt ein, nach Freiwerden | 1 Sekunde |
 | Mindestabstand zweier Gäste im Eingang (V) | 1 Sekunde |
 | Hereinkommen, Hinsetzen | 2 / 0,5 Sekunden |
@@ -505,7 +528,14 @@ Wirkt der Weg im Bild zu eilig, dürfen Hereinkommen und Hinausgehen auf je 2,5 
 
 #### Zufall [V1, E-033]
 
-Zufällig sind nur Art und Stückzahlen der Bestellungen, ab dem dritten Gast. Nicht zufällig sind Tier, Platz, Wege, Zeiten, Noten und Qualität: Was der Spieler mit der Hand macht, hängt allein von ihm ab.
+Zufällig sind nur Art und Stückzahlen der Bestellungen, ab der dritten. Nicht zufällig sind Tier, Platz, Wege, Zeiten, Noten und Qualität: Was der Spieler mit der Hand macht, hängt allein von ihm ab.
+
+**So entsteht eine Bestellung (V):**
+1. Grundlage ist die Liste der 12 Bestellungen aus der Tabelle oben, in fester Reihenfolge: 1+2, 1+3, 1+4, 2+2, 2+3, 2+4 (Nigiri + Maki), dann 2, 3, 4, 5, 6 Maki, dann 2 Nigiri.
+2. Gestrichen wird, was der Spieler noch nicht machen kann, und die zuletzt entstandene Bestellung, egal an welchem Hocker. Auch die beiden festen zählen als zuletzt entstanden.
+3. Aus dem Rest, in aller Regel 11 Bestellungen, wird eine gewählt, jede mit derselben Wahrscheinlichkeit. Dafür genügt eine Zufallszahl.
+4. Bliebe nichts übrig, gilt die letzte Bestellung noch einmal. Das kommt nur vor, solange es nur Nigiri gibt.
+5. Gewählt wird genau einmal, wenn der Gast sitzt. Setzen sich zwei im selben Moment, kommt der linke zuerst. Die beiden festen Bestellungen brauchen keine Zufallszahl.
 
 Aus Sicht des Spielers muss gelten:
 - Eine Bestellung ändert sich nicht mehr, sobald sie zu sehen ist, auch nicht durch Schließen und Öffnen des Spiels.
@@ -517,7 +547,7 @@ Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
-- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (Schnitte, laufende Halbierung, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten des laufenden Durchgangs, der Vorrat mit der Qualität und Reihenfolge der Stücke, Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, Gästezähler. Bei Gästen gehört dazu, wer gerade kommt, isst oder geht und wie weit er ist.
+- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (Schnitte, bei M5 auch der wievielte, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten des laufenden Durchgangs, der Vorrat mit der Qualität und Reihenfolge der Stücke, Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, Gästezähler. Bei Gästen gehört dazu, wer gerade kommt, isst oder geht und wie weit er ist.
 - Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder an seinem Ausgangsort. Stücke, die der Spieler gerade schiebt, liegen wieder im Vorrat. Stücke, die schon von selbst gleiten, gelten als angekommen.
 - In der Abwesenheit steht alles still. Niemand kommt, niemand geht, niemand isst, und der Vorrat bleibt genau so liegen.
 - **Gäste nach der Unterbrechung [V1, E-032]:** Wer saß, sitzt sofort wieder da und kommt nicht noch einmal herein. Wer gerade kam oder ging, setzt seinen Weg an derselben Stelle fort. Eine Pause am freien Platz läuft mit ihrer Restzeit weiter.
@@ -528,27 +558,32 @@ Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 | Regel | Stand | Herkunft |
 |---|---|---|
 | Eine Rolle ergibt 8 Maki, durch Halbieren | [V1] | E-035 |
-| Vier Wischer in drei Halbierungen, die Hälften legen sich von selbst hintereinander | [V1] | (V) |
+| Drei Schnitte: ganz, Hälften, Viertel, jeweils alles mit einem Schnitt | [V1] | E-037 |
+| Die Teile legen sich zwischen den Schnitten von selbst hintereinander, Pause 0,4 Sekunden | [V1] | (V) |
 | Ein Nigiri-Durchgang ergibt 1 Stück | [V1] | E-035 |
 | Vorrat fertiger Stücke, Vorarbeiten auch ohne Bestellung | [V1] | E-034 |
-| Zwei Vorratsbretter, 6 Nigiri und 16 Maki | [V1] | (V) |
+| Platz für 6 Nigiri und 16 Maki | [V1] | E-037, Startwert |
+| Lage und Maße der beiden Vorratsbretter | [V1] | (V) |
 | Fertige Stücke verderben nicht | [V1] | Vision „Nichts verdirbt", E-002 |
 | Bestellungen in Stückzahlen, auch gemischt | [V1] | E-034 |
 | Zufällige Anzahl, mehr als ein Stück | [V1] | E-033 |
-| Spannen und Häufigkeiten, die ersten zwei Bestellungen fest | [V1] | (V) |
+| 2 bis 6 Stücke je Bestellung | [V1] | E-037, Startwert |
+| Liste der 12 Bestellungen, gleich wahrscheinlich, nie zweimal dieselbe, die ersten zwei fest | [V1] | (V) |
 | Hinüberschieben aus dem Vorrat | [V1] | E-034 |
-| Ein Schub je Sorte, Servieren in Teilen, Servierbrett | [V1] | (V) |
+| Servieren in Teilen, der Gast isst sofort, was er bekommt | [V1] | E-037 |
+| Ein Schub je Sorte, Servierbrett | [V1] | (V) |
 | Der Gast isst 3 Sekunden je Stück | [V1] | (V) |
 | Der Gast hoppelt hinaus, wenn er fertig ist | [V1] | E-033 |
 | Winken vor dem Gehen | [V1] | (V) |
 | Auch der erste Gast hoppelt herein | [V1] | E-033 |
+| Vorstufe: beide hoppeln beim Öffnen herein, ohne Bestellung | [V1], ab Sprint 2 bis zu den Bestellungen | E-036, Zeiten (V) |
 | Qualität je Durchgang, Reaktion nach dem Durchschnitt der Bestellung | [V1] | (V), im Sinn von E-021 |
 | Geld und Erfahrung je Stück | [Später, Phase 2] | E-021, E-022, je Stück ist (V) |
 | Der Chef arbeitet in den Vorrat | [Später, Phase 2] | E-015, E-034 |
 
 **Empfehlung für die erste Fassung (V), in zwei Schritten:**
 
-1. **Nigiri-Runde:** ein Vorratsbrett, ein Knopf, das Hinüberschieben. Solange es nur Nigiri gibt, bestellt jeder Gast 2 Nigiri, auch der Frosch, und die Regel gegen gleiche Bestellungen ruht. Das prüft früh, ob sich Vorrat und Schieben gut anfühlen.
+1. **Nigiri-Runde:** ein Vorratsbrett, ein Knopf, das Hinüberschieben. Solange es nur Nigiri gibt, bestellt jeder Gast 2 Nigiri, auch der Frosch (2.7, „Zufall", Punkt 4). Das prüft früh, ob sich Vorrat und Schieben gut anfühlen.
 2. **Mit dem Maki:** das zweite Brett, das Halbieren, gemischte und zufällige Bestellungen nach der Tabelle in 2.7.
 
 **Das Lachsschneiden (N1) ändert sich nicht:** Ein Nigiri bleibt ein Stück aus einer Scheibe, also ein Schnitt an derselben Linie mit denselben Grenzwerten und denselben Modellen.
@@ -869,7 +904,7 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 **Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht. Nur bei M5 rückt sie auf das 1,2-Fache heran.
 Die Sicht schräg von oben kommt später.
 
-**Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab. Beim allerersten Start sind beide Plätze und beide Vorratsbretter leer, und die Katze hoppelt herein (E-033, 2.7).
+**Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab. Beim allerersten Start sind beide Plätze und beide Vorratsbretter leer, und die Katze hoppelt herein (E-033, 2.7). Solange es noch keine Bestellungen gibt, hoppeln bei jedem Öffnen beide herein (E-036, 2.7 „Vorstufe").
 
 ## 6. Balancing-Zielwerte
 
@@ -892,7 +927,7 @@ Die Ziele prüfen das Spiel, nicht den Spieler. Er sieht sie nie.
 Dafür hält das Spiel je Handgriff Sorte, Note, gemessene Abweichung und Dauer fest, je Durchgang Nummer, Sorte, Qualität, Dauer und den Vorrat zu Beginn, je Bestellung die Stückzahlen und die Zeit vom Hinsetzen bis zum letzten Stück.
 
 Stellschrauben: Liegen Nr. 3 bis 5 daneben, zuerst die Grenzwerte der Handgriffe ändern, nicht die Punkte.
-Liegt Nr. 1 daneben, zuerst die Hilfe-Hand verbessern. Liegt Nr. 7 daneben, zuerst die Spannen der Bestellungen ändern.
+Liegt Nr. 1 daneben, zuerst die Hilfe-Hand verbessern. Liegt Nr. 7 daneben, zuerst die Liste der Bestellungen ändern.
 
 N2, N4 und M4 wurden nach E-006 und E-010 entschärft. Die Zielwerte bleiben gleich, denn sie sind noch nie gemessen worden.
 Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff wieder hakelig zu machen. Dann zuerst den Zielwert prüfen.
@@ -900,21 +935,23 @@ Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff 
 **Was E-033 bis E-035 an den Zielwerten ändern:**
 - Gezählt werden Durchgänge statt Teller. Nr. 7 und 8 sind neu.
 - Nr. 1 enthält jetzt die 3 Sekunden, in denen die Katze hereinhoppelt. Das Soll bleibt, denn der Spieler darf schon vorher anfangen.
-- Nr. 2 endet mit der letzten Blüte, weil das Servieren nicht mehr zum Durchgang gehört. Beim Maki kommen ein Wisch und zwei Pausen von 0,4 Sekunden dazu, das bleibt in der Spanne.
-- Nr. 7 folgt aus den Spannen in 2.7: Ein Gast braucht im Mittel 0,95 Nigiri und 3,1 Maki, also rund 1,3 Durchgänge. Zehn Durchgänge reichen im Mittel für 7 bis 8 Gäste.
+- Nr. 2 endet mit der letzten Blüte, weil das Servieren nicht mehr zum Durchgang gehört. Beim Maki bleibt es bei drei Schnitten, dazu kommen zwei Pausen von 0,4 Sekunden. Das bleibt in der Spanne.
+- Nr. 7 folgt aus der Liste der Bestellungen in 2.7: Ein Gast braucht im Mittel 0,9 Nigiri und 3,2 Maki, also rund 1,3 Durchgänge. Zehn Durchgänge reichen im Mittel für 7 bis 8 Gäste.
 
 Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als schöner Moment oder als Warten wirkt. Wirkt es als Warten, tritt die Katze sofort ein statt nach 0,5 Sekunden.
 
-**Am Handy zu prüfen.** Diese Stellen bleiben vorerst, wie sie sind. Ändern wir etwas, dann nur Zahlen:
+**Am Handy zu prüfen.** Diese Stellen bleiben vorerst, wie sie sind. Ändern wir etwas, dann möglichst nur Zahlen. Am wichtigsten ist die erste Zeile, denn daran liegt dem Stakeholder besonders (E-037):
 
 | Stelle | Frage | Wenn ja |
 |---|---|---|
+| Vorrat aufbauen und daraus bedienen | Fühlt es sich wie bloßes Ablegen an statt befriedigend? Gefragt wird nach dem ersten vollen Brett und nach dem ersten Gast, der ganz aus dem Vorrat bedient wurde | Die Stücke landen einzeln nacheinander mit leisem Klacken, auf dem Brett und beim Gast, insgesamt weiter in 0,6 Sekunden |
 | M2 Reis verteilen | Sucht der Spieler am Ende die letzten Lücken? | Erledigt schon ab 50 statt 57 Kästchen |
 | M3 Gurke legen | Verdirbt der natürliche Bogen des Daumens die Note? | Grenzen 7 und 12 statt 5 und 10 %B |
 | N1 Fisch schneiden, M5 Schneiden | Verdeckt der Finger die Linie so, dass „Sauber" Glück ist? | „Sauber" bis 5 oder 6 statt 4 %B |
-| M5 Schneiden | Fühlen sich die Pausen zwischen den Halbierungen wie Stocken an? | 0,25 statt 0,4 Sekunden |
+| M5 Schneiden | Fühlen sich die Pausen zwischen den Schnitten wie Stocken an? | 0,3 statt 0,4 Sekunden, beide Wege je 0,15 |
+| M5 Schneiden | Ist der dritte Schnitt über alle vier Viertel (56 %B) zu lang für einen ruhigen Wisch? | Messstrecke nur y = 21 bis −21, der Rest schneidet sich von selbst |
 | Hinüberschieben | Landen Stücke beim anderen Gast als gedacht? | Der Gast wechselt erst, wenn der Finger 8 %B über die Mitte hinaus ist |
-| Bestellungen | Macht der Spieler zu oft dasselbe hintereinander, vor allem Nigiri? | Gemischt mit höchstens 1 Nigiri |
+| Bestellungen | Macht der Spieler zu oft dasselbe hintereinander, vor allem Nigiri? | 2+2, 2+3 und 2+4 aus der Liste streichen |
 
 ## 7. Ideen (nicht Teil der Spezifikation)
 
