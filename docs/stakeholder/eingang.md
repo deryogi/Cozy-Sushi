@@ -15,9 +15,30 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-006**.
+Die nächste freie Nummer ist **E-009**.
 
 ## Einträge
+
+### E-008 · 2026-12-31 · Wunsch
+> Am Anfang sollte man nicht so viel Platz haben für Zutaten, man muss später erst das Kühlhaus ausbauen
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Kam direkt nach E-007. Zu prüfen durch den game-designer: Wenig Platz darf nach der Vision nichts kosten und nichts verfallen lassen (kein Druck, kein Scheitern).
+
+### E-007 · 2026-12-31 · Wunsch
+> Und einkäufe ins Kühlhaus räumen wäre cool bzw in die Vorräte, nicht alles muss ja gekühlt werden
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Schließt an das Zutaten-Minispiel „Lieferung ins Lager räumen" aus E-003 an. Neu: zwei Lagerorte, Kühlhaus und Vorräte.
+
+### E-006 · 2026-12-31 · Wunsch
+> Du weißt wie man ausgibt richtig macht oder? Reis kochen, alles klein schneiden, dann nori Blatt hinlegen, Reis ausbreiten, Zutaten nach und nach, dann rollen, dann schneiden etc. Ich will den Vorgang realistisch haben, aber cozy, nicht hakelig oder kompliziert.
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: „ausgibt" liest der Lead als Sushi beziehungsweise Maki (Autokorrektur), die genannten Schritte sind die eines Maki. Rückfrage des Leads, noch ohne Antwort: Sollen Reis kochen und Zutaten klein schneiden schon in die erste spielbare Version, oder reicht Phase 2? In der bestätigten Vision (E-003) liegen Reis und Gurkenstreifen in der ersten Version fertig bereit. Bis zur Antwort gilt Phase 2.
 
 ### E-005 · 2026-12-31 · Antwort
 Antworten auf den Stilvorschlag des technical-artist (Bild `game/assets/referenz/stil-referenz.png`) und vier Fragen dazu. Frage jeweils davor, die Antwort im Wortlaut. Klärt auch die Rückfrage aus E-004.

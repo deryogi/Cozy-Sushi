@@ -4,10 +4,15 @@ Ein Spiel, entwickelt von einem KI-Agententeam. Der Stakeholder gibt Richtung un
 
 ## Stand
 
-**Phase 0: Das Projekt ist eingerichtet, das Spiel ist noch nicht definiert.** Nächster Schritt ist der Kickoff.
+**Phase 1: Prototyp.** Der Kickoff ist seit dem 2026-12-31 abgeschlossen. Nächster Schritt ist Sprint 1.
 
-- Letzte Version: (noch keine)
-- So spielst du den aktuellen Build an: (wird im Kickoff festgelegt)
+Ein cozy Sushi-Restaurant fürs Handy: Du machst Sushi von Hand und baust in Ruhe dein Restaurant auf. Kein Zeitdruck, kein Scheitern.
+
+- Letzte Version: 0.0.0 (Grundgerüst mit Beispielszene, noch nichts zum Spielen)
+- So spielst du den aktuellen Build an: am Handy `https://deryogi.github.io/Cozy-Sushi/` öffnen, zum Home-Bildschirm hinzufügen und immer von dort starten.
+  Einmalig vorher auf github.com im Repo: Settings → Pages → „Deploy from a branch", Zweig `gh-pages`, Ordner `/ (root)`, Save.
+  Stand 2026-12-31: Der Build liegt auf dem Zweig `gh-pages`. Ob die Seite schon erreichbar ist, hat das Team noch nicht gesehen.
+  Einzelheiten stehen in `docs/entscheidungen/0005-weg-aufs-handy.md`.
 
 ## Herkunft der Factory
 
