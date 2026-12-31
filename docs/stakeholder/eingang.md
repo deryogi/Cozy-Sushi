@@ -25,10 +25,14 @@ Die nächste freie Nummer ist **E-034**.
 >
 > Vorschau passt so, so hab ich mir das vorgestellt. A ist es
 
+Nachtrag kurz darauf, als eigene Nachricht (Antwort auf Frage 2 des Leads: „Passen Tür, Boden und die tieferen Laternen?"):
+
+> 2. Tür sitz bisschen tief und nah
+
 - Status: offen
 - Daraus wurde:
 - Anmerkung: Antwort auf die beiden Vorschaubilder zu E-032 (Fassung A ganz nah am Tresen, Fassung B etwas weiter weg) und auf die zwei Fragen des game-designers. Vier Punkte, einzeln einzusortieren:
-  1. **Antwort, Aussehen:** Fassung A ist gewählt, „so hab ich mir das vorgestellt". Der Lead hatte dazugesagt, dass ein Ja zum Bild auch ein Ja zu Tür, Boden und tiefer hängenden Laternen ist. Damit sind diese drei Vorschläge des technical-artist bestätigt. Nicht im Bild und damit nicht bestätigt: Handgriffleiste oben, Sprechblasen, servierter Teller, jede Bewegung.
+  1. **Antwort, Aussehen:** Fassung A ist gewählt, „so hab ich mir das vorgestellt". Der Lead hatte dazugesagt, dass ein Ja zum Bild auch ein Ja zu Tür, Boden und tiefer hängenden Laternen ist. Damit sind diese drei Vorschläge des technical-artist bestätigt, mit einer Korrektur aus dem Nachtrag: **Die Tür sitzt ihm ein bisschen zu tief und zu nah.** Sie soll also höher und weiter hinten sitzen; um wie viel, zeigt der technical-artist am Bild. Boden und Laternen hat er nicht bemängelt. Nicht im Bild und damit nicht bestätigt: Handgriffleiste oben, Sprechblasen, servierter Teller, jede Bewegung.
   2. **Antwort:** Ist ein Gast fertig, hoppelt er hinaus. Das Hinausgehen durch den Eingang ist damit kein Vorschlag des Teams mehr, sondern gewollt. Zum Winken sagt er nichts.
   3. **Antwort:** Auch der erste Gast kann hereinhoppeln, „wenn wir eh reinhoppeln bauen". Die Katze muss beim allerersten Start also nicht schon sitzen. Das ändert die Festlegung des game-designers in Design 2.7 (Katze sitzt schon, damit der Spieler sofort loslegen kann).
   4. **Wunsch, ändert das Design-Dokument:** Ein Gast isst mehr als ein Sushi, die Anzahl ist zufällig; erst danach geht er. Bisher gilt in Design 2.7: Ein Gast bestellt genau einen Teller einer Sorte, und die erste Version kommt ohne Zufall aus. Gebaut ist davon noch nichts (die Regeln für Gäste sind B-015). **Rückfrage des Leads, Antwort steht aus:** Meint er mehrere Teller nacheinander, jeden einzeln bestellt, oder einen Teller mit mehreren Stücken? Betroffen wären die Zeitrechnung in 2.7 (wie oft liegt eine Bestellung bereit), die Zuordnung der Sorten, die Bestellkarten und der Wert eines Gasts in Geld und Erfahrung.
