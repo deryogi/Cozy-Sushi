@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-015 und E-016. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-015, E-016 und E-018. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -15,8 +15,11 @@ Was tut der Spieler alle paar Sekunden, alle paar Minuten, über eine ganze Sitz
 Alle Zeiten beschreiben, wie lange etwas bei ruhigem Spiel dauert.
 Es sind keine Zeitlimits: Im Spiel läuft nie eine Uhr gegen den Spieler.
 
-**Zwei Spielweisen (E-015):** Sushi machen in der Nahansicht und das Restaurant planen in der Sicht schräg von oben.
-Beide sind vollwertig. Der Spieler wechselt nahtlos und bleibt, wo es ihm gefällt. Keine Spielweise ist Pflicht für einen festen Anteil der Zeit.
+**Ein Spiel, zwei Seiten (E-015, E-018):** Sushi machen in der Nahansicht und das Restaurant planen in der Sicht schräg von oben.
+Beide sind vollwertig und brauchen einander: Geld und Erfahrung kommen aus der Arbeit als Chef, wachsen kann das Restaurant nur durch Planen.
+Den Schwerpunkt setzt der Spieler selbst, aber früher oder später braucht er beide Seiten. Er wechselt nahtlos, wann er möchte.
+
+**Der Start (E-018):** eine Theke mit zwei Hockern. Alles Weitere entsteht durch Planen und Ausbau.
 
 **Reihenfolge beim Bauen (E-010, E-011):** Zuerst kommt das Sushi-Machen, dort steckt der meiste Aufwand. Das Planen wächst danach dazu.
 Einkaufszettel, Einkauf und Einräumen lockern auf. Sie bleiben kürzer und einfacher als das Sushi-Machen.
@@ -45,7 +48,7 @@ Das wiederholt sich ohne Ende und ohne Abschluss. Zehn Teller dauern rund fünf 
 
 1. **Vorbereiten (E-006, geplant für Phase 2):** Zutaten aus dem Lager holen, Reis kochen, Zutaten klein schneiden, in ruhigen, einfachen Handgriffen.
 2. **Sushi machen:** vier bis fünf Teller auf Bestellung. Der Spieler reicht sie über die Theke, die Gäste sitzen dort (E-009).
-3. **Kurz ins Restaurant, Sicht schräg von oben (Phase 2):** Gästen zusehen, den Geldstand sehen, eine erste Verbesserung kaufen. Aufstellen und Einrichten kommen in Phase 3.
+3. **Kurz ins Restaurant, Sicht schräg von oben (Phase 2):** Gästen zusehen, den Geldstand sehen, eine erste Verbesserung kaufen, am besten den dritten Hocker. Das freie Aufstellen und Einrichten kommt in Phase 3.
 4. **Auflockerung (E-007, E-011, Phase 2), wenn der Spieler Nachschub möchte:**
    - **Einkaufszettel schreiben:** Der Spieler sieht seinen Vorrat und den freien Platz und schreibt auf, was er haben möchte.
    - **Einkaufen:** In Phase 2 wird einfach gekauft, was auf dem Zettel steht. In Phase 4 kommt der Einkauf im Großhandel als Minispiel dazu.
@@ -55,12 +58,12 @@ Das wiederholt sich ohne Ende und ohne Abschluss. Zehn Teller dauern rund fünf 
 
 **Im vollen Spiel beim Planen [Später], 3 bis 5 Minuten:**
 
-1. **Hinsehen:** Der Chef macht langsam Teller, Helfer erledigen ihre Arbeiten, Gäste essen. Wünsche der Gäste an den Laden erscheinen (V).
-2. **Entscheiden:** Was hole ich als Nächstes? Ein Möbelstück, eine Ausrüstung, einen Platz im Kühlhaus oder den nächsten Helfer.
+1. **Hinsehen:** Der Chef macht langsam Teller, Helfer erledigen ihre Arbeiten, Gäste essen.
+2. **Entscheiden:** Was hole ich als Nächstes? Einen Hocker, ein Möbelstück, eine Ausrüstung, einen Platz im Kühlhaus oder den nächsten Helfer.
 3. **Umsetzen:** kaufen, aufstellen, umräumen, die Speisekarte ändern (V).
-4. **Wirkung sehen:** Der Laden sieht schöner aus, ein Wunsch ist erfüllt (V), eine Arbeit läuft von allein.
+4. **Wirkung an der Theke erleben:** Ein neuer Gast setzt sich, ein neues Messer liegt bereit, eine Arbeit läuft von allein.
 
-Reicht das Geld noch nicht, richtet der Spieler um, schaut zu oder macht selbst ein paar Teller. Von Hand kommt immer am schnellsten Geld herein.
+Reicht das Geld noch nicht, geht der Spieler zurück an die Theke. Dort verdient er es. Was der Chef allein einnimmt, ist nur ein kleiner Zuschuss.
 
 **Nahtloser Wechsel (E-012, E-015) [Später, ab der Sicht schräg von oben, Phase 2]:**
 
@@ -83,9 +86,8 @@ Die Regeln dazu stehen in Abschnitt 3, „Automatik".
 
 **In der ersten Version [V1]:** rund fünf Minuten, so lange der Spieler mag. Es gibt kein Sitzungsziel.
 
-**Im vollen Spiel [Später], 10 bis 15 Minuten:** etwa drei Runden, an der Theke, beim Planen oder gemischt. Danach hat der Spieler mindestens zwei dieser drei Dinge erlebt:
-einen Stufenaufstieg über die Erfahrungsleiste, ein neues Möbelstück oder eine neue Ausrüstung, einen Fortschritt beim größeren Sparziel, etwa dem nächsten Helfer.
-Das gilt für beide Spielweisen. Wer nur plant, kommt langsamer voran, aber er kommt in jeder Sitzung voran.
+**Im vollen Spiel [Später], 10 bis 15 Minuten:** etwa drei Runden, an der Theke und beim Planen. Wie viel wovon, entscheidet der Spieler. Danach hat der Spieler mindestens zwei dieser drei Dinge erlebt:
+einen Stufenaufstieg über die Erfahrungsleiste, ein neues Möbelstück oder eine neue Ausrüstung, einen Fortschritt beim größeren Sparziel, etwa dem nächsten Hocker oder Helfer.
 
 Aufhören geht jederzeit, auch mitten in einem Teller. Nichts geht verloren [V1].
 
@@ -94,8 +96,16 @@ Aufhören geht jederzeit, auch mitten in einem Teller. Nichts geht verloren [V1]
 Saubere Handgriffe → schönere Teller → mehr Geld und Erfahrung → bessere Ausrüstung, neue Rezepte, schöneres Restaurant
 → neue und schönere Handgriffe.
 
-Das Planen hängt am selben Kreislauf: Geld → Einrichtung, Ausbau, Personal → Arbeiten laufen von allein, Gäste freuen sich → wieder Geld und Erfahrung.
-Beide Spielweisen teilen sich ein Restaurant, ein Geld und eine Erfahrungsleiste.
+**So treiben die beiden Seiten einander an (E-018):**
+
+| An der Theke entsteht | Beim Planen wird daraus | Das bringt an die Theke zurück |
+|---|---|---|
+| Geld aus Tellern | weitere Hocker, später Tische | mehr Gäste, mehr Bestellungen zur Auswahl, mehr Einnahmen |
+| Geld aus Tellern | bessere Ausrüstung | schönere Teller, mehr Geld je Teller |
+| Geld aus Tellern | Personal, Ausbau des Lagers | weniger Nebenarbeit, mehr Zeit für Sushi |
+| Erfahrung aus eigenen Handgriffen | neue Rezepte und neue Dinge zum Kaufen | neue Handgriffe, Abwechslung |
+
+Ohne Theke fehlen Geld und Erfahrung, ohne Planen bleibt es bei zwei Hockern. Das ist ein Anreiz und keine Strafe: Es drängt nie, und nichts geht verloren.
 
 **Antrieb ohne Druck:** Der Spieler arbeitet auf etwas hin, nie gegen einen Verlust an. Vier feste Regeln:
 
@@ -304,18 +314,19 @@ Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken ge
 
 ### 2.7 Gäste und Bestellungen
 
-**Zweck:** Jeder Teller hat jemanden, der sich darauf freut. Der Spieler sucht aus, was er als Nächstes machen möchte.
+**Zweck:** Jeder Teller hat jemanden, der sich darauf freut. Der Spieler bestimmt, wann er den nächsten Teller beginnt.
+Mit zwei Hockern liegt meist eine Bestellung bereit. Wer kurz verweilt, hat zwei zur Auswahl. Mehr Auswahl kommt später mit weiteren Hockern.
 
 **Bestellung**
-- An der Theke gibt es 3 Plätze: links, Mitte, rechts. Ein Gast bestellt genau einen Teller einer Sorte.
+- An der Theke stehen 2 Hocker: links und rechts (E-018). Ein Hocker ist ein Platz. Ein Gast bestellt genau einen Teller einer Sorte.
 - Setzt sich ein Gast, erscheint über ihm eine Sprechblase mit dem Bild der Sorte und gleichzeitig seine Bestellkarte.
 - Gäste warten unbegrenzt. Sie zeigen nie Ungeduld, haben keine Warteanzeige und gehen nie ohne Teller.
 
 **Ablauf**
-1. Beim allerersten Start sitzt ein Gast in der Mitte und bestellt Lachs-Nigiri.
-2. Wird sein Teller serviert, kommt nach 1 Sekunde ein Gast links (Gurken-Maki) und nach 3 Sekunden einer rechts (Lachs-Nigiri).
-3. Danach gilt: Wird ein Platz frei, kommt dort nach 3 Sekunden ein neuer Gast.
-4. Sorte eines neuen Gasts: Sind alle offenen Bestellungen von derselben Sorte, bestellt er die andere. Sonst entscheidet der Zufall, 50 zu 50. Gibt es keine offene Bestellung, bestellt er die andere Sorte als der zuletzt servierte Teller. Eine Bestellung gilt als offen, bis ihr Teller serviert ist, auch während er gemacht wird.
+1. Beim allerersten Start sitzt ein Gast links und bestellt Lachs-Nigiri. Der rechte Hocker ist leer.
+2. Wird sein Teller serviert, kommt nach 1 Sekunde ein Gast rechts und bestellt Gurken-Maki.
+3. Für beide Hocker gilt: Wird ein Platz frei, kommt dort nach 3 Sekunden ein neuer Gast.
+4. Sorte eines neuen Gasts: Gibt es am anderen Hocker eine offene Bestellung, bestellt er die andere Sorte. Gibt es keine, bestellt er die andere Sorte als der zuletzt servierte Teller. Eine Bestellung gilt als offen, bis ihr Teller serviert ist, auch während er gemacht wird. So wechseln sich Nigiri und Maki ab. Einen Zufall gibt es erst mit mehr Hockern.
 
 **Teller beginnen**
 - Zwischen zwei Tellern zeigt die Arbeitsfläche die offenen Bestellkarten. Tippt der Spieler eine an, beginnt der erste Handgriff nach 0,4 Sekunden.
@@ -332,14 +343,17 @@ Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken ge
 
 | Wert | Zahl |
 |---|---|
-| Plätze | 3 |
+| Hocker | 2 |
+| Zweiter Gast nach dem allerersten Teller | 1 Sekunde |
 | Neuer Gast nach Freiwerden | 3 Sekunden |
 | Reaktion, Essen, Gehen | 1,5 / 6 / 1 Sekunden |
 | Wischweg zum Servieren | 12 %B |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
+*Zwei statt drei Hocker: Datendateien ziehen nach.*
 
-**Sonderfall:** Ist gerade keine Karte da, bleibt die Arbeitsfläche leer, bis der nächste Gast sitzt. Bei den Werten oben dauert das höchstens beim ersten Teller rund 1 Sekunde.
+**Sonderfall:** Ist gerade keine Karte da, bleibt die Arbeitsfläche leer, bis der nächste Gast sitzt. Nach dem allerersten Teller dauert das 1 Sekunde.
+Danach ist ein Hocker 11,5 Sekunden nach dem Servieren wieder besetzt. Ein Teller dauert mindestens rund 15 Sekunden, also liegt die nächste Karte in aller Regel schon bereit.
 
 ### 2.8 Unterbrechen und Weiterspielen
 
@@ -358,6 +372,17 @@ der Chef, der langsam weitermacht, und Personal, das Arbeiten automatisiert, die
 
 **Ein Restaurant, lange Zeit (E-016).** Der Spieler führt sehr lange ein einziges Restaurant und macht es immer schöner. Ein Umzug bringt dasselbe Restaurant in größere Räume.
 Mehrere Restaurants sind Endgame und werden erst ausgearbeitet, wenn das eine Restaurant rund ist.
+
+**Mehr Plätze (E-018, E-009) [Später].** Das Restaurant beginnt als Theke mit zwei Hockern. Mehr Gäste finden nur Platz, wenn der Spieler plant und ausbaut:
+
+1. **Weitere Hocker an der Theke:** der erste Kauf beim Planen. Empfehlung: der dritte Hocker in Phase 2, weitere in Phase 3.
+2. **Tische:** mit dem Einrichten und den größeren Räumen, ab Phase 3.
+3. **Laufband:** bringt darüber hinaus Gäste unter, Phase 4.
+
+Damit ein neuer Hocker spürbar ist, lassen sich Gäste im vollen Spiel mehr Zeit beim Essen: 45 Sekunden (Startwert) statt 6 in der ersten Version.
+Mit zwei Hockern hat der Spieler dann ungefähr zwei Drittel seiner Zeit eine Bestellung. Die ruhigen Momente dazwischen passen zum Vorbereiten, Einräumen und Planen.
+Ab etwa vier Hockern liegt immer eine Bestellung bereit, und er sucht sich aus, was er machen möchte. Mehr Gäste bedeuten nie Eile, alle warten unbegrenzt.
+Zielwert (Startwert): Nach rund 10 Minuten an der Theke reicht das Geld für den dritten Hocker. Weitere Zahlen und Preise folgen, wenn die Phase ansteht.
 
 **Vorbereiten (E-006, E-014) [Später, geplant für Phase 2].** Reis kochen und Zutaten klein schneiden kommen als neue, ruhige Handgriffe dazu.
 
@@ -393,7 +418,7 @@ Zahlen (Plätze, Preise, Ausbaustufen) folgen, wenn die Phase ansteht.
 Die Regeln gelten für den Chef, für jeden Helfer und für alles Automatische, das noch dazukommt.
 
 1. **Obergrenze:** Automatisch geht es höchstens halb so schnell und höchstens halb so gut wie von Hand. Das gilt auch für den Drei-Sterne-Chef spät im Spiel. Keine Ausrüstung und kein Ausbau hebt diese Grenze auf.
-2. **Auch zusammen nicht besser:** Alle Automatik zusammen bringt je Minute höchstens halb so viel Geld und Erfahrung wie ein Spieler an der Theke. Ein Restaurant hat genau einen Chef.
+2. **Auch zusammen nicht besser:** Alle Automatik zusammen bringt je Minute höchstens halb so viel Geld wie ein Spieler an der Theke. Erfahrung bringt sie keine. Ein Restaurant hat genau einen Chef.
 3. **Der Spieler hat Vorrang:** Er kann jede Arbeit jederzeit selbst übernehmen und jeden Helfer jederzeit pausieren lassen.
 4. **Automatik schadet nie:** Sie verdirbt nichts, verliert nichts und macht kein Minus. Gäste freuen sich auch über einen schlichten Teller.
 5. **Automatik gibt kein Geld aus,** außer für Einkäufe, die der Spieler selbst auf den Zettel geschrieben hat.
@@ -431,9 +456,10 @@ Die Stufen dazwischen folgen, wenn die Phase ansteht.
 - Unter 50 heißt der Teller „Schlichter Teller". Er trägt keine Blüte, der Gast lächelt trotzdem. Ein Teller ganz vom Chef trägt nie eine Blüte, egal wie hoch die Zahl ist. Blüten sind das Zeichen der eigenen Hand.
 
 **Geld und Erfahrung (Entscheidung des game-designer):**
-- Ein Teller ganz vom Chef bringt Geld und Erfahrung eines Tellers von Hand mit lauter „Ordentlich", mal Gütefaktor. Beim Geld ist der Gewinn nach Abzug der Zutaten gemeint, so macht kein Teller Minus.
-- Bei gemischten Tellern zählt jeder Handgriff anteilig: der des Spielers voll, der des Chefs mal Gütefaktor.
-- Grund: Ohne Erfahrung käme ein Spieler, der lieber plant, nie weiter. Dann wäre das Planen kein vollwertiges Spiel. Mit halbem Tempo und halber Güte kommt der Chef höchstens auf ein Viertel dessen, was von Hand möglich ist.
+- **Geld: ja, wenig.** Ein Teller ganz vom Chef bringt den Gewinn eines Tellers von Hand mit lauter „Ordentlich", mal Gütefaktor. Gemeint ist der Gewinn nach Abzug der Zutaten, so macht kein Teller Minus.
+- **Erfahrung: keine.** Erfahrung gibt es nur für eigene Handgriffe.
+- Bei gemischten Tellern zählt jeder Handgriff anteilig: der des Spielers voll, der des Chefs beim Geld mal Gütefaktor und bei der Erfahrung gar nicht.
+- **Grund:** Beide Seiten sollen einander brauchen (E-018). Das Geld des Chefs macht das Planen lebendig, ersetzt aber die Theke nicht: Mit halbem Tempo und halber Güte sind es höchstens ein Viertel dessen, was von Hand möglich ist. Erfahrung ist das eigene Können. Der Avatar wird besser, weil der Spieler selbst Sushi macht, und dann macht er auch allein besser weiter.
 
 **Wechsel mitten im Teller:**
 - Ein Handgriff des Chefs zählt erst, wenn er fertig ist. Kommt der Spieler vorher zurück, macht er diesen Handgriff selbst, genau an seinem eigenen letzten Stand.
@@ -443,7 +469,7 @@ Die Stufen dazwischen folgen, wenn die Phase ansteht.
 #### Personal
 
 - **Einmal kaufen, keine Löhne** (Neigung des Stakeholders, E-016, endgültig entschieden wird im Balancing). Auch Verbesserungen für Helfer kosten einmal.
-- **Sehr teuer:** Der erste Helfer ist ein großes Sparziel. Startwert: 3 bis 5 Sitzungen für einen Spieler an der Theke, höchstens doppelt so viele für jemanden, der nur plant.
+- **Sehr teuer:** Der erste Helfer ist ein großes Sparziel. Startwert: 3 bis 5 Sitzungen, in denen der Spieler mindestens die Hälfte der Zeit an der Theke steht. Wer mehr plant, spart etwas länger.
 - **Eine echte Entscheidung:** Jede Rolle nimmt eine andere Arbeit ab. Die Rollen stehen in Abschnitt 4.
 - **Halb so gut bei Arbeiten ohne Note:** Der Helfer schafft je Arbeitsgang höchstens halb so viel wie der Spieler, etwa halb so viele Zutaten. Er macht nichts kaputt und nichts teurer.
 
@@ -465,9 +491,9 @@ Das Spiel könnte mit 5 bis 10 Prozent des Automatik-Tempos weiterlaufen, währe
 
 Bis dahin steht bei geschlossenem Spiel alles still, wie in 2.8.
 
-### Restaurant planen: ein vollwertiges Spiel (E-013, E-015) [Später]
+### Restaurant planen: die andere Seite des Spiels (E-013, E-015, E-018) [Später]
 
-**Zweck:** Ein cozy Restaurant-Planer nach Art von Pizza Syndicate, ohne Druck. Wer lieber plant, hat hier genug zu tun und zu entscheiden.
+**Zweck:** Ein vollwertiger, cozy Restaurant-Planer nach Art von Pizza Syndicate, ohne Druck. Nur hier wächst das Restaurant. Das Geld dafür verdient der Spieler an der Theke.
 **Wann:** Es wächst mit den Phasen: Sicht und erste Verbesserung in Phase 2, Einrichten und Kühlhaus-Ausbau in Phase 3, der Rest in Phase 4. Mehrere Restaurants kommen erst im Endgame.
 
 **Antrieb:** Der Laden wird sichtbar schöner, Arbeiten laufen nach und nach von allein, und das nächste Sparziel ist immer zu sehen.
@@ -475,6 +501,7 @@ Geld ist knapp genug für eine Wahl, aber nie eine Gefahr.
 
 | Teil | Stand | Was der Spieler entscheidet |
 |---|---|---|
+| Mehr Hocker und Tische | bestätigt (E-018), Tische sind ein Vorschlag (V) | Wann er für mehr Gäste Platz schafft. |
 | Einrichten | bestätigt (E-001) | Welche Möbel und welcher Schmuck, und wo sie stehen. |
 | Personal | bestätigt (E-003, E-015) | Wen er zuerst holt und welche Arbeit er selbst behält. |
 | Kühlhaus ausbauen | bestätigt (E-008) | Mehr Vorrat oder lieber etwas anderes. |
@@ -482,16 +509,10 @@ Geld ist knapp genug für eine Wahl, aber nie eine Gefahr.
 | Umzug in größere Räume | bestätigt (E-001) | Wann er umzieht. Alles Gekaufte kommt mit. |
 | Laufband | bestätigt (E-009) | Ob und wann er mehr Gäste unterbringt. |
 | Speisekarte (V) | Vorschlag | Welche Rezepte Gäste bestellen können und welche davon der Chef machen darf. |
-| Gästewünsche (V) | Vorschlag | Welchen Wunsch er erfüllt, siehe unten. |
 | Einnahmen-Überblick (V) | Vorschlag, Phase 4 | Zeigt, was hereinkam und welcher Teller beliebt ist. Nie rote Zahlen. Bis dahin zeigt das Spiel nur den Geldstand (ab Phase 2). |
 | Mehrere Restaurants | bestätigt als Endgame (E-016) | Wird viel später ausgearbeitet. |
 
-**Gästewünsche (V).** Ab und zu wünscht sich ein Gast etwas für den Laden, etwa eine Lampe an seinem Platz oder ein neues Gericht auf der Karte.
-Erfüllt der Spieler den Wunsch, freut sich der Gast und schenkt einmalig Geld und Erfahrung. Wünsche warten unbegrenzt und lassen sich ohne Folgen ablehnen.
-Grund: Der Chef verdient anfangs sehr wenig. Die Wünsche geben dem Planer ein eigenes Einkommen fürs Planen, damit er nicht nur auf Geld wartet.
-Startwert: In einer Sitzung bringen sie höchstens halb so viel wie dieselbe Zeit an der Theke. Weitere Zahlen folgen, wenn die Phase ansteht.
-
-**Zielwert für später (V):** Wer nur plant, kann in jeder Sitzung von 10 bis 15 Minuten mindestens eine Sache kaufen oder einen Wunsch erfüllen.
+**Zielwert für später (V):** Nach 5 Minuten an der Theke reicht das Geld für mindestens eine kleine Sache, etwa ein Möbelstück. So führt jeder Besuch an der Theke zurück zum Planen.
 
 **Nicht dabei:**
 
@@ -553,7 +574,7 @@ Beschreibt die erste spielbare Version [V1].
 | Bereich | Lage | Inhalt |
 |---|---|---|
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
-| Gäste | bis zur Handgriffleiste | Theke mit 3 Plätzen, Sprechblasen, rechts oben der Tellerzähler |
+| Gäste | bis zur Handgriffleiste | Theke mit 2 Hockern, Sprechblasen, rechts oben der Tellerzähler |
 | Handgriffleiste | 14 %B hoch, direkt über der Arbeitsfläche | Name des Handgriffs, darunter ein Symbol pro Handgriff |
 | Arbeitsfläche | 88 %B hoch | Schneidebrett und Handgriffe, zwischen zwei Tellern die Bestellkarten |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
@@ -562,7 +583,7 @@ Beschreibt die erste spielbare Version [V1].
 
 **Anzeigen**
 - **Handgriffleiste:** nur während ein Teller entsteht. Erledigte Handgriffe zeigen das Symbol ihrer Note, der aktive pulsiert, kommende sind kleine Punkte. Der Name hat höchstens drei Wörter, zum Beispiel „Fisch schneiden".
-- **Bestellkarten:** drei feste Stellen, passend zu den Plätzen: x = −32, 0 und 32, y = −10. Jede Karte ist 28 breit und 36 hoch und zeigt Gast, Bild und Name der Sorte. Freie oder bereits bediente Plätze haben keine Karte.
+- **Bestellkarten:** zwei feste Stellen, passend zu den Hockern: x = −20 und 20, y = −10. Jede Karte ist 28 breit und 36 hoch und zeigt Gast, Bild und Name der Sorte. Freie oder bereits bediente Plätze haben keine Karte. Eine einzelne Karte bleibt an ihrer Stelle und rückt nicht in die Mitte. *Datendateien ziehen nach.*
 - **Tellerqualität:** 1 bis 3 Blüten über dem fertigen Teller, siehe 2.6.
 - **Tellerzähler:** Tellersymbol und Zahl der bisher servierten Teller. Kein Ziel, kein Höchstwert.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Geld, Erfahrungsleiste, Menü, Einstellungen.
@@ -608,4 +629,5 @@ Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff 
 
 - Eigene Sushi-Kreationen zusammenstellen und auf die Speisekarte setzen
 - Stammgäste mit Lieblingssushi
+- Gästewünsche: Ein Gast wünscht sich etwas für den Laden, etwa eine Lampe an seinem Platz, und freut sich, wenn sie dort steht
 - Fotomodus für besonders schöne Teller und das eigene Restaurant
