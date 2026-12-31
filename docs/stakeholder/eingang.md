@@ -15,9 +15,19 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-027**.
+Die nächste freie Nummer ist **E-028**.
 
 ## Einträge
+
+### E-027 · 2026-12-31 · Feedback
+> Ich sehe da nur ein Standbild
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: Erste Rückmeldung nach dem Öffnen von Version 0.1.0 (Link aus E-026). Der Stand ist so gebaut: In 0.1.0 bewegt sich nichts und es gibt nichts zu tun, das Sprintziel war nur das Bild der Theke. Der Lead hatte das beim Abschluss von Sprint 1 gesagt; die Nachricht klingt trotzdem so, als habe er mehr erwartet.
+  - **Was daraus folgt, ohne Deutung:** Auf mindestens einem Handy erscheint ein Bild. Auf welchem (sein Android oder das iPhone der Playtesterin, E-026), ob es die Theke mit Katze, Frosch und Laternen zeigt, ob unten rechts v0.1.0 steht und ob es ihm gefällt, hat er nicht gesagt. B-001 und B-002 sind damit noch nicht belegt.
+  - **Rückfrage an ihn, Antwort steht aus:** auf welchem Handy, und ob ihm das Bild gefällt. Dazu das Angebot, Sprint 2 zu starten, mit dem der erste Handgriff (Lachs schneiden mit dem Finger) kommt.
+  - **Für den product-owner beim Einsortieren:** Der Wunsch, früh etwas anfassen zu können, deckt sich mit M1 und dem Zuschnitt von Sprint 2. Ob die Theke auch ohne Handgriff schon leben soll (etwa leichte Bewegung von Licht oder Gästen), hat er nicht verlangt; nicht hineinlesen.
 
 ### E-026 · 2026-12-31 · Wunsch
 > Gib mir mal den Link, den sie öffnen kann. Kann sie auch an ihrem Handy (iOS)?
