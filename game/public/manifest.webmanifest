@@ -1,0 +1,11 @@
+{
+  "name": "Cozy Sushi",
+  "short_name": "Cozy Sushi",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d1512",
+  "theme_color": "#1d1512"
+}

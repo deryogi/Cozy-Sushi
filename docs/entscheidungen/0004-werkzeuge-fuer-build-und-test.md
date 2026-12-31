@@ -1,0 +1,29 @@
+# 0004 Vite, Vitest und Chrome ohne Bildschirm
+
+- Datum: 2026-12-31
+- Status: gültig
+- Entschieden von: architekt
+
+## Kontext
+
+Bauen, Testen und Ansehen müssen per Kommandozeile gehen. Auch ein anderes Konto oder Werkzeug soll das Projekt mit wenigen Befehlen übernehmen können.
+
+## Entscheidung
+
+- **Vite** baut das Spiel und liefert es beim Entwickeln aus.
+- **Vitest** führt zwei Testgruppen aus: `schnell` ohne Browser und `browser` gegen den fertigen Build.
+- **playwright-core** steuert das installierte Chrome für Browsertest und Bild-Befehl. Das Paket lädt keinen eigenen Browser herunter.
+  Liegt Chrome nicht unter `/usr/bin/google-chrome`, zeigt die Umgebungsvariable `CHROME_PFAD` darauf.
+- Werkzeuge unter `game/tools/` sind TypeScript und laufen direkt mit Node ab 22.18, ohne Zwischenschritt.
+- Alle Paketversionen sind genau festgelegt. Ein neues Paket braucht einen Eintrag in diesem Ordner.
+
+## Alternativen
+
+- **@playwright/test:** Eigener Testlauf neben Vitest, also zwei Werkzeuge mit zwei Berichten.
+- **Das global installierte Playwright (1.63.0):** Fehlt in anderen Umgebungen.
+- **ESLint und Prettier:** Vorerst weggelassen. Der strenge TypeScript-Modus und der Test der Modulgrenzen decken ab, was dem Projekt schadet.
+
+## Folgen
+
+- Ein Befehl prüft alles: `npm --prefix game run pruefen`, hier in 19 Sekunden.
+- Der Browsertest beweist, dass das Spiel startet und zeichnet. Über Geschwindigkeit und Touch-Gefühl auf dem Handy sagt er nichts.

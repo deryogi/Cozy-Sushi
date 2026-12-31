@@ -1,0 +1,45 @@
+{
+  "id": "lachs-nigiri",
+  "zutaten": ["reis", "lachs"],
+  "handgriffe": [
+    {
+      "id": "fisch-schneiden",
+      "geste": "linie",
+      "grenzwert": "schnitt",
+      "aufbau": [{ "modell": "lachsblock", "ort": [0, 0] }],
+      "linien": [{ "von": [12, 20], "bis": [12, -20], "messVon": [12, 15], "messBis": [12, -15] }]
+    },
+    {
+      "id": "reis-formen",
+      "geste": "kreisen",
+      "aufbau": [{ "modell": "reishaeufchen", "ort": [0, 0] }],
+      "mitte": [0, 0],
+      "breite": 44,
+      "hoehe": 34,
+      "runden": 2,
+      "abschnitte": 16
+    },
+    {
+      "id": "fisch-auflegen",
+      "geste": "ablegen",
+      "aufbau": [{ "modell": "reisballen", "ort": [0, 10] }],
+      "gegenstand": "lachsscheibe",
+      "start": [0, -30],
+      "ziel": [0, 10]
+    },
+    {
+      "id": "andruecken",
+      "geste": "tippen",
+      "aufbau": [{ "modell": "lachs-nigiri", "ort": [0, 0] }],
+      "markierungen": [[-12, 0], [0, 0], [12, 0]]
+    },
+    {
+      "id": "anrichten",
+      "geste": "ablegen",
+      "aufbau": [{ "modell": "teller", "ort": [0, 16] }],
+      "gegenstand": "lachs-nigiri",
+      "start": [0, -26],
+      "ziel": [0, 16]
+    }
+  ]
+}

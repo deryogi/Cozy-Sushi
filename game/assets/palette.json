@@ -1,0 +1,12 @@
+{
+  "farben": {
+    "nacht": { "farbe": "#1d1512", "rauheit": 1, "metall": 0, "leuchten": 0 },
+    "holz-dunkel": { "farbe": "#5a3522", "rauheit": 0.45, "metall": 0, "leuchten": 0 },
+    "holz-hell": { "farbe": "#b57a48", "rauheit": 0.55, "metall": 0, "leuchten": 0 },
+    "reis": { "farbe": "#f1ebdf", "rauheit": 0.6, "metall": 0, "leuchten": 0 },
+    "lachs": { "farbe": "#f2784b", "rauheit": 0.18, "metall": 0, "leuchten": 0 },
+    "lachs-hell": { "farbe": "#f9b08a", "rauheit": 0.18, "metall": 0, "leuchten": 0 },
+    "porzellan": { "farbe": "#2f5d73", "rauheit": 0.12, "metall": 0, "leuchten": 0 },
+    "laterne": { "farbe": "#ff8a3c", "rauheit": 0.8, "metall": 0, "leuchten": 2.2 }
+  }
+}

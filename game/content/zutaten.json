@@ -1,0 +1,8 @@
+{
+  "zutaten": [
+    { "id": "reis", "art": "reis" },
+    { "id": "lachs", "art": "fisch" },
+    { "id": "noriblatt", "art": "blatt" },
+    { "id": "gurke", "art": "gemuese" }
+  ]
+}

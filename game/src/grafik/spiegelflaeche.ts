@@ -1,0 +1,49 @@
+import { PlaneGeometry, type ShaderMaterial } from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+/**
+ * Durchsichtige Schicht, die über einer normal beleuchteten Oberfläche liegt und die Umgebung spiegelt.
+ * Flach betrachtet spiegelt sie stärker als von oben. `color` verlangt der Reflector, der Shader nutzt es nicht.
+ */
+const LACKSCHICHT = {
+  name: 'Lackschicht',
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, staerke: { value: 1 } },
+  vertexShader: /* glsl */ `
+    uniform mat4 textureMatrix;
+    varying vec4 vSpiegel;
+    varying vec3 vWelt;
+    void main() {
+      vSpiegel = textureMatrix * vec4(position, 1.0);
+      vWelt = (modelMatrix * vec4(position, 1.0)).xyz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float staerke;
+    varying vec4 vSpiegel;
+    varying vec3 vWelt;
+    void main() {
+      float steil = clamp(normalize(cameraPosition - vWelt).y, 0.0, 1.0);
+      float anteil = staerke * mix(0.35, 1.0, pow(1.0 - steil, 3.0));
+      gl_FragColor = vec4(texture2DProj(tDiffuse, vSpiegel).rgb, anteil);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
+
+/** Waagerechte Spiegelfläche. Zeichnet die ganze Szene ein zweites Mal in ein Bild fester Größe. */
+export function erzeugeSpiegelflaeche(breite: number, tiefe: number, staerke: number): Reflector {
+  const flaeche = new Reflector(new PlaneGeometry(breite, tiefe), {
+    textureWidth: 512,
+    textureHeight: 1024,
+    clipBias: 0.003,
+    multisample: 4,
+    shader: LACKSCHICHT,
+  });
+  const material = flaeche.material as ShaderMaterial;
+  material.transparent = true;
+  material.depthWrite = false;
+  material.uniforms['staerke']!.value = staerke;
+  flaeche.rotation.x = -Math.PI / 2;
+  return flaeche;
+}

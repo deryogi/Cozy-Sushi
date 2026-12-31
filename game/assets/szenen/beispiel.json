@@ -1,0 +1,13 @@
+{
+  "id": "beispiel",
+  "hintergrund": "nacht",
+  "kamera": { "ort": [0, 150, 190], "ziel": [0, 18, 0], "bildwinkel": 42 },
+  "modelle": [
+    { "modell": "beispiel-theke", "ort": [0, -8, 0] },
+    { "modell": "beispiel-teller", "ort": [0, 0, 20] },
+    { "modell": "beispiel-nigiri", "ort": [0, 6, 20], "drehung": -20 },
+    { "modell": "beispiel-laterne", "ort": [-32, 0, -34], "groesse": 1.5 },
+    { "modell": "beispiel-laterne", "ort": [32, 0, -34], "groesse": 1.5 }
+  ],
+  "spiegelflaechen": [{ "ort": [0, 0.05, 0], "breite": 160, "tiefe": 144, "staerke": 0.8 }]
+}

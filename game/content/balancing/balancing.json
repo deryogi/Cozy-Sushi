@@ -1,0 +1,34 @@
+{
+  "noten": {
+    "sauber": { "punkte": 100, "vibrationMs": 20 },
+    "ordentlich": { "punkte": 75, "vibrationMs": 0 },
+    "eigenwillig": { "punkte": 50, "vibrationMs": 0 }
+  },
+  "grenzwerte": {
+    "ablegen": { "sauber": 4, "ordentlich": 9 },
+    "schnitt": { "sauber": 4, "ordentlich": 9 },
+    "legen": { "sauber": 5, "ordentlich": 10 },
+    "tippen": { "sauber": 5, "ordentlich": 9 },
+    "kreisen": { "sauber": 5, "ordentlich": 10 },
+    "ausstreichen": { "sauber": 10, "ordentlich": 25 },
+    "rollen": { "sauber": 10, "ordentlich": 20 }
+  },
+  "gesten": {
+    "ablegenGreifradius": 14,
+    "ablegenSchwebehoehe": 10,
+    "ablegenZielradius": 20,
+    "linieGreifabstand": 15,
+    "kreisenGreifabstand": 15,
+    "tippenRadius": 12,
+    "ausstreichenFingerradius": 8,
+    "ausstreichenRand": 3,
+    "servierenWeg": 12
+  },
+  "ablauf": { "uebergang": 0.4, "hilfeNach": 4, "bluetenAbstand": 0.3, "tellerGleitet": 0.6 },
+  "gaeste": { "ersterNachbarNach": 1, "neuerGastNach": 3, "reaktion": 1.5, "essen": 6, "gehen": 1 },
+  "qualitaetsstufen": [
+    { "id": "hausgemacht", "ab": 0, "blueten": 1 },
+    { "id": "schoener-teller", "ab": 70, "blueten": 2 },
+    { "id": "prachtstueck", "ab": 90, "blueten": 3 }
+  ]
+}

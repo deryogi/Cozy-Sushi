@@ -1,0 +1,62 @@
+{
+  "id": "beispiel-nigiri",
+  "voxel": 2,
+  "farben": {"r": "reis", "l": "lachs", "h": "lachs-hell"},
+  "schichten": [
+    [
+      ".................",
+      "....rrrrrrrrr....",
+      "..rrrrrrrrrrrrr..",
+      ".rrrrrrrrrrrrrrr.",
+      ".rrrrrrrrrrrrrrr.",
+      ".rrrrrrrrrrrrrrr.",
+      "..rrrrrrrrrrrrr..",
+      "....rrrrrrrrr....",
+      "................."
+    ],
+    [
+      "......rrrrr......",
+      "...rrrrrrrrrrr...",
+      ".rrrrrrrrrrrrrrr.",
+      ".rrrrrrrrrrrrrrr.",
+      "rrrrrrrrrrrrrrrrr",
+      ".rrrrrrrrrrrrrrr.",
+      ".rrrrrrrrrrrrrrr.",
+      "...rrrrrrrrrrr...",
+      "......rrrrr......"
+    ],
+    [
+      ".................",
+      "....rrrrrrrrr....",
+      "..rrrrrrrrrrrrr..",
+      ".rrrrrrrrrrrrrrr.",
+      ".rrrrrrrrrrrrrrr.",
+      ".rrrrrrrrrrrrrrr.",
+      "..rrrrrrrrrrrrr..",
+      "....rrrrrrrrr....",
+      "................."
+    ],
+    [
+      "...lhlllhlllhl...",
+      ".llhlllhlllhlllh.",
+      "llhlllhlllhlllhll",
+      "lhlllhlllhlllhlll",
+      "hlllhlllhlllhlllh",
+      "lllhlllhlllhlllhl",
+      "llhlllhlllhlllhll",
+      ".hlllhlllhlllhll.",
+      "...lhlllhlllhl..."
+    ],
+    [
+      "........h........",
+      "...hlllhlllhll...",
+      ".lhlllhlllhlllhl.",
+      "lhlllhlllhlllhlll",
+      "hlllhlllhlllhlllh",
+      "lllhlllhlllhlllhl",
+      ".lhlllhlllhlllhl.",
+      "...llhlllhlllh...",
+      "........h........"
+    ]
+  ]
+}
