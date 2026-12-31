@@ -1,9 +1,6 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Group, type Material, MathUtils, Mesh } from 'three';
 import type { Modell, Palette, Szene } from '../schema/index.ts';
 
-/** Liefert zu einem Farbnamen der Palette das Material. Nur `erzeugeMaterialien` braucht den Typ noch, er entfällt mit B-065. */
-export type Materialquelle = (farbname: string) => Material;
-
 type Rechteck = { farbname: string; u: number; v: number; breite: number; hoehe: number };
 
 /**

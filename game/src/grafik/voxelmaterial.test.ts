@@ -3,7 +3,7 @@ import type { Browser } from 'playwright-core';
 import { build, type Rolldown } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { starteBrowser } from '../../tools/browser.ts';
-import type { Abweichung, Ergebnis } from './voxelmaterial.probe.ts';
+import type { Ergebnis } from './voxelmaterial.probe.ts';
 
 /** Ob ein Material richtig zeichnet, zeigt nur die Grafikschnittstelle. Darum rendert dieser Test in Chrome. */
 let browser: Browser;
@@ -34,7 +34,7 @@ afterAll(async () => {
 });
 
 /** Einzelne Bildpunkte an Kanten und Schatten dürfen abweichen, Flächen nicht. */
-function gleich({ anteil }: Abweichung): void {
+function gleich(anteil: number): void {
   expect(anteil).toBeLessThan(0.002);
 }
 
