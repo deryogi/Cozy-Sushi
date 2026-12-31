@@ -22,7 +22,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 const HOECHSTE_PIXELDICHTE = 2;
 const KANTENGLAETTUNG = 4;
 /** Nur was heller ist als eine weiße Fläche im Licht, bekommt einen Lichtschein. */
-const SCHEIN = { staerke: 0.2, radius: 0.4, schwelle: 1.2 };
+const SCHEIN = { staerke: 0.28, radius: 0.55, schwelle: 1.1 };
 
 export type Messwerte = { zeichenaufrufe: number; dreiecke: number };
 
@@ -57,7 +57,9 @@ export function erzeugeBuehne(canvas: HTMLCanvasElement, hintergrund: string): B
   licht.castShadow = true;
   licht.shadow.mapSize.set(1024, 1024);
   licht.shadow.normalBias = 0.5;
-  szene.add(licht, licht.target, new AmbientLight('#ffd9b0', 0.25));
+  // Gegenlicht ohne Schatten, schräg von hinten: setzt den Glanz auf Lack, Fisch und Glasur.
+  const gegenlicht = new DirectionalLight('#ff9d5c', 0.5);
+  szene.add(licht, licht.target, gegenlicht, gegenlicht.target, new AmbientLight('#ffd9b0', 0.25));
 
   const kamera = new PerspectiveCamera();
   const ziel = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: KANTENGLAETTUNG });
@@ -81,6 +83,8 @@ export function erzeugeBuehne(canvas: HTMLCanvasElement, hintergrund: string): B
     beleuchte(mitte, radius) {
       licht.target.position.copy(mitte);
       licht.position.set(mitte.x - radius, mitte.y + 2 * radius, mitte.z + radius);
+      gegenlicht.target.position.copy(mitte);
+      gegenlicht.position.set(mitte.x + 0.3 * radius, mitte.y + radius, mitte.z - radius);
       const { camera } = licht.shadow;
       camera.left = camera.bottom = -radius * 1.2;
       camera.right = camera.top = radius * 1.2;

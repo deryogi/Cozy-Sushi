@@ -1,48 +1,180 @@
 # Stilvorgabe
 
-> **Noch nicht ausgefüllt.** Gepflegt vom technical-artist, bestätigt vom Stakeholder.
+> **Entwurf vom 2026-12-31, wartet auf Bestätigung des Stakeholders.** Gepflegt vom technical-artist.
 > Alle Rollen, die etwas Sichtbares bauen, halten sich daran. Konsistenz geht vor Detail.
 
 ## Stil in einem Satz
 
+Ein warmer Abend an der Sushi-Theke aus kleinen Würfeln: Speisen und Glasuren glänzen, der schwarzrote Lack spiegelt, Papierlaternen leuchten.
+
 ## Palette
 
-Feste Farbwerte mit Verwendungszweck. Andere Farben kommen im Spiel nicht vor.
+Feste Farbwerte mit Verwendungszweck. Andere Farben kommen im Spiel nicht vor, auch nicht in der Oberfläche.
+Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`, `metall` und `leuchten`.
 
 | Name | Wert | Verwendung |
 |---|---|---|
-| | | |
+| nacht | `#1d1512` | Hintergrund, Augen, Schrift auf hellen Karten |
+| holz-nacht | `#33211a` | Rückwand |
+| holz-dunkel | `#5a3522` | Latten, Stange, Thekenkante, Schaltflächen |
+| holz-hell | `#b57a48` | helles Holz (Möbel, Beispielmodelle) |
+| lack | `#2b1512` | Arbeitsfläche der Theke |
+| lack-rot | `#8e3024` | Stäbchen, Laternenkappen, Halstuch |
+| reis | `#f1ebdf` | Reis, Weiß am Fell |
+| reis-schatten | `#ddd2bd` | Reiskorn, etwa ein Fünftel der Reisvoxel |
+| lachs | `#f2784b` | Lachs |
+| lachs-hell | `#f9a27a` | Rand der Fettstreifen |
+| lachs-fett | `#fcd3b8` | Fettstreifen |
+| nori | `#18291f` | Noriblatt |
+| nori-glanz | `#2f4a37` | Glanzsprenkel auf Nori |
+| gurke-schale | `#3f7a39` | Gurkenschale |
+| gurke | `#a9d078` | Gurkenfleisch |
+| sojasauce | `#2a1006` | Sojasauce |
+| holz-hinoki | `#d6a873` | Schneidebrett |
+| bambus | `#c6a45e` | Bambusmatte |
+| stahl | `#c3c9d0` | Messerklinge (Metall) |
+| porzellan | `#2f5d73` | Teller, Schalen |
+| porzellan-hell | `#5d8c9c` | Glasurring und Sprenkel |
+| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster, Kartengrund, Schrift auf Dunkel |
+| stoff-indigo | `#2c3a60` | Vorhang |
+| haut | `#edbb92` | Haut |
+| haar | `#3d251a` | Haare |
+| wange | `#e8837a` | Wangen, Nase, Herzen |
+| gast-gruen | `#65855f` | Kleidung |
+| fell | `#e39a4f` | Katze |
+| fell-dunkel | `#a9622f` | Katzenfleck |
+| laterne | `#ffb04a` | Laternenpapier, Funken, Blüten, Hervorhebung (leuchtet, 1,15) |
+| laterne-rippe | `#f0761f` | Laternenrippen (leuchtet, 0,6) |
+
+Regeln:
+- Nur `laterne` und `laterne-rippe` leuchten selbst.
+- Glanz über `rauheit`: Flüssigkeit 0,03, Fisch, Glasur und Lack 0,15 bis 0,2, Holz 0,4 bis 0,8, Stoff und Fell ab 0,85.
+- Eine neue Farbe kommt zuerst in `palette.json` und in diese Tabelle.
 
 ## Formen und Maße
 
-Voxelgröße oder Polygonzahl, maximale Modellgröße, Proportionen von Figuren, Maßstab der Welt.
+**Maßstab:** 1 Welteinheit = 1 %B auf der Arbeitsfläche (siehe Architektur).
+
+**Raster.** Die Feinheit hängt davon ab, was ein Gegenstand ist, nicht davon, wer ihn baut.
+
+| `voxel` | Wofür |
+|---|---|
+| 1 | alles zum Anfassen und Essen: Zutaten, Speisen, Geschirr, Werkzeug |
+| 2 | Gäste und Dekoration |
+| 4 | Theke und Möbel |
+| 8 | ganz glatte Wandflächen |
+
+- `groesse` in Szenen ist immer 1. Skaliert wird nur kurz in Bewegungen.
+- Breite und Tiefe eines Modells sind gerade Zahlen, damit alle auf demselben Gitter stehen.
+- Höchstens 96 Voxel je Kante. Speisen und Werkzeug höchstens 72 Einheiten breit.
+- Höchstens 6 Farben je Modell. Jede Farbe kostet Zeichenaufrufe.
+
+**Maße der Referenzen** (Breite × Höhe × Tiefe in Einheiten):
+
+| Modell | Maße |
+|---|---|
+| `lachs-nigiri` | 34 × 14 × 17, Reis 32 × 10 × 16, Fisch 34 × 16 in der Aufsicht |
+| `gurken-maki` | vier Stücke, zusammen 28 × 10 × 28, jedes 13 im Durchmesser |
+| `teller` | 44 × 3 × 44. Speisen stehen bei Höhe 2 |
+
+**Formen:**
+- Speisen sind rundlich und etwas unregelmäßig. Fisch hängt an den Enden leicht herab.
+- Korn und Maserung entstehen durch eine zweite Farbe, nicht durch abstehende Einzelwürfel.
+- Teller haben einen hellen Rand und einen Glasurring.
+
+**Figuren:** Zwei Köpfe hoch, Kopf so breit wie der Körper (12 bis 14 Voxel bei `voxel` 2), sichtbar ab der Brust.
+Augen 1 × 2 Voxel in `nacht`, Wangen in `wange`, kein Mund. Blick zum Spieler (+z).
+
+**Gebaut werden Modelle** mit `node game/assets/erzeuger/baue-modelle.mjs`. Die erzeugten JSON-Dateien nicht von Hand ändern.
 
 ## Licht und Effekte
 
-Beleuchtung, Schatten, Partikel, Nachbearbeitung.
+Die Werte stehen in `game/src/grafik/`.
+
+| Was | Wert |
+|---|---|
+| Hauptlicht | `#ffe2bd`, Stärke 2,2, von links oben vorn, einziger Schattenwerfer (1024 × 1024) |
+| Gegenlicht | `#ff9d5c`, Stärke 0,5, von hinten. Setzt den Glanz auf Lack, Fisch und Glasur |
+| Grundlicht | `#ffd9b0`, Stärke 0,25 |
+| Umgebungsspiegelung | gedachter Raum, Stärke 0,45 |
+| Glow | Stärke 0,28, Radius 0,55, Schwelle 1,1 |
+| Spiegelung | eine Fläche je Szene, leicht weichgezeichnet, Stärke 0,9 in der Szene |
+| Glanzwölbung | Fisch, Glasur, Nori, Gurke und Sojasauce kippen den Glanz zum Rand, damit er nicht flächig wirkt |
+| Tonwerte | `NeutralToneMapping` |
+
+- **Lichtstimmung:** Abend, warm. Der Hintergrund ist dunkel, die Theke mit den Speisen ist das Hellste.
+- **Kamera Nahansicht:** Bildwinkel 30°, rund 52° von oben, fest (`stil-referenz`).
+- **Partikel:** einzelne Würfel mit `voxel` 1 in `laterne`, `porzellan-rand` oder `wange`. Für Funken, Herzen, Dampf.
+- **Nicht benutzt:** Unschärfe nach Tiefe, Bewegungsunschärfe, Filmkorn, Randabdunklung, Umrisslinien.
 
 ## Animation
 
-Welche Arten von Bewegung es gibt und welche nicht.
+Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt, ist ein eigenes Modell.
+
+| Erlaubt | Beispiel | Richtwert |
+|---|---|---|
+| Verschieben und Drehen, weich an- und auslaufend | Teller gleitet zum Gast, Scheibe kippt | Zeiten aus dem Design-Dokument |
+| Kurzes Stauchen, höchstens 10 % | Fisch federt beim Andrücken, Teller setzt auf | 0,2 bis 0,3 Sekunden |
+| Hüpfen und Nicken | Gast freut sich | 1,5 Sekunden |
+| Ruhiges Schaukeln | Laterne höchstens 3°, Gast atmet 1 Einheit | 3 bis 5 Sekunden je Schwung |
+| Glanzstreifen | saubere Note | 0,5 Sekunden |
+
+Nicht erlaubt: Skelettanimation, verformte Netze, Kamerawackeln, hektisches Blinken.
 
 ## Oberfläche
 
-Schriften, Abstände, Form von Schaltflächen und Anzeigen.
+Noch nicht gebaut und nicht im Referenzbild zu sehen. Vorgabe für den ui-entwickler:
+
+- **Schrift:** nur Systemschrift, nichts wird nachgeladen: `ui-rounded, "SF Pro Rounded", system-ui, -apple-system, Roboto, sans-serif`.
+- **Größen:** Name des Handgriffs 20 px fett, Kartentext 16 px, nichts unter 14 px.
+- **Bestellkarten:** Grund `porzellan-rand`, Schrift `nacht`, Rand 3 px `holz-dunkel`, Ecken 12 px.
+- **Anzeigen auf dunklem Grund** (Handgriffleiste, Tellerzähler): Schrift und Symbole `porzellan-rand`, aktiver Handgriff und Blüten `laterne`.
+- **Schaltflächen:** mindestens 48 × 48 px, Ecken 12 px, `holz-dunkel` mit Schrift `porzellan-rand`.
+- **Abstände:** in Schritten von 8 px. Die Aufteilung des Bildschirms steht im Design-Dokument, Abschnitt 5.
+- **Sprechblasen:** `porzellan-rand`, darin das Bild der Sorte.
 
 ## Klang
 
-Art der Effekte und Musik, Quelle und Lizenz.
+Nur ein Vorschlag für die Richtung. Der Stakeholder hat dazu noch nichts gesagt, gebaut ist nichts.
+
+- **Effekte:** leise, natürliche Geräusche: Holz, Keramik, Wasser, Messer auf Brett. Jede Note hat einen freundlichen Ton, es gibt keinen Fehlerton.
+- **Musik:** ruhig und akustisch, gezupft oder angeschlagen, ohne Gesang. Abschaltbar.
+- **Quelle und Lizenz:** Effekte werden im Browser erzeugt (keine fremden Dateien). Musik ist offener Bedarf, das Team kann keine hochwertige Musik herstellen.
 
 ## Gehört nicht zum Stil
 
-Was ausdrücklich vermieden wird.
+- grelle Neonfarben, reines Weiß, reines Schwarz
+- kaltes Tageslicht
+- Rot als Warnung, Kreuze, Ausrufezeichen
+- glatte 3D-Formen neben Würfeln, gemalte Bildtexturen
+- gemischte Feinheit innerhalb eines Gegenstands, skalierte Modelle
+- Fotos, Emoji als Grafik, nachgeladene Schriften
 
 ## Fremde Assets
 
+Keine. Alle Modelle, Farben und Shader sind für dieses Projekt erzeugt. Programmbibliotheken stehen in der Architektur.
+
 | Asset | Quelle | Lizenz |
 |---|---|---|
-| | | |
+| keine | – | – |
 
 ## Referenzmodelle
 
-Pfade zu zwei, drei Modellen mit Screenshot, an denen sich alle weiteren orientieren.
+An diesen orientieren sich alle weiteren.
+
+| Modell | Datei | Bild |
+|---|---|---|
+| Lachs-Nigiri | `game/assets/modelle/lachs-nigiri.json` | `game/assets/referenz/lachs-nigiri.png` |
+| Gurken-Maki | `game/assets/modelle/gurken-maki.json` | `game/assets/referenz/gurken-maki.png` |
+| Teller | `game/assets/modelle/teller.json` | `game/assets/referenz/teller.png` |
+
+**Referenzszene:** `game/assets/szenen/stil-referenz.json`, Bild `game/assets/referenz/stil-referenz.png`
+(147 Zeichenaufrufe, 146.248 Dreiecke; Grenzen 150 und 150.000).
+Gäste, Laternen, Vorhang, Wand, Theke, Sojaschale und Stäbchen darin sind Beispiele für die Stimmung, noch keine abgenommenen Vorlagen.
+
+Neu rendern (Modelle mit `--drehung 35 --neigung 30`, Teller mit `--drehung 25 --neigung 40`):
+
+```
+npm --prefix game run bild -- --modell lachs-nigiri --aus game/assets/referenz/lachs-nigiri.png
+npm --prefix game run bild -- --szene stil-referenz --aus game/assets/referenz/stil-referenz.png
+```

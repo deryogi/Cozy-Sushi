@@ -1,0 +1,20 @@
+{
+  "id": "stil-referenz",
+  "hintergrund": "nacht",
+  "kamera": { "ort": [0, 348, 212], "ziel": [0, 0, -60], "bildwinkel": 30 },
+  "modelle": [
+    { "modell": "rueckwand", "ort": [0, -48, -132] },
+    { "modell": "noren", "ort": [0, 52, -116] },
+    { "modell": "laternen", "ort": [0, 34, -92] },
+    { "modell": "gast-mensch", "ort": [-20, -8, -82], "drehung": 8 },
+    { "modell": "gast-katze", "ort": [19, -8, -82], "drehung": -10 },
+    { "modell": "theke", "ort": [0, -4, 10] },
+    { "modell": "teller", "ort": [17, 0, -24] },
+    { "modell": "gurken-maki", "ort": [17, 2, -24], "drehung": -12 },
+    { "modell": "teller", "ort": [-13, 0, 21] },
+    { "modell": "lachs-nigiri", "ort": [-13, 2, 21], "drehung": -20 },
+    { "modell": "sojaschale", "ort": [-28, 0, -25] },
+    { "modell": "staebchen", "ort": [24, 0, 30], "drehung": 34 }
+  ],
+  "spiegelflaechen": [{ "ort": [0, 0.05, 8], "breite": 128, "tiefe": 130, "staerke": 0.9 }]
+}

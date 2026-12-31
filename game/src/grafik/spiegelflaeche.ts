@@ -3,7 +3,9 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 
 /**
  * Durchsichtige Schicht, die über einer normal beleuchteten Oberfläche liegt und die Umgebung spiegelt.
- * Flach betrachtet spiegelt sie stärker als von oben. `color` verlangt der Reflector, der Shader nutzt es nicht.
+ * Flach betrachtet spiegelt sie stärker als von oben. Das Spiegelbild ist leicht weichgezeichnet,
+ * damit es nach Lack aussieht und nicht wie eine zweite Kopie der Gegenstände.
+ * `color` verlangt der Reflector, der Shader nutzt es nicht.
  */
 const LACKSCHICHT = {
   name: 'Lackschicht',
@@ -22,10 +24,19 @@ const LACKSCHICHT = {
     uniform float staerke;
     varying vec4 vSpiegel;
     varying vec3 vWelt;
+    // Radius der Weichzeichnung im Spiegelbild, als Anteil der Bildbreite und -höhe.
+    const vec2 WEICH = vec2(0.008, 0.0045);
     void main() {
+      vec2 ort = vSpiegel.xy / vSpiegel.w;
+      vec3 bild = texture2D(tDiffuse, ort).rgb * 2.0;
+      for (int i = 0; i < 8; i++) {
+        float winkel = float(i) * 0.7853982;
+        float weite = mod(float(i), 2.0) < 0.5 ? 1.0 : 0.55;
+        bild += texture2D(tDiffuse, ort + vec2(cos(winkel), sin(winkel)) * WEICH * weite).rgb;
+      }
       float steil = clamp(normalize(cameraPosition - vWelt).y, 0.0, 1.0);
       float anteil = staerke * mix(0.35, 1.0, pow(1.0 - steil, 3.0));
-      gl_FragColor = vec4(texture2DProj(tDiffuse, vSpiegel).rgb, anteil);
+      gl_FragColor = vec4(bild / 10.0, anteil);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,

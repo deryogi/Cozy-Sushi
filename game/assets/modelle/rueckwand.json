@@ -1,0 +1,55 @@
+{
+  "id": "rueckwand",
+  "voxel": 8,
+  "farben": {"a":"holz-dunkel","b":"holz-nacht"},
+  "schichten": [
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ],
+    [
+      "abbabbabbabbabbabbab"
+    ]
+  ]
+}
