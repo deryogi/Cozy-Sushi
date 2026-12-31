@@ -15,9 +15,33 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-004**.
+Die nächste freie Nummer ist **E-006**.
 
 ## Einträge
+
+### E-005 · 2026-12-31 · Antwort
+Antworten auf den Stilvorschlag des technical-artist (Bild `game/assets/referenz/stil-referenz.png`) und vier Fragen dazu. Frage jeweils davor, die Antwort im Wortlaut. Klärt auch die Rückfrage aus E-004.
+
+1. Passt der Stil? Und bleibt es bei der Abendstimmung, oder lieber ein heller Laden am Tag?
+   > Lass uns das an der Uhrzeit des Handys festmachen. Tagsüber hell, Abends Abendatmosphäre
+2. Wer sitzt an der Theke: Menschen, Tiere oder gemischt? Im Bild ist je eins.
+   > Tiere ist ne gute Idee!
+3. Darf das Spiel unter einer öffentlichen Adresse stehen (voraussichtlich deryogi.github.io/Cozy-Sushi)? Wer sie kennt, kann mitspielen.
+   > Ja
+4. iPhone oder Android?
+   > Android
+
+- Status: offen
+- Daraus wurde: (Stil bestätigt; neuer Wunsch: Lichtstimmung nach Uhrzeit des Handys; Gäste sind Tiere; Veröffentlichung über GitHub Pages freigegeben)
+- Anmerkung: So liest der Lead die Antworten und hat es dem Stakeholder so zurückgemeldet: (1) Der Stil passt, die Lichtstimmung richtet sich künftig nach der Uhrzeit des Handys, tagsüber hell, abends die Abendstimmung aus dem Bild. (2) Die Gäste sind Tiere, keine Menschen. (3) Das Ja gilt der öffentlichen Adresse, Entscheidung 0005 darf umgesetzt werden. (4) Getestet wird auf Android.
+
+### E-004 · 2026-12-31 · Antwort
+> 1. Okay
+> 2. Android
+
+- Status: Rückfrage
+- Daraus wurde: (Handy des Stakeholders: Android)
+- Anmerkung: Die Antwort kam, nachdem der Lead zwei Nachrichten mit nummerierten Fragen geschickt hatte. Sie passt genau auf die frühere mit zwei Punkten (1. öffentliche Adresse über GitHub Pages, 2. iPhone oder Android), könnte aber auch der späteren mit vier Fragen gelten (1. Stil und Abendstimmung, 2. Gäste, 3. öffentliche Adresse, 4. iPhone oder Android). Sicher ist nur: Android. Wofür das „Okay" gilt, wird nachgefragt, weil davon die Veröffentlichung abhängt.
 
 ### E-003 · 2026-12-31 · Antwort
 Antworten auf den Vision-Entwurf des game-designer und vier Rückfragen dazu. Frage jeweils davor, die Antwort im Wortlaut.
