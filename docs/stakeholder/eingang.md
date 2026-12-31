@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-017**.
+Die nächste freie Nummer ist **E-018**.
 
 ## Einträge
+
+### E-017 · 2026-12-31 · Wunsch
+> Bitte nochmal eine letzte Plan runde mit den Planenden rollen um zu schauen ob alles stimmig ist. Mit gefällt die Idee und deine Vision aber schon richtig gut
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Auftrag an das Team, kein Wunsch zum Spielinhalt. Der Lead setzt dafür nacheinander game-designer, architekt und product-owner ein: erst E-015 und E-016 in Vision und Design-Dokument einarbeiten, dann Architektur und Entscheidungen dagegen prüfen, zuletzt Roadmap und Backlog abgleichen. Ergebnis ist ein Bericht an den Stakeholder, was unstimmig war, was bereinigt ist und was offen bleibt.
 
 ### E-016 · 2026-12-31 · Antwort
 Antworten auf die drei Rückfragen des Leads zu E-015. Frage jeweils davor, die Antwort im Wortlaut.
