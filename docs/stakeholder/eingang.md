@@ -15,9 +15,21 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-025**.
+Die nächste freie Nummer ist **E-026**.
 
 ## Einträge
+
+### E-025 · 2026-12-31 · Antwort
+> App symbol gefällt mir, das passt
+> Finde gut, dass du Kinderkrankheiten und Edge Cases bereits jetzt adressierst, das behalten wir so bei.
+> Ich schaue mir die Version jetzt an! Vielen Dank! Bzw ich gebe es meiner Freundin (aka Playtestwein)
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Antwort auf den Abschluss von Sprint 1 (Version 0.1.0 veröffentlicht, fünf Fragen des Leads, Vorschau auf Sprint 2 mit zwei Korrekturen vor dem Lachsschneiden). Drei Punkte, einzeln einzusortieren:
+  1. **Antwort:** Das App-Symbol gefällt ihm und bleibt so. Damit ist dieser Teil der offenen Frage bei B-002 beantwortet. Zur Theke selbst, zum Hochformat, zum dunklen Bild nach App-Wechsel und zu den Abweichungen von der ersten Stilvorgabe hat er noch nichts gesagt.
+  2. **Feedback zur Arbeitsweise, gilt ab jetzt:** Er findet gut, dass Kinderkrankheiten und Randfälle früh behoben werden, und will das beibehalten. So liest es der Lead: Bekannte Fehler und Randfälle am bestehenden Stand kommen weiter vor oder zusammen mit dem nächsten Feature dran, statt sich anzusammeln (wie B-074 und B-075 am Anfang von Sprint 2).
+  3. **Ankündigung:** Er sieht sich Version 0.1.0 jetzt an oder gibt sie seiner Freundin zum Testen. „Playtestwein" ist vermutlich ein Scherz oder Tippfehler für Playtesterin. Rückmeldungen können also künftig auch von ihr kommen; der Lead hält dann fest, von wem sie stammen. Die Rückmeldung zum Handy steht aus. Sprint 2 ist damit noch nicht gestartet.
 
 ### E-024 · 2026-12-31 · Wunsch
 > Auch ambient acclusion - aber das müssen wir nicht live machen sondern lieber in die Textur backen, das Restaurant ist ja nicht soooo dynamisch
