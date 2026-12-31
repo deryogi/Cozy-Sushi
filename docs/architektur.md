@@ -12,7 +12,7 @@
 | Spiegelungen und Glow | Umgebungsbild, eine Spiegelfläche je Szene, Bloom | [0002](entscheidungen/0002-spiegelungen-und-glow.md) |
 | Sprache | TypeScript 7, strenger Modus | [0001](entscheidungen/0001-browserspiel-mit-threejs.md) |
 | Inhalte | JSON, geprüft mit `zod` | [0003](entscheidungen/0003-inhalte-als-json.md) |
-| Modelle zeichnen | Ein Netz je Modell, ein gemeinsames Material (vereinbart, B-003) | [0007](entscheidungen/0007-ein-netz-je-modell.md) |
+| Modelle zeichnen | Ein Netz je Modell, ein gemeinsames Material | [0007](entscheidungen/0007-ein-netz-je-modell.md) |
 | Zwei Sichten | Eine Szene, eine bewegte Kamera (ab Phase 2) | [0008](entscheidungen/0008-zwei-sichten-ein-raum.md) |
 | Chef und Personal | In denselben Spielregeln (ab Phase 2) | [0009](entscheidungen/0009-automatik-in-denselben-regeln.md) |
 | Testwerkzeug | Vitest, dazu Chrome ohne Bildschirm über playwright-core | [0004](entscheidungen/0004-werkzeuge-fuer-build-und-test.md) |
@@ -93,14 +93,33 @@ Fachbegriffe heißen im Code wie im Design-Dokument, deutsch und ohne Umlaute (`
 |---|---|---|
 | schema | `Palette`, `Modell`, `Szene`, `Rezept`, `Handgriff`, `Zutaten`, `Balancing`, `Texte`, `Note`, `Ort`, `Inhalte` | Schema und gleichnamiger Typ |
 | engine | `palette`, `inhalte`, `texte`, `ladeModell(id)`, `ladeSzene(id)` | Geprüfte Daten. Nur engine liest JSON-Dateien |
-| engine | `baueModell(modell, material)`, `baueSzene(...)` | Voxel-Bauplan zu 3D-Objekt |
+| engine | `baueModell(modell, palette, material)`, `baueSzene(szene, holeModell, palette, material)` | Voxel-Bauplan zu einem Netz, Szenendatei zu einer Gruppe solcher Netze. Siehe „Ein Netz je Modell" |
 | engine | `starteBildschleife(schritt)` | Ruft je Bild mit den vergangenen Sekunden auf, höchstens 0,1 |
 | engine | `zuFlaeche(px, py, bildschirm)`, `zuBildschirm(ort, bildschirm)` | Umrechnung zwischen Pixeln und %B der Arbeitsfläche |
-| grafik | `erzeugeBuehne(canvas, hintergrund)`, `erzeugeMaterialien(palette)`, `erzeugeSpiegelflaeche(...)` | Zeichenfläche mit Licht, Schatten und Glow, Material je Farbe (bis B-065), Spiegelung |
-| grafik | `erzeugeVoxelmaterial()` | Das eine Material für alle Modelle. Welche Werte es aus den Eckpunkten liest, steht unter „Ein Netz je Modell". Das Spiel benutzt es ab B-003 |
+| grafik | `erzeugeBuehne(canvas, hintergrund)`, `erzeugeSpiegelflaeche(breite, tiefe, staerke)` | Zeichenfläche mit Licht, Schatten und Glow, dazu die Spiegelung |
+| grafik | `erzeugeVoxelmaterial()` | Das eine Material für alle Modelle. Welche Werte es aus den Eckpunkten liest, steht unter „Ein Netz je Modell" |
 | gameplay | `Spielstand` | Schema und Typ des gespeicherten Zustands. Die Regeln selbst fehlen noch |
 | ansicht | `stelleSzeneAuf(canvas, id)` | Baut eine Szenendatei fertig auf |
 | ui | `zeigeVersion(ziel, version)` | Versionsangabe unten rechts |
+
+#### Ein Netz je Modell
+
+Gründe und Messwerte stehen in [0007](entscheidungen/0007-ein-netz-je-modell.md).
+
+- **Netz:** `baueModell` macht aus einem Modell genau ein `Mesh`. Verdeckte Innenflächen entfallen, benachbarte Flächen gleicher Farbe und Richtung sind zu Rechtecken verschmolzen.
+- **Szene:** `baueSzene` ruft `baueModell` je Eintrag der Szenendatei auf und gibt alle Netze in einer `Group` zurück.
+- **Material:** Alle Modelle einer Szene teilen sich ein Material aus `erzeugeVoxelmaterial()`. `engine` darf `grafik` nicht benutzen, darum übergibt es der Aufrufer.
+  Aufrufer sind `game/src/ansicht/szene.ts` und `game/tools/werkstatt/werkstatt.ts` (Bild-Befehl).
+- **Vertrag zwischen Netz und Material:** Farbe und Oberfläche kommen aus der Palette und stehen je Eckpunkt im Netz. Wer ein Attribut ändert, ändert `voxel.ts` und `voxelmaterial.ts` zusammen.
+
+  | Attribut | Werte | Inhalt |
+  |---|---|---|
+  | `position` | 3 | Welteinheiten ab der Mitte der Unterseite des Modells. Daran hängt die Wölbung. |
+  | `normal` | 3 | gerade Flächennormale, ohne Wölbung |
+  | `color` | 3 | Farbe im linearen Farbraum, also `new Color(farbe)` |
+  | `eigen` | 4 | Rauheit, Metall, Leuchten, Wölbung |
+
+- **Bekannte Folge:** An verschmolzenen Flächen gibt es schwache Risse, am häufigsten bei `teller` und `gurken-maki`. Bei fester Kamera sind sie unsichtbar, auf einem Handy ist es nicht geprüft.
 
 ### Vereinbart für Phase 1, noch nicht gebaut
 
@@ -149,24 +168,6 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 Bildzeit ist der Wert `sekunden` in `Anzeige.aktualisiere` und steuert Bewegungen, Kamerafahrt und Licht. Eine Regel hängt nie an der Bildzeit, eine Bewegung nie an der Spielzeit.
 In Phase 1 laufen beide gleich schnell.
 
-#### Ein Netz je Modell (B-003)
-
-Ablauf und Messwerte stehen in [0007](entscheidungen/0007-ein-netz-je-modell.md). Vereinbart ist:
-
-- **Schema:** Jede Palettenfarbe kennt das Feld `woelbung`, ohne Angabe 0 (gebaut, B-060). Die Werte trägt B-063 ein, bis B-003 liest sie niemand.
-- **grafik:** `erzeugeVoxelmaterial()` liefert das eine Material (gebaut, B-064). `erzeugeMaterialien(palette)` bleibt daneben bestehen, bis B-065 es entfernt.
-- **engine:** `baueModell(modell, palette, material)` und `baueSzene(szene, holeModell, palette, material)` (offen, B-003). Das Netz muss je Eckpunkt genau das liefern, was das Material liest:
-
-  | Attribut | Werte | Inhalt |
-  |---|---|---|
-  | `position` | 3 | Welteinheiten ab der Mitte der Unterseite des Modells. Daran hängt die Wölbung. |
-  | `normal` | 3 | gerade Flächennormale, ohne Wölbung |
-  | `color` | 3 | Farbe im linearen Farbraum, also `new Color(farbe)` |
-  | `eigen` | 4 | Rauheit, Metall, Leuchten, Wölbung |
-
-- **Aufrufer:** `game/src/ansicht/szene.ts` und `game/tools/werkstatt/werkstatt.ts` ziehen mit um.
-- **Reihenfolge:** Schema (architekt), Werte in `palette.json` und Material (technical-artist), Netzaufbau und Aufrufer in einem Zug. So bleibt jeder Zwischenstand lauffähig.
-
 ### Maßstab
 
 In der Nahansicht gilt: **1 Welteinheit = 1 %B** auf der Arbeitsfläche. Maße aus dem Design-Dokument sind damit Modellmaße.
@@ -191,12 +192,18 @@ Startwerte des Teams, noch an keinem Handy erprobt. Der Bild-Befehl zeigt die Za
 | Kantenlänge eines Modells | 96 Voxel |
 | Ausgelieferte Größe, gepackt | 1 MB (Stand jetzt: 0,18 MB) |
 
-Stand der Referenzszene mit zwei Gästen: 144 Aufrufe, 146.272 Dreiecke. Nach B-003 sind rund 51 Aufrufe und 35.000 Dreiecke zu erwarten (Probeaufbau, [0007](entscheidungen/0007-ein-netz-je-modell.md)).
+Gemessen mit dem Bild-Befehl:
 
-- **Faustregel nach B-003:** 15 Aufrufe fest, dazu 3 je sichtbarem Modell. Rund 45 Modelle passen unter die Grenze.
+| Szene | Modelle | Zeichenaufrufe | Dreiecke |
+|---|---|---|---|
+| `stil-referenz` (zwei Gäste) | 12 | 51 | 34.924 |
+| `beispiel` | 5 | 30 | 5.800 |
+
+- **Faustregel:** 15 Aufrufe fest, dazu 3 je sichtbarem Modell. Beide Messungen passen genau dazu. Rund 45 Modelle passen unter die Grenze.
 - **Erste spielbare Version:** zwei Hocker, zwei Gäste, dazu Teller, Matte, Messer und Werkstücke. Geschätzt sind das 20 Modelle, also etwa 75 Aufrufe.
-- **Größeres Restaurant:** Zehn zusätzliche Gäste mit Teller und Sushi blieben im Probeaufbau bei 141 Aufrufen, lagen mit 170.764 Dreiecken aber über der Grenze.
+- **Größeres Restaurant:** Zehn zusätzliche Gäste mit Teller und Sushi blieben im Probeaufbau vor dem Umbau ([0007](entscheidungen/0007-ein-netz-je-modell.md)) bei 141 Aufrufen, lagen mit 170.764 Dreiecken aber über der Grenze.
   Ohne Spiegelung waren es 98 und 113.846. In der Sicht schräg von oben ist die Spiegelung aus. Reicht das nicht, sind einfachere Speisen für die Ferne der nächste Schritt.
+- **Erster Aufbau der Szene:** Er dauert einmalig 43 bis 50 ms, gemessen in Chrome, nicht auf einem Handy. Für Phase 1 ist das kein Problem.
 - **Was die Zahlen nicht sagen:** wie lange das Handy für Glow, Spiegelung und Pixeldichte braucht. Eine Bildrate wird nicht gemessen (E-020). Ob es flüssig läuft, beurteilt der Stakeholder beim Anspielen auf seinem Android-Handy.
 
 ## Datenschemata

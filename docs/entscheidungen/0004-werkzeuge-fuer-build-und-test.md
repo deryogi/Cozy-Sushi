@@ -1,7 +1,7 @@
 # 0004 Vite, Vitest und Chrome ohne Bildschirm
 
 - Datum: 2026-12-31
-- Status: gültig
+- Status: gültig. Beschreibung der Testgruppe `schnell` am 2026-12-31 berichtigt (B-064), die Entscheidung ist unverändert
 - Entschieden von: architekt
 
 ## Kontext
@@ -11,8 +11,9 @@ Bauen, Testen und Ansehen müssen per Kommandozeile gehen. Auch ein anderes Kont
 ## Entscheidung
 
 - **Vite** baut das Spiel und liefert es beim Entwickeln aus.
-- **Vitest** führt zwei Testgruppen aus: `schnell` ohne Browser und `browser` gegen den fertigen Build.
-- **playwright-core** steuert das installierte Chrome für Browsertest und Bild-Befehl. Das Paket lädt keinen eigenen Browser herunter.
+- **Vitest** führt zwei Testgruppen aus: `schnell` (`*.test.ts`) braucht keinen Build, `browser` (`*.browser.ts`) prüft den fertigen Build in Chrome.
+  Auch in `schnell` startet ein Test Chrome: `game/src/grafik/voxelmaterial.test.ts`. Ob ein Material richtig zeichnet, zeigt sich nur dort. Alle anderen laufen ohne Browser.
+- **playwright-core** steuert das installierte Chrome für Browsertest, Materialtest und Bild-Befehl. Das Paket lädt keinen eigenen Browser herunter.
   Liegt Chrome nicht unter `/usr/bin/google-chrome`, zeigt die Umgebungsvariable `CHROME_PFAD` darauf.
 - Werkzeuge unter `game/tools/` sind TypeScript und laufen direkt mit Node ab 22.18, ohne Zwischenschritt.
 - Alle Paketversionen sind genau festgelegt. Ein neues Paket braucht einen Eintrag in diesem Ordner.
@@ -25,5 +26,6 @@ Bauen, Testen und Ansehen müssen per Kommandozeile gehen. Auch ein anderes Kont
 
 ## Folgen
 
-- Ein Befehl prüft alles: `npm --prefix game run pruefen`, hier in 19 Sekunden.
+- Ein Befehl prüft alles: `npm --prefix game run pruefen`, beim Kickoff in 19 Sekunden.
+- Ohne Chrome schlägt auch `npm --prefix game test` fehl.
 - Der Browsertest beweist, dass das Spiel startet und zeichnet. Über Geschwindigkeit und Touch-Gefühl auf dem Handy sagt er nichts.
