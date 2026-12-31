@@ -16,5 +16,5 @@
     { "ort": [-22, -8, -116], "drehung": 8 },
     { "ort": [22, -8, -116], "drehung": -10 }
   ],
-  "spiegelflaechen": [{ "ort": [0, 0.05, 8], "breite": 128, "tiefe": 130, "staerke": 0.9 }]
+  "spiegelflaechen": [{ "ort": [0, -42, 8], "breite": 128, "tiefe": 130, "staerke": 0.9 }]
 }

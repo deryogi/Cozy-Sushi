@@ -8,6 +8,14 @@
 
 Eine warme Sushi-Theke aus kleinen Würfeln, an der Tiere zu Gast sind: tagsüber hell, abends im Schein der Papierlaternen, immer mit glänzenden Speisen und Glasuren und spiegelndem schwarzrotem Lack.
 
+## Blickfang: Spiegelung und Leuchten
+
+Vorgabe des Stakeholders (E-023). **Was das Auge fangen soll, entsteht aus Spiegelung, Glanz und Leuchten, nicht aus mehr Geometrie.**
+
+- Wirkt eine Fläche leer, bekommt sie zuerst etwas zu spiegeln oder ein Licht, nicht mehr Würfel oder Gegenstände.
+- Leuchten tun nur Dinge, die auch in Wirklichkeit leuchten, und ihr Widerschein auf Holz, Fell und Lack.
+- Cozy ist die Grenze: warm und ruhig, nichts Grelles, nichts Flackerndes, keine weißen Glanzpunkte mit Lichtschein auf großen Flächen.
+
 ## Palette
 
 Feste Farbwerte mit Verwendungszweck. Andere Farben kommen im Spiel nicht vor, auch nicht in der Oberfläche.
@@ -95,11 +103,29 @@ Die Szene `theke` ist der Platz, an dem gearbeitet wird.
 
 - **Theke:** ein ganzes Möbel mit Korpus aus dunklen Latten, schwarzroter Lackfläche und hinten einer Holzleiste. Sie stimmt aus jeder Richtung.
 - **Arbeitsfläche bleibt leer.** Keine Dekoration auf dem Lack, dort liegt nur, was zu einem Handgriff gehört. Die Spiegelung ist der Schmuck.
+- **Spiegelung:** Im Lack sind Gäste, Hocker, Vorhang, Rückwand und Laternen zu sehen, siehe „Spiegelung in der Theke".
 - **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, damit das Polster rundum zu sehen ist. Beide Hocker sind gleich.
 - **Sitzordnung:** Die Katze links, der Frosch rechts (Design-Dokument 2.7). Die Plätze stehen in der Szene unter `plaetze`.
 - **Abstand zur Theke:** Die Gäste sitzen so weit hinten, dass auch der leere Hocker samt Beinen über der Thekenkante und weitgehend über der Handgriffleiste zu sehen ist.
-- **Laternen:** vor den Gästen und über ihren Köpfen. Sie verdecken kein Gesicht und spiegeln sich oben in der Arbeitsfläche. Ohne sie zeigt der Lack dort nichts.
+- **Laternen:** vor den Gästen und über ihren Köpfen. Sie verdecken kein Gesicht. Im Lack erscheinen sie etwa in der Mitte der Arbeitsfläche, seitlich neben den Ablagen, mit einer Lichtbahn zum Spieler.
 - **Rückwand:** ein eigenes Modell, damit sie sich für die Sicht schräg von oben ausblenden lässt.
+
+### Spiegelung in der Theke
+
+Ein echter Spiegel auf Höhe des Lacks zeigt hier nur die Laternen: Von den Gästen läge das Spiegelbild hinter der Holzleiste.
+Darum ist die Spiegelfläche der Szene `theke` ein **tiefer Spiegel**:
+
+- **Eingestellt** wird er über die Höhe der Spiegelfläche in der Szenendatei. `ort` mit y = 0,05 ist ein gewöhnlicher Spiegel. y unter 0 heißt: Die Lackschicht liegt weiter auf der Theke, und was ganz hinter der Theke steht, spiegelt sich, als läge der Spiegel so tief. In `theke` ist y = −42, knapp unter den Füßen der Hocker (−40).
+- **Was auf dem Lack liegt,** spiegelt sich richtig, direkt an seiner Unterkante.
+- **Was hinter der Theke steht,** wird nur für das Spiegelbild angehoben (um 84 Einheiten). Das ist ein Kunstgriff und soll nicht auffallen.
+- **Nach vorn** wird das Spiegelbild weicher und schwächer, direkt unter der Holzleiste setzt es gedämpft an.
+- **Lichtbahn und Schimmer:** Warmes, helles Licht zieht sich im Lack zum Spieler hin in die Länge. Weißlicher Glanz tut das nicht und wird gekappt.
+- **Freier Lack:** zwei leise Lampenflecken vorn links und rechts und ein schmaler Glanzstreifen quer. Die Mitte bleibt ruhig, damit Werkstücke sich abheben.
+- Alles rechnet die Lackschicht selbst (`game/src/grafik/spiegelflaeche.ts`), ohne weiteres Netz und ohne weitere Spiegelfläche.
+
+`stil-referenz` benutzt den gewöhnlichen Spiegel.
+
+**Geplant, noch nicht gebaut (E-024):** Schattierung in den Ecken, vorab eingerechnet statt während des Spielens.
 
 ## Tiergäste
 
@@ -169,7 +195,7 @@ Gebaut ist bisher nur der Abend. **Die Spalte Tag ist ein Vorschlag, noch ohne R
 | Hauptlicht | von links oben vorn, einziger Schattenwerfer (1024 × 1024) |
 | Gegenlicht | von hinten. Setzt den Glanz auf Lack, Fisch und Glasur |
 | Umgebungsspiegelung | gedachter Raum |
-| Spiegelung | eine Fläche je Szene, leicht weichgezeichnet, Stärke 0,9 in der Szene |
+| Spiegelung | eine Fläche je Szene, leicht weichgezeichnet, Stärke 0,9 in der Szene. In `theke` als tiefer Spiegel |
 | Glanzwölbung | Fisch, Glasur, Nori, Gurke und Sojasauce kippen den Glanz zum Rand, damit er nicht flächig wirkt. Werte je Farbe unter „Palette" |
 | Tonwerte | `NeutralToneMapping` |
 
@@ -244,7 +270,8 @@ An diesen orientieren sich alle weiteren.
 | Schneidebrett | `game/assets/modelle/schneidebrett.json` | `game/assets/referenz/schneidebrett.png` |
 | Hocker | `game/assets/modelle/hocker.json` | `game/assets/referenz/hocker.png` |
 
-Vom Stakeholder bestätigt ist die Referenzszene mit ihren Speisen. Lachsblock, Messer, Schneidebrett, Hocker und die Szene `theke` hat er noch nicht gesehen.
+Vom Stakeholder bestätigt ist die Referenzszene mit ihren Speisen. Lachsblock, Messer und Schneidebrett hat er noch nicht gesehen.
+Die Szene `theke` hat er in der ersten Fassung gesehen (E-023), die Fassung mit dem tiefen Spiegel noch nicht.
 
 **Referenzszene:** `game/assets/szenen/stil-referenz.json`, Bild `game/assets/referenz/stil-referenz.png`
 (Abendstimmung, 51 Zeichenaufrufe, 34.924 Dreiecke; Grenzen 150 und 150.000).
@@ -252,7 +279,8 @@ Katze und Frosch darin sind die Vorlage für weitere Tiergäste. Den Frosch hat 
 Laternen, Vorhang, Wand, Theke, Sojaschale und Stäbchen sind Beispiele für die Stimmung, noch keine abgenommenen Vorlagen.
 
 **Theke im Spiel:** `game/assets/szenen/theke.json`, Bild `game/assets/referenz/theke.png`
-(Abendstimmung, 37 Zeichenaufrufe, 13.944 Dreiecke).
+(Abendstimmung, 39 Zeichenaufrufe, 14.800 Dreiecke).
+Ohne Gäste: `game/assets/referenz/theke-leere-hocker.png`. Dafür eine kurzlebige Kopie der Szene ohne die beiden Gäste rendern.
 
 Neu rendern (Modelle mit `--drehung 35 --neigung 30`, Teller mit `--drehung 25 --neigung 40`, Messer mit `--drehung 30 --neigung 55`):
 
