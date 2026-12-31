@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-037**.
+Die nächste freie Nummer ist **E-038**.
 
 ## Einträge
+
+### E-037 · 2027-01-01 · Antwort
+> Ja er darf in teilen bekommen und isst was der sushi chef in rüber reicht.
+> 2 ja, insgesamt 3 mal halbieren: ganz, hälften, Viertel schneiden jeweils alles mit einem Schnitt
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Antwort auf die drei Fragen des game-designers zur neuen Richtung (E-034, E-035), die der Lead weitergegeben hatte. Zwei Punkte, einzeln einzusortieren:
+  1. **Antwort auf Frage 1:** Ein Gast darf seine Bestellung in Teilen bekommen und isst, was ihm hinübergereicht wird. Das Servieren in Teilen ist damit bestätigt und kein Vorschlag des Teams mehr.
+  2. **Antwort auf Frage 2, mit Korrektur:** Ja, die Teile liegen so, dass ein Schnitt alle trifft. Aber es sind insgesamt **drei Schnitte**: die ganze Rolle, dann die Hälften, dann die Viertel, jeweils alles mit einem Schnitt. Der game-designer hatte vier Wischer vorgeschlagen (nach dem ersten Schnitt je zwei Teile zugleich); das ist zu ändern: drei Wischer ergeben 8 Stücke.
+  - **Nicht beantwortet:** Frage 3 (ein Gast bestellt 2 bis 6 Stücke, auf die Bretter passen 6 Nigiri und 16 Maki). Der Vorschlag des game-designers gilt weiter als Startwert, zu beurteilen beim Anspielen.
 
 ### E-036 · 2026-12-31 · Feedback
 > Wir brauchen irgendwas was spaß macht dazu in jedem sprint, das ist aus Kundensicht wichtig. Für sprint 2 könnte zumindest das reinhoppeln ein Spaß Faktor sein
