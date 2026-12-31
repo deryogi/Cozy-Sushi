@@ -15,9 +15,28 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-029**.
+Die nächste freie Nummer ist **E-030**.
 
 ## Einträge
+
+### E-029 · 2026-12-31 · Feedback
+Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handys.
+
+> Hab dir mal von beiden Handys gezeigt wie es aussieht. Wenn man bei mir dreht geht's kaputt siehe Screenshot. Wir sollten drehen einfach sperren falls möglich. Wenn nicht ist erstmal egal.
+> App Wechsel kein Problem
+>
+> Installieren auch
+> Kann man es auf iOS auch installieren?
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Ergebnis der Prüfliste aus E-028, erste Belege von echten Geräten. Die Bilder liegen nicht im Repo (das Repo ist öffentlich, er wurde nicht gefragt); hier steht, was darauf zu sehen ist. Fünf Punkte, einzeln einzusortieren:
+  1. **Beleg, Android (sein Handy), Chrome im normalen Browser:** Screenshot 1080 × 2400 Bildpunkte, Adresse `deryogi.github.io/Cozy-Sushi/`. Zwischen Adressleiste und unterer Leiste bleibt eine Bildfläche von rund 1080 × 1915 Bildpunkten, also ein eher kurzes Hochformat (rund 9:16). Zu sehen: Rückwand mit Noren, beide Laternen ganz, Katze links und Frosch rechts samt Hockern ganz, Thekenkante etwa auf halber Höhe, im Lack die Spiegelbilder der Gäste und der Laternen mit Lichtbahnen, unten rechts `v0.1.0`. Nichts ist abgeschnitten. Die Ränder der Laternenspiegelungen sind sichtbar stufig (deckt sich mit B-089).
+  2. **Beleg, iPhone (Playtesterin), Safari im normalen Browser:** Foto des Geräts. Dieselbe Szene vollständig, `v0.1.0` unten rechts. Version 0.1.0 läuft also auf dem iPhone, ohne dass dafür je getestet wurde.
+  3. **Fehler und Wunsch:** Dreht er sein Android-Handy, „geht's kaputt". Er wünscht, das Drehen zu sperren, falls möglich; wenn nicht, ist es ihm vorerst egal. **Der Screenshot dazu fehlt:** Die beiden Android-Screenshots sind dieselbe Datei (bytegleich, Hochformat). Wie „kaputt" aussieht und ob er im Browser oder in der installierten App gedreht hat, ist offen; der Lead fragt nach. Bekannt aus dem Gesamttest: Im normalen Browser dreht sich das Bild mit, im Querformat verbindet ein heller Streifen die Laternenspiegelungen. In der installierten App soll das Manifest (`orientation: portrait`) das Drehen auf Android schon sperren; belegt ist das nicht (B-001, Kriterium 3).
+  4. **Antwort:** Nach einem App-Wechsel sieht das Bild aus wie vorher (Frage zu B-074). Das Installieren klappt (Frage zu B-002). Für welches der beiden Handys das jeweils gilt, sagt er nicht ausdrücklich; nach dem Satzbau für seins. Der Fehler B-074 ist damit nicht widerlegt: Der qa-tester hat ihn mit erzwungenem Verlust des Grafikkontexts nachgestellt, ein kurzer App-Wechsel löst den nicht unbedingt aus.
+  5. **Frage:** ob man das Spiel auch auf dem iPhone installieren kann. Antwort des Leads: ja, in Safari über Teilen → „Zum Home-Bildschirm"; ob dort unser Symbol erscheint und das Bild hochkant bleibt, ist nicht belegt (`game/index.html` hat keinen Verweis `apple-touch-icon`). Die Rückfrage aus E-026, ob das iPhone fest mitgetestet werden soll, ist weiter offen; die Frage zeigt aber, dass ihm das iPhone wichtig ist.
+  - **Weiter offen:** ob ihnen das Bild gefällt und ob die Abweichungen von der ersten Stilvorgabe passen (B-002), der Start von Sprint 2.
 
 ### E-028 · 2026-12-31 · Antwort
 > Beide Handys zeigen das, sieht auch korrekt aus. Was sollen wir prüfen?
