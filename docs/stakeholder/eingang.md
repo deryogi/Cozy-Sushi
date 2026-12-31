@@ -15,9 +15,23 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-016**.
+Die nächste freie Nummer ist **E-017**.
 
 ## Einträge
+
+### E-016 · 2026-12-31 · Antwort
+Antworten auf die drei Rückfragen des Leads zu E-015. Frage jeweils davor, die Antwort im Wortlaut.
+
+1. Kostet Personal einmalig beim Einstellen oder laufend Lohn? In der Vision steht „keine Miete, keine Löhne", das hattest du bestätigt. Laufender Lohn bringt Gelddruck ins Spiel.
+   > Müssen wir später im balancing entscheiden aber würde sagen personal und Upgrades einmal kaufen ist entspannter
+2. Was macht das Management für dich vollwertig: Preise festlegen, mehrere Restaurants, Konkurrenz? Und bleibt es dabei, dass man nicht pleitegehen kann?
+   > Später mehrere Restaurants aber das ist endgame. Focus erstmal ganz lang auf einem Restaurant und das cozy richtig schön machen
+3. Noch offen: Passt die Regel fürs volle Lager (nur kaufen, was hineinpasst, nichts geht verloren)?
+   > Ja
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Damit ist die Richtungsänderung aus E-015 bestätigt und kann eingearbeitet werden. So liest es der Lead: (1) Personal und Upgrades werden einmal gekauft, endgültig entschieden wird im Balancing; „keine Löhne" bleibt damit vorerst gültig. (2) Lange Zeit ein einziges Restaurant, das richtig schön und cozy wird; mehrere Restaurants erst im Endgame. Zu Preisen, Konkurrenz und Pleite hat er nichts gesagt; es bleibt bei den bisherigen Annahmen des Teams (ohne Konkurrenz, ohne Pleite), Preise bleiben ein offener Vorschlag. (3) Die Regel für das volle Lager ist bestätigt.
 
 ### E-015 · 2026-12-31 · Richtungsänderung
 > Ich will dass man nahtlos zwischen Management und cozy Sushi machen switchen kann. Finde langsam weiter machen und auch neuen Teller beginnen etc. Gut.
