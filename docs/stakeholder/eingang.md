@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-024**.
+Die nächste freie Nummer ist **E-025**.
 
 ## Einträge
+
+### E-024 · 2026-12-31 · Wunsch
+> Auch ambient acclusion - aber das müssen wir nicht live machen sondern lieber in die Textur backen, das Restaurant ist ja nicht soooo dynamisch
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Kam direkt nach E-023. Entspricht dem Vorschlag des Teams B-050 (Schattierung in den Würfelecken) und gibt ihm das Ja des Stakeholders, mit der Vorgabe: vorab eingerechnet („gebacken"), nicht bei jedem Bild neu berechnet. Das Spiel hat bisher keine Texturen, die Farben stehen an den Eckpunkten der Netze; wie das Einbacken dort technisch geht, obwohl seit B-003 Flächen verschmolzen sind, entscheidet der architekt. Nicht Teil von Sprint 1.
 
 ### E-023 · 2026-12-31 · Feedback
 > Also ich würde schon versuchen über sowas wie schöne Spiegelungen und glow eye candy zu erzeugen - lieber als über mehr Polygone
