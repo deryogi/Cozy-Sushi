@@ -1,6 +1,6 @@
 # Vision
 
-> **Bestätigt vom Stakeholder am 2026-12-31 (E-003).**
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), ergänzt um E-006 bis E-008.**
 > Höchstens eine Seite. Jede spätere Entscheidung wird an diesem Dokument gemessen.
 > *(A)* = Annahme des Teams, noch nicht ausdrücklich bestätigt.
 
@@ -10,9 +10,9 @@ Du machst Sushi mit den eigenen Händen und baust damit ganz in Ruhe dein Restau
 
 ## Was der Spieler tut
 
-- **Sushi machen (Hauptteil):** in Nahansicht schneiden, Reis formen, rollen, per Wischen und Tippen.
+- **Sushi machen (Hauptteil):** in Nahansicht schneiden, Reis formen, rollen, per Wischen und Tippen. Der Ablauf ist realistisch, aber nie hakelig oder kompliziert.
 - **Gäste bedienen:** Sie kommen, bestellen und nehmen Teller vom Laufband.
-- **Restaurant führen:** schräg von oben Zutaten kaufen, im Kühlhaus lagern, einrichten, später umziehen.
+- **Restaurant führen:** schräg von oben Zutaten kaufen, ins Kühlhaus oder in die Vorräte räumen, einrichten, später umziehen.
 - **Besser werden:** Eine Erfahrungsleiste füllt sich beim Sushi-Machen und schaltet Neues frei. Die Qualität kommt aus beidem: deinem Geschick und deiner Ausrüstung.
 
 **Was antreibt *(A)*:** Alles wächst. Jeder Teller bringt Geld und Erfahrung, ein schöner bringt mehr.
@@ -22,6 +22,7 @@ Du machst Sushi mit den eigenen Händen und baust damit ganz in Ruhe dein Restau
 ## Spätere Ausbauschritte
 
 - **Zutaten-Minispiele:** mehrere kleine, cozy Aufgaben, die sich befriedigend anfühlen, etwa Einkauf im Großhandel und Lieferung ins Lager räumen.
+- **Mehr Platz:** Am Anfang passen nur wenige Zutaten ins Lager. Das Kühlhaus baust du später aus.
 - **Personal:** Helfer automatisieren Arbeiten, die du ihnen überlässt.
 
 ## Was sich gut anfühlen soll
@@ -46,7 +47,7 @@ Nur Handy, Bedienung per Touch. Hochformat, mit einer Hand spielbar, jederzeit u
 Sie beantwortet nur eine Frage: **Macht das Sushi-Machen von Hand Spaß?**
 
 - Drin: Nahansicht, Lachs-Nigiri und Gurken-Maki, Gäste mit einzelnen Bestellungen, eine Anzeige, wie schön der Teller wurde. Platzhaltergrafik, rund fünf Minuten Spielzeit.
-- Noch nicht drin: Einkauf, Kühlhaus, Laufband, Einrichten, Erfahrung, Ausrüstung, Personal.
+- Noch nicht drin: Einkauf, Kühlhaus, Vorräte, Laufband, Einrichten, Erfahrung, Ausrüstung, Personal.
 - Gelungen, wenn du nach zehn Tellern freiwillig weitermachst *(A)*.
 
 ## Was das Spiel ausdrücklich nicht ist

@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003). Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), ergänzt um E-006 bis E-008. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -36,10 +36,13 @@ Das wiederholt sich ohne Ende und ohne Abschluss. Zehn Teller dauern rund fünf 
 
 **Im vollen Spiel [Später], 3 bis 5 Minuten:**
 
-1. **Vorbereiten:** Zutaten aus dem Kühlhaus holen, zerteilen, Reis vorbereiten. Einkauf im Großhandel und das Einräumen
-   der Lieferung kommen als eigene cozy Minispiele dazu.
+1. **Vorbereiten (E-006, Phase 2):** Zutaten aus dem Lager holen, Reis kochen, Zutaten klein schneiden, in ruhigen, einfachen Handgriffen.
+   Offene Rückfrage an den Stakeholder: Sollen Reis kochen und Schneiden schon in die erste Version? Bis zur Antwort gilt Phase 2.
 2. **Sushi machen:** vier bis fünf Teller, teils für Bestellungen, teils fürs Laufband.
 3. **Restaurant, Sicht schräg von oben:** Gästen zusehen, Einnahmen ansehen, etwas aufstellen oder verbessern.
+4. **Einkaufen und einräumen (E-007):** Der Spieler kauft Zutaten nach und räumt sie selbst ein, Gekühltes ins Kühlhaus, alles andere in die Vorräte.
+   Einfacher Einkauf und beide Lagerorte kommen in Phase 2, die cozy Minispiele „Einkauf im Großhandel" und „Lieferung ins Lager räumen" in Phase 4.
+   Der Platz ist am Anfang klein und wächst mit dem Ausbau des Kühlhauses (E-008, Phase 3), siehe Abschnitt 3.
 
 Der Spieler wechselt dann jederzeit selbst zwischen den Sichten. Mindestens 60 Prozent der Spielzeit gehören der Nahansicht.
 Mit Personal kann er einzelne Arbeiten abgeben. Was er nicht abgibt, macht er weiter von Hand.
@@ -80,6 +83,9 @@ Dieser Abschnitt beschreibt nur die erste spielbare Version [V1]. Zutaten sind d
 ### 2.2 Regeln für alle Handgriffe
 
 **Zweck:** Jeder Handgriff soll sich wie echte Handarbeit anfühlen und nie bestrafen.
+
+**Grundsatz (E-006):** Reihenfolge und Handgriffe folgen der echten Zubereitung. Jeder Handgriff ist eine einfache, verzeihende Geste.
+Nichts ist hakelig oder kompliziert. Das gilt für alle jetzigen und alle künftigen Handgriffe.
 
 1. Die Handgriffe eines Tellers haben eine feste Reihenfolge. Es ist immer genau einer aktiv.
 2. Es zählt ein Finger. Weitere Finger werden ignoriert.
@@ -305,12 +311,42 @@ Bessere Ausrüstung hebt die Qualität zusätzlich zum Geschick. Das Restaurant 
 Als spätere Schritte sind außerdem bestätigt: Zutaten-Management als mehrere cozy Minispiele (Einkauf im Großhandel, Lieferung ins Lager räumen)
 und Personal, das Arbeiten automatisiert, die der Spieler abgibt. In der ersten Version gibt es keine Progression.
 
+**Vorbereiten (E-006) [Später, Phase 2].** Reis kochen und Zutaten klein schneiden kommen als neue, ruhige Handgriffe dazu.
+Ob sie schon in die erste Version sollen, ist beim Stakeholder angefragt.
+
+**Lager und Ausbau (E-007, E-008) [Später].** Vorgaben des Stakeholders:
+
+- Es gibt zwei Lagerorte, Kühlhaus und Vorräte (Phase 2). Der Spieler räumt Einkäufe selbst ein (Minispiel in Phase 4).
+- Am Anfang ist wenig Platz für Zutaten (Phase 2). Das Kühlhaus baut der Spieler später aus (Phase 3).
+
+**Volles Lager (Vorschlag des Teams, noch nicht bestätigt).** Wenig Platz begrenzt nur, wie viel auf einmal auf Vorrat liegt. Er nimmt nie etwas weg:
+
+1. Der Spieler kann nur so viel kaufen, wie noch in den passenden Lagerort passt. Den freien Platz sieht er vor dem Kauf. Was er kauft, passt also immer hinein.
+2. Ist ein Lagerort voll, sagt das Spiel das freundlich. Es wird nichts weggeworfen, nichts berechnet, und keine Uhr läuft.
+3. Platz entsteht von selbst, wenn der Spieler Sushi macht. Er muss nie etwas aussortieren.
+4. Einfache Zutaten, die es auch ohne Geld gibt (Abschnitt 1, Regel 3), brauchen keinen Lagerplatz. So kann ein volles Lager niemanden festsetzen.
+
+Der Ausbau ist damit ein Gewinn und keine Rettung: mehr Vorrat, mehr Auswahl, seltener einkaufen. Ohne Ausbau geht alles weiter, nur in kleineren Mengen.
+Zahlen (Plätze, Preise, Ausbaustufen) folgen, wenn die Phase ansteht.
+
 ## 4. Inhalte
 
 Rezepte, Zutaten, Ausrüstung und Einrichtung mit ihren Eigenschaften.
 
 **Wird nach dem Prototyp ausgearbeitet.** Die erste Version enthält zwei Rezepte, Lachs-Nigiri und Gurken-Maki, mit den Zutaten Reis, Lachs, Noriblatt und Gurke.
 Weitere Rezepte, kaufbare Ausrüstung und Einrichtung kommen später.
+
+**Lagerorte der Zutaten (E-007) [Später, Phase 2].** Gekühltes kommt ins Kühlhaus, alles andere in die Vorräte. In der ersten Version gibt es kein Lager.
+Die Zuordnung ist eine Annahme des Teams:
+
+| Zutat | Lagerort | Vorbereiten (E-006) [Später, Phase 2] |
+|---|---|---|
+| Lachs | Kühlhaus | zerteilen |
+| Gurke | Kühlhaus | in Streifen schneiden |
+| Reis (ungekocht) | Vorräte | kochen |
+| Noriblatt | Vorräte | keins |
+
+Der Platz ist am Anfang klein, das Kühlhaus wird später ausgebaut (E-008, Phase 3). Zahlen folgen, wenn die Phase ansteht.
 
 ## 5. Steuerung und Bedienung
 
