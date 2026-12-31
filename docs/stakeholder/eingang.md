@@ -15,9 +15,32 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-015**.
+Die nächste freie Nummer ist **E-016**.
 
 ## Einträge
+
+### E-015 · 2026-12-31 · Richtungsänderung
+> Ich will dass man nahtlos zwischen Management und cozy Sushi machen switchen kann. Finde langsam weiter machen und auch neuen Teller beginnen etc. Gut.
+>
+> Der Management part ist aber auch ein vollwertiges spiel. Manche Spieler focussieren sich mehr auf das cozy Sushi machen, andere wollen cozy restaurant planer a la pizza syndicate machen, das ist vereinbar und beißt sich nicht.
+>
+> Im Management modus kannst du personal einstellen die dann abläufe automatisieren. Das ist aber NIE so effizient wie selber machen. Personal ist sehr teuer, man muss sich gut überlegen wen man zuerst holt und selbst der 3 Sterne Chef spät im endgame is max. Halb so schnell wie man selbst und halb so gut. Andere rollen lassen sich auch mit Personal automatisieren
+>
+> Langfristig könnte man eine browser game Mechanik anpeilen: das Spiel läuft zB mit 10% oder 5% im Hintergrund wenn man nicht spielt und während man manager ist also das Spiel Aktiv ist laufen wenn man personal hat die Automatismen solange man das personal eingestellt hat. Aber alles automatische ist deutlich langsamer als selbst machen.
+>
+> Der sushi chef is vielleicht man selbst also der eigene Avatar und man levelt sich halt selbst hoch. Mit ihm als Personal also mit sich selbst startet man auch aber automatisch ist er eben ganz langsam und schlecht am Anfang
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: Antwort auf die Vorschläge des game-designer zu E-012 und E-013 und zugleich neue Richtung. Einzelpunkte:
+  1. Nahtloser Wechsel zwischen Management und Sushi-Machen.
+  2. Antwort zu E-012: Der Chef macht langsam weiter, und zwar auch mit neuen Tellern. Der Vorschlag des game-designer sah vor, dass er keine neuen Teller beginnt.
+  3. Der Management-Teil ist ein vollwertiges Spiel. Zwei Spielweisen stehen nebeneinander: cozy Sushi machen und cozy Restaurant-Planer nach Art von Pizza Syndicate.
+  4. Personal automatisiert Abläufe, ist aber nie so gut wie selbst machen. Personal ist sehr teuer, die Reihenfolge der Einstellungen ist eine echte Entscheidung. Obergrenze: Selbst der Drei-Sterne-Chef spät im Spiel ist höchstens halb so schnell und halb so gut wie der Spieler. Auch andere Rollen lassen sich so automatisieren.
+  5. Langfristig, als Möglichkeit genannt: Das Spiel läuft im Hintergrund mit etwa 5 bis 10 Prozent weiter, wenn man nicht spielt. Ist das Spiel aktiv und man ist im Management, laufen die Automatismen, solange Personal eingestellt ist. Alles Automatische ist deutlich langsamer als selbst machen.
+  6. Als „vielleicht" genannt: Der Sushi-Chef ist der eigene Avatar und levelt hoch. Man startet mit sich selbst als erstem Personal, automatisch ist er anfangs sehr langsam und schlecht.
+  
+  Berührt die bestätigte Vision an diesen Stellen: „Kein Spiel, das sich von allein spielt", „es gibt keine Miete und keine Löhne" (in E-003 bestätigt), „Sushi-Machen bleibt Hauptsache" und der meiste Aufwand dort (E-010), Management-Vorschlag ohne Preise und mit einem Restaurant. Gebaut ist davon nichts. Rückfragen des Leads vom 2026-12-31, Antwort steht aus: (a) Kostet Personal einmalig beim Einstellen oder laufend Lohn? (b) Was macht das Management für ihn vollwertig, etwa Preise, mehrere Restaurants, Konkurrenz, und bleibt es dabei ohne Pleite? (c) Regel für das volle Lager aus E-008. Vision und Design-Dokument werden erst nach der Antwort umgestellt.
 
 ### E-014 · 2026-12-31 · Antwort
 > Stückel das gut, muss nicht alles in Sprint 1, aber das ist die Richtung
