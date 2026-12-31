@@ -6,7 +6,7 @@ Die Pfade sind im Kickoff an die Technik dieses Projekts angepasst (FA-001). Ma�
 | Rolle | Aufgabe | Schreibt in |
 |---|---|---|
 | Lead (Hauptsitzung) | Ablauf steuern, Arbeit verteilen, zusammenführen, berichten. Übernimmt die Scrum-Master-Funktion. | `docs/sprints/`, `docs/stakeholder/eingang.md` |
-| product-owner | Anweisungen in Aufgaben übersetzen, priorisieren, Sprints schneiden | `docs/backlog.md`, `docs/roadmap.md` |
+| product-owner | Anweisungen in Aufgaben übersetzen, priorisieren, Sprints schneiden | `docs/backlog.md`, `docs/roadmap.md`, in `docs/stakeholder/eingang.md` nur Status und „Daraus wurde" |
 | architekt | Technik, Modulgrenzen, Schnittstellen, Entscheidungen | `docs/architektur.md`, `docs/entscheidungen/`, `game/src/schema/`, `game/tests/modulgrenzen.test.ts`, `game/README.md` |
 | game-designer | Regeln, Mechaniken, Progression, Zielwerte | `docs/vision.md`, `docs/game-design.md`, `game/content/balancing/`, `game/content/rezepte/`, `game/content/zutaten.json` |
 | level-designer | Ruht: Das Spiel hat keine Level. Frühestens gebraucht für Räume und Einrichtung. | nichts, bis der architekt einen Bereich festlegt |
@@ -16,7 +16,7 @@ Die Pfade sind im Kickoff an die Technik dieses Projekts angepasst (FA-001). Ma�
 | engine-entwickler | Voxel-Aufbau, Fingereingabe, Speichern, Performance, Werkzeuge | `game/src/engine/`, `game/src/main.ts`, `game/src/umgebung.d.ts`, `game/tools/` (ohne `analyse/`) |
 | code-reviewer | Unabhängige Prüfung jeder Änderung | nichts (nur Urteil) |
 | qa-tester | Gesamttest, übergreifende Tests | `game/tests/` (ohne `modulgrenzen.test.ts`) |
-| spielspass-analyst | Balancing messen, Bots, Anspiel-Hinweise | `game/tools/analyse/` |
+| spielspass-analyst | Balancing messen, Bots, Anspiel-Hinweise | `game/tools/analyse/`, eigene Berichte in `docs/sprints/` |
 | build-release | Build, Version, Änderungsliste | `game/package.json`, `game/package-lock.json`, `game/tsconfig.json`, `game/vite.config.ts`, `game/public/`, `.github/workflows/`, `CHANGELOG.md` |
 
 ## Wer wann arbeitet

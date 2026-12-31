@@ -14,9 +14,15 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-003**.
+Die nächste freie Nummer ist **FA-004**.
 
 ## Einträge
+
+### FA-003 · 2026-12-31 · für alle
+- Was: Die Übersicht in `docs/team/rollen.md` nennt jetzt zwei Schreibrechte, die bisher nur in den Rollendateien standen: Der product-owner setzt im Stakeholder-Eingang Status und „Daraus wurde", der spielspass-analyst legt seine Berichte in `docs/sprints/` ab.
+- Anlass: Planrunde vor Sprint 1. Der architekt hat beim Abgleich von Architektur, Rollenübersicht und Rollendateien diese beiden Lücken gefunden. Sie stammen aus der Vorlage.
+- Dateien: docs/team/rollen.md
+- Zurückgemeldet: nein
 
 ### FA-002 · 2026-12-31 · nur hier
 - Was: Ablauf von build-release an Technik und Auslieferung angepasst. Die Version wird zuerst in `game/package.json` und `game/package-lock.json` eingetragen, weil das Spiel sie anzeigt. Gebaut und geprüft wird mit `npm --prefix game run pruefen`. Neu ist Schritt 6: Jede Version wird auf dem Zweig `gh-pages` veröffentlicht.
