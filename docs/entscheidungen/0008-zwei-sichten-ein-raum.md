@@ -32,6 +32,6 @@ Gebaut wird das in Phase 2. Es muss jetzt feststehen, weil Sprint 1 die Theke un
 - Die Theke darf nicht als Kulisse gebaut werden, die nur von vorn stimmt. Eine Rückwand, die der oberen Sicht im Weg steht, muss sich einzeln ausblenden lassen.
 - [0006](0006-spielregeln-ohne-bildschirm.md) verlangt eine feste Kamera. Das gilt weiter, solange der Finger ein Werkstück bearbeitet.
 - Belegt aus dem Quelltext von three.js 0.188.0: Der `Reflector` zeichnet nur, wenn seine Fläche selbst gezeichnet wird. Unsichtbar kostet er nichts.
-  Gemessen: Ohne Spiegelung sinkt die Referenzszene von 144 auf 100 Aufrufe.
+  Gemessen nach B-003: Ohne Spiegelfläche sinkt die Referenzszene von 51 auf 38 Aufrufe und von 34.924 auf 23.286 Dreiecke.
 - **Nicht belegt:** ob die Fahrt auf dem Handy flüssig ist. Das zeigt sich erst in Phase 2.
 - Überholt wäre die Entscheidung, wenn das Restaurant mit allen Räumen auch nach 0007 nicht mehr unter die Grenzen passt.

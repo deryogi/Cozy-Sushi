@@ -91,7 +91,9 @@ Fachbegriffe heißen im Code wie im Design-Dokument, deutsch und ohne Umlaute (`
 
 | Modul | Angebot | Zweck |
 |---|---|---|
-| schema | `Palette`, `Modell`, `Szene`, `Rezept`, `Handgriff`, `Zutaten`, `Balancing`, `Texte`, `Note`, `Ort`, `Inhalte` | Schema und gleichnamiger Typ |
+| schema | `Palette`, `Modell`, `Szene`, `Rezept`, `Handgriff`, `Zutaten`, `Balancing`, `Texte`, `Note`, `Ort` | Schema und gleichnamiger Typ |
+| schema | `Kennung` | Nur Schema: erlaubte Form von Kennungen und Dateinamen, im Typ ein `string` |
+| schema | `Inhalte` | Nur Typ: Rezepte, Zutaten und Balancing zusammen, so wie `engine` sie liefert |
 | engine | `palette`, `inhalte`, `texte`, `ladeModell(id)`, `ladeSzene(id)` | Geprüfte Daten. Nur engine liest JSON-Dateien |
 | engine | `baueModell(modell, palette, material)`, `baueSzene(szene, holeModell, palette, material)` | Voxel-Bauplan zu einem Netz, Szenendatei zu einer Gruppe solcher Netze. Siehe „Ein Netz je Modell" |
 | engine | `starteBildschleife(schritt)` | Ruft je Bild mit den vergangenen Sekunden auf, höchstens 0,1 |
