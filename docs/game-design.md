@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021 und E-022. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022 und E-032. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -319,59 +319,106 @@ Mit zwei Hockern liegt meist eine Bestellung bereit. Wer kurz verweilt, hat zwei
 
 **Bestellung**
 - An der Theke stehen 2 Hocker: links und rechts (E-018). Ein Hocker ist ein Platz. Ein Gast bestellt genau einen Teller einer Sorte.
-- Setzt sich ein Gast, erscheint über ihm eine Sprechblase mit dem Bild der Sorte und gleichzeitig seine Bestellkarte.
+- Sobald ein Gast sitzt, erscheint über ihm eine Sprechblase mit dem Bild der Sorte und gleichzeitig seine Bestellkarte. Erst ab diesem Moment gilt seine Bestellung.
 - Gäste warten unbegrenzt. Sie zeigen nie Ungeduld, haben keine Warteanzeige und gehen nie ohne Teller.
 
+**Direkt am Tresen [V1, E-032]**
+- Die Gäste sitzen unmittelbar hinter der Theke, dem Spieler gegenüber, und schauen ihn an. Zwischen Gast und Theke ist kein freier Boden zu sehen.
+- Der Hocker bleibt der Platz des Gasts und steht immer da, auch wenn er leer ist. In der Nahansicht darf die Theke ihn ganz verdecken. Zu sehen ist er in der Sicht schräg von oben [Später].
+- Einen freien Platz erkennt der Spieler daran, dass dort kein Gast sitzt. Mehr Hinweis braucht es nicht, denn er muss mit einem freien Platz nichts tun.
+
 **Ablauf**
-1. Beim allerersten Start sitzt ein Gast links und bestellt Lachs-Nigiri. Der rechte Hocker ist leer.
-2. Wird sein Teller serviert, kommt nach 1 Sekunde ein Gast rechts und bestellt Gurken-Maki.
-3. Für beide Hocker gilt: Wird ein Platz frei, kommt dort nach 3 Sekunden ein neuer Gast.
-4. Sorte eines neuen Gasts: Gibt es am anderen Hocker eine offene Bestellung, bestellt er die andere Sorte. Gibt es keine, bestellt er die andere Sorte als der zuletzt servierte Teller. Eine Bestellung gilt als offen, bis ihr Teller serviert ist, auch während er gemacht wird. So wechseln sich Nigiri und Maki ab. Einen Zufall gibt es erst mit mehr Hockern.
+1. Beim allerersten Start sitzt ein Gast links und bestellt Lachs-Nigiri. Er kommt nicht erst herein, damit der Spieler sofort loslegen kann. Der rechte Hocker ist frei.
+2. 1 Sekunde nachdem sein Teller serviert ist, tritt der Gast für den rechten Hocker durch den Eingang. Er bestellt Gurken-Maki, sobald er sitzt.
+3. Für beide Hocker gilt: Wird ein Platz frei, tritt nach 1 Sekunde der nächste Gast für diesen Platz durch den Eingang.
+4. Sorte eines neuen Gasts: Sie steht in dem Moment fest, in dem er sitzt. Gibt es am anderen Hocker eine offene Bestellung, bestellt er die andere Sorte. Gibt es keine, bestellt er die andere Sorte als der zuletzt servierte Teller. Eine Bestellung gilt als offen, bis ihr Teller serviert ist, auch während er gemacht wird. So wechseln sich Nigiri und Maki ab. Einen Zufall gibt es erst mit mehr Hockern.
+
+**Hereinkommen und Hinsetzen [V1, E-032]**
+
+| Schritt | Was der Spieler sieht | Dauer |
+|---|---|---|
+| Hereinkommen | Der Gast erscheint im Eingang und geht zu seinem Hocker | 2 Sekunden |
+| Hinsetzen | Er hüpft auf den Hocker und wendet sich dem Spieler zu | 0,5 Sekunden |
+| Bestellen | Sprechblase und Bestellkarte erscheinen | sofort |
+
+- Es gibt einen Eingang für alle Gäste. Kein Gast erscheint aus dem Nichts auf seinem Hocker, außer dem ersten beim allerersten Start.
+- Der Platz ist vergeben, sobald der Gast im Eingang steht. Jeder geht genau zu seinem Hocker.
+- Der Weg dauert zu jedem Hocker gleich lang, auch wenn einer weiter vom Eingang entfernt ist.
+- Er führt hinter den Hockern entlang, nie zwischen Theke und einem sitzenden Gast hindurch.
+- Solange ein Gast unterwegs ist, hat er weder Sprechblase noch Karte. Ihn anzutippen bewirkt nichts.
+- Das Kommen und Gehen läuft nebenher. Es unterbricht keinen Handgriff, sperrt keine Eingabe und ruft nicht nach Aufmerksamkeit.
+- Zwei Gäste sind nur dann zugleich unterwegs, wenn zwischen zwei servierten Tellern weniger als 6 Sekunden liegen. Das ist von Hand kaum zu schaffen. Kommt es doch vor, geht jeder seinen Weg, keiner wartet auf den anderen.
+
+**Gangart [V1, E-032]:** Gäste hoppeln. Ein Schritt dauert 0,5 Sekunden, der Weg zum Hocker hat also 4 Schritte. Der Schrittrhythmus ist immer gleich: gemütlich und freundlich, nie eilig, niemand rennt.
+Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvorgabe.
 
 **Welches Tier sich setzt (E-005)**
 
 | Hocker | Tier | Modell | Kommt zum ersten Mal | Erste Bestellung |
 |---|---|---|---|---|
 | 1, links | Katze | `gast-katze` | sitzt beim allerersten Start schon da | Lachs-Nigiri |
-| 2, rechts | Frosch | `gast-frosch` | 1 Sekunde nach dem allerersten Servieren | Gurken-Maki |
+| 2, rechts | Frosch | `gast-frosch` | tritt 1 Sekunde nach dem allerersten Servieren ein, sitzt nach 3,5 Sekunden | Gurken-Maki |
 
 - Jeder Hocker behält sein Tier: Links setzt sich immer eine Katze, rechts immer ein Frosch. So sitzen nie zwei gleiche Tiere nebeneinander.
 - Die Zuordnung folgt der Reihenfolge der Liste: Hocker 1 bekommt die erste Tierart, Hocker 2 die zweite. Gibt es mehr Hocker als Arten, beginnt die Liste von vorn.
 - Das Tier bestimmt nicht, was bestellt wird. Dafür gilt allein Schritt 4 unter „Ablauf". In aller Regel bestellt die Katze dadurch Nigiri und der Frosch Maki.
-- Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz.
+- Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz. War es gerade unterwegs, geht es an derselben Stelle weiter (2.8).
 
 **Teller beginnen**
 - Zwischen zwei Tellern zeigt die Arbeitsfläche die offenen Bestellkarten. Tippt der Spieler eine an, beginnt der erste Handgriff nach 0,4 Sekunden.
-- Tippen auf den Gast selbst wirkt genauso.
+- Tippen auf den sitzenden Gast oder seine Sprechblase wirkt genauso.
 - Der Teller gehört fest zu dieser Bestellung. Falsches Servieren ist nicht möglich.
 - Ein begonnener Teller wird zu Ende gemacht. Während der Arbeit sind die Karten ausgeblendet, die Sprechblase des gewählten Gasts leuchtet.
 
 **Servieren**
 - Der fertige Teller wartet, bis der Spieler irgendwo in der Arbeitsfläche mindestens 12 %B nach oben wischt. Das geht ab dem Erscheinen der letzten Blüte. Diese Geste wird nicht bewertet. Die Hilfe-Hand gilt auch hier.
-- Der Teller gleitet in 0,6 Sekunden zum Gast. Mit der Ankunft gilt er als serviert, alle Zeiten unter „Ablauf" zählen ab hier. Danach erscheinen sofort die verbleibenden Bestellkarten.
+- Der Teller gleitet in 0,6 Sekunden zum Gast. Der Weg ist kurz, denn der Gast sitzt direkt am Tresen [V1, E-032]. Die Zeit bleibt trotzdem bei 0,6 Sekunden, so gleitet der Teller ruhiger.
+- Mit der Ankunft gilt der Teller als serviert, alle Zeiten unter „Ablauf" zählen ab hier. Danach erscheinen sofort die verbleibenden Bestellkarten.
+- Der servierte Teller steht vor seinem Gast am hinteren Rand der Theke [V1, E-032]. Beim Gleiten wird er kleiner, von 44 auf 22 %B Durchmesser (V). So passt er zum Gast, und zwei Teller stehen nebeneinander, ohne sich zu berühren.
+- Er ragt nicht unter y = 38 in die Arbeitsfläche. Darunter liegen die Werkstücke des nächsten Tellers. *Genaue Stelle: Abstimmung mit der Stilvorgabe.*
 - Der Gast reagiert 1,5 Sekunden lang, immer erfreut: bei 1 Blüte lächelt er, bei 2 Blüten nickt er und strahlt, bei 3 Blüten hüpft er und 5 Herzen steigen auf.
-- Dann isst er 6 Sekunden, winkt und geht in 1 Sekunde. Der leere Teller verschwindet mit ihm. Der Platz ist frei.
+- Dann isst er 6 Sekunden. Der leere Teller verschwindet, sobald der Gast aufsteht.
+- **Gehen, 2,5 Sekunden [V1] (V):** Der Gast winkt 0,5 Sekunden, dann hoppelt er in 2 Sekunden auf demselben Weg durch den Eingang hinaus. Er geht satt und zufrieden. Ist er draußen, ist der Platz frei.
 - Der Tellerzähler steigt um 1. Geld und Erfahrung gibt es in dieser Version nicht.
 
 | Wert | Zahl |
 |---|---|
 | Hocker | 2 |
-| Zweiter Gast nach dem allerersten Teller | 1 Sekunde |
-| Neuer Gast nach Freiwerden | 3 Sekunden |
-| Reaktion, Essen, Gehen | 1,5 / 6 / 1 Sekunden |
+| Zweiter Gast tritt ein, nach dem allerersten Teller | 1 Sekunde |
+| Nächster Gast tritt ein, nach Freiwerden | 1 Sekunde |
+| Hereinkommen, Hinsetzen | 2 / 0,5 Sekunden |
+| Reaktion, Essen | 1,5 / 6 Sekunden |
+| Gehen (V) | 2,5 Sekunden, davon 0,5 Winken |
+| Ein Schritt beim Hoppeln | 0,5 Sekunden |
 | Wischweg zum Servieren | 12 %B |
+| Durchmesser des servierten Tellers (V) | 22 %B |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
 
-**Sonderfall:** Ist gerade keine Karte da, bleibt die Arbeitsfläche leer, bis der nächste Gast sitzt. Nach dem allerersten Teller dauert das 1 Sekunde.
-Danach ist ein Hocker 11,5 Sekunden nach dem Servieren wieder besetzt. Ein Teller dauert mindestens rund 15 Sekunden, also liegt die nächste Karte in aller Regel schon bereit.
+**Zeitrechnung [V1, E-032]:** So lange dauert es vom Servieren bis zur nächsten Bestellung am selben Hocker:
+
+| Abschnitt | Dauer | Seit dem Servieren |
+|---|---|---|
+| Reaktion | 1,5 Sekunden | 1,5 |
+| Essen | 6 Sekunden | 7,5 |
+| Gehen | 2,5 Sekunden | 10 |
+| Platz ist frei | 1 Sekunde | 11 |
+| Hereinkommen | 2 Sekunden | 13 |
+| Hinsetzen, danach gilt die Bestellung | 0,5 Sekunden | 13,5 |
+
+Ein Teller dauert mindestens rund 15 Sekunden, also liegt die nächste Karte in aller Regel schon bereit.
+Werden Zeiten geändert, bleibt die Summe bei höchstens 14 Sekunden. Wirkt der Weg im Bild zu eilig, dürfen Hereinkommen und Hinausgehen auf je 2,5 Sekunden steigen, dafür sinkt die Pause am freien Platz auf 0,5 Sekunden.
+
+**Sonderfall:** Ist gerade keine Karte da, bleibt die Arbeitsfläche leer, bis der nächste Gast sitzt. Nach dem allerersten Teller dauert das 3,5 Sekunden (1 + 2 + 0,5).
+In dieser Zeit freut sich die Katze, und der Frosch kommt herein. Ist ein Spieler später einmal schneller als der nächste Gast, sieht er ihm ebenso beim Hereinkommen zu. Das ist eine kleine Pause und kein Nachteil.
 
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
-- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (Schnitte, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten des Tellers, Gäste, Bestellungen, Tellerzähler.
+- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (Schnitte, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten des Tellers, Gäste, Bestellungen, Tellerzähler. Bei Gästen gehört dazu, wer gerade kommt oder geht und wie weit er ist.
 - Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder an seinem Ausgangsort.
 - In der Abwesenheit steht alles still. Niemand kommt, niemand geht.
+- **Gäste nach der Unterbrechung [V1, E-032]:** Wer saß, sitzt sofort wieder da und kommt nicht noch einmal herein. Wer gerade kam oder ging, setzt seinen Weg an derselben Stelle fort. Eine Pause am freien Platz läuft mit ihrer Restzeit weiter.
 - Beim Weiterspielen erscheint die Hilfe-Hand sofort, damit der Spieler wieder hineinfindet.
 
 ## 3. Progression
@@ -621,12 +668,22 @@ Beschreibt die erste spielbare Version [V1].
 | Bereich | Lage | Inhalt |
 |---|---|---|
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
-| Gäste | bis zur Handgriffleiste | Theke mit 2 Hockern, Sprechblasen, rechts oben der Tellerzähler |
+| Gäste | bis zur Handgriffleiste | hinterer Rand der Theke, direkt dahinter die 2 Gäste, darüber ihre Sprechblasen, dahinter der Eingang, rechts oben der Tellerzähler |
 | Handgriffleiste | 14 %B hoch, direkt über der Arbeitsfläche | Name des Handgriffs, darunter ein Symbol pro Handgriff |
 | Arbeitsfläche | 88 %B hoch | Lack der Theke mit den Handgriffen, nur bei N1 und M5 das Schneidebrett, zwischen zwei Tellern die Bestellkarten |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
+
+**Gäste im Bild [V1, E-032]**
+
+Den Rahmen setzt dieses Dokument. Wie viel vom Gast über der Thekenkante zu sehen ist und wie der Eingang aussieht, legt die Stilvorgabe fest. *Abstimmung nötig, sobald das Vorschaubild da ist.*
+
+- Jeder Gast sitzt über seiner Bestellkarte, also bei x = −20 und 20, höchstens 2 %B daneben.
+- Kopf und Gesicht liegen immer ganz über der Handgriffleiste. Weiter unten darf die Leiste den Gast verdecken.
+- Der Hocker muss in der Nahansicht nicht zu sehen sein.
+- Der Eingang liegt im Bild oder am Bildrand, hinter den Gästen. Der Spieler sieht mindestens die letzten 3 Schritte (1,5 Sekunden) des Wegs.
+- Unterwegs verdeckt kein Gast eine Sprechblase oder den Tellerzähler.
 
 **Untergrund (B-004)**
 
@@ -649,15 +706,16 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 
 **Anzeigen**
 - **Handgriffleiste:** nur während ein Teller entsteht. Erledigte Handgriffe zeigen das Symbol ihrer Note, der aktive pulsiert, kommende sind kleine Punkte. Der Name hat höchstens drei Wörter, zum Beispiel „Fisch schneiden".
-- **Bestellkarten:** zwei feste Stellen, passend zu den Hockern: x = −20 und 20, y = −10. Jede Karte ist 28 breit und 36 hoch und zeigt Gast, Bild und Name der Sorte. Freie oder bereits bediente Plätze haben keine Karte. Eine einzelne Karte bleibt an ihrer Stelle und rückt nicht in die Mitte.
+- **Bestellkarten:** zwei feste Stellen, passend zu den Hockern: x = −20 und 20, y = −10. Jede Karte ist 28 breit und 36 hoch und zeigt Gast, Bild und Name der Sorte. Freie oder bereits bediente Plätze haben keine Karte. Eine einzelne Karte bleibt an ihrer Stelle und rückt nicht in die Mitte. Lage und Größe ändern sich durch E-032 nicht, denn die Karten liegen in der Arbeitsfläche und nicht bei den Gästen.
+- **Sprechblasen [V1, E-032]:** 18 breit und 16 hoch, mittig über dem Gast, 2 %B über seinem Kopf. Sie zeigen nur das Bild der Sorte, keinen Text. Sie bleiben unter dem oberen freien Rand und überdecken weder ein Gesicht noch den Tellerzähler. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch.
 - **Tellerqualität:** 1 bis 3 Blüten über dem fertigen Teller, siehe 2.6.
 - **Tellerzähler:** Tellersymbol und Zahl der bisher servierten Teller. Kein Ziel, kein Höchstwert.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Geld, Erfahrungsleiste, Menü, Einstellungen.
 
-**Kamera:** feste Nahansicht über der Theke, die Gäste sitzen dahinter. Der Spieler bewegt sie nicht. Nur bei M5 rückt sie auf das 1,2-Fache heran.
+**Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht. Nur bei M5 rückt sie auf das 1,2-Fache heran.
 Die Sicht schräg von oben kommt später.
 
-**Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab.
+**Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab. Beim allerersten Start sitzt die Katze schon da und hat bestellt (2.7).
 
 ## 6. Balancing-Zielwerte
 
@@ -682,6 +740,9 @@ Liegt Nr. 1 daneben, zuerst die Hilfe-Hand verbessern.
 
 N2, N4 und M4 wurden nach E-006 und E-010 entschärft. Die Zielwerte bleiben gleich, denn sie sind noch nie gemessen worden.
 Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff wieder hakelig zu machen. Dann zuerst den Zielwert prüfen.
+
+Das Hereinkommen der Gäste (E-032) ändert keinen Zielwert: Bei Nr. 1 sitzt der erste Gast schon da, und Nr. 2 zählt erst ab dem Antippen der Karte.
+Beim Anspielen wird darauf geachtet, ob die 3,5 Sekunden nach dem allerersten Teller als schöner Moment oder als Warten wirken. Wirken sie als Warten, tritt der zweite Gast schon nach 0,5 statt 1 Sekunde ein.
 
 **Am Handy zu prüfen.** Diese Handgriffe bleiben vorerst, wie sie sind. Ändern wir etwas, dann nur Zahlen:
 
