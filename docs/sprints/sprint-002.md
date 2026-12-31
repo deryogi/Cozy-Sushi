@@ -44,6 +44,13 @@ So wird gearbeitet:
 
 Wird am Sprintende in Bericht und Backlog überführt.
 
+- **Vor dem Start:** Arbeitsstand sauber, `pruefen` im Hauptzweig grün (92 schnelle Tests, Build, 11 Browsertests). Sprints seit dem letzten Aufräum-Sprint: 1.
+- **B-108 gebaut** (Zweig `b-108`, Commit `4975bf3`, Review steht aus). Neue Pflichtfelder unter `gaeste`: `ersterGastNach`, `eingangAbstand`, `hereinkommen`, `hinsetzen`, `schritt` (Sekunden, größer als 0; `hereinkommen` ist ein ganzes Vielfaches von `schritt`). Szene, beide freiwillig: `eingang` und `plaetze[].absprung`; mit `eingang` braucht jeder Platz einen `absprung`. Die Architektur hat den neuen Abschnitt „Auftritt der Gäste (Sprint 2)" mit der vereinbarten Schnittstelle (`kommen`, `auftritt`, `Haltung`, `zeigeAuftritt(sekunden)`). Bis B-109 ist der Zweig rot (vier Testdateien lesen `balancing.json`); mit Probewerten lief `pruefen` beim architekt grün (95 schnelle Tests, 11 Browsertests).
+- **Vom architekt für B-105 (technical-artist):** Richtwerte `eingang` [0, −40, −170], `absprung` [±22, −40, −104], falls die Plätze bei z = −72 liegen (gerechnet, nicht im Bild geprüft). Katze und Frosch im selben Schritt aus `modelle` nehmen, sonst schlägt in `theke.test.ts` der Test „setzt jedes fest aufgestellte Tier auf den Hocker seiner Art" fehl. In `theke.test.ts` prüfen, dass die Punkte hinter Tür und Hocker und auf dem Boden liegen. **Türbreite:** Der Gast ist 32 breit, die geplante Tür samt Pfosten rund 40, das ist knapp.
+- **Vom architekt für B-110 (gameplay-entwickler):** Weg als Bogen, der erst geradeaus führt (Stützpunkt bei x des Eingangs und z des Absprungs); auf gerader Linie ragt der Gast durch den Türpfosten. Den Bogen nach Weglänge teilen, dann rund 19 Einheiten je Schritt (Stilvorgabe: 14 bis 18). `stelleSzeneAuf` gibt weiter eine `Buehne` zurück, ergänzt um `zeigeAuftritt(sekunden)`.
+- **Vom architekt für B-111 (engine-entwickler):** `main.ts` zählt die Sekunden der Bildschleife und ruft `zeigeAuftritt` vor jedem `zeichne()` auf, auch vor dem allerersten, sonst blitzen kurz sitzende Gäste auf. `--zeit 0` ist eine gültige Angabe und nicht dasselbe wie keine.
+- **Für den product-owner, vor B-112:** Die Stilvorgabe erlaubt beim Landen genau 10 % Stauchung, B-112 verlangt „unter 10 %", B-110 „höchstens 10 %". Empfehlung des architekt: „höchstens 10 %" für alle.
+
 ## Ergebnis
 
 **Erreicht:**
