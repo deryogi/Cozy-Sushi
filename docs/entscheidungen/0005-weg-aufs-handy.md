@@ -1,14 +1,14 @@
 # 0005 Builds kommen über GitHub Pages aufs Handy
 
 - Datum: 2026-12-31
-- Status: gültig, vom Stakeholder freigegeben (E-005). **Der Build liegt bereit, GitHub Pages muss der Stakeholder noch einschalten.**
+- Status: gültig, vom Stakeholder freigegeben (E-005). **GitHub Pages ist aktiv, der Stakeholder muss nichts einschalten.**
 - Entschieden von: architekt
 
 ## Stand am 2026-12-31
 
 - Erledigt: Version 0.0.0 liegt auf dem Zweig `gh-pages`. Der erste Push ging ohne Ausweichlösung durch.
-- Offen: Schritt 2 und 3 unten. Das kann nur der Stakeholder, die GitHub-Schnittstelle für diese Einstellung ist von diesem Arbeitsplatz aus gesperrt (HTTP 403).
-- Die Seite hat das Team noch nicht gesehen, auch nicht auf einem Handy.
+- Erledigt: GitHub hat den Zweig `gh-pages` von selbst veröffentlicht. Unter https://deryogi.github.io/Cozy-Sushi/ werden Startseite und Manifest ausgeliefert (vom Arbeitsplatz aus abgerufen, HTTP 200).
+- Offen: Ob das Bild auf dem Handy des Stakeholders erscheint, hat noch niemand gesehen.
 - Git-Tags lassen sich von hier nicht übertragen (HTTP 403). Maßgeblich ist die Commit-Kennung in `CHANGELOG.md`.
 
 ## Kontext
@@ -19,16 +19,15 @@ Manche Sitzungen dürfen keine Dateien unter `.github/workflows/` pushen, und di
 ## Entscheidung
 
 Der fertige Build liegt auf dem eigenen Zweig `gh-pages`, GitHub Pages zeigt ihn unter einer festen Adresse.
-Voraussichtlich ist das `https://deryogi.github.io/Cozy-Sushi/`. Maßgeblich ist die Adresse, die GitHub unter „Pages" anzeigt.
+Die Adresse ist https://deryogi.github.io/Cozy-Sushi/.
 Der Zweig enthält nur Build-Dateien und wird nie mit `main` zusammengeführt. Eine Workflow-Datei ist nicht nötig.
 
 ### Was der Stakeholder einmalig tut
 
 1. Zustimmen, dass das Spiel unter einer öffentlichen Adresse steht. Wer sie kennt, kann mitspielen. **Erledigt (E-005).**
-2. Im Handy-Browser das Repo auf github.com öffnen: **Settings → Pages → „Deploy from a branch"**, Zweig **gh-pages**, Ordner **/ (root)**, **Save**.
-3. Die Adresse öffnen und über das Teilen-Menü oder das Browser-Menü **zum Home-Bildschirm** hinzufügen. Danach immer über dieses Symbol starten.
+2. Die Adresse öffnen und über das Teilen-Menü oder das Browser-Menü **zum Home-Bildschirm** hinzufügen. Danach immer über dieses Symbol starten.
 
-Schritt 3 ist auf dem iPhone wichtig: Safari löscht gespeicherte Daten von Webseiten, die sieben Tage lang nicht benutzt wurden.
+Schritt 2 ist auf dem iPhone wichtig: Safari löscht gespeicherte Daten von Webseiten, die sieben Tage lang nicht benutzt wurden.
 Seiten auf dem Home-Bildschirm nimmt WebKit davon aus. Der Spielstand im Browser und der unter dem Symbol sind getrennt.
 
 ### Was build-release bei jeder Version tut
@@ -79,7 +78,7 @@ Im Spiel steht unten rechts die Version. Zeigt das Handy noch die alte, einige M
 - Alle Pages-Seiten des Kontos `deryogi` teilen sich einen Browserspeicher. Jeder Eintrag beginnt deshalb mit `cozy-sushi/`.
 - Im Build dürfen keine Geheimnisse stehen.
 - Geprüft: das erste Hochladen zu GitHub. Das Holen über `FETCH_HEAD` nur gegen ein örtliches Test-Repo, die zweite Version bei GitHub steht noch aus.
-  Nicht geprüft: die Pages-Einstellung und die Seite auf einem Handy.
+  Geprüft: Die Adresse liefert Startseite und Manifest aus. Nicht geprüft: die Seite auf einem Handy.
 
 ## Quellen
 
