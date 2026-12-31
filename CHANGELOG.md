@@ -9,4 +9,4 @@ Das Grundgerüst steht. Zu spielen gibt es noch nichts.
 
 - Beim Öffnen am Handy siehst du im Hochformat eine Beispielszene: ein Nigiri auf einem Teller zwischen zwei Laternen, mit Spiegelung und Leuchten.
 - Unten rechts steht die Version.
-- Commit: (wird nachgetragen)
+- Commit: 67298f0
