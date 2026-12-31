@@ -15,9 +15,19 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-028**.
+Die nächste freie Nummer ist **E-029**.
 
 ## Einträge
+
+### E-028 · 2026-12-31 · Antwort
+> Beide Handys zeigen das, sieht auch korrekt aus. Was sollen wir prüfen?
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Antwort auf die Rückfrage aus E-027. „Beide Handys" sind sein Android-Handy und das iPhone der Playtesterin (E-026). Erste Bestätigung von echten Geräten: Das Bild der Theke erscheint auf beiden und sieht für ihn richtig aus. Damit läuft Version 0.1.0 auch auf einem iPhone, obwohl dafür nie getestet wurde.
+  - **Noch nicht gesagt:** ob unten rechts v0.1.0 steht, ob das Bild als installierte App hochkant bleibt, ob Doppeltippen oder Herunterziehen etwas auslösen, ob es nach einem App-Wechsel dunkel bleibt (B-074), ob ihm das Bild gefällt und ob die Abweichungen von der ersten Stilvorgabe passen. Die Rückfrage zum iPhone als festem Testgerät (E-026) ist ebenfalls offen.
+  - **Antwort des Leads:** eine kurze Prüfliste für beide Handys (Version, Hochformat als App, Doppeltipp und Herunterziehen, App-Wechsel, Ausschnitt und Spiegelung, Symbol auf dem Startbildschirm), dazu die Bitte um je einen Screenshot und das Modell der Handys.
+  - **Einsortieren:** zusammen mit den Ergebnissen dieser Prüfung, dann auch B-001 und B-002 nachziehen. E-027 ist mit dieser Antwort zum Teil beantwortet.
 
 ### E-027 · 2026-12-31 · Feedback
 > Ich sehe da nur ein Standbild
