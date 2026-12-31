@@ -18,8 +18,10 @@ Eine Phase ist abgeschlossen, wenn ihr Ziel erreicht ist und der Stakeholder das
 |---|---|---|
 | Sushi von Hand, Gäste mit Bestellungen, Anzeige der Tellerqualität | 1 | |
 | Einkauf (einfach) | 2 | Das Minispiel dazu kommt in Phase 4. |
-| Kühlhaus | 2 | |
-| Vorbereiten: Fisch zerteilen, Reis | 2 | |
+| Kühlhaus | 2 | Am Anfang wenig Platz für Zutaten (E-008). |
+| Vorräte als zweiter Lagerort | 2 | Für alles, was nicht gekühlt werden muss (E-007). |
+| Kühlhaus ausbauen | 3 | Mehr Platz für Zutaten (E-008). |
+| Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden | 2 | Ob Reis kochen und Schneiden früher kommen, ist beim Stakeholder angefragt (E-006). |
 | Laufband | 2 | |
 | Restaurant-Sicht schräg von oben | 2 | Zunächst nur zum Ansehen und für die erste Verbesserung. |
 | Geld und Erfahrungsleiste | 2 | |
@@ -29,7 +31,7 @@ Eine Phase ist abgeschlossen, wenn ihr Ziel erreicht ist und der Stakeholder das
 | Lichtstimmung nach der Uhrzeit des Handys | 3 | Gehört zum endgültigen Stil (E-005). |
 | Umzug in größere Restaurants | 4 | |
 | Zutaten-Minispiel: Einkauf im Großhandel | 4 | |
-| Zutaten-Minispiel: Lieferung ins Lager räumen | 4 | |
+| Zutaten-Minispiel: Lieferung ins Lager räumen | 4 | Einräumen ins Kühlhaus oder in die Vorräte (E-007). |
 | Personal | 4 | |
 
 ## Regeln

@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-014**.
+Die nächste freie Nummer ist **E-015**.
 
 ## Einträge
+
+### E-014 · 2026-12-31 · Antwort
+> Stückel das gut, muss nicht alles in Sprint 1, aber das ist die Richtung
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Bezieht sich auf E-006 bis E-013. So liest es der Lead: (1) Die Wünsche geben die Richtung vor, das Team verteilt sie selbst auf Sprints und Phasen. (2) Das beantwortet die Rückfrage aus E-006: Reis kochen und Schneiden müssen nicht in die erste Version, das Team entscheidet den Zeitpunkt. (3) Es bestätigt die Richtungsänderung aus E-009: Serviert wird über die Theke, das Laufband kommt später; die Vision wird entsprechend angepasst. (4) Zu E-013 legt der game-designer einen konkreten Vorschlag vor, welche Teile des Managements gemeint sein können, statt abstrakt nachzufragen.
 
 ### E-013 · 2026-12-31 · Wunsch
 > Und dann Restaurant management wie bei Pizza syndicate

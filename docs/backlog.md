@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-056**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-057**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -45,15 +45,17 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
   - Das Bild füllt den Bildschirm im Hochformat. Wischen scrollt, zoomt oder lädt die Seite nicht neu.
   - Vom Home-Bildschirm gestartet dreht sich das Bild nicht mit, wenn der Spieler das Handy dreht. Ob das im normalen Browser ebenfalls geht, wird ehrlich gemeldet.
 
-### B-002 Erste Version aufs Handy bringen
+### B-002 Die Theke aufs Handy bringen
 - Art: Feature
 - Bereich: build
 - Status: offen
 - Herkunft: E-001, E-005, Entscheidung 0005
 - Hängt ab von: B-001
+- Schon erledigt (Kickoff, 2026-12-31): Version 0.0.0 liegt auf dem Zweig `gh-pages`. Sie zeigt noch die Beispielszene, nicht die Theke. Die Anleitung für die einmaligen Schritte steht in der README. Der Git-Tag ließ sich nicht übertragen, maßgeblich ist die Kennung im CHANGELOG.
+- Noch offen beim Stakeholder: GitHub Pages einmalig selbst einschalten (das Team hat auf diese Einstellung keinen Zugriff). Die Seite hat das Team noch nicht gesehen.
 - Akzeptanzkriterien:
-  - Der Spieler öffnet eine feste Web-Adresse auf seinem Android-Handy und sieht die Theke; unten rechts steht die Version.
-  - Er bekommt eine kurze Anleitung für die einmaligen Schritte (GitHub Pages einschalten, zum Home-Bildschirm hinzufügen), siehe Entscheidung 0005.
+  - Der Spieler öffnet die feste Web-Adresse auf seinem Android-Handy und sieht die Theke; unten rechts steht die Version.
+  - Er hat die kurze Anleitung bekommen (GitHub Pages einschalten, zum Home-Bildschirm hinzufügen), siehe Entscheidung 0005.
   - Er wird gebeten zu melden, ob das Bild erscheint und ob Bewegungen flüssig wirken, soweit schon welche zu sehen sind.
   - Jede weitere Version, spätestens am Ende jedes Sprints, erscheint nach Entscheidung 0005 unter derselben Adresse.
 
@@ -127,10 +129,11 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: engine
 - Status: offen
-- Herkunft: Vision (erste spielbare Version), E-001, E-005
+- Herkunft: Vision (erste spielbare Version), E-001, E-005, E-006
 - Hängt ab von: B-002, B-006, B-008
 - Akzeptanzkriterien:
   - Der Spieler öffnet das Spiel, der Lachsblock liegt ohne weiteres Antippen bereit, und er schneidet ihn mit dem Daumen.
+  - Nach dem Anspielen urteilt der Stakeholder, dass sich das Schneiden weder hakelig noch kompliziert anfühlt.
   - Solange der nächste Handgriff fehlt, kann er nach erneutem Öffnen wieder schneiden.
   - Der Stakeholder meldet für sein Android-Handy: läuft es flüssig, vibriert es bei „Sauber", bleibt das Bild beim Drehen hochkant.
 
@@ -234,17 +237,18 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: engine
 - Status: offen
-- Herkunft: Vision (erste spielbare Version), Design 1
+- Herkunft: Vision (erste spielbare Version), Design 1, E-006
 - Hängt ab von: B-009, B-016, B-018
 - Akzeptanzkriterien:
   - Der Spieler wählt eine Bestellung, macht den Teller, sieht die Blüten, serviert und wählt die nächste, ohne Ende.
+  - Nach dem Anspielen urteilt der Stakeholder, dass sich kein Handgriff des Nigiri hakelig oder kompliziert anfühlt.
   - Der vorläufige Sofortstart aus B-009 ist entfallen.
 
 ### B-020 Regeln: Gurken-Maki
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: Design 2.5 (M1 bis M6)
+- Herkunft: Design 2.5 (M1 bis M6), E-006
 - Hängt ab von: B-010
 - Akzeptanzkriterien:
   - Der Spieler legt das Noriblatt, verteilt den Reis, legt die Gurke, rollt, schneidet dreimal und richtet an.
@@ -264,12 +268,13 @@ Alles für Phase 1. B-001 bis B-009 sind der Vorschlag für Sprint 1.
 - Art: Feature
 - Bereich: gameplay
 - Status: offen
-- Herkunft: Design 2.5 und 5
+- Herkunft: Design 2.5 und 5, E-006
 - Hängt ab von: B-019, B-020, B-021
 - Akzeptanzkriterien:
   - Der Spieler sieht bei M1 bis M6 Führung und Reaktion wie in Design 2.5; die Matte rollt sich mit seinem Finger.
   - Beim Schneiden rückt die Sicht näher und danach zurück; die Schnitte liegen weiter genau unter dem Finger.
   - Er kann eine Maki-Bestellung am Handy vollständig erfüllen.
+  - Nach dem Anspielen urteilt der Stakeholder, dass sich das Maki wie echtes Sushi-Machen anfühlt und kein Handgriff hakelig oder kompliziert ist.
 
 ### B-023 Handgriffleiste
 - Art: Feature
@@ -398,21 +403,21 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-034
 - Akzeptanzkriterien: noch offen
 
-### B-036 Kühlhaus (Phase 2)
+### B-036 Lager: Kühlhaus und Vorräte (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, Vision
+- Herkunft: E-001, E-007, E-008, Vision
 - Hängt ab von: B-035
-- Akzeptanzkriterien: noch offen
+- Akzeptanzkriterien: noch offen. Leitplanken: Gekühltes kommt ins Kühlhaus, der Rest in die Vorräte. Am Anfang ist der Platz klein und wächst später (B-056); wenig Platz kostet nichts und lässt nichts verfallen.
 
-### B-037 Vorbereiten: Fisch zerteilen und Reis (Phase 2)
+### B-037 Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, Design 1
+- Herkunft: E-001, E-006, Design 1
 - Hängt ab von: B-036
-- Akzeptanzkriterien: noch offen
+- Akzeptanzkriterien: noch offen. Leitplanke: realistisch, aber cozy, nicht hakelig oder kompliziert. Ob Reis kochen und Schneiden schon in die erste spielbare Version sollen, ist beim Stakeholder angefragt (E-006).
 
 ### B-038 Laufband (Phase 2)
 - Art: Feature
@@ -450,7 +455,7 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: Vision, Design 4
+- Herkunft: Vision, Design 4, E-006 (Zutaten nach und nach)
 - Hängt ab von: B-040
 - Akzeptanzkriterien: noch offen
 
@@ -478,6 +483,14 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-042
 - Akzeptanzkriterien: noch offen
 
+### B-056 Mehr Platz: Kühlhaus ausbauen (Phase 3)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-008
+- Hängt ab von: B-036, B-039
+- Akzeptanzkriterien: noch offen. Leitplanke: Der Ausbau ist ein Zuwachs, auf den man sich freut; ohne ihn geht nichts verloren.
+
 ### B-046 Umzug in größere Restaurants (Phase 4)
 - Art: Feature
 - Bereich: design
@@ -498,9 +511,9 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-003
+- Herkunft: E-003, E-007
 - Hängt ab von: B-036
-- Akzeptanzkriterien: noch offen
+- Akzeptanzkriterien: noch offen. Leitplanke: Einkäufe werden ins Kühlhaus oder in die Vorräte geräumt, je nachdem, was gekühlt werden muss.
 
 ### B-049 Personal automatisiert Arbeiten (Phase 4)
 - Art: Feature
