@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-020**.
+Die nächste freie Nummer ist **E-021**.
 
 ## Einträge
+
+### E-020 · 2026-12-31 · Antwort
+> Nee FPS brauchen wir nicht messen
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Antwort auf die Frage des Leads, ob die vom architekt empfohlene Bildraten-Anzeige (Vorschlag B-051) in Sprint 1 mit hinein soll. Abgelehnt. Ob das Spiel am Handy flüssig läuft, beurteilt der Stakeholder beim Anspielen nach seinem Eindruck.
 
 ### E-019 · 2026-12-31 · Wunsch
 > Gästewünsche ist ne coole Idee, für später. Vielleicht um schnell einmalig paar $ zu verdienen
