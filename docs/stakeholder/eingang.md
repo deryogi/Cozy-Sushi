@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-018**.
+Die nächste freie Nummer ist **E-019**.
 
 ## Einträge
+
+### E-018 · 2026-12-31 · Feedback
+> Nee so war das mit den zwei Spielweisen nicht gemeint. Früher oder später musst du planen weil dein Restaurant am Anfang nur ne Theke mit 2 hockern ist. Umgekehrt muss der Planer auch irgendwann Geld als Chef verdienen, richtig
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Korrektur zur Zusammenfassung der neuen Vision durch den Lead („Beides ist vollwertig", dazu der Gedanke des game-designer, ein reiner Planer brauche ein eigenes Einkommen). So liest es der Lead: (1) Es sind nicht zwei getrennte Wege durch das Spiel. Sushi-Machen und Planen greifen ineinander, keiner kommt um den anderen Teil herum; Spieler können nur den Schwerpunkt unterschiedlich setzen. (2) Neu und konkret: Das Restaurant beginnt als Theke mit zwei Hockern. Das Design-Dokument sieht bisher drei Plätze vor. (3) Geld kommt aus der Arbeit als Chef, auch für Spieler, die lieber planen. Ein eigenes Einkommen für reine Planer (Vorschlag „Gästewünsche") ist damit nicht nötig.
 
 ### E-017 · 2026-12-31 · Wunsch
 > Bitte nochmal eine letzte Plan runde mit den Planenden rollen um zu schauen ob alles stimmig ist. Mit gefällt die Idee und deine Vision aber schon richtig gut
