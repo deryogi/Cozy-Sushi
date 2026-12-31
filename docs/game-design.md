@@ -187,7 +187,6 @@ Sie verschwindet, sobald ein Finger aufsetzt. Hilfe zu sehen hat keinen Einfluss
 - Ist die Markierung offen, zählt der Tipp. Gemessen wird der Abstand zwischen Tipp und Markierung.
 - Ist sie schon gedrückt, federt das Werkstück nur. Der Tipp zählt nicht und ändert keine Note.
 - Weiter als 12 %B von jeder Markierung entfernt passiert nichts.
-- *Datendateien ziehen nach.*
 
 Grenzwerte dieser Gesten:
 
@@ -210,7 +209,6 @@ Ein Teller trägt ein Nigiri, groß dargestellt.
 - Sofort: Das Messer folgt dem Finger, der Schnitt öffnet sich dahinter.
 - Erledigt: Die rechte Scheibe kippt zur Seite. Ihre Kante ist je nach Note gerade, leicht schräg oder deutlich schräg.
 - Übergang zu N2: Das Brett gleitet mit Block und Scheibe nach links aus dem Bild. Die Scheibe kommt im Übergang zu N3 von links zurück.
-- *Datendateien ziehen nach.*
 
 **N2 Reis formen** (kreisen)
 - Aufbau: lockeres Reishäufchen, Mitte (0, 0). Darum eine Ellipse als Führung, 44 breit, 34 hoch.
@@ -221,7 +219,6 @@ Ein Teller trägt ein Nigiri, groß dargestellt.
 - Noten: Sauber bis 5 %B, Ordentlich bis 10 %B, sonst Eigenwillig.
 - Sofort: Der Reis dreht sich mit dem Finger und wird im selben Maß kompakter, von locker bei 0 Grad bis fertig bei 720 Grad.
 - Erledigt bei 720 Grad: fertiger Reisballen, 32 breit, 16 hoch. Je nach Note glatt, leicht uneben oder knubbelig.
-- *Datendateien ziehen nach.*
 
 **N3 Fisch auflegen** (Ablegen)
 - Aufbau: Reisballen bei (0, 10), Fischscheibe (34 breit, 16 hoch) bei (0, −30). Ziel: (0, 10).
@@ -233,7 +230,6 @@ Ein Teller trägt ein Nigiri, groß dargestellt.
 - Geste: jede Markierung einmal antippen, Reihenfolge frei. Welcher Tipp zählt, steht in 2.3.
 - Sofort: Der Fisch gibt unter jedem Tipp nach und federt in 0,2 Sekunden zurück. Zählt der Tipp, verschwindet die Markierung. Tipps auf schon Gedrücktes federn nur.
 - Erledigt nach dem zweiten gezählten Tipp. Note aus dem Mittel der zwei Abstände.
-- *Datendateien ziehen nach.*
 
 **N5 Anrichten** (Ablegen)
 - Aufbau: Teller, Durchmesser 44, bei (0, 16). Nigiri bei (0, −26). Ziel: (0, 16).
@@ -271,7 +267,6 @@ Ein Teller trägt vier Maki aus einer Rolle. Die Gurke liegt fertig in Streifen 
 - Noten: Sauber bis 15 Grad (rund 13 %B seitlich), Ordentlich bis 25 Grad (rund 22 %B seitlich), sonst Eigenwillig.
 - Sofort: Die Matte rollt sich im selben Maß mit dem Finger auf. Nach je 16 %B Rollweg, also dreimal, knistert das Noriblatt. Das ist nur Klang und wird nicht bewertet.
 - Erledigt bei 48 %B: Die Rolle schließt sich mit einem Ruck, die Matte klappt weg. Je nach Note ist die Rolle gerade, leicht konisch oder deutlich konisch.
-- *Datendateien ziehen nach.*
 
 **M5 Schneiden** (Linie folgen)
 - Aufbau: Im Übergang gleitet das Schneidebrett von links unter die Rolle, und die Sicht rückt auf das 1,2-Fache heran. So erscheint die Rolle, die so breit ist wie das Noriblatt (60), 72 breit und 14 hoch, bei (0, 0). Das Brett erscheint rund 86 breit und 58 hoch, Mitte (0, 0). Drei senkrechte Linien bei x = −18, 0 und 18, je von y = 17 bis y = −17.
@@ -344,7 +339,6 @@ Mit zwei Hockern liegt meist eine Bestellung bereit. Wer kurz verweilt, hat zwei
 - Die Zuordnung folgt der Reihenfolge der Liste: Hocker 1 bekommt die erste Tierart, Hocker 2 die zweite. Gibt es mehr Hocker als Arten, beginnt die Liste von vorn.
 - Das Tier bestimmt nicht, was bestellt wird. Dafür gilt allein Schritt 4 unter „Ablauf". In aller Regel bestellt die Katze dadurch Nigiri und der Frosch Maki.
 - Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz.
-- *Datendateien ziehen nach.*
 
 **Teller beginnen**
 - Zwischen zwei Tellern zeigt die Arbeitsfläche die offenen Bestellkarten. Tippt der Spieler eine an, beginnt der erste Handgriff nach 0,4 Sekunden.
@@ -368,7 +362,6 @@ Mit zwei Hockern liegt meist eine Bestellung bereit. Wer kurz verweilt, hat zwei
 | Wischweg zum Servieren | 12 %B |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
-*Zwei statt drei Hocker: Datendateien ziehen nach.*
 
 **Sonderfall:** Ist gerade keine Karte da, bleibt die Arbeitsfläche leer, bis der nächste Gast sitzt. Nach dem allerersten Teller dauert das 1 Sekunde.
 Danach ist ein Hocker 11,5 Sekunden nach dem Servieren wieder besetzt. Ein Teller dauert mindestens rund 15 Sekunden, also liegt die nächste Karte in aller Regel schon bereit.
@@ -656,7 +649,7 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 
 **Anzeigen**
 - **Handgriffleiste:** nur während ein Teller entsteht. Erledigte Handgriffe zeigen das Symbol ihrer Note, der aktive pulsiert, kommende sind kleine Punkte. Der Name hat höchstens drei Wörter, zum Beispiel „Fisch schneiden".
-- **Bestellkarten:** zwei feste Stellen, passend zu den Hockern: x = −20 und 20, y = −10. Jede Karte ist 28 breit und 36 hoch und zeigt Gast, Bild und Name der Sorte. Freie oder bereits bediente Plätze haben keine Karte. Eine einzelne Karte bleibt an ihrer Stelle und rückt nicht in die Mitte. *Datendateien ziehen nach.*
+- **Bestellkarten:** zwei feste Stellen, passend zu den Hockern: x = −20 und 20, y = −10. Jede Karte ist 28 breit und 36 hoch und zeigt Gast, Bild und Name der Sorte. Freie oder bereits bediente Plätze haben keine Karte. Eine einzelne Karte bleibt an ihrer Stelle und rückt nicht in die Mitte.
 - **Tellerqualität:** 1 bis 3 Blüten über dem fertigen Teller, siehe 2.6.
 - **Tellerzähler:** Tellersymbol und Zahl der bisher servierten Teller. Kein Ziel, kein Höchstwert.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Geld, Erfahrungsleiste, Menü, Einstellungen.
