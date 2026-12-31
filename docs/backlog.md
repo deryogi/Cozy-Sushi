@@ -26,12 +26,6 @@ Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Ei
 
 ## In Arbeit
 
-*(leer)*
-
-## Als Nächstes
-
-Alles für Phase 1.
-
 **Sprint 1** (B-060 bis B-065, B-004, B-003, B-005, B-001, B-002).
 Ziel: Du öffnest die neue Sushi-Theke mit zwei Hockern auf deinem Android-Handy und sagst uns, ob dir das Bild dort gefällt.
 In diesem Stand bewegt sich noch nichts. Ob es flüssig läuft, beurteilt der Stakeholder beim Anspielen ab Sprint 2 (E-020). Am Arbeitsplatz belegt der Bild-Befehl, dass die Szene sparsam genug ist.
@@ -47,7 +41,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-060 Schema für die neue Theke und die entschärften Handgriffe
 - Art: Aufräumen
 - Bereich: architektur
-- Status: offen
+- Status: in Arbeit
 - Herkunft: E-006, E-010, E-018, Design 2.3, 2.4 (N2), 2.5 (M4), 2.7, Architektur „Balancing", Entscheidung 0007
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
@@ -62,7 +56,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-061 Datendateien auf die neue Theke und die entschärften Handgriffe bringen
 - Art: Aufräumen
 - Bereich: design
-- Status: offen
+- Status: in Arbeit
 - Herkunft: E-006, E-010, E-018, Design 2.3, 2.4 (N2, N4), 2.5 (M4), 2.7, 5
 - Hängt ab von: B-060
 - Akzeptanzkriterien:
@@ -75,7 +69,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-062 Regeln: Spielstand für beliebig viele Hocker und die neuen Handgriffe
 - Art: Aufräumen
 - Bereich: gameplay
-- Status: offen
+- Status: in Arbeit
 - Herkunft: E-006, E-010, E-015, E-018, Design 2.8, Architektur „Vereinbarungen, die der spätere Ausbau braucht", Entscheidung 0009
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
@@ -88,7 +82,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-063 Palette: Glanzwölbung je Farbe
 - Art: Aufräumen
 - Bereich: grafik
-- Status: offen
+- Status: in Arbeit
 - Herkunft: Entscheidung 0007
 - Hängt ab von: B-060
 - Akzeptanzkriterien:
@@ -97,7 +91,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-064 Ein gemeinsames Material für alle Voxel
 - Art: Aufräumen
 - Bereich: grafik
-- Status: offen
+- Status: in Arbeit
 - Herkunft: Entscheidung 0007
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
@@ -107,7 +101,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-004 Schneidebrett oder Lack: Arbeitsfläche festlegen
 - Art: Aufräumen
 - Bereich: design
-- Status: offen
+- Status: in Arbeit
 - Herkunft: Team (Stilvorschlag), Design 5
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
@@ -116,7 +110,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-003 Die Theke braucht weniger Rechenleistung
 - Art: Feature
 - Bereich: engine
-- Status: offen
+- Status: in Arbeit
 - Herkunft: Team (Risiko Geschwindigkeit auf dem Handy), Entscheidung 0007
 - Hängt ab von: B-060, B-063, B-064
 - Zuschnitt: `game/src/ansicht/szene.ts` muss im selben Zug mitziehen, gehört aber dem gameplay-entwickler. Der Lead erlaubt dem engine-entwickler diese eine Stelle für diesen Eintrag ausdrücklich. `game/tools/werkstatt/werkstatt.ts` zieht ebenfalls mit.
@@ -128,7 +122,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-065 Altes Material je Farbe entfernen
 - Art: Aufräumen
 - Bereich: grafik
-- Status: offen
+- Status: in Arbeit
 - Herkunft: Entscheidung 0007, Arbeitsregeln
 - Hängt ab von: B-003
 - Akzeptanzkriterien:
@@ -137,7 +131,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-005 Arbeits-Theke mit zwei Hockern, Lachsblock und Messer
 - Art: Feature
 - Bereich: grafik
-- Status: offen
+- Status: in Arbeit
 - Herkunft: E-001, E-005, E-018, Design 2.4, 2.7 und 5, Stilvorgabe, Entscheidung 0008
 - Hängt ab von: B-003, B-004, B-060
 - Akzeptanzkriterien:
@@ -150,7 +144,7 @@ Reihenfolge und was gleichzeitig geht:
 ### B-001 Startbild ist die Sushi-Theke im Hochformat
 - Art: Feature
 - Bereich: engine
-- Status: offen
+- Status: in Arbeit
 - Herkunft: E-001, E-002, E-018, Design 5
 - Hängt ab von: B-005
 - Akzeptanzkriterien:
@@ -161,18 +155,21 @@ Reihenfolge und was gleichzeitig geht:
 ### B-002 Die Theke aufs Handy bringen
 - Art: Feature
 - Bereich: build
-- Status: offen
+- Status: in Arbeit
 - Herkunft: E-001, E-005, E-020, Entscheidung 0005
 - Hängt ab von: B-001
-- Schon erledigt (Kickoff, 2026-12-31): Version 0.0.0 liegt auf dem Zweig `gh-pages`. Sie zeigt noch die Beispielszene. Die Anleitung für die einmaligen Schritte steht in Entscheidung 0005 und in der README. Der Git-Tag ließ sich nicht übertragen, maßgeblich ist die Kennung im CHANGELOG.
-- Noch offen beim Stakeholder: GitHub Pages einmalig selbst einschalten (das Team hat auf diese Einstellung keinen Zugriff). Die Seite hat das Team noch nicht gesehen.
+- Schon erledigt (Stand 2026-12-31): Version 0.0.0 liegt auf dem Zweig `gh-pages`. Sie zeigt noch die Beispielszene. GitHub Pages ist aktiv, GitHub hat den Zweig von selbst veröffentlicht; unter `https://deryogi.github.io/Cozy-Sushi/` werden Startseite und Manifest ausgeliefert. Der Stakeholder muss nichts einschalten. Ob das Bild auf seinem Handy erscheint, hat noch niemand gesehen. Der Git-Tag ließ sich nicht übertragen, maßgeblich ist die Kennung im CHANGELOG.
 - Akzeptanzkriterien:
   - Der Spieler öffnet die feste Web-Adresse auf seinem Android-Handy und sieht die Theke; unten rechts steht die Version.
-  - Er hat die kurze Anleitung bekommen (GitHub Pages einschalten, zum Home-Bildschirm hinzufügen), siehe Entscheidung 0005.
+  - Er hat die kurze Anleitung bekommen (Adresse am Handy öffnen, zum Home-Bildschirm hinzufügen und immer von dort starten), siehe README.
   - Er wird gefragt, ob das Bild erscheint, richtig im Hochformat sitzt und ihm gefällt.
   - Jede weitere Version, spätestens am Ende jedes Sprints, erscheint nach Entscheidung 0005 unter derselben Adresse.
 
 *Ende Sprint 1.*
+
+## Als Nächstes
+
+Alles für Phase 1.
 
 **Sprint 2** (B-006 bis B-009). Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
 
@@ -539,17 +536,17 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-003, E-018, Design 1
+- Herkunft: E-003, E-018, E-021, E-022, Design 1
 - Hängt ab von: B-032
-- Akzeptanzkriterien: noch offen. Leitplanke: Geld kommt aus der Arbeit als Chef. Schönere Teller bringen mehr.
+- Akzeptanzkriterien: noch offen. Leitplanken: Geld kommt aus der Arbeit als Chef. Es wird für jeden Teller nach derselben Regel berechnet, egal wer ihn gemacht hat: mindestens 90 Prozent, die Qualität entscheidet über die letzten 10 Prozent (Startwert fürs Balancing).
 
 ### B-040 Erfahrungsleiste (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, E-003
+- Herkunft: E-001, E-003, E-021, E-022
 - Hängt ab von: B-032
-- Akzeptanzkriterien: noch offen. Leitplanke: Erfahrung gibt es nur für eigene Handgriffe (Design 3).
+- Akzeptanzkriterien: noch offen. Leitplanke: Erfahrung wird für jeden Teller nach derselben Regel berechnet wie das Geld (B-039), auch für Teller und Handgriffe des Chefs: mindestens 90 Prozent, die Qualität entscheidet über die letzten 10 Prozent (Startwert fürs Balancing).
 
 ### B-069 Weitere Hocker an der Theke (Phase 2, weitere in Phase 3)
 - Art: Feature
@@ -563,9 +560,9 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-012, E-015, Design 3 „Automatik", Entscheidung 0009
+- Herkunft: E-012, E-015, E-021, E-022, Design 3 „Automatik", Entscheidung 0009
 - Hängt ab von: B-034, B-039, B-040
-- Akzeptanzkriterien: noch offen. Leitplanken: Hat der Spieler die Theke verlassen, macht der Chef den angefangenen Teller fertig und beginnt von selbst neue. Höchstens halb so schnell und halb so gut wie von Hand. Er bringt wenig Geld und keine Erfahrung (Entscheidung des game-designer), sein Teller trägt keine Blüte. Er gibt nichts aus und macht nie ein Minus. Er ist bevorzugt der eigene Avatar (vom Stakeholder als „vielleicht" genannt). Die Phase ist ein Vorschlag des Teams.
+- Akzeptanzkriterien: noch offen. Leitplanken: Hat der Spieler die Theke verlassen, macht der Chef den angefangenen Teller fertig und beginnt von selbst neue. Er braucht deutlich länger als der Spieler und ist höchstens halb so schnell und halb so gut wie von Hand. Die Qualität eines Tellers ist das nach Anteil gewichtete Mittel aus den Handgriffen des Spielers und des Chefs. Geld und Erfahrung folgen für jeden Teller derselben Regel, egal wer ihn gemacht hat (B-039, B-040); einen eigenen Abzug für Automatik gibt es nicht. Ein Teller ganz vom Chef trägt keine Blüte (bisherige Festlegung des game-designer). Er gibt nichts aus und macht nie ein Minus. Er ist bevorzugt der eigene Avatar (vom Stakeholder als „vielleicht" genannt). Die Phase ist ein Vorschlag des Teams.
 
 ### B-036 Lager: Kühlhaus und Vorräte (Phase 2)
 - Art: Feature

@@ -30,7 +30,7 @@ Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe 
 | Sicht schräg von oben, nahtloser Wechsel in beide Richtungen | 2 | (E-012, E-015) |
 | Geld, Geldstand und Erfahrungsleiste | 2 | Geld und Erfahrung kommen aus der Arbeit als Chef (E-018). |
 | Dritter Hocker als erster Kauf *(V)* | 2 | Weitere Hocker in Phase 3. |
-| Der Chef macht langsam weiter, auch mit neuen Tellern | 2 *(V)* | Wenig Geld, keine Erfahrung *(V)*. Dass er der eigene Avatar ist, ist ein „vielleicht" von dir (E-015). |
+| Der Chef macht langsam weiter, auch mit neuen Tellern | 2 *(V)* | Er braucht deutlich länger. Geld und Erfahrung nach derselben Regel wie bei deinen Tellern: mindestens 90 Prozent, die Qualität entscheidet über den Rest (E-021, E-022). Dass er der eigene Avatar ist, ist ein „vielleicht" von dir (E-015). |
 | Einkaufszettel, einfacher Einkauf, Lieferung einräumen | 2 | Auflockerung (E-007, E-011). |
 | Kühlhaus und Vorräte, am Anfang wenig Platz | 2 | Volles Lager: Es wird nur gekauft, was hineinpasst (E-008, E-016). |
 | Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden | 2 | |
