@@ -174,6 +174,28 @@ Ereignisse + Spiel.stand → ansicht (3D, Klang, Vibration) und ui (Leiste, Kart
 - **Gast angetippt** (B-018, B-019): `ansicht` bietet `platzBei(ort): number | null`, denn nur sie weiß, wo ein Gast zu sehen ist. `main.ts` fragt beim Aufsetzen und schickt bei einem Treffer zusätzlich `bestellungWaehlen`.
   Die Regeln ignorieren diese Eingabe, solange ein Teller in Arbeit ist.
 
+#### Auftritt der Gäste (Sprint 2)
+
+Vereinbart für B-110 bis B-112. Gebaut ist davon nur das Schema (B-108).
+
+**Der Auftritt ist reine Ansicht.** Es gibt dafür weder Spielstand noch Ereignisse, gespeichert wird nichts. Bei jedem Öffnen läuft er neu.
+Er hängt darum an der Bildzeit. Später ersetzen die Regeln nur die Quelle der Zeit (B-103, B-106); Bewegung, Weg und Daten bleiben.
+Damit das gelingt, sind die Bewegung und ihr Beginn getrennt. `kommen`, `auftritt` und den Typ `Haltung` gibt `ansicht` in der `index.ts` aus:
+
+| Angebot von `ansicht` | Zweck | Später |
+|---|---|---|
+| `kommen(eingang, platz, zeiten, seitEintritt): Haltung` | Der Weg eines Gasts. `platz` ist ein Eintrag aus `Szene.plaetze`, `zeiten` ist `Balancing['gaeste']`, `seitEintritt` sind Sekunden, seit er im Eingang steht. Unter 0 ist er unsichtbar, nach `hereinkommen + hinsetzen` sitzt er. | bleibt, `seitEintritt` kommt dann aus dem Spielstand |
+| `auftritt(szene, zeiten, sekunden?): Haltung[]` | Je Hocker eine Haltung, `sekunden` zählt ab dem ersten Bild. Gast Nummer n (ab 0) tritt bei `ersterGastNach + n * eingangAbstand` ein. | entfällt mit den Bestellungen (B-015) |
+| `zeigeAuftritt(sekunden)` an der Bühne aus `stelleSzeneAuf` | Stellt die Gäste in die Haltungen für diesen Moment. | entfällt mit `auftritt` |
+
+`Haltung` ist `{ sichtbar, ort, drehung, streckung }`: `ort` wie in der Szene, `drehung` in Grad, `streckung` als Faktor der Höhe (1 = unverändert).
+
+- **Rein:** `kommen` und `auftritt` rechnen nur. Sie haben keine Uhr und merken sich nichts. Derselbe Moment ergibt immer dieselbe Haltung.
+- **Ohne Zeitangabe sitzen die Gäste.** Das gilt für `auftritt` ohne `sekunden`, für eine Bühne vor dem ersten `zeigeAuftritt` und für Szenen ohne `eingang`. So zeigt der Bild-Befehl die fertige Theke.
+- **Wer sitzt, steht genau auf seinem Platz:** `ort` und `drehung` aus `plaetze`, `streckung` 1, ohne Rundungsrest.
+- **Welche Gäste:** Hocker n bekommt Art n aus `gaeste.arten` und Platz n aus der Szene. Nennt eine Szene keine Plätze, stellt `ansicht` keine Gäste auf (`stil-referenz`, `symbol`, `beispiel`).
+- **Zeitquelle:** `main.ts` zählt die Sekunden der Bildschleife zusammen. Weil jeder Schritt gedeckelt ist, geht es nach einem App-Wechsel an derselben Stelle weiter.
+
 #### Vereinbarungen, die der spätere Ausbau braucht
 
 Sie kosten jetzt wenig. Nachgerüstet träfen sie Regeln, Ansicht, Oberfläche und gespeicherte Stände zugleich.
@@ -193,6 +215,7 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 **Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert Gäste, später Chef und Personal.
 Bildzeit ist der Wert `sekunden` in `Anzeige.aktualisiere` und steuert Bewegungen, Kamerafahrt und Licht. Eine Regel hängt nie an der Bildzeit, eine Bewegung nie an der Spielzeit.
 In Phase 1 laufen beide gleich schnell.
+Der Weg eines Gasts wird die Ausnahme, sobald er im Spielstand steht (B-103): Er muss nach dem Laden weitergehen und hängt dann an der Spielzeit.
 
 ### Maßstab
 
@@ -244,7 +267,7 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 |---|---|---|
 | `game/assets/palette.json` | `Palette` | Je Farbname: `farbe`, `rauheit` (0 glatt bis 1 matt), `metall`, `leuchten` (0 aus, ab etwa 1,1 mit Lichtschein), wahlfrei `woelbung` (0 bis 1, ohne Angabe 0) |
 | `game/assets/modelle/<id>.json` | `Modell` | Voxel-Bauplan, siehe unten |
-| `game/assets/szenen/<id>.json` | `Szene` | Hintergrund, Kamera, Modelle mit Ort, Drehung, Größe, wahlfrei `plaetze` der Gäste, höchstens eine Spiegelfläche |
+| `game/assets/szenen/<id>.json` | `Szene` | Hintergrund, Kamera, Modelle mit Ort, Drehung, Größe, wahlfrei `plaetze` der Gäste und ihr `eingang`, höchstens eine Spiegelfläche |
 | `game/content/rezepte/<id>.json` | `Rezept` | Zutaten und Handgriffe in Reihenfolge, mit Aufbau und Maßen |
 | `game/content/zutaten.json` | `Zutaten` | Kennung und Art |
 | `game/content/balancing/balancing.json` | `Balancing` | Noten, Grenzwerte, Gesten, Abläufe, Gäste, Qualitätsstufen |
@@ -273,7 +296,7 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 
 | Szene | Zweck |
 |---|---|
-| `theke` | Startbild in `main.ts` und Arbeitsplatz des Spielers. Die Arbeitsfläche ist leer, Werkstücke und Werkzeug stellt später `ansicht` auf. Katze und Frosch stehen vorläufig fest unter `modelle`, mit B-017 entfallen sie dort. |
+| `theke` | Startbild in `main.ts` und Arbeitsplatz des Spielers. Die Arbeitsfläche ist leer, Werkstücke und Werkzeug stellt später `ansicht` auf. Katze und Frosch stehen vorläufig fest unter `modelle`, mit B-105 entfallen sie dort. |
 | `stil-referenz` | Vom Stakeholder bestätigtes Vorbild für den Stil, nicht im Spiel zu sehen |
 | `symbol` | Vorlage für die App-Symbole |
 | `beispiel` | Technikbeleg vom Kickoff, unbenutzt. Entfällt samt den Modellen `beispiel-*` mit B-066. |
@@ -286,12 +309,23 @@ Die Hocker zu Beginn zählen von links nach rechts. Spätere kommen ans Ende der
 | Stelle | Sagt | Form |
 |---|---|---|
 | `gaeste.hocker` in `balancing.json` | Wie viele Hocker ein neues Spiel hat, und wo ihre Bestellkarten liegen (in %B) | `[{ "karte": [-20, -10] }, { "karte": [20, -10] }]` |
-| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0) | `[{ "ort": [-22, -8, -116], "drehung": 8 }]` |
+| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0). Dazu `absprung`, siehe unten | `[{ "ort": [-22, -8, -116], "drehung": 8 }]` |
 | `plaetze` im Spielstand | Wie viele Hocker es jetzt gibt, und wer dort sitzt | siehe `spielstand.ts` |
 
 - Kein Schema begrenzt die Zahl nach oben, weder `Balancing` noch `Szene` noch `Spielstand`.
 - Eine Szene darf mehr Plätze nennen, als das Spiel gerade Hocker hat, aber nicht weniger.
 - Für `theke` prüft das `game/src/grafik/theke.test.ts`. „Inhalte prüfen" prüft weder diese Regel noch die Modelle in `gaeste.arten`.
+
+**Der Weg zum Platz** steht ebenfalls in der Szene, als zwei Punkte in Welteinheiten. Beide meinen die Mitte der Unterseite des Gasts, und beide liegen auf dem Boden:
+
+| Feld | Sagt |
+|---|---|
+| `eingang` | Wo jeder Gast auftaucht. Das Material kennt keine Durchsichtigkeit, Einblenden geht nicht. Der Punkt muss also verdeckt liegen, in `theke` hinter der dunklen Türfläche. |
+| `plaetze[].absprung` | Von wo der Gast auf seinen Hocker hüpft. Er liegt hinter dem Hocker, damit niemand zwischen Theke und Gast hindurchläuft. |
+
+- Beide sind freiwillig, gehören aber zusammen: Mit `eingang` braucht jeder Platz einen `absprung`, ohne `eingang` darf keiner einen haben. Das prüft das Schema.
+- Ob die Punkte gut liegen (verdeckt, auf dem Boden, hinter dem Hocker), prüft das Schema nicht. Für `theke` gehört das in `theke.test.ts` (B-105).
+- Die Szene legt nur Anfang und Ende fest. Wie der Gast dazwischen läuft, bestimmt `ansicht`.
 
 ### Rezept
 
@@ -318,6 +352,12 @@ Felder, deren Name allein nicht reicht:
 | `gesten.kreisenHoechstabstand` | Größere Abstände zwischen Finger und Führung zählen als dieser Wert. Den Fortschritt begrenzt er nicht. |
 | `gesten.kreisenToteZone` | Näher an der Mitte zählt nichts, weder Fortschritt noch Note |
 | `grenzwerte.rollen` | Eine Schräge in Grad über den ganzen Rollweg, nicht je Abschnitt |
+| `gaeste.ersterGastNach` | Vom ersten Bild, bis der erste Gast im Eingang steht |
+| `gaeste.eingangAbstand` | So viel Zeit liegt mindestens zwischen zwei Gästen im Eingang. Im Auftritt aus Sprint 2 ist es genau der Abstand zwischen Katze und Frosch. |
+| `gaeste.hereinkommen` | Vom `eingang` bis zum `absprung`, zu jedem Hocker gleich lang. Muss ein ganzes Vielfaches von `schritt` sein, sonst endet der Weg mitten im Sprung. |
+| `gaeste.hinsetzen` | Vom `absprung` bis auf den Sitz, folgt auf `hereinkommen` und ist darin nicht enthalten |
+| `gaeste.schritt` | Ein Schritt beim Hoppeln |
+| `gaeste.ersterNachbarNach` | Wann der zweite Gast nach dem ersten Servieren kommt. Im Auftritt aus Sprint 2 zählt dieser Wert nicht. |
 | `gaeste.hocker` | Die Hocker zu Beginn, siehe „Plätze der Gäste" |
 | `gaeste.arten` | Modelle, die als Gast kommen. Die Reihenfolge zählt: Hocker 1 bekommt immer die erste Art, Hocker 2 die zweite. Bei mehr Hockern als Arten beginnt die Liste von vorn (Design-Dokument 2.7). Wann sich jemand setzt, entscheiden die Regeln in `gameplay` |
 

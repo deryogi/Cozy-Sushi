@@ -61,40 +61,59 @@ export const Modell = z
 export type Modell = z.infer<typeof Modell>;
 
 /** `assets/szenen/<id>.json`: feste Anordnung von Modellen mit Kamera und spiegelnden Flächen. */
-export const Szene = z.strictObject({
-  id: Kennung,
-  /** Name in der Palette */
-  hintergrund: Kennung,
-  kamera: z.strictObject({ ort: Punkt3, ziel: Punkt3, bildwinkel: z.number().min(5).max(90) }),
-  modelle: z.array(
-    z.strictObject({
-      modell: Kennung,
-      /** Mitte der Unterseite des Modells */
-      ort: Punkt3,
-      /** Drehung um die senkrechte Achse in Grad */
-      drehung: z.number().default(0),
-      groesse: z.number().positive().default(1),
-    }),
-  ),
-  /**
-   * Wo die Gäste sitzen, je Hocker ein Eintrag, in derselben Reihenfolge wie `gaeste.hocker` in den Balancing-Daten.
-   * `ort` ist die Mitte der Unterseite des Gasts, `drehung` wie bei `modelle`.
-   */
-  plaetze: z.array(z.strictObject({ ort: Punkt3, drehung: z.number().default(0) })).default([]),
-  /**
-   * Waagerechte Flächen, die ihre Umgebung zeigen. Jede kostet einen zusätzlichen Zeichendurchlauf, darum höchstens eine.
-   *
-   * `ort` ist die Mitte der Fläche. Seine Höhe y entscheidet, welche Art Spiegel entsteht:
-   * - y ab 0: gewöhnlicher Spiegel auf Höhe y. Üblich ist 0.05, knapp über einer Oberfläche bei 0.
-   * - y unter 0: tiefer Spiegel, nur für eine Oberfläche bei y = 0 wie die Theke. Die Schicht liegt dann nicht bei y,
-   *   sondern immer bei 0.05. Was ganz hinter ihrer hinteren Kante steht (kleineres z), wird nur für das Spiegelbild
-   *   angehoben, ab 20 Einheiten Abstand um das Doppelte der Tiefe: bei y = -42 um 84.
-   *
-   * Ein gewöhnlicher Spiegel unter y = 0, etwa auf dem Restaurantboden, ist damit nicht möglich. Er ergäbe
-   * ohne Fehlermeldung eine Schicht bei 0.05, die als Schleier über dem Boden schwebt und verdeckt, was dahinter steht.
-   */
-  spiegelflaechen: z
-    .array(z.strictObject({ ort: Punkt3, breite: z.number().positive(), tiefe: z.number().positive(), staerke: Anteil }))
-    .max(1),
-});
+export const Szene = z
+  .strictObject({
+    id: Kennung,
+    /** Name in der Palette */
+    hintergrund: Kennung,
+    kamera: z.strictObject({ ort: Punkt3, ziel: Punkt3, bildwinkel: z.number().min(5).max(90) }),
+    modelle: z.array(
+      z.strictObject({
+        modell: Kennung,
+        /** Mitte der Unterseite des Modells */
+        ort: Punkt3,
+        /** Drehung um die senkrechte Achse in Grad */
+        drehung: z.number().default(0),
+        groesse: z.number().positive().default(1),
+      }),
+    ),
+    /**
+     * Wo die Gäste sitzen, je Hocker ein Eintrag, in derselben Reihenfolge wie `gaeste.hocker` in den Balancing-Daten.
+     * `ort` ist die Mitte der Unterseite des Gasts, `drehung` wie bei `modelle`.
+     * `absprung` ist der Punkt auf dem Boden hinter dem Hocker, von dem der Gast auf den Sitz hüpft.
+     */
+    plaetze: z
+      .array(z.strictObject({ ort: Punkt3, drehung: z.number().default(0), absprung: Punkt3.optional() }))
+      .default([]),
+    /**
+     * Wo jeder Gast auftaucht: Mitte seiner Unterseite, auf dem Boden, für den Spieler verdeckt. Einblenden geht nicht.
+     * Fehlt er, kommt in dieser Szene niemand herein. Mit `eingang` braucht jeder Platz einen `absprung`, ohne ihn keiner.
+     */
+    eingang: Punkt3.optional(),
+    /**
+     * Waagerechte Flächen, die ihre Umgebung zeigen. Jede kostet einen zusätzlichen Zeichendurchlauf, darum höchstens eine.
+     *
+     * `ort` ist die Mitte der Fläche. Seine Höhe y entscheidet, welche Art Spiegel entsteht:
+     * - y ab 0: gewöhnlicher Spiegel auf Höhe y. Üblich ist 0.05, knapp über einer Oberfläche bei 0.
+     * - y unter 0: tiefer Spiegel, nur für eine Oberfläche bei y = 0 wie die Theke. Die Schicht liegt dann nicht bei y,
+     *   sondern immer bei 0.05. Was ganz hinter ihrer hinteren Kante steht (kleineres z), wird nur für das Spiegelbild
+     *   angehoben, ab 20 Einheiten Abstand um das Doppelte der Tiefe: bei y = -42 um 84.
+     *
+     * Ein gewöhnlicher Spiegel unter y = 0, etwa auf dem Restaurantboden, ist damit nicht möglich. Er ergäbe
+     * ohne Fehlermeldung eine Schicht bei 0.05, die als Schleier über dem Boden schwebt und verdeckt, was dahinter steht.
+     */
+    spiegelflaechen: z
+      .array(z.strictObject({ ort: Punkt3, breite: z.number().positive(), tiefe: z.number().positive(), staerke: Anteil }))
+      .max(1),
+  })
+  .superRefine((szene, ctx) => {
+    szene.plaetze.forEach(({ absprung }, nummer) => {
+      if (szene.eingang && !absprung) {
+        ctx.addIssue({ code: 'custom', path: ['plaetze', nummer, 'absprung'], message: 'fehlt, denn die Szene hat einen eingang' });
+      }
+      if (!szene.eingang && absprung) {
+        ctx.addIssue({ code: 'custom', path: ['eingang'], message: `fehlt, denn Platz ${nummer} hat einen absprung` });
+      }
+    });
+  });
 export type Szene = z.infer<typeof Szene>;
