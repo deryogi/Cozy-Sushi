@@ -38,6 +38,15 @@ Pixeldichte auf 1,5 senken, Kantenglättung der Spiegelung abschalten, Spiegelbi
   **Nicht belegt ist die Geschwindigkeit auf einem Handy.** Hier rechnet nur der Prozessor, Zeiten sind nicht übertragbar.
   Der erste Build mit echter Szene muss deshalb früh aufs Handy des Stakeholders.
 
+Ergänzt nach B-005 (2026-12-31), die Entscheidung bleibt:
+
+- **Tiefer Spiegel:** Ein `Reflector` auf Höhe der Theke zeigt die Gäste nicht, weil sie zu weit hinten sitzen. Nach E-023 sollen sie sich aber im Lack spiegeln.
+  In der Szene `theke` wird darum alles, was ganz hinter der Theke steht, nur für das Spiegelbild angehoben. Es bleibt bei einer Spiegelfläche und einem zusätzlichen Zeichendurchlauf.
+  Das ist eine Übergangslösung. Bedienung und Fallen stehen in der [Architektur](../architektur.md), Abschnitt „Tiefer Spiegel".
+- **Mehr Aufwand je Bildpunkt:** Die Lackschicht liest dort 25 statt 9 Bildproben und braucht in jedem Bild Verkleinerungsstufen des Spiegelbilds. Wie viel Zeit das auf dem Handy kostet, ist nicht belegt.
+- **Zusätzliche Sparmöglichkeit:** Ruckelt es, lässt sich der tiefe Spiegel in der Szenendatei auf den gewöhnlichen zurückstellen. Die Gäste verschwinden dann aus dem Lack, das entscheidet der Stakeholder.
+- **Nicht mehr alles steht in der Palette:** Lichtbahnen, Schimmer und Lampenflecken im Lack sind Werte im Shader der Lackschicht (`game/src/grafik/spiegelflaeche.ts`). Für Glanz und Glow der Modelle gilt der erste Punkt weiter.
+
 ## Quellen
 
 - https://threejs.org/docs/pages/Reflector.html

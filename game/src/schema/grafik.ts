@@ -81,7 +81,18 @@ export const Szene = z.strictObject({
    * `ort` ist die Mitte der Unterseite des Gasts, `drehung` wie bei `modelle`.
    */
   plaetze: z.array(z.strictObject({ ort: Punkt3, drehung: z.number().default(0) })).default([]),
-  /** Waagerechte Flächen, die ihre Umgebung zeigen. Jede kostet einen zusätzlichen Zeichendurchlauf, darum höchstens eine. */
+  /**
+   * Waagerechte Flächen, die ihre Umgebung zeigen. Jede kostet einen zusätzlichen Zeichendurchlauf, darum höchstens eine.
+   *
+   * `ort` ist die Mitte der Fläche. Seine Höhe y entscheidet, welche Art Spiegel entsteht:
+   * - y ab 0: gewöhnlicher Spiegel auf Höhe y. Üblich ist 0.05, knapp über einer Oberfläche bei 0.
+   * - y unter 0: tiefer Spiegel, nur für eine Oberfläche bei y = 0 wie die Theke. Die Schicht liegt dann nicht bei y,
+   *   sondern immer bei 0.05. Was ganz hinter ihrer hinteren Kante steht (kleineres z), wird nur für das Spiegelbild
+   *   angehoben, ab 20 Einheiten Abstand um das Doppelte der Tiefe: bei y = -42 um 84.
+   *
+   * Ein gewöhnlicher Spiegel unter y = 0, etwa auf dem Restaurantboden, ist damit nicht möglich. Er ergäbe
+   * ohne Fehlermeldung eine Schicht bei 0.05, die als Schleier über dem Boden schwebt und verdeckt, was dahinter steht.
+   */
   spiegelflaechen: z
     .array(z.strictObject({ ort: Punkt3, breite: z.number().positive(), tiefe: z.number().positive(), staerke: Anteil }))
     .max(1),

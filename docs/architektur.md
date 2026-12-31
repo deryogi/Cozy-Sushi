@@ -39,6 +39,7 @@ Alle Befehle laufen per Kommandozeile ohne Bildschirm und werden im Wurzelordner
 | Modell als Bild rendern | `npm --prefix game run bild -- --modell <id>` |
 | Szene als Bild rendern | `npm --prefix game run bild -- --szene <id>` |
 | Modelle neu erzeugen | `node game/assets/erzeuger/baue-modelle.mjs` |
+| App-Symbole neu erzeugen (braucht Chrome) | `node game/assets/erzeuger/baue-symbole.mjs` |
 
 Der Bild-Befehl kennt `--aus <datei.png>`, `--breite`, `--hoehe` und für Modelle `--drehung` und `--neigung` in Grad.
 Ohne `--aus` landet das Bild in `/tmp/cozy-sushi/<id>.png`. Modelle sind 700 × 700 groß, Szenen 390 × 844, jeweils mit doppelter Pixeldichte.
@@ -65,8 +66,9 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 | Texte | `game/content/texte/` | ui-entwickler | Schemata |
 | Rezepte und Zutaten | `game/content/rezepte/`, `game/content/zutaten.json` | game-designer | Schemata |
 | Balancing-Daten | `game/content/balancing/` | game-designer | Schemata |
-| Modelle, Szenen, Palette | `game/assets/` | technical-artist | Schemata |
-| Erzeuger der Modelle | `game/assets/erzeuger/` | technical-artist | nichts |
+| Modelle, Szenen, Palette, App-Symbole | `game/assets/` | technical-artist | Schemata |
+| Erzeuger der Modelle | `game/assets/erzeuger/baue-modelle.mjs` | technical-artist | nichts |
+| Erzeuger der App-Symbole | `game/assets/erzeuger/baue-symbole.mjs` | technical-artist | Bild-Befehl (`game/tools/bild.ts`), Palette, Szene `symbol` |
 | Kontrollbilder | `game/assets/referenz/` | technical-artist | nichts |
 | Werkzeuge | `game/tools/` | engine-entwickler | alles unter `game/src/` |
 | Analyse | `game/tools/analyse/` | spielspass-analyst | Schemata, Gameplay, `game/tools/inhalte-lesen.ts` |
@@ -78,9 +80,13 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 - **`main.ts`** darf alle Module benutzen. Dort werden sie verbunden, Spielregeln stehen dort nicht.
 - **Der Bereich „Level" ist gestrichen.** Phase 1 spielt an einer festen Theke mit zwei Hockern. Räume und Einrichtung brauchen ab Phase 3 ein eigenes Schema.
 - **Erzeuger und Kontrollbilder** gehören nicht zum ausgelieferten Spiel. Modelle aus dem Erzeuger nie in der JSON-Datei ändern ([0010](entscheidungen/0010-modelle-aus-dem-erzeuger.md)).
+- **App-Symbole** entstehen in `game/assets/symbol/`. Der Erzeuger rendert sie mit dem Bild-Befehl, sie hängen also mittelbar am ganzen Spielcode:
+  Ändern sich Licht, Material, Spiegelung oder das Modell `lachs-nigiri`, sehen sie beim nächsten Lauf anders aus. Ausgeliefert werden die Kopien in `game/public/`, die build-release einträgt.
 - **Ein neues Paket** braucht erst eine Entscheidung des architekt, dann trägt build-release es ein.
 - Der Test der Modulgrenzen erzwingt die letzte Spalte für die Module unter `game/src/`. Ausgenommen sind `main.ts` und Testdateien (`*.test.ts`). Ändert sich die Tabelle, ändert sich der Test mit.
 - **Testdateien** dürfen zusätzlich `game/tools/browser.ts` benutzen, um in Chrome zu prüfen, was nur dort sichtbar ist.
+- **Tests in `game/src/grafik/`:** `voxelmaterial.test.ts` vergleicht das Material in Chrome mit dem gewöhnlichen von three.js, das Probebild dafür baut `voxelmaterial.probe.ts` (nicht Teil des Spiels).
+  `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel. `theke.test.ts` prüft die Szene `theke` (Plätze, Hocker, Bildausschnitt, Spiegelbild der Gäste) und die Maße von Schneidebrett, Lachsblock und Messer.
 
 ## Öffentliche Schnittstellen
 
@@ -123,6 +129,24 @@ Gründe und Messwerte stehen in [0007](entscheidungen/0007-ein-netz-je-modell.md
 
 - **Bekannte Folge:** An verschmolzenen Flächen gibt es schwache Risse, am häufigsten bei `teller` und `gurken-maki`. Bei fester Kamera sind sie unsichtbar, auf einem Handy ist es nicht geprüft.
 
+#### Tiefer Spiegel (bekannte Übergangslösung)
+
+Ein gewöhnlicher Spiegel auf der Theke zeigt die Gäste nicht, sie sitzen zu weit hinten. Die Szene `theke` benutzt darum einen Kunstgriff in `game/src/grafik/spiegelflaeche.ts`.
+Eingeschaltet wird er allein über die Höhe der Spiegelfläche in der Szenendatei (`spiegelflaechen[].ort`):
+
+| y | Wirkung |
+|---|---|
+| ab 0, üblich 0,05 | Gewöhnlicher Spiegel. Die Schicht liegt auf Höhe y. So in `stil-referenz` und `beispiel`. |
+| unter 0, in `theke` −42 | Tiefer Spiegel. Die Schicht liegt immer bei 0,05, egal wie tief y ist. Was ganz hinter ihrer hinteren Kante steht, wird nur für das Spiegelbild angehoben, um das Doppelte der Tiefe (hier 84). Auf den ersten 20 Einheiten hinter der Kante wächst das Anheben von 0 auf den vollen Wert. Dazu kommen Lichtbahnen, Schimmer und Lampenflecken im Lack. |
+
+`symbol` steht auf −0,01: Dort zählt nur das Aussehen des Lacks, angehoben wird praktisch nichts.
+
+- **Keine Spiegelfläche für den Boden eintragen,** solange y diese Doppelbedeutung hat. Eine Fläche bei y = −39,9 erschiene ohne Fehlermeldung als Schleier bei 0,05 vor den Beinen der Gäste. Vor einer zweiten Art von Spiegelfläche braucht der tiefe Spiegel ein eigenes Feld im Schema.
+- **Teile eines Gasts in eine `Group` legen, nie als Netz in ein Netz.** Angehoben wird jedes Netz einzeln. Ein Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, also 168 statt 84. `baueSzene` baut keine Kind-Netze, betroffen ist erst die Ansicht der Gäste (B-018).
+  Wird eine solche `Group` in der Höhe gestaucht, schrumpft auch das Anheben: bei 10 % auf 75,6. Das Spiegelbild rutscht dann kurz.
+- **Kosten:** 25 statt 9 Bildproben je Bildpunkt der Lackfläche, dazu in jedem Bild Verkleinerungsstufen des Spiegelbilds. Zeichenaufrufe und Dreiecke zeigen das nicht, die Zeit auf dem Handy ist nicht belegt.
+- **Abschalten:** in `game/assets/szenen/theke.json` y auf 0,05 setzen. Die Gäste verschwinden dann aus dem Lack. `theke.test.ts` verlangt ihr Spiegelbild und schlägt fehl, der technical-artist muss ihn mit ändern. Werte im Vergleich stehen unter „Grenzen für das Handy".
+
 ### Vereinbart für Phase 1, noch nicht gebaut
 
 Die Typen stehen im Code, die Umsetzung fehlt. Entwickler können sofort gegeneinander arbeiten.
@@ -164,7 +188,7 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 | **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | offen (B-015) |
 | **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | offen (B-008, B-012, B-014, B-016, B-018) |
 | **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Einräumen und Vorbereiten benutzen sie später. | `gameplay` | offen (B-007, B-010) |
-| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | Schema gebaut (B-060), Szene und Ansicht offen (B-005, B-018) |
+| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | Schema und Szene `theke` gebaut (B-060, B-005), Ansicht offen (B-018) |
 
 **Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert Gäste, später Chef und Personal.
 Bildzeit ist der Wert `sekunden` in `Anzeige.aktualisiere` und steuert Bewegungen, Kamerafahrt und Licht. Eine Regel hängt nie an der Bildzeit, eine Bewegung nie an der Spielzeit.
@@ -192,20 +216,24 @@ Startwerte des Teams, noch an keinem Handy erprobt. Der Bild-Befehl zeigt die Za
 | Dreiecke je Bild | 150.000 |
 | Sichtbare Spiegelflächen je Bild | 1 |
 | Kantenlänge eines Modells | 96 Voxel |
-| Ausgelieferte Größe, gepackt | 1 MB (Stand jetzt: 0,18 MB) |
+| Ausgelieferte Größe, gepackt | 1 MB (Stand jetzt: rund 0,3 MB, davon 0,12 MB App-Symbole) |
 
 Gemessen mit dem Bild-Befehl:
 
 | Szene | Modelle | Zeichenaufrufe | Dreiecke |
 |---|---|---|---|
+| `theke` (Startbild, zwei Gäste) | 8 | 39 | 14.800 |
+| `theke` mit Schneidebrett, Lachsblock und Messer | 11 | 48 | 23.662 |
+| `theke` mit gewöhnlichem Spiegel (y = 0,05) | 8 | 37 | 13.944 |
+| `theke` ohne Spiegelfläche | 8 | 30 | 9.870 |
 | `stil-referenz` (zwei Gäste) | 12 | 51 | 34.924 |
 | `beispiel` | 5 | 30 | 5.800 |
 
-- **Faustregel:** 15 Aufrufe fest, dazu 3 je sichtbarem Modell. Beide Messungen passen genau dazu. Rund 45 Modelle passen unter die Grenze.
+- **Faustregel:** 15 Aufrufe fest, dazu 3 je Modell, das im Bild, im Spiegelbild und im Schatten vorkommt. `theke`, `stil-referenz` und `beispiel` passen genau dazu. Rund 45 Modelle passen unter die Grenze.
 - **Erste spielbare Version:** zwei Hocker, zwei Gäste, dazu Teller, Matte, Messer und Werkstücke. Geschätzt sind das 20 Modelle, also etwa 75 Aufrufe.
 - **Größeres Restaurant:** Zehn zusätzliche Gäste mit Teller und Sushi blieben im Probeaufbau vor dem Umbau ([0007](entscheidungen/0007-ein-netz-je-modell.md)) bei 141 Aufrufen, lagen mit 170.764 Dreiecken aber über der Grenze.
   Ohne Spiegelung waren es 98 und 113.846. In der Sicht schräg von oben ist die Spiegelung aus. Reicht das nicht, sind einfachere Speisen für die Ferne der nächste Schritt.
-- **Erster Aufbau der Szene:** Er dauert einmalig 43 bis 50 ms, gemessen in Chrome, nicht auf einem Handy. Für Phase 1 ist das kein Problem.
+- **Erster Aufbau der Szene:** Er dauert einmalig 43 bis 50 ms, gemessen in Chrome vor dem Bau von `theke`, nicht auf einem Handy. Für Phase 1 ist das kein Problem.
 - **Was die Zahlen nicht sagen:** wie lange das Handy für Glow, Spiegelung und Pixeldichte braucht. Eine Bildrate wird nicht gemessen (E-020). Ob es flüssig läuft, beurteilt der Stakeholder beim Anspielen auf seinem Android-Handy.
 
 ## Datenschemata
@@ -240,8 +268,15 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 - Alle Zeilen sind gleich lang, alle Schichten haben gleich viele Zeilen.
 - `voxel` ist die Kantenlänge eines Voxels in Welteinheiten. Welche Werte erlaubt sind, legt die Stilvorgabe fest.
 - Der Ursprung ist die Mitte der Unterseite. Ein Modell ist starr. Was sich einzeln bewegt, ist ein eigenes Modell.
-- Die Modelle `beispiel-*` und die Szene `beispiel` belegen nur die Technik. Der technical-artist ersetzt sie.
-  Die Szene `beispiel` ist zurzeit das Startbild in `main.ts`. Mit B-001 tritt `theke` an ihre Stelle, danach können `beispiel` und `beispiel-*` entfallen.
+
+### Szenen
+
+| Szene | Zweck |
+|---|---|
+| `theke` | Startbild in `main.ts` und Arbeitsplatz des Spielers. Die Arbeitsfläche ist leer, Werkstücke und Werkzeug stellt später `ansicht` auf. Katze und Frosch stehen vorläufig fest unter `modelle`, mit B-017 entfallen sie dort. |
+| `stil-referenz` | Vom Stakeholder bestätigtes Vorbild für den Stil, nicht im Spiel zu sehen |
+| `symbol` | Vorlage für die App-Symbole |
+| `beispiel` | Technikbeleg vom Kickoff, unbenutzt. Entfällt samt den Modellen `beispiel-*` mit B-066. |
 
 ### Plätze der Gäste
 
@@ -251,12 +286,12 @@ Die Hocker zu Beginn zählen von links nach rechts. Spätere kommen ans Ende der
 | Stelle | Sagt | Form |
 |---|---|---|
 | `gaeste.hocker` in `balancing.json` | Wie viele Hocker ein neues Spiel hat, und wo ihre Bestellkarten liegen (in %B) | `[{ "karte": [-20, -10] }, { "karte": [20, -10] }]` |
-| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0) | `[{ "ort": [-19, -8, -82], "drehung": 8 }]` |
+| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0) | `[{ "ort": [-22, -8, -116], "drehung": 8 }]` |
 | `plaetze` im Spielstand | Wie viele Hocker es jetzt gibt, und wer dort sitzt | siehe `spielstand.ts` |
 
 - Kein Schema begrenzt die Zahl nach oben, weder `Balancing` noch `Szene` noch `Spielstand`.
 - Eine Szene darf mehr Plätze nennen, als das Spiel gerade Hocker hat, aber nicht weniger.
-- Diese Regel und die Modelle in `gaeste.arten` prüft „Inhalte prüfen" noch nicht.
+- Für `theke` prüft das `game/src/grafik/theke.test.ts`. „Inhalte prüfen" prüft weder diese Regel noch die Modelle in `gaeste.arten`.
 
 ### Rezept
 
