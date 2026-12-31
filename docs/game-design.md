@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-015, E-016 und E-018. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021 und E-022. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -37,7 +37,7 @@ Fünf oder sechs Handgriffe ergeben einen Teller.
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
 
 Die Qualität des Tellers kommt aus beidem: dem Geschick des Spielers [V1] und seiner Ausrüstung [Später].
-Jeder Teller gelingt. Später entscheidet die Qualität, wie viel Geld und Erfahrung er zusätzlich bringt [Später].
+Jeder Teller gelingt. Die Qualität entscheidet später über die letzten 10 Prozent von Geld und Erfahrung (E-022, Abschnitt 3) [Später].
 
 ### Alle paar Minuten: die Runde
 
@@ -63,7 +63,7 @@ Das wiederholt sich ohne Ende und ohne Abschluss. Zehn Teller dauern rund fünf 
 3. **Umsetzen:** kaufen, aufstellen, umräumen, die Speisekarte ändern (V).
 4. **Wirkung an der Theke erleben:** Ein neuer Gast setzt sich, ein neues Messer liegt bereit, eine Arbeit läuft von allein.
 
-Reicht das Geld noch nicht, geht der Spieler zurück an die Theke. Dort verdient er es. Was der Chef allein einnimmt, ist nur ein kleiner Zuschuss.
+Reicht das Geld noch nicht, geht der Spieler zurück an die Theke. Dort verdient er es viel schneller. Der Chef allein schafft am Anfang in derselben Zeit nur rund ein Zehntel.
 
 **Nahtloser Wechsel (E-012, E-015) [Später, ab der Sicht schräg von oben, Phase 2]:**
 
@@ -93,7 +93,7 @@ Aufhören geht jederzeit, auch mitten in einem Teller. Nichts geht verloren [V1]
 
 ### Wie die Ebenen ineinandergreifen [Später]
 
-Saubere Handgriffe → schönere Teller → mehr Geld und Erfahrung → bessere Ausrüstung, neue Rezepte, schöneres Restaurant
+Saubere Handgriffe → schönere Teller → etwas mehr Geld und Erfahrung → bessere Ausrüstung, neue Rezepte, schöneres Restaurant
 → neue und schönere Handgriffe.
 
 **So treiben die beiden Seiten einander an (E-018):**
@@ -101,11 +101,11 @@ Saubere Handgriffe → schönere Teller → mehr Geld und Erfahrung → bessere 
 | An der Theke entsteht | Beim Planen wird daraus | Das bringt an die Theke zurück |
 |---|---|---|
 | Geld aus Tellern | weitere Hocker, später Tische | mehr Gäste, mehr Bestellungen zur Auswahl, mehr Einnahmen |
-| Geld aus Tellern | bessere Ausrüstung | schönere Teller, mehr Geld je Teller |
+| Geld aus Tellern | bessere Ausrüstung | schönere Teller, etwas mehr Geld und Erfahrung je Teller |
 | Geld aus Tellern | Personal, Ausbau des Lagers | weniger Nebenarbeit, mehr Zeit für Sushi |
-| Erfahrung aus eigenen Handgriffen | neue Rezepte und neue Dinge zum Kaufen | neue Handgriffe, Abwechslung |
+| Erfahrung aus Tellern | neue Rezepte und neue Dinge zum Kaufen | neue Handgriffe, Abwechslung |
 
-Ohne Theke fehlen Geld und Erfahrung, ohne Planen bleibt es bei zwei Hockern. Das ist ein Anreiz und keine Strafe: Es drängt nie, und nichts geht verloren.
+Ohne eigene Arbeit an der Theke kommen Geld und Erfahrung nur sehr langsam, ohne Planen bleibt es bei zwei Hockern. Das ist ein Anreiz und keine Strafe: Es drängt nie, und nichts geht verloren.
 
 **Antrieb ohne Druck:** Der Spieler arbeitet auf etwas hin, nie gegen einen Verlust an. Vier feste Regeln:
 
@@ -125,6 +125,7 @@ Dieser Abschnitt beschreibt nur die erste spielbare Version [V1]. Zutaten sind d
 - Die **Arbeitsfläche** ist 100 %B breit und 88 %B hoch. Ihre Unterkante liegt 8 %H über dem unteren Bildschirmrand.
 - Positionen (x, y) zählen in %B ab der Mitte der Arbeitsfläche. x wächst nach rechts, y nach oben.
 - Die Maße gelten auf dem Bildschirm, so wie der Spieler die Gegenstände sieht.
+- Der Untergrund der Arbeitsfläche ist der Lack der Theke. Nur bei N1 und M5 liegt ein Schneidebrett darauf, siehe Abschnitt 5, „Untergrund".
 
 ### 2.2 Regeln für alle Handgriffe
 
@@ -204,10 +205,12 @@ Grenzwerte dieser Gesten:
 Ein Teller trägt ein Nigiri, groß dargestellt.
 
 **N1 Fisch schneiden** (Linie folgen)
-- Aufbau: Lachsblock, 60 breit, 30 hoch, Mitte (0, 0). Senkrechte Linie bei x = 12, von y = 20 bis y = −20.
+- Aufbau: Schneidebrett, 72 breit, 48 hoch, Mitte (0, 0). Darauf der Lachsblock, 60 breit, 30 hoch, Mitte (0, 0). Senkrechte Linie bei x = 12, von y = 20 bis y = −20.
 - Geste: einmal senkrecht über den Block wischen. Messstrecke: y = 15 bis y = −15.
 - Sofort: Das Messer folgt dem Finger, der Schnitt öffnet sich dahinter.
 - Erledigt: Die rechte Scheibe kippt zur Seite. Ihre Kante ist je nach Note gerade, leicht schräg oder deutlich schräg.
+- Übergang zu N2: Das Brett gleitet mit Block und Scheibe nach links aus dem Bild. Die Scheibe kommt im Übergang zu N3 von links zurück.
+- *Datendateien ziehen nach.*
 
 **N2 Reis formen** (kreisen)
 - Aufbau: lockeres Reishäufchen, Mitte (0, 0). Darum eine Ellipse als Führung, 44 breit, 34 hoch.
@@ -271,10 +274,12 @@ Ein Teller trägt vier Maki aus einer Rolle. Die Gurke liegt fertig in Streifen 
 - *Datendateien ziehen nach.*
 
 **M5 Schneiden** (Linie folgen)
-- Aufbau: Die Sicht rückt näher. Rolle 72 breit, 14 hoch, bei (0, 0). Drei senkrechte Linien bei x = −18, 0 und 18, je von y = 17 bis y = −17.
+- Aufbau: Im Übergang gleitet das Schneidebrett von links unter die Rolle, und die Sicht rückt auf das 1,2-Fache heran. So erscheint die Rolle, die so breit ist wie das Noriblatt (60), 72 breit und 14 hoch, bei (0, 0). Das Brett erscheint rund 86 breit und 58 hoch, Mitte (0, 0). Drei senkrechte Linien bei x = −18, 0 und 18, je von y = 17 bis y = −17.
 - Geste: dreimal senkrecht über die Rolle wischen, Reihenfolge frei. Beim Aufsetzen wird die nächstgelegene offene Linie gewählt. Messstrecke je Schnitt: y = 7 bis y = −7. Ein begonnener Schnitt wird zuerst beendet.
 - Sofort: Das Messer folgt dem Finger, die Stücke rücken nach jedem Schnitt 1 %B auseinander.
 - Erledigt nach dem dritten Schnitt. Note aus dem Mittel der drei Schnittwerte.
+- Übergang zu M6: Die Stücke gleiten vom Brett auf den Lack, das Brett gleitet leer nach links aus dem Bild, die Sicht rückt zurück.
+- *Datendateien ziehen nach.*
 
 **M6 Anrichten** (Ablegen)
 - Aufbau: Die vier Stücke kippen im Übergang auf die Schnittfläche und bilden eine Gruppe, zwei mal zwei, 28 breit, 28 hoch, bei (0, −26). Teller, Durchmesser 44, bei (0, 16). Ziel: (0, 16).
@@ -327,6 +332,19 @@ Mit zwei Hockern liegt meist eine Bestellung bereit. Wer kurz verweilt, hat zwei
 2. Wird sein Teller serviert, kommt nach 1 Sekunde ein Gast rechts und bestellt Gurken-Maki.
 3. Für beide Hocker gilt: Wird ein Platz frei, kommt dort nach 3 Sekunden ein neuer Gast.
 4. Sorte eines neuen Gasts: Gibt es am anderen Hocker eine offene Bestellung, bestellt er die andere Sorte. Gibt es keine, bestellt er die andere Sorte als der zuletzt servierte Teller. Eine Bestellung gilt als offen, bis ihr Teller serviert ist, auch während er gemacht wird. So wechseln sich Nigiri und Maki ab. Einen Zufall gibt es erst mit mehr Hockern.
+
+**Welches Tier sich setzt (E-005)**
+
+| Hocker | Tier | Modell | Kommt zum ersten Mal | Erste Bestellung |
+|---|---|---|---|---|
+| 1, links | Katze | `gast-katze` | sitzt beim allerersten Start schon da | Lachs-Nigiri |
+| 2, rechts | Frosch | `gast-frosch` | 1 Sekunde nach dem allerersten Servieren | Gurken-Maki |
+
+- Jeder Hocker behält sein Tier: Links setzt sich immer eine Katze, rechts immer ein Frosch. So sitzen nie zwei gleiche Tiere nebeneinander.
+- Die Zuordnung folgt der Reihenfolge der Liste: Hocker 1 bekommt die erste Tierart, Hocker 2 die zweite. Gibt es mehr Hocker als Arten, beginnt die Liste von vorn.
+- Das Tier bestimmt nicht, was bestellt wird. Dafür gilt allein Schritt 4 unter „Ablauf". In aller Regel bestellt die Katze dadurch Nigiri und der Frosch Maki.
+- Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz.
+- *Datendateien ziehen nach.*
 
 **Teller beginnen**
 - Zwischen zwei Tellern zeigt die Arbeitsfläche die offenen Bestellkarten. Tippt der Spieler eine an, beginnt der erste Handgriff nach 0,4 Sekunden.
@@ -418,13 +436,43 @@ Zahlen (Plätze, Preise, Ausbaustufen) folgen, wenn die Phase ansteht.
 Die Regeln gelten für den Chef, für jeden Helfer und für alles Automatische, das noch dazukommt.
 
 1. **Obergrenze:** Automatisch geht es höchstens halb so schnell und höchstens halb so gut wie von Hand. Das gilt auch für den Drei-Sterne-Chef spät im Spiel. Keine Ausrüstung und kein Ausbau hebt diese Grenze auf.
-2. **Auch zusammen nicht besser:** Alle Automatik zusammen bringt je Minute höchstens halb so viel Geld wie ein Spieler an der Theke. Erfahrung bringt sie keine. Ein Restaurant hat genau einen Chef.
+2. **Automatik kostet nur Zeit (E-021):** Für Geld und Erfahrung gilt bei jedem Teller dieselbe Regel, egal wer ihn gemacht hat. Einen Abzug für Automatik gibt es nicht. Ein Restaurant hat genau einen Chef, und nur er macht automatisch Teller.
 3. **Der Spieler hat Vorrang:** Er kann jede Arbeit jederzeit selbst übernehmen und jeden Helfer jederzeit pausieren lassen.
 4. **Automatik schadet nie:** Sie verdirbt nichts, verliert nichts und macht kein Minus. Gäste freuen sich auch über einen schlichten Teller.
 5. **Automatik gibt kein Geld aus,** außer für Einkäufe, die der Spieler selbst auf den Zettel geschrieben hat.
 
 **Maßstab „von Hand":** Tempo ist das gemütliche Ende aus Abschnitt 1, also 25 Sekunden je Nigiri und 40 Sekunden je Maki.
 Güte ist ein Teller mit derselben Ausrüstung, bei dem jeder Handgriff „Ordentlich" ist, also 75 Punkte plus Ausrüstung. Beim Tempo hält die Grenze auch gegenüber Spielern, die sich Zeit lassen.
+
+#### Geld und Erfahrung je Teller (E-021, E-022)
+
+**Ertrag = Grundwert des Rezepts × (90 + Qualität / 10) Prozent.** Das gilt für Geld und Erfahrung, jeweils mit eigenem Grundwert.
+Der Sockel von 90 Prozent ist ein Startwert fürs Balancing.
+
+| Qualität | Beispiel, ohne Ausrüstung | Ertrag |
+|---|---|---|
+| 0 | rechnerische Untergrenze | 90 Prozent |
+| 15 | ganz vom Chef am Anfang | 91,5 Prozent |
+| 37 | ganz vom Drei-Sterne-Chef | 93,7 Prozent |
+| 50 | von Hand, alles „Eigenwillig" | 95 Prozent |
+| 75 | von Hand, alles „Ordentlich" | 97,5 Prozent |
+| 100 | von Hand, alles „Sauber" | 100 Prozent |
+
+- Hebt Ausrüstung die Qualität über 100, läuft die Rechnung weiter: Qualität 120 bringt 102 Prozent (Startwert).
+- Ein Teller bringt Geld und Erfahrung in dem Moment, in dem er serviert ist.
+- **Nie ein Minus:** Der Grundwert liegt so hoch, dass schon 90 Prozent davon mehr sind, als die Zutaten gekostet haben.
+- Grundwerte und Rundung folgen, wenn die Phase ansteht.
+
+**Was sich daraus allein durch die Zeit ergibt:**
+
+| Chef | Ertrag in gleicher Arbeitszeit, verglichen mit dem Maßstab „von Hand" |
+|---|---|
+| am Anfang | Nigiri rund 8 Prozent, Maki rund 10 Prozent |
+| als Drei-Sterne-Chef bestenfalls | Nigiri rund 34 Prozent, Maki rund 46 Prozent |
+
+- Der Chef bleibt damit ohne Zusatzregel unter der Hälfte, solange für den Spieler immer eine Bestellung bereitliegt, also ab etwa vier Hockern.
+  Bei weniger Hockern wartet der Spieler zwischendurch auf Gäste. Dann kann ein sehr guter Chef näher herankommen. Das wird nicht künstlich gebremst.
+- Beide Seiten brauchen einander weiterhin (E-018): Für den dritten Hocker arbeitet der Spieler rund 10 Minuten, der Chef am Anfang allein über eine Stunde.
 
 #### Der Chef
 
@@ -451,15 +499,18 @@ Die Stufen dazwischen folgen, wenn die Phase ansteht.
 **Qualität:**
 - Ein Handgriff des Chefs zählt (75 + Ausrüstung) × Gütefaktor. Das sind ohne Ausrüstung 15 Punkte am Anfang und höchstens 37,5.
 - Ein Handgriff des Spielers zählt wie in 2.6: seine Punkte + Ausrüstung. Fertige Noten bleiben stehen.
-- Die Qualität ist der Durchschnitt aller Handgriffe des Tellers. Sobald der Chef mitgemacht hat, wird abgerundet.
-- Beispiel: Der Spieler macht bei einem Nigiri drei Handgriffe „Sauber", der neue Chef die letzten zwei. (300 + 30) / 5 = 66, Hausgemacht.
-- Unter 50 heißt der Teller „Schlichter Teller". Er trägt keine Blüte, der Gast lächelt trotzdem. Ein Teller ganz vom Chef trägt nie eine Blüte, egal wie hoch die Zahl ist. Blüten sind das Zeichen der eigenen Hand.
+- Die Qualität ist der Durchschnitt aller Handgriffe des Tellers (E-021). Der Anteil ist die Zahl der Handgriffe: Macht jeder die Hälfte, liegt der Teller genau in der Mitte zwischen beiden.
+- Hat der Chef mitgemacht, wird das Ergebnis auf eine ganze Zahl abgerundet, damit die Obergrenze auch nach dem Runden hält.
+- Unter 50 heißt der Teller „Schlichter Teller". Er trägt keine Blüte, der Gast lächelt trotzdem.
+- Ein Teller ganz vom Chef heißt immer „Schlichter Teller" und trägt nie eine Blüte, egal wie hoch die Zahl ist (V). Blüten sind das Zeichen der eigenen Hand. Das ist nur Anzeige und ändert weder Geld noch Erfahrung.
 
-**Geld und Erfahrung (Entscheidung des game-designer):**
-- **Geld: ja, wenig.** Ein Teller ganz vom Chef bringt den Gewinn eines Tellers von Hand mit lauter „Ordentlich", mal Gütefaktor. Gemeint ist der Gewinn nach Abzug der Zutaten, so macht kein Teller Minus.
-- **Erfahrung: keine.** Erfahrung gibt es nur für eigene Handgriffe.
-- Bei gemischten Tellern zählt jeder Handgriff anteilig: der des Spielers voll, der des Chefs beim Geld mal Gütefaktor und bei der Erfahrung gar nicht.
-- **Grund:** Beide Seiten sollen einander brauchen (E-018). Das Geld des Chefs macht das Planen lebendig, ersetzt aber die Theke nicht: Mit halbem Tempo und halber Güte sind es höchstens ein Viertel dessen, was von Hand möglich ist. Erfahrung ist das eigene Können. Der Avatar wird besser, weil der Spieler selbst Sushi macht, und dann macht er auch allein besser weiter.
+| Beispiel, neuer Chef ohne Ausrüstung | Rechnung | Qualität | Ertrag |
+|---|---|---|---|
+| Maki, je 3 Handgriffe: Spieler lauter „Sauber", dann Chef | (300 + 45) / 6 = 57,5 | 57, Hausgemacht | 95,7 Prozent |
+| Nigiri: Spieler 3 „Sauber", dann Chef 2 | (300 + 30) / 5 | 66, Hausgemacht | 96,6 Prozent |
+| Nigiri ganz vom Chef | 75 / 5 | 15, Schlichter Teller | 91,5 Prozent |
+
+**Geld und Erfahrung:** nach derselben Regel wie bei jedem Teller, siehe oben. Der Avatar sammelt also auch Erfahrung, wenn er allein arbeitet, nur viel langsamer.
 
 **Wechsel mitten im Teller:**
 - Ein Handgriff des Chefs zählt erst, wenn er fertig ist. Kommt der Spieler vorher zurück, macht er diesen Handgriff selbst, genau an seinem eigenen letzten Stand.
@@ -485,7 +536,7 @@ Damit „sehr teuer" keine Falle wird:
 
 Das Spiel könnte mit 5 bis 10 Prozent des Automatik-Tempos weiterlaufen, während es geschlossen ist. Es ist nicht eingeplant. Wenn es kommt, gilt:
 
-- Beim Öffnen wartet nur Gutes: etwas Geld, bediente Gäste. Nichts ist weniger geworden, außer Zutaten, aus denen Teller wurden.
+- Beim Öffnen wartet nur Gutes: etwas Geld und Erfahrung, bediente Gäste. Nichts ist weniger geworden, außer Zutaten, aus denen Teller wurden.
 - Ein angefangener Teller des Spielers bleibt unberührt liegen.
 - Wer lange wegbleibt, verpasst nichts. Es gibt keine Erinnerungen und keine Belohnung für tägliches Kommen.
 
@@ -493,7 +544,7 @@ Bis dahin steht bei geschlossenem Spiel alles still, wie in 2.8.
 
 ### Restaurant planen: die andere Seite des Spiels (E-013, E-015, E-018) [Später]
 
-**Zweck:** Ein vollwertiger, cozy Restaurant-Planer nach Art von Pizza Syndicate, ohne Druck. Nur hier wächst das Restaurant. Das Geld dafür verdient der Spieler an der Theke.
+**Zweck:** Ein vollwertiger, cozy Restaurant-Planer nach Art von Pizza Syndicate, ohne Druck. Nur hier wächst das Restaurant. Das Geld dafür kommt aus Tellern, am schnellsten aus den eigenen.
 **Wann:** Es wächst mit den Phasen: Sicht und erste Verbesserung in Phase 2, Einrichten und Kühlhaus-Ausbau in Phase 3, der Rest in Phase 4. Mehrere Restaurants kommen erst im Endgame.
 
 **Antrieb:** Der Laden wird sichtbar schöner, Arbeiten laufen nach und nach von allein, und das nächste Sparziel ist immer zu sehen.
@@ -513,6 +564,9 @@ Geld ist knapp genug für eine Wahl, aber nie eine Gefahr.
 | Mehrere Restaurants | bestätigt als Endgame (E-016) | Wird viel später ausgearbeitet. |
 
 **Zielwert für später (V):** Nach 5 Minuten an der Theke reicht das Geld für mindestens eine kleine Sache, etwa ein Möbelstück. So führt jeder Besuch an der Theke zurück zum Planen.
+
+**Gästewünsche (E-019) [Später, noch ohne Phase].** Ein Gast wünscht sich etwas für den Laden, etwa eine Lampe an seinem Platz. Steht sie dort, freut er sich, und der Spieler bekommt einmalig einen kleinen Geldbetrag.
+Das ist ein schneller Nebenverdienst und keine feste Einnahme. Wünsche haben keine Frist, und ein unerfüllter Wunsch hat keine Folgen. Ausgearbeitet wird das, wenn die Phase ansteht.
 
 **Nicht dabei:**
 
@@ -555,7 +609,7 @@ Für alle gelten die Regeln der Automatik aus Abschnitt 3. Der Chef gehört dem 
 
 Preise und Tempo folgen, wenn die Phase ansteht.
 
-**Gäste (E-005).** Alle Gäste sind Tiere, keine Menschen, auch schon in der ersten Version.
+**Gäste (E-005).** Alle Gäste sind Tiere, keine Menschen. In der ersten Version sind es Katze und Frosch, ihre Plätze stehen in 2.7.
 
 **Lichtstimmung (E-005) [Später, Phase 3].** Sie folgt der Uhrzeit des Handys: tagsüber hell, abends Abendatmosphäre. Sie ändert nur das Aussehen, keine Regel. Umschaltzeiten folgen, wenn die Phase ansteht.
 
@@ -576,10 +630,29 @@ Beschreibt die erste spielbare Version [V1].
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
 | Gäste | bis zur Handgriffleiste | Theke mit 2 Hockern, Sprechblasen, rechts oben der Tellerzähler |
 | Handgriffleiste | 14 %B hoch, direkt über der Arbeitsfläche | Name des Handgriffs, darunter ein Symbol pro Handgriff |
-| Arbeitsfläche | 88 %B hoch | Schneidebrett und Handgriffe, zwischen zwei Tellern die Bestellkarten |
+| Arbeitsfläche | 88 %B hoch | Lack der Theke mit den Handgriffen, nur bei N1 und M5 das Schneidebrett, zwischen zwei Tellern die Bestellkarten |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
+
+**Untergrund (B-004)**
+
+Der Spieler arbeitet direkt auf dem schwarzroten Lack der Theke. Ein helles Schneidebrett liegt nur bei den beiden Schneide-Handgriffen da, N1 und M5.
+Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-001), fast immer sichtbar. Beim Schneiden heben sich Linie und Schnitt auf hellem Holz besser ab, und das Brett kündigt an, dass jetzt geschnitten wird.
+
+| Schneidebrett | Wert |
+|---|---|
+| Maße | 72 breit, 48 tief (auf dem Bildschirm die Höhe), 4 dick |
+| Lage | flach auf dem Lack, Mitte (0, 0), nicht gedreht |
+| Sichtbarer Lack bei N1 | links und rechts je 14 %B, oben und unten je 20 %B |
+| Sichtbarer Lack bei M5 (Sicht 1,2-fach) | links und rechts je rund 7 %B, oben und unten je rund 15 %B |
+| Farbe | helles Holz nach Stilvorgabe |
+
+- **Kommen und Gehen:** Es gleitet in den 0,4 Sekunden des Übergangs von links herein und nach links hinaus. Bei N1 kommt es mit dem Lachsblock darauf, sobald der Spieler die Bestellkarte angetippt hat.
+- **Nur Untergrund:** Es reagiert nicht auf den Finger. Gesten dürfen neben dem Brett beginnen und enden. Alle Positionen und Messungen gelten auf dem Bildschirm, die Dicke des Bretts verschiebt nichts.
+- **Nach einer Unterbrechung** liegt es da, wenn N1 oder M5 aktiv ist, sonst nicht.
+- **Alles andere** liegt auf dem Lack: Reis und Nigiri direkt, Maki auf der Bambusmatte, fertige Stücke auf dem Teller.
+- Kommen später weitere Schneide-Handgriffe dazu, etwa beim Vorbereiten, benutzen sie dasselbe Brett [Später].
 
 **Anzeigen**
 - **Handgriffleiste:** nur während ein Teller entsteht. Erledigte Handgriffe zeigen das Symbol ihrer Note, der aktive pulsiert, kommende sind kleine Punkte. Der Name hat höchstens drei Wörter, zum Beispiel „Fisch schneiden".
@@ -588,7 +661,7 @@ Beschreibt die erste spielbare Version [V1].
 - **Tellerzähler:** Tellersymbol und Zahl der bisher servierten Teller. Kein Ziel, kein Höchstwert.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Geld, Erfahrungsleiste, Menü, Einstellungen.
 
-**Kamera:** feste Nahansicht über der Theke, die Gäste sitzen dahinter. Der Spieler bewegt sie nicht. Nur bei M5 rückt sie näher.
+**Kamera:** feste Nahansicht über der Theke, die Gäste sitzen dahinter. Der Spieler bewegt sie nicht. Nur bei M5 rückt sie auf das 1,2-Fache heran.
 Die Sicht schräg von oben kommt später.
 
 **Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab.
@@ -629,5 +702,4 @@ Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff 
 
 - Eigene Sushi-Kreationen zusammenstellen und auf die Speisekarte setzen
 - Stammgäste mit Lieblingssushi
-- Gästewünsche: Ein Gast wünscht sich etwas für den Laden, etwa eine Lampe an seinem Platz, und freut sich, wenn sie dort steht
 - Fotomodus für besonders schöne Teller und das eigene Restaurant
