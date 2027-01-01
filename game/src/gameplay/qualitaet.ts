@@ -2,7 +2,7 @@
 import type { Balancing, Rezept, Spielstand } from '../schema/index.ts';
 
 type VorDemChef = NonNullable<Spielstand['vorDemChef']>;
-export type Bewertung = Pick<VorDemChef, 'qualitaet' | 'stufe' | 'blueten'>;
+export type Bewertung = { qualitaet: number; stufe: string; blueten: number };
 
 /**
  * Aus den Punkten aller Handgriffe eines Durchgangs: ihr Durchschnitt, kaufmännisch gerundet. Die Stufen beginnen
@@ -14,13 +14,16 @@ export function bewerte(punkte: number[], stufen: Balancing['qualitaetsstufen'])
   return { qualitaet, stufe: stufe.id, blueten: stufe.blueten };
 }
 
-/** Was nach dem letzten Handgriff auf dem Teller liegt. Jedes Stück daraus trägt diese Qualität. */
-export function fertiges(rezept: Rezept, handgriffe: VorDemChef['handgriffe'], balancing: Balancing): VorDemChef {
+/**
+ * Was nach dem letzten Handgriff vor dem Chef liegt, und wie es bewertet ist. Jedes Stück daraus trägt diese Qualität.
+ * Stufe und Blüten stehen nicht im Spielstand, sie gehen nur mit dem Ereignis hinaus.
+ */
+export function fertiges(
+  rezept: Rezept,
+  handgriffe: VorDemChef['handgriffe'],
+  balancing: Balancing,
+): { vorDemChef: VorDemChef; stufe: string; blueten: number } {
   const punkte = handgriffe.map(({ note }) => balancing.noten[note].punkte);
-  return {
-    rezept: rezept.id,
-    stuecke: rezept.ergibt.stuecke,
-    handgriffe,
-    ...bewerte(punkte, balancing.qualitaetsstufen),
-  };
+  const { qualitaet, stufe, blueten } = bewerte(punkte, balancing.qualitaetsstufen);
+  return { vorDemChef: { rezept: rezept.id, stuecke: rezept.ergibt.stuecke, handgriffe, qualitaet }, stufe, blueten };
 }

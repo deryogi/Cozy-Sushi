@@ -32,7 +32,7 @@ export const zutatVon = (inhalte: Inhalte, id: string): Zutat => inhalte.zutaten
  */
 export function vorrat(inhalte: Inhalte): Spielstand {
   const stand = neuerSpielstand(inhalte, 1);
-  stand.plaetze = stand.plaetze.map(() => ({ zustand: 'leer', gastIn: null }));
+  stand.plaetze = stand.plaetze.map(() => ({ zustand: 'leer', teller: null, gastIn: null }));
   stand.zutatenreihe[REIS_PLATZ] = { zutat: 'reis', menge: zutatVon(inhalte, 'reis').holen };
   stand.zutatenreihe[LACHS_PLATZ] = { zutat: 'lachs', menge: zutatVon(inhalte, 'lachs').holen };
   stand.bekannteZutaten = ['reis', 'lachs'];
@@ -93,7 +93,6 @@ const HANDGRIFFE: Record<string, (inhalte: Inhalte, spiel: Spiel) => Ereignis[]>
   'reis-formen': (_, spiel) => [...fahre(spiel, bogen(0, 725)), ...spiel.eingabe({ art: 'absetzen' })],
   'fisch-auflegen': (inhalte, spiel) => legeAb(inhalte, spiel, schuessel(inhalte, LACHS_PLATZ), [0, 10]),
   andruecken: (_, spiel) => [...tippe(spiel, [-10, 0]), ...tippe(spiel, [10, 0])],
-  anrichten: (inhalte, spiel) => legeAb(inhalte, spiel, [0, -26], [0, 16]),
 };
 
 /** Ein begonnener Durchgang, in dem alle Handgriffe vor `handgriff` sauber gemacht sind. */
@@ -107,7 +106,7 @@ export function beiHandgriff(inhalte: Inhalte, handgriff: string): Spiel {
   throw new Error(`Handgriff "${handgriff}" gibt es nicht`);
 }
 
-/** Aus der Lage `frei` mit Vorrat: ein ganzes Nigiri, alles sauber, bis Ablage und Tür wieder da sind. */
+/** Aus der Lage `frei` mit Vorrat: ein ganzes Nigiri, alles sauber. Nach dem letzten Tipp vergeht keine Zeit. */
 export function macheNigiri(inhalte: Inhalte, spiel: Spiel): void {
   const { ablauf } = inhalte.balancing;
   nimmReis(inhalte, spiel);
@@ -115,8 +114,6 @@ export function macheNigiri(inhalte: Inhalte, spiel: Spiel): void {
     spiel.vergehen(ablauf.uebergang);
     mache(inhalte, spiel);
   }
-  // Mehr als Blüten und Gleiten je dauern: Danach läuft nichts mehr.
-  spiel.vergehen(1000);
 }
 
 /** Ein Spiel, in dem das erste Nigiri fertig vor dem Chef liegt. */
@@ -203,10 +200,6 @@ export function legeNori(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[
   return legeAb(inhalte, spiel, schuessel(inhalte, NORI_PLATZ), [x + daneben, y]);
 }
 
-export function legeHaufen(inhalte: Inhalte, spiel: Spiel): Ereignis[] {
-  return legeAb(inhalte, spiel, schuessel(inhalte, REIS_PLATZ), feldmitte(inhalte));
-}
-
 /** Ein Fingerweg in Schlangenlinien über alle Reihen der Kästchen. */
 export function schlange(inhalte: Inhalte): Ort[] {
   const handgriff = makiHandgriff(inhalte, 'ausstreichen');
@@ -218,10 +211,15 @@ export function schlange(inhalte: Inhalte): Ort[] {
   }).flat();
 }
 
-/** Legt vorher `daneben` %B Weg weit unter dem Feld zurück, dann verteilt er den Reis ganz. */
+/**
+ * Greift den Reis in seiner Schüssel und verteilt ihn ganz, in einem Zug. Vorher geht er `daneben` %B Weg weit links
+ * neben den Rand des Felds.
+ */
 export function verstreiche(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
-  const ereignisse = daneben ? [...fahre(spiel, [[-40, -40], [-40 + daneben / 2, -40], [-40, -40]]), ...absetzen(spiel)] : [];
-  return [...ereignisse, ...fahre(spiel, schlange(inhalte)), ...absetzen(spiel)];
+  const [erstes, ...weitere] = schlange(inhalte) as [Ort, ...Ort[]];
+  const rand = makiHandgriff(inhalte, 'ausstreichen').feldVon[0] - inhalte.balancing.gesten.ausstreichenRand;
+  const umweg: Ort[] = daneben ? [[rand, erstes[1]], [rand - daneben / 2, erstes[1]], [rand, erstes[1]], erstes] : [];
+  return [...fahre(spiel, [schuessel(inhalte, REIS_PLATZ), erstes, ...umweg, ...weitere]), ...absetzen(spiel)];
 }
 
 /** Zieht eine Scheibe Lachs aus der Schüssel vor die Matte, `daneben` rechts neben das Ziel. */
@@ -259,19 +257,10 @@ export function halbiere(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[
   return ereignisse;
 }
 
-export function richteAn(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
-  const anrichten = makiHandgriff(inhalte, 'ablegen', 'anrichten');
-  const [x, y] = anrichten.ziel;
-  return legeAb(inhalte, spiel, anrichten.start as Ort, [x + daneben, y]);
-}
-
-/** Womit jeder der acht Handgriffe die Note trifft, mit den Grenzwerten aus den Daten. */
+/** Womit jeder der sieben Handgriffe die Note trifft, mit den Grenzwerten aus den Daten. */
 const MAKI_HANDGRIFFE: ((inhalte: Inhalte, spiel: Spiel, note: Note) => Ereignis[])[] = [
   (i, s, note) => legeNori(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
-  (i, s, note) => {
-    legeHaufen(i, s);
-    return verstreiche(i, s, { sauber: 0, ordentlich: 60, eigenwillig: 240 }[note]);
-  },
+  (i, s, note) => verstreiche(i, s, { sauber: 0, ordentlich: 60, eigenwillig: 240 }[note]),
   (i, s, note) => legeScheibe(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
   (i, s, note) => schneideLachs(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 12 }[note]),
   (i, s, note) => legeStreifen(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
@@ -280,15 +269,14 @@ const MAKI_HANDGRIFFE: ((inhalte: Inhalte, spiel: Spiel, note: Note) => Ereignis
     const daneben = { sauber: 0, ordentlich: 7, eigenwillig: 12 }[note];
     return makiHandgriff(i, 'linie', 'schneiden').schnitte.flatMap(() => halbiere(i, s, daneben));
   },
-  (i, s, note) => richteAn(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
 ];
 
 /** Aus `frei` mit Vorrat die ersten `anzahl` Handgriffe eines Maki, jeder sauber oder mit der genannten Note. */
 export function macheMakiBis(inhalte: Inhalte, spiel: Spiel, anzahl: number, noten: Note[] = []): Ereignis[] {
   return MAKI_HANDGRIFFE.slice(0, anzahl).flatMap((mache, nummer) => {
     const ereignisse = mache(inhalte, spiel, noten[nummer] ?? 'sauber');
-    // Mehr als ein Übergang dauert. Nach dem letzten laufen Blüten und Gleiten durch.
-    spiel.vergehen(nummer === MAKI_HANDGRIFFE.length - 1 ? 1000 : inhalte.balancing.ablauf.uebergang);
+    // Nach dem letzten läuft nichts mehr ab.
+    if (nummer < MAKI_HANDGRIFFE.length - 1) spiel.vergehen(inhalte.balancing.ablauf.uebergang);
     return ereignisse;
   });
 }
@@ -324,13 +312,22 @@ export function bisErSitzt(inhalte: Inhalte, spiel: Spiel, platz = 0): Ereignis[
 
 /** Wohin der Finger schiebt, damit der Gast auf `platz` bekommt, was er trägt. */
 export function beimGast(inhalte: Inhalte, platz: number): Ort {
-  const { hocker } = inhalte.balancing.gaeste;
-  return [hocker[platz]!.brett[0], 30];
+  return [inhalte.balancing.gaeste.hocker[platz]!.teller[0], 30];
 }
 
-/** Schiebt vom Teller zum Gast auf `platz`. */
-export function vomTellerZu(inhalte: Inhalte, spiel: Spiel, platz: number): Ereignis[] {
-  return zug(spiel, inhalte.balancing.teller.ort, beimGast(inhalte, platz));
+/** Wo das erste Stück liegt, das fertig vor dem Chef liegt. */
+export function amFertigen(inhalte: Inhalte, spiel: Spiel): Ort {
+  return inhalte.rezepte.find((rezept) => rezept.id === spiel.stand.vorDemChef!.rezept)!.fertig.orte[0]!;
+}
+
+/** Schiebt das Fertige vor dem Chef zum Gast auf `platz`. */
+export function vomChefZu(inhalte: Inhalte, spiel: Spiel, platz: number): Ereignis[] {
+  return zug(spiel, amFertigen(inhalte, spiel), beimGast(inhalte, platz));
+}
+
+/** Legt das Fertige vor dem Chef auf die Ablage. */
+export function aufDieAblage(inhalte: Inhalte, spiel: Spiel): Ereignis[] {
+  return legeAb(inhalte, spiel, amFertigen(inhalte, spiel), inhalte.balancing.ablage.ort);
 }
 
 /** Schiebt von der Ablage die Sorte des Stücks am Ort `von` zum Gast auf `platz`. */
@@ -338,7 +335,24 @@ export function vonDerAblageZu(inhalte: Inhalte, spiel: Spiel, von: Ort, platz: 
   return zug(spiel, von, beimGast(inhalte, platz));
 }
 
+/** Zieht, was bei `von` liegt, in den Müll. Hier zählt der Finger. */
+export function inDenMuell(inhalte: Inhalte, spiel: Spiel, von: Ort): Ereignis[] {
+  return zug(spiel, von, inhalte.balancing.muell.ort);
+}
+
+/** Zieht einen frischen Teller vom Stapel an den Hocker `platz`. */
+export function stelleTeller(inhalte: Inhalte, spiel: Spiel, platz: number): Ereignis[] {
+  const { stapel, hocker } = inhalte.balancing.gaeste;
+  return legeAb(inhalte, spiel, stapel.ort, hocker[platz]!.teller);
+}
+
+/** Zieht den benutzten Teller von Hocker `platz` auf den Stapel. */
+export function raeumeTellerAb(inhalte: Inhalte, spiel: Spiel, platz: number): Ereignis[] {
+  const { stapel, hocker } = inhalte.balancing.gaeste;
+  return legeAb(inhalte, spiel, hocker[platz]!.teller, stapel.ort);
+}
+
 /** Der Tipp auf den Gast. */
 export function tippeGast(inhalte: Inhalte, spiel: Spiel, platz: number): Ereignis[] {
-  return tippe(spiel, [inhalte.balancing.gaeste.hocker[platz]!.brett[0], 60]);
+  return tippe(spiel, [inhalte.balancing.gaeste.hocker[platz]!.teller[0], 70]);
 }

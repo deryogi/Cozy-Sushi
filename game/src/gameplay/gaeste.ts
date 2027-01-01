@@ -16,6 +16,7 @@ import { TOLERANZ } from './toleranz.ts';
 import { ganzeZahl, ziehe } from './zufall.ts';
 
 type Sitzt = Extract<Platz, { zustand: 'sitzt' }>;
+type Kommt = Extract<Platz, { zustand: 'kommt' }>;
 export type Schritt = { stand: Spielstand; ereignisse: Ereignis[] };
 
 function mitPlatz(stand: Spielstand, nummer: number, platz: Platz): Spielstand {
@@ -100,18 +101,18 @@ function waehleBestellung(stand: Spielstand, { balancing }: Inhalte): { bestellu
   return { bestellung: andere[Math.floor(wert * andere.length)]!, zufall };
 }
 
-function betritt(stand: Spielstand, nummer: number, inhalte: Inhalte): Schritt {
+function betritt(stand: Spielstand, nummer: number, teller: 'frisch' | null, inhalte: Inhalte): Schritt {
   const { arten, eingangAbstand } = inhalte.balancing.gaeste;
   const gast = arten[nummer % arten.length]!;
   return {
-    stand: { ...mitPlatz(stand, nummer, { zustand: 'kommt', gast, seit: 0 }), eingangFreiIn: eingangAbstand },
+    stand: { ...mitPlatz(stand, nummer, { zustand: 'kommt', gast, teller, seit: 0 }), eingangFreiIn: eingangAbstand },
     ereignisse: [{ art: 'gastKommt', platz: nummer }],
   };
 }
 
-function setzeSich(stand: Spielstand, nummer: number, gast: string, inhalte: Inhalte): Schritt {
+function setzeSich(stand: Spielstand, nummer: number, { gast, teller }: Kommt, inhalte: Inhalte): Schritt {
   const { bestellung, zufall } = waehleBestellung(stand, inhalte);
-  const platz: Sitzt = { zustand: 'sitzt', gast, bestellung, stuecke: [], isst: null, pause: null };
+  const platz: Sitzt = { zustand: 'sitzt', gast, teller, bestellung, stuecke: [], isst: null, pause: null };
   return {
     stand: {
       ...mitPlatz(stand, nummer, platz),
@@ -135,7 +136,7 @@ function ersteAnkunft(stand: Spielstand, { balancing }: Inhalte): Spielstand {
 }
 
 /**
- * Die Nummer des Stücks, das er als nächstes anfängt: ein falsches, sonst das älteste auf seinem Brett. -1 heißt
+ * Die Nummer des Stücks, das er als nächstes anfängt: ein falsches, sonst das älteste auf seinem Teller. -1 heißt
  * keines, auch solange ein falsches noch zu ihm gleitet.
  */
 function naechstesStueck({ stuecke }: Sitzt): number {
@@ -187,7 +188,8 @@ function amTisch(stand: Spielstand, nummer: number, vorher: Sitzt, inhalte: Inha
   const satt = !platz.pause && offeneWuensche(platz).length === 0 && platz.stuecke.every(({ gegessen }) => gegessen);
   if (!satt) return { stand: mitPlatz(jetzt, nummer, platz), ereignisse };
   const { wert, zufall } = ganzeZahl(jetzt.zufall, inhalte.balancing.geld.trinkgeld.zufall);
-  const zahlt: Platz = { zustand: 'zahlt', gast: platz.gast, ...abrechnung(platz.stuecke, wert, inhalte) };
+  // Wer etwas bekommen hat, hat auch einen Teller.
+  const zahlt: Platz = { zustand: 'zahlt', gast: platz.gast, teller: 'frisch', ...abrechnung(platz.stuecke, wert, inhalte) };
   ereignisse.push({ art: 'moechteZahlen', platz: nummer });
   return { stand: { ...mitPlatz(jetzt, nummer, zahlt), zufall }, ereignisse };
 }
@@ -199,10 +201,12 @@ function amPlatz(stand: Spielstand, nummer: number, vorher: Platz, inhalte: Inha
   const nichts = { stand, ereignisse: [] };
   switch (platz.zustand) {
     case 'leer':
-      return platz.gastIn === 0 && eingangFrei(stand, inhalte) ? betritt(stand, nummer, inhalte) : nichts;
+      return platz.gastIn === 0 && platz.teller !== 'benutzt' && eingangFrei(stand, inhalte)
+        ? betritt(stand, nummer, platz.teller, inhalte)
+        : nichts;
     case 'kommt':
       return platz.seit >= gaeste.hereinkommen + gaeste.hinsetzen - TOLERANZ
-        ? setzeSich(stand, nummer, platz.gast, inhalte)
+        ? setzeSich(stand, nummer, platz, inhalte)
         : nichts;
     case 'sitzt':
       return amTisch(stand, nummer, vorher as Sitzt, inhalte);
@@ -212,7 +216,7 @@ function amPlatz(stand: Spielstand, nummer: number, vorher: Platz, inhalte: Inha
       if (bisZumEingang(platz, inhalte) > TOLERANZ) return nichts;
       const { von, bis } = gaeste.neuerGastNach;
       const { wert, zufall } = ziehe(stand.zufall);
-      const leer: Platz = { zustand: 'leer', gastIn: von + wert * (bis - von) };
+      const leer: Platz = { zustand: 'leer', teller: platz.teller, gastIn: von + wert * (bis - von) };
       return {
         stand: { ...mitPlatz(stand, nummer, leer), zufall, eingangFreiIn: gaeste.eingangAbstand },
         ereignisse: [],
@@ -256,7 +260,7 @@ export function kassiere(stand: Spielstand, nummer: number, inhalte: Inhalte): S
   const platz = stand.plaetze[nummer]!;
   if (platz.zustand !== 'zahlt') return { stand, ereignisse: [] };
   const { gast, preis, trinkgeld } = platz;
-  const geht: Platz = { zustand: 'geht', gast, seit: 0, aufstehenNach: aufstehenNach(stand, inhalte) };
+  const geht: Platz = { zustand: 'geht', gast, teller: 'benutzt', seit: 0, aufstehenNach: aufstehenNach(stand, inhalte) };
   return {
     stand: { ...mitPlatz(stand, nummer, geht), geld: stand.geld + preis + trinkgeld, kenntAbkassieren: true },
     ereignisse: [{ art: 'abkassiert', platz: nummer, preis, trinkgeld }],

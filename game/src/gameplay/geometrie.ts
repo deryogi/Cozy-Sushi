@@ -13,20 +13,29 @@ export function abstandZurStrecke(punkt: Ort, [ax, ay]: Ort, [bx, by]: Ort): num
   return abstand(punkt, [ax + anteil * dx, ay + anteil * dy]);
 }
 
-/** Welcher Anteil der Strecke von `a` nach `b` im Rechteck von `unten` (links unten) bis `oben` (rechts oben) liegt, 0 bis 1. */
-export function anteilImRechteck(a: Ort, b: Ort, unten: Ort, oben: Ort): number {
+/**
+ * Von wo bis wo (0 bis 1) die Strecke von `a` nach `b` im Rechteck von `unten` (links unten) bis `oben` (rechts oben)
+ * liegt, null wenn gar nicht.
+ */
+export function abschnittImRechteck(a: Ort, b: Ort, unten: Ort, oben: Ort): [von: number, bis: number] | null {
   let [von, bis] = [0, 1];
   for (const achse of [0, 1] as const) {
     const weg = b[achse] - a[achse];
     if (!weg) {
-      if (a[achse] < unten[achse] || a[achse] > oben[achse]) return 0;
+      if (a[achse] < unten[achse] || a[achse] > oben[achse]) return null;
       continue;
     }
     const [rein, raus] = [(unten[achse] - a[achse]) / weg, (oben[achse] - a[achse]) / weg];
     von = Math.max(von, Math.min(rein, raus));
     bis = Math.min(bis, Math.max(rein, raus));
   }
-  return Math.max(0, bis - von);
+  return von <= bis ? [von, bis] : null;
+}
+
+/** Welcher Anteil der Strecke von `a` nach `b` im Rechteck liegt, 0 bis 1. */
+export function anteilImRechteck(a: Ort, b: Ort, unten: Ort, oben: Ort): number {
+  const abschnitt = abschnittImRechteck(a, b, unten, oben);
+  return abschnitt ? abschnitt[1] - abschnitt[0] : 0;
 }
 
 export function begrenzeAufArbeitsflaeche([x, y]: Ort): Ort {

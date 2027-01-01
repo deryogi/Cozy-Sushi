@@ -1,6 +1,6 @@
 /**
  * Servieren (Design-Dokument 2.7): wer das Gezogene bekommt, wie viele Stücke davon und was das Loslassen ändert.
- * Die Stücke kommen vom Teller vor dem Chef oder von der Ablage.
+ * Die Stücke kommen von vor dem Chef oder von der Ablage.
  */
 import {
   type Ereignis,
@@ -9,20 +9,22 @@ import {
   istHungrig,
   nimmtNichtsAn,
   type Platz,
-  sitztFest,
   type Spielstand,
+  tellerorte,
 } from '../schema/index.ts';
-import { sushiVon, vomTeller } from './ablage.ts';
+import { vonVorDemChef } from './ablage.ts';
 import type { Schritt } from './gaeste.ts';
 import { ganzeZahl } from './zufall.ts';
 
 type Von = Extract<Ereignis, { art: 'gegeben' }>['von'];
 type Sitzt = Extract<Platz, { zustand: 'sitzt' }>;
 
-/** Wen der Finger gerade meint, und so viele Stücke gingen an ihn. */
-export type Angebot = { platz: number; falsch: boolean; stuecke: number };
+/** Wen der Finger gerade meint: Er nimmt so viele Stücke, oder ihm fehlt nur der Teller dafür. */
+export type Angebot =
+  | { art: 'nimmt'; platz: number; falsch: boolean; stuecke: number }
+  | { art: 'tellerFehlt'; platz: number };
 
-const hockerX = (platz: number, { balancing }: Inhalte) => balancing.gaeste.hocker[platz]!.brett[0];
+const hockerX = (platz: number, { balancing }: Inhalte) => balancing.gaeste.hocker[platz]!.teller[0];
 
 /**
  * Der Hocker, dessen Gast dem Finger bei `x` am nächsten sitzt. Bei gleichem Abstand bleibt es bei `bisher`, ohne
@@ -47,11 +49,11 @@ function gemeint(stand: Spielstand, x: number, rezept: string, seite: number, in
   return fehlt.sort((a, b) => weit(a) - weit(b))[0] ?? null;
 }
 
-/** So viele Stücke dieser Art liegen auf seinem Brett noch nicht und passen dazu. */
-function freieOrte({ stuecke }: Sitzt, rezept: string, { rezepte, balancing }: Inhalte): number {
-  const art = sushiVon(rezept, rezepte);
-  const orte = balancing.gaeste.servierbrett.plaetze.find(({ sushi }) => sushi === art)?.stuecke.length ?? 0;
-  return orte - stuecke.filter((stueck) => !stueck.gegessen && sushiVon(stueck.rezept, rezepte) === art).length;
+/** So viele von `anzahl` weiteren Stücken der Sorte finden auf seinem Teller noch einen Ort. */
+function passenDazu({ stuecke }: Sitzt, rezept: string, anzahl: number, inhalte: Inhalte): number {
+  const liegend = stuecke.filter(({ gegessen }) => !gegessen).map((stueck) => stueck.rezept);
+  const orte = tellerorte([...liegend, ...Array<string>(anzahl).fill(rezept)], inhalte);
+  return orte.slice(liegend.length).filter((ort) => ort !== null).length;
 }
 
 /**
@@ -62,37 +64,45 @@ export function angebot(stand: Spielstand, x: number, rezept: string, da: number
   const nummer = gemeint(stand, x, rezept, seite, inhalte);
   if (nummer === null) return null;
   const platz = stand.plaetze[nummer] as Sitzt;
-  const frei = freieOrte(platz, rezept, inhalte);
+  if (nimmtNichtsAn(platz)) return null;
+  if (!platz.teller) return { art: 'tellerFehlt', platz: nummer };
   const fehlt = fehltNoch(platz, rezept);
-  if (nimmtNichtsAn(platz) || frei < 1) return null;
-  return { platz: nummer, falsch: fehlt === 0, stuecke: fehlt === 0 ? 1 : Math.min(fehlt, da, frei) };
+  const stuecke = passenDazu(platz, rezept, fehlt === 0 ? 1 : Math.min(fehlt, da), inhalte);
+  return stuecke ? { art: 'nimmt', platz: nummer, falsch: fehlt === 0, stuecke } : null;
 }
 
 /**
- * Die Stücke verlassen Teller oder Ablage und gehören ab jetzt dem Gast. Von der Ablage gehen die ältesten. Für ein
- * falsches wird jetzt gezogen, welchen Anteil er zahlt. Hat er schon genug Falsches bekommen, winkt er ab, und nichts
- * ändert sich, außer der Spieler säße sonst fest.
+ * Die Stücke verlassen den Platz vor dem Chef oder die Ablage und gehören ab jetzt dem Gast. Von der Ablage gehen die
+ * ältesten. Für ein falsches wird jetzt gezogen, welchen Anteil er zahlt. Hat er schon genug Falsches bekommen, winkt er
+ * ab, und nichts ändert sich.
  */
-export function gib(stand: Spielstand, { platz: nummer, falsch, stuecke: anzahl }: Angebot, rezept: string, von: Von, inhalte: Inhalte): Schritt {
+export function gib(
+  stand: Spielstand,
+  { platz: nummer, falsch, stuecke: anzahl }: { platz: number; falsch: boolean; stuecke: number },
+  rezept: string,
+  von: Von,
+  inhalte: Inhalte,
+): Schritt {
   const { hinuebergleiten, falsches } = inhalte.balancing.gaeste;
   const platz = stand.plaetze[nummer] as Sitzt;
   const bisherFalsche = platz.stuecke.filter(({ anteil }) => anteil !== null).length;
-  if (falsch && bisherFalsche >= falsches.hoechstens && !sitztFest(stand, inhalte)) {
+  if (falsch && bisherFalsche >= falsches.hoechstens) {
     return { stand, ereignisse: [{ art: 'winktAb', platz: nummer }] };
   }
   const gezogen = falsch ? ganzeZahl(stand.zufall, falsches.anteil) : null;
   /** Wo auf der Ablage die Stücke liegen, die gehen. */
   const stellen = von === 'ablage' ? stand.ablage.flatMap((stueck, i) => (stueck.rezept === rezept ? [i] : [])).slice(0, anzahl) : [];
   const genommen =
-    von === 'teller'
+    von === 'vorDemChef'
       ? Array.from({ length: anzahl }, () => ({ rezept, qualitaet: stand.vorDemChef!.qualitaet }))
       : stellen.map((i) => stand.ablage[i]!);
-  const ohne = von === 'teller' ? vomTeller(stand, anzahl) : { ...stand, ablage: stand.ablage.filter((_, i) => !stellen.includes(i)) };
+  const danach =
+    von === 'vorDemChef' ? vonVorDemChef(stand, anzahl) : { ...stand, ablage: stand.ablage.filter((_, i) => !stellen.includes(i)) };
   const anteil = gezogen?.wert ?? null;
   const neue = genommen.map((stueck) => ({ ...stueck, anteil, ankunftIn: hinuebergleiten, gegessen: false }));
   return {
     stand: {
-      ...ohne,
+      ...danach,
       zufall: gezogen?.zufall ?? stand.zufall,
       plaetze: stand.plaetze.map((alt, i) => (i === nummer ? { ...platz, stuecke: [...platz.stuecke, ...neue] } : alt)),
     },
