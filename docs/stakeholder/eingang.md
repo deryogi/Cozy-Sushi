@@ -15,9 +15,16 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-059**.
+Die nächste freie Nummer ist **E-060**.
 
 ## Einträge
+
+### E-059 · 2027-01-01 · Wunsch
+> Man sollte nicht mehr benötigte Zutaten ins Lager räumen können. Also die wirft man nicht weg, Deckel auf die schüssel und dann ab ins Lager schieben
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Löst die offene Frage, wie Schüsseln frei werden, sobald es mehr Zutaten als Schüsseln gibt (B-156): Deckel auf die Schüssel, ins Lager schieben, nichts geht verloren. Vorschlag des Leads: zusammen mit den weiteren Zutaten (Sprint 5, Etappe 2). An den game-designer weitergegeben.
 
 ### E-058 · 2027-01-01 · Wunsch
 Auf den Vorschlag des Leads für Sprint 5 (Bedienen: Gäste bestellen, Stücke rüberschieben, essen, hinaushoppeln). Davor: „Für mich sieht alles gut auf. Was kommt im nächsten Sprint?"
