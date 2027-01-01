@@ -43,7 +43,7 @@ Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Ei
 ### B-162 Das Maki bekommt Lachsstreifen
 - Art: Feature
 - Bereich: je ein Auftrag an design, gameplay (Regeln, Ansicht) und grafik, soweit nötig
-- Status: in Arbeit (Sprint 4), wird mit v0.4.0 erledigt
+- Status: gebaut (v0.4.0), wartet auf Rückmeldung des Stakeholders
 - Herkunft: E-055, E-057
 - Hängt ab von: nichts
 - Akzeptanzkriterien:

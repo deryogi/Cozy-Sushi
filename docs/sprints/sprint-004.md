@@ -59,8 +59,39 @@ Sammelzweig `s4`; der Hauptzweig bleibt bei v0.3.0 lauffähig, bis ein Probierst
 - E-055, E-056 (Stakeholder): kein Schrägdrehen der Teile; Bambusmatte bleibt; Teile rücken nach jedem Schnitt leicht auseinander (gebaut, `6bc0d2a`: 3 %B Fuge; nach Schnitt 2 ragt das hinterste Viertel über die hintere Brettkante → game-designer: Schneidebrett im Rezept von y −6 auf etwa 0?); Treppenkante beim Reis ist in Ordnung. Er beschreibt „1 Lachs in 2 Streifen schneiden, dann die zwei Streifen reinlegen"; gebaut ist ein Streifen aus zwei Scheiben in einem Zug: ihm gesagt, Urteil am Probierstand.
 - **Probierstand 0.4.0-probe.2 veröffentlicht** (Hauptzweig `a51e8d7`/`b8f89ac`, `gh-pages` `8697c82`; voller Lauf davor grün: 1195 schnelle Tests, 18 Browsertests, rund 16 Minuten; vom Lead nachgesehen).
 
+- **Etappe 2 abgenommen** (E-057: „Okay ist Klasse!", „Für mich sieht alles gut auf"); keine höhere Teststufe.
+
+### Nachtrag: Lachsstreifen fürs Maki (B-162, E-057)
+
+- Wunsch des Stakeholders: eine Lachsscheibe vor die Matte legen, in zwei Streifen schneiden, beide auf den Reis schieben. Das Maki hat damit 8 Handgriffe; eine Rolle braucht 1 Scheibe.
+- Daten (game-designer), Modelle (technical-artist), Regeltests und Ansicht (gameplay-entwickler) im Sammelzweig `s4`; kein neuer Vertrag, keine neue Geste (`ablegen`, `linie`). `gesten.ablegenGreifradius` 20 → 28.
+- Spieltest (engine-entwickler, `6baed9f`): ganzes Maki mit den drei neuen Schritten am gebauten Stand, App-Wechsel mitten im Lachsschnitt. Voller Lauf grün: 1218 schnelle Tests, 18 Browsertests, 15:32 min.
+- Befunde, offen bis zum Urteil des Stakeholders: Wer die Streifen an einem Ende greift und gerade hochschiebt, legt sie 27 neben das Ziel; sie bleiben liegen, ein zweiter Zug aus der Mitte gelingt (Abhilfe: Abstand vom Finger zur Mitte beim Greifen beibehalten, ändert Design 2.3). Die Scheibe bei (11, −34) stößt ohne Lücke an die Matte (2 bis 3 %B weiter vorn wäre sauberer). Die äußersten Spitzen der Streifen liegen außerhalb des Greifradius.
+- **Version 0.4.0 veröffentlicht** (Hauptzweig `0817808`, Spielstand `51de431`, `gh-pages` `5ad35f1`; davor Build und 18 Browsertests grün; vom Lead nachgesehen: Die Seite liefert 0.4.0).
+
 ## Ergebnis
+
+**Erreicht:** Das Sprintziel in beiden Etappen. Der Knopf ist weg, die erste Zutat bestimmt das Sushi. Hinter der Holztür liegt das Lager: Reis, Lachs und Nori holen, den Lachs in Scheiben schneiden, in drei Schüsseln und einen Nori-Platz einräumen; die Vorräte reichen für mehrere Sushi. Das erste Lachs-Maki: Nori hinlegen, Reis verteilen, eine Lachsscheibe in zwei Streifen schneiden und einlegen, rollen, dreimal halbieren, acht Stücke anrichten. Erledigt: B-144 bis B-150, B-082, B-151 bis B-154, B-162. Beide Etappen hat der Stakeholder am Handy abgenommen (E-054, E-057); die Lachsstreifen hat er noch nicht gespielt.
+
+**Nicht erreicht, und warum:** nichts aus dem Plan. Bewusst verschoben: nähere Sicht beim Schneiden, Fassungen je Note (eine weniger sauber gerollte Rolle sieht noch nicht anders aus), Vibration und Klang.
+
+## Prüfung
+
+- Review: keines (Testplan Stufe 1, FA-008). Jede Rolle hat ihre Tests und ihren eigenen Blick aufs Bild geliefert, der Lead hat die Bilder angesehen.
+- QA: kein Gesamttest. Je Etappe ein automatischer Komplettlauf mit einem Spieltest am gebauten Stand, dann ein Probierstand an den Stakeholder (0.4.0-probe.1, 0.4.0-probe.2). Einziger Fehler, vom Spieltest gefunden: Die acht Stücke ließen sich am Rand nicht greifen (behoben).
+- Spielspaß-Analyse: keine.
 
 ## Für den Stakeholder
 
+- **Neu im Spiel:** Lager, Lachs schneiden, Schüsseln; kein Knopf mehr; das erste Lachs-Maki mit Lachsstreifen.
+- **So startest du den Build:** über dein App-Symbol, Adresse `https://deryogi.github.io/Cozy-Sushi/`; unten rechts steht v0.4.0.
+- **Achte beim Anspielen auf:** die drei neuen Schritte mit dem Lachs (Scheibe vor die Matte, ein Schnitt, beide Streifen auf den Reis); ob die Scheibe zu dicht an der Matte liegt; ob die Streifen beim Schieben dort landen, wo du sie haben willst.
+- **Offene Fragen an dich:** stehen im Backlog unter „Wartet auf den Stakeholder" (App-Symbol durchsichtig, Tür mit Schild, Fächer der Lachsscheiben, leuchtender Teller).
+
 ## Für das Team
+
+- Modell-Eskalationen: keine.
+- Vergleich mit Sprint 3 (Probe für FA-007 und FA-008): Sprint 3 lieferte ein Sushi und eine Ablage mit rund 20 Einzelaufträgen, Review für jeden und drei vollen Läufen je Stand. Sprint 4 lieferte Lager, Schneiden, Schüsseln, die Wahl über die erste Zutat und ein ganzes Maki mit drei neuen Gesten: je Etappe ein Vertrag, ein Paket je Rolle, ein voller Lauf, ein Probierstand. Kein Fehler ist beim Stakeholder angekommen („Keine crashes alles top"). Der Stakeholder sah nach jeder Etappe etwas am Handy und hat dort Geschmacksfragen entschieden, die intern lange Abschätzungen gekostet hätten.
+- Was gut lief: Vertrag und Datenvorlage zuerst, dann vier Rollen gleichzeitig in eigenen Arbeitsbäumen mit einem Sammelzweig; beim Verbinden passte alles ohne Umbau. Der Spieltest am gebauten Stand fand den einzigen echten Fehler. Hinweise zwischen den Rollen direkt weitergegeben statt über neue Aufträge.
+- Was gebremst hat: Der volle Lauf dauert inzwischen rund 16 Minuten (Browserteil 11) und belegt die Sperre; die Architektur ist mit rund 870 Zeilen zu lang; kleine Nachträge (Fugen, Greifradius) brauchten je einen eigenen Durchgang durch zwei Rollen.
+- Daraus folgende Regeländerung: keine neue. FA-007 und FA-008 bleiben auf Probe bis nach Sprint 5; dann Vorschlag an den Stakeholder, ob sie in die Vorlage gehen. Fürs Aufräumen vorgemerkt: Browsertests kürzen, Architektur teilen.
