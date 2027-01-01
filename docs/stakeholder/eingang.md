@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-062**.
+Die nächste freie Nummer ist **E-063**.
 
 ## Einträge
+
+### E-062 · 2027-01-01 · Antwort
+Zur Frage des Leads „Passt das Pfötchen-Zeichen so, ein P mit doppeltem Strich?" (Bild „Pfoetchen Zeichen") und zur Übersicht von Sprint 5.
+
+> Nee lass Pfotentaler machen und Pfötchen sollte ein normales P sein und ein Strich von oben nach unten wie beim dollar Zeichen. Kannst Sprint 5 Etappe 1 starten
+
+- Status: eingeplant
+- Daraus wurde: Nachtrag zu B-140 (Zeichen neu: normales P mit einem senkrechten Strich von oben nach unten) und zu B-104 (Währung heißt „Pfotentaler"), beides in Sprint 5 Etappe 1
+- Anmerkung: Ändert E-060 („Pfötchen", „P mit doppeltem Strich"). Interne Namen wie `bild-pfoetchen` bleiben. Etappe 1 läuft bereits; er sieht das neue Zeichen als Bild und am Probierstand.
 
 ### E-061 · 2027-01-01 · Antwort
 Zu Version 0.4.0 (Lachsstreifen fürs Maki) und den drei Fragen des Leads (Scheibe dicht an der Matte; Streifen landen neben dem Ziel, wenn man sie am Ende greift; drei neue Schritte).
