@@ -5,6 +5,7 @@ import { type Browser, chromium, type Page } from 'playwright-core';
 import { createServer as createWerkstatt, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { inhalte, zuBildschirm } from '../src/engine/index.ts';
+import type { Ort } from '../src/schema/index.ts';
 import { starteBrowser } from '../tools/browser.ts';
 import { ausschnitt, HANDY, HOCH, liefereBuildAus, oeffneMitGestellterUhr, vergleiche } from './gebauter-stand.ts';
 
@@ -16,11 +17,15 @@ const ordner = join(tmpdir(), 'cozy-sushi');
 const GLEICH = 0.002;
 
 /**
- * Das Brettchen gehört zum Startbild des Spiels, die Szene `theke` der Werkstatt hat es nicht. Verglichen wird darum
- * alles außerhalb dieses Ausschnitts: das Brett und 6 %B ringsum für seine Spiegelung im Lack.
+ * Brettchen, Lagertür und Schüsseln gehören zum Startbild des Spiels, die Szene `theke` der Werkstatt hat sie nicht.
+ * Verglichen wird darum alles außerhalb: jedes mit 6 %B ringsum für seine Spiegelung im Lack.
  */
-const { ablage } = inhalte.balancing;
-const BRETTCHEN = ausschnitt(ablage.ort, ablage.breite + 12, ablage.hoehe + 12);
+const { ablage, lager, zutatenreihe } = inhalte.balancing;
+const rings = (ort: Ort, breite: number, hoehe: number) => ausschnitt(ort, breite + 12, hoehe + 12);
+const BRETTCHEN = rings(ablage.ort, ablage.breite, ablage.hoehe);
+const TUER = rings(lager.tuer.ort, lager.tuer.breite, lager.tuer.hoehe);
+const SCHUESSELN = zutatenreihe.plaetze.map(({ ort }) => rings(ort, zutatenreihe.breite, zutatenreihe.breite));
+const NUR_IM_SPIEL = [BRETTCHEN, TUER, ...SCHUESSELN];
 
 let build: Awaited<ReturnType<typeof liefereBuildAus>>;
 let adresse: string;
@@ -70,8 +75,8 @@ async function renderInDerWerkstatt(szene: string, pixeldichte = HANDY.deviceSca
 }
 
 /**
- * Der Build mit gestellter Uhr, so weit wie möglich im Zustand der Werkstattszene: Auf den Bildern fehlt der Knopf,
- * und auf der freien Theke ruht ein Finger. Solange einer aufliegt, zeigt das Spiel keine Hilfe-Hand.
+ * Der Build mit gestellter Uhr, so weit wie möglich im Zustand der Werkstattszene: Auf der freien Theke
+ * ruht ein Finger. Solange einer aufliegt, zeigt das Spiel keine Hilfe-Hand.
  */
 async function oeffneZumVergleich(pixeldichte: number) {
   const { seite, fehler, lassVergehen } = await oeffneMitGestellterUhr(browser, adresse, pixeldichte);
@@ -82,7 +87,7 @@ async function oeffneZumVergleich(pixeldichte: number) {
   const bildBei = async (sekunden: number) => {
     await lassVergehen(sekunden - vergangen);
     vergangen = sekunden;
-    return seite.screenshot({ style: '.knopf { visibility: hidden }' });
+    return seite.screenshot();
   };
   return { seite, fehler, bildBei };
 }
@@ -96,7 +101,7 @@ async function warteAufBild({ seite, bildBei }: Awaited<ReturnType<typeof oeffne
   let anteil = 1;
   for (let sekunden = 0.5; sekunden <= 8; sekunden += 0.5) {
     const bild = await bildBei(sekunden);
-    ({ anteil } = await vergleiche(seite, bild, vorlage, { ohne: BRETTCHEN }));
+    ({ anteil } = await vergleiche(seite, bild, vorlage, { ohne: NUR_IM_SPIEL }));
     if (anteil > 0.01) vorher = undefined;
     else if (vorher && (await vergleiche(seite, bild, vorher)).anteil <= GLEICH) return bild;
     else vorher = bild;
@@ -112,13 +117,13 @@ describe('Startbild', () => {
     const { seite } = spiel;
     const start = await warteAufBild(spiel, theke.bild);
     writeFileSync(join(ordner, 'start.png'), start);
-    const { farben, anteil } = await vergleiche(seite, start, theke.bild, { ohne: BRETTCHEN });
-    const brettchen = await vergleiche(seite, start, theke.bild, { nur: BRETTCHEN });
+    const { farben, anteil } = await vergleiche(seite, start, theke.bild, { ohne: NUR_IM_SPIEL });
+    const imSpiel = await Promise.all(NUR_IM_SPIEL.map(async (nur) => (await vergleiche(seite, start, theke.bild, { nur })).anteil));
     await seite.close();
 
     expect(farben).toBeGreaterThan(1000);
     expect(anteil).toBeLessThanOrEqual(0.01);
-    expect(brettchen.anteil, 'rechts liegt das Brettchen').toBeGreaterThan(0.3);
+    for (const teil of imSpiel) expect(teil, 'Brettchen, Lagertür und drei Schüsseln stehen da').toBeGreaterThan(0.2);
     // Grenzen für das Handy aus docs/architektur.md
     expect(theke.messwerte.zeichenaufrufe).toBeLessThanOrEqual(150);
     expect(theke.messwerte.dreiecke).toBeLessThanOrEqual(150_000);
@@ -187,7 +192,7 @@ describe('Auftritt der Gäste (B-113)', () => {
     const voll = (await renderInDerWerkstatt('theke', 1)).bild;
 
     const { seite, fehler, bildBei } = await oeffneZumVergleich(1);
-    const abweichung = async (eins: Buffer, zwei: Buffer) => (await vergleiche(seite, eins, zwei, { ohne: BRETTCHEN })).anteil;
+    const abweichung = async (eins: Buffer, zwei: Buffer) => (await vergleiche(seite, eins, zwei, { ohne: NUR_IM_SPIEL })).anteil;
 
     const anfang = await bildBei(0.1);
     expect(await abweichung(anfang, leer), 'zu Beginn die leere Theke').toBeLessThanOrEqual(GLEICH);
@@ -206,7 +211,7 @@ describe('Auftritt der Gäste (B-113)', () => {
     // Zum Ansehen, wenn etwas rot wird.
     for (const [name, bild] of Object.entries({ anfang, unterwegs, weiter, ende })) writeFileSync(join(ordner, `auftritt-${name}.png`), bild);
     expect(await abweichung(ende, voll), 'am Ende wie das Werkstattbild der sitzenden Gäste').toBeLessThanOrEqual(GLEICH);
-    const gegenLeer = await vergleiche(seite, ende, leer, { ohne: BRETTCHEN });
+    const gegenLeer = await vergleiche(seite, ende, leer, { ohne: NUR_IM_SPIEL });
     expect(gegenLeer.links, 'links sitzt jemand').toBeGreaterThan(0.01);
     expect(gegenLeer.rechts, 'rechts sitzt jemand').toBeGreaterThan(0.01);
 
