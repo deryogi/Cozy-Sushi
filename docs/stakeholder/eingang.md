@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-088**.
+Die nächste freie Nummer ist **E-089**.
 
 ## Einträge
+
+### E-088 · 2027-01-01 · Antwort
+Zum Vorschlag des Leads, das Speichern vorzuziehen (direkt nach Version 0.5.0, vor Gurke und Avocado).
+
+> Speichern ist aktuell ziemlich egal, das wird später interessant wenn der gameloop länger als 30s ist
+
+- Status: erledigt
+- Daraus wurde: Speichern und Laden (B-027, B-028) wird nicht vorgezogen; es kommt, wenn der Spielablauf länger trägt (spätestens mit dem Tagesablauf, vorgeschlagen als Sprint 8)
+- Anmerkung: Beantwortet auch die Rückfrage zu E-087. Die Reihenfolge aus E-083 bleibt: Feinschliff, 0.5.0, Sprint 6 Sorten mit Upgrades, Sprint 7 Inventar.
 
 ### E-087 · 2027-01-01 · Feedback
 Zur Frage des Leads, ob das Speichern zusammen mit dem Tagesablauf kommen soll (E-084).
