@@ -76,7 +76,7 @@ Regeln:
 - `groesse` in Szenen ist immer 1. Skaliert wird nur kurz in Bewegungen. Einzige dauerhafte Ausnahme sind fertige Stücke auf der Ablage und später beim Gast:
   `ansicht` verkleinert dasselbe Modell auf die Breite aus dem Rezept (`ergibt.breite`, beim Nigiri 14 von 34, Faktor 0,41), in allen drei Richtungen. Kleine Zweitmodelle gibt es nicht.
   Davon getrennt streckt `ansicht` später alles, was auf der Theke liegt, dauerhaft in der Tiefe um 1,163, damit die schräge Kamera es nicht gestaucht zeigt (Entscheidung 0011, noch nicht gebaut). Das ist kein Wert in `groesse`.
-- Breite und Tiefe eines Modells sind gerade Zahlen, damit alle auf demselben Gitter stehen.
+- Breite und Tiefe eines Modells sind gerade Zahlen, damit alle auf demselben Gitter stehen. Ausnahme sind die Maki: Ihr Querschnitt ist 11 (und das Viertel 15 lang), damit die Füllung eine Mitte hat und vier Viertel genau die Rolle ergeben.
 - Höchstens 96 Voxel je Kante. Speisen und Werkzeug höchstens 72 Einheiten breit.
 - Höchstens 6 Farben je Modell. Das ist eine reine Stilfrage: Farben kosten keine Zeichenaufrufe (Entscheidung 0007).
 
@@ -139,7 +139,28 @@ Design-Dokument 2.9. Alle Modelle `voxel` 1, Breite × Höhe × Tiefe. Alles lie
 | `lachs-geschnitten` | 14 × 11 × 18 | **eine** abgeschnittene Scheibe, schräg: hinten hoch, alle 2 Reihen eine Stufe tiefer. Je 2 weiter vorn auf gleicher Höhe abgelegt, liegt jede genau 1 über der vorigen, 8 sind ein Fächer von 14 × 32. Die helle Hinterkante zählt die Scheiben |
 
 - Die Breite folgt dem Inhalt: Raster liegen eng um die Würfel, der Ursprung ist überall die Mitte der Unterseite.
-- Der Nori-Platz und das oberste Fach bleiben bis zum Lachs-Maki leer.
+
+## Maki
+
+Design-Dokument 2.5 und 2.9. Alle Modelle `voxel` 1, Breite × Höhe × Tiefe.
+
+| Modell | Maße | Wie es aussieht und wo etwas darin sitzt |
+|---|---|---|
+| `nori-platz` | 18 × 2 × 18 | quadratisches Brettchen aus `holz-hinoki`, Rand in `holz-hell`. Innenboden bei 1 |
+| `nori-stapel-1` bis `-10` | 14 × 1 bis 10 × 14 | je Blatt eine Lage, die Ränder wechseln zwischen `nori-glanz` und `nori`. Oben immer ein heller Rand |
+| `regal-nori` | 58 × 7 × 18 | drei Stapel mit Banderole aus `stoff-creme` und rotem Siegel auf einem Bambustablett, im obersten Fach bei Höhe 2 |
+| `noriblatt` | 60 × 1 × 48 | `nori` mit kurzen Strichen `nori-glanz` längs der Rolle |
+| `bambusmatte` | 72 × 2 × 60 | Stäbe längs der Rolle, 3 tief mit Fuge 1, zwei helle Fäden außerhalb des Blatts. Blatt liegt bei Höhe 2 |
+| `reisfeld` | 60 × 3 × 38 | unterste Lage dicht, darüber Rand und Körnerhäufchen. Körnung wie beim Nigiri |
+| `lachsstreifen` | 56 × 4 × 8 | Streifen wie auf dem Nigiri, in der Mitte eine flache Kerbe (zwei Scheiben) |
+| `mattenrolle` | 72 × 14 × 14 | Walze aus Stäben mit den zwei Fäden, an den Enden 4 tief offen mit Nori, Reis und Lachs |
+| `lachs-maki-rolle`, `-haelfte`, `-viertel` | 60, 30, 15 × 11 × 11 | liegend. Das Muster wiederholt sich alle 15, zwei Hälften oder vier Viertel sind Würfel für Würfel die Rolle |
+| `lachs-maki` | 11 × 7 × 11 | das einzelne Stück, Schnittfläche oben |
+
+- **Querschnitt:** rund, außen eine Lage `nori`, darin Reis, in der Mitte die Füllung 5 × 5 mit gebrochenen Ecken. Alle Teile einer Rolle haben denselben.
+- **Heller Streif:** Auf der Schulter der Rolle läuft ein Streif `nori-glanz`. Ohne ihn liest sich die dunkle Walze von oben als flaches Brett, und hintereinanderliegende Viertel verschmelzen.
+- **Enden:** Reis und Lachs an den Enden liegender Teile sieht man in der Theke kaum, die Kamera schaut mittig darauf. Die Farbe kommt mit den Stücken, die auf der Schnittfläche stehen.
+- **Neue Sorte:** ein weiterer Aufruf `maki(...)` im Erzeuger, mit der Füllung im Querschnitt und der Einlage.
 
 ## Theke, Hocker und Sitzordnung
 

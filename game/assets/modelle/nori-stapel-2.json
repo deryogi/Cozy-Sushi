@@ -1,0 +1,39 @@
+{
+  "id": "nori-stapel-2",
+  "voxel": 1,
+  "farben": {"a":"nori","b":"nori-glanz"},
+  "schichten": [
+    [
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "abbbbbaaaaaaba",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaabbbaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaabbbaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaabbbaa",
+      "aaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaba",
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "bbbbbbbbbbbbbb",
+      "baaaaaaaaaaaab",
+      "bbbaaaaaaaaaab",
+      "baaaaaaaaaaaab",
+      "baaaaaaaaaaaab",
+      "baaaaaaaabbbab",
+      "baaaaaaaaaaaab",
+      "baabbbaaaaaaab",
+      "baaaaaaaaaaaab",
+      "baaaaaaaaaaabb",
+      "baaaaaaaaaaaab",
+      "baaaaaaaaaaaab",
+      "baaaaaaaaaaaab",
+      "bbbbbbbbbbbbbb"
+    ]
+  ]
+}

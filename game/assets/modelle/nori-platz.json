@@ -1,0 +1,47 @@
+{
+  "id": "nori-platz",
+  "voxel": 1,
+  "farben": {"a":"holz-hell","b":"holz-hinoki"},
+  "schichten": [
+    [
+      ".aaaaaaaaaaaaaaaa.",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      "abbbbbbbbbbbbbbbba",
+      ".aaaaaaaaaaaaaaaa."
+    ],
+    [
+      ".aaaaaaaaaaaaaaaa.",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      "a................a",
+      ".aaaaaaaaaaaaaaaa."
+    ]
+  ]
+}

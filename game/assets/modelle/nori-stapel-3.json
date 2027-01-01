@@ -1,0 +1,55 @@
+{
+  "id": "nori-stapel-3",
+  "voxel": 1,
+  "farben": {"a":"nori-glanz","b":"nori"},
+  "schichten": [
+    [
+      "aaaaaaaaaaaaaa",
+      "abbbbbbbbbbbba",
+      "aaaaaabbbbbbaa",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbaaaba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbaaaba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbaaaba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbbbbaa",
+      "aaaaaaaaaaaaaa"
+    ],
+    [
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "baabbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbaaabb",
+      "bbbbbbbbbbbbbb",
+      "bbbaaabbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbab",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbb"
+    ],
+    [
+      "aaaaaaaaaaaaaa",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbaaaba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbbbbaa",
+      "abbbbbaaabbbba",
+      "abbbbbbbbbbbba",
+      "abbaaaaaabbbba",
+      "abbbbbbbbaaaaa",
+      "abbbbbbbbbbbba",
+      "abbbbbbbbbbbba",
+      "aaaaaaaaaaaaaa"
+    ]
+  ]
+}
