@@ -24,3 +24,4 @@ Das Spiel liest weiterhin nur die JSON-Dateien. Beides wird zusammen committet.
 - Formen lassen sich über Maße ändern statt über Textzeilen.
 - Geprüft am 2026-12-31: Ein Lauf des Erzeugers ergibt genau die vorhandenen Dateien. Einen Test, der das dauerhaft prüft, gibt es noch nicht.
 - Die Modelle `beispiel-*` stehen nicht im Erzeuger. Für sie gilt weiter die Datei.
+- Nachtrag 2027-01-01 (B-135): Auch `hilfe-hand` steht nicht im Erzeuger. Das Modell ist eine einzige, von Hand gezeichnete Lage, maßgeblich ist die Datei.
