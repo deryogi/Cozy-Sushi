@@ -25,8 +25,8 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 |---|---|---|
 | nacht | `#1d1512` | Hintergrund am Abend, Augen, Schrift auf hellen Karten, Zwinge am Messer, Dunkel hinter der Tür |
 | holz-nacht | `#33211a` | Rückwand, Korpus der Theke, Boden hinter der Theke |
-| holz-dunkel | `#5a3522` | Latten, Stange, Thekenkante, Brett über der Tür, Fußring der Hocker, Schaltflächen |
-| holz-hell | `#b57a48` | helles Holz (Hocker, Türrahmen, Beispielmodelle, Wandlatten am Tag) |
+| holz-dunkel | `#5a3522` | Latten, Stange, Thekenkante, Brett über der Tür, Fußring der Hocker, Boden der Mulden in der Ablage, Schaltflächen |
+| holz-hell | `#b57a48` | helles Holz (Hocker, Türrahmen, Brettchen der Ablage, Beispielmodelle, Wandlatten am Tag) |
 | lack | `#2b1512` | Arbeitsfläche der Theke |
 | lack-rot | `#8e3024` | Stäbchen, Laternenkappen, Halstuch der Katze, Polster der Hocker |
 | reis | `#f1ebdf` | Reis, Schnauze und Bauch der Tiere, Augenweiß |
@@ -73,7 +73,8 @@ Regeln:
 | 4 | Theke und große Möbel |
 | 8 | ganz glatte Wandflächen |
 
-- `groesse` in Szenen ist immer 1. Skaliert wird nur kurz in Bewegungen. Einzige Ausnahme ist der servierte Teller samt Speise, der von 44 auf 18 %B schrumpft und so stehen bleibt (V, noch nicht gebaut).
+- `groesse` in Szenen ist immer 1. Skaliert wird nur kurz in Bewegungen. Einzige dauerhafte Ausnahme sind fertige Stücke auf der Ablage und später beim Gast:
+  `ansicht` verkleinert dasselbe Modell auf die Breite aus dem Rezept (`ergibt.breite`, beim Nigiri 14 von 34, Faktor 0,41), in allen drei Richtungen. Kleine Zweitmodelle gibt es nicht.
   Davon getrennt streckt `ansicht` später alles, was auf der Theke liegt, dauerhaft in der Tiefe um 1,163, damit die schräge Kamera es nicht gestaucht zeigt (Entscheidung 0011, noch nicht gebaut). Das ist kein Wert in `groesse`.
 - Breite und Tiefe eines Modells sind gerade Zahlen, damit alle auf demselben Gitter stehen.
 - Höchstens 96 Voxel je Kante. Speisen und Werkzeug höchstens 72 Einheiten breit.
@@ -84,8 +85,14 @@ Regeln:
 | Modell | Maße |
 |---|---|
 | `lachs-nigiri` | 34 × 14 × 17, Reis 32 × 10 × 16, Fisch 34 × 16 in der Aufsicht |
+| `reishaeufchen` | 34 × 10 × 30, mit losen Körnern ringsum |
+| `reis-halb-geformt` | 34 × 10 × 26 |
+| `reis-fast-fertig` | 32 × 10 × 20 |
+| `reisballen-sauber`, `-ordentlich`, `-eigenwillig` | je 32 × 10 × 16 |
+| `lachsscheibe` | 34 × 4 × 16 |
 | `gurken-maki` | vier Stücke, zusammen 28 × 10 × 28, jedes 13 im Durchmesser |
 | `teller` | 44 × 3 × 44. Speisen stehen bei Höhe 2 |
+| `ablage` | 32 × 3 × 30, zwei Mulden 1 tief: hinten 16 × 10 für 1 Nigiri, vorn 28 × 14 für 8 Maki. Stücke stehen bei Höhe 2 |
 | `lachsblock` | 60 × 11 × 30, obere Kanten gebrochen, Streifen schräg durch den ganzen Block |
 | `schneidebrett` | 72 × 4 × 48, eine Farbe, gerundete Ecken |
 | `messer` | 8 × 4 × 52, davon 34 Klinge. Liegt flach, Spitze hinten, die Schneide auf der Längsachse durch den Ursprung |
@@ -100,6 +107,16 @@ Regeln:
 - Korn und Maserung entstehen durch eine zweite Farbe, nicht durch abstehende Einzelwürfel.
 - Teller haben einen hellen Rand und einen Glasurring.
 
+**Reis und Scheibe beim Machen (Design-Dokument 2.4)**
+
+- **Derselbe Reis:** Alle Stufen, alle Ballen und das fertige `lachs-nigiri` haben dieselbe Körnung (`reis` mit etwa einem Fünftel `reis-schatten`, an denselben Stellen) und sind 10 hoch.
+- **Fester heißt ruhiger:** Häufchen mit Lücken und losen Körnern, dann Buckel und welliger Rand, dann wenige Dellen, am Ende glatt.
+  Die Form zeigt sich am Umriss und an Stufen in der Höhe, denn auf der hellen Oberseite ist die zweite Farbe kaum zu sehen.
+- **Drei Ballen:** `sauber` spiegelgleich gerundet. `ordentlich` mit schmalerem Rumpf, aus dem vier Körner von zwei Würfeln bis zum vollen Maß vorstehen, hoch angesetzt, damit sie sich gegen den Lack abheben. `eigenwillig` schief mit zwei rundlichen Beulen, vorn links und hinten rechts.
+- **Oben eben:** Jeder Ballen endet in einer Platte ohne Löcher, auf der die Scheibe ohne Lücke liegt.
+- **Die Scheibe ist unten ganz eben.** Herabhängende Enden ließen sie über dem Reis schweben, darum wird nur die Oberseite nach außen dünner.
+  Ihr Umriss, ihre Dicke und ihre Fettstreifen sind die des fertigen Nigiri.
+
 **Gebaut werden Modelle** mit `node game/assets/erzeuger/baue-modelle.mjs`. Die erzeugten JSON-Dateien nicht von Hand ändern.
 
 ## Theke, Hocker und Sitzordnung
@@ -113,7 +130,10 @@ Die Gäste stehen nicht mehr fest in der Szene (B-105): Die Ansicht stellt je Ho
 Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuft im Spiel bei jedem Öffnen (B-110, B-111); der Bild-Befehl zeigt mit `--zeit` einen Moment daraus.
 
 - **Theke:** ein ganzes Möbel mit Korpus aus dunklen Latten, schwarzroter Lackfläche und hinten einer Holzleiste. Sie stimmt aus jeder Richtung.
-- **Arbeitsfläche bleibt leer.** Keine Dekoration auf dem Lack, dort liegt nur, was zu einem Handgriff gehört. Die Spiegelung ist der Schmuck.
+- **Während eines Durchgangs bleibt die Arbeitsfläche leer.** Auf dem Lack liegt dann nur, was zu einem Handgriff gehört. Dekoration liegt dort nie, die Spiegelung ist der Schmuck.
+  Zwischen zwei Durchgängen liegen dort die Ablage und der Platz vor dem Chef (Design-Dokument 2.7 und 5).
+- **Ablage:** ein Brettchen rechts, Rand in `holz-hell`, Boden der Mulden in `holz-dunkel`. So sieht man die Plätze auch leer, und das Sushi hebt sich ab.
+  Sie steht nicht in der Szene, `ansicht` stellt sie auf, weil sie beim Arbeiten aus dem Bild gleitet.
 - **Spiegelung:** Im Lack sind Gäste, Vorhang und Laternen zu sehen, siehe „Spiegelung in der Theke“.
 - **Sitzordnung:** Die Katze links, der Frosch rechts (Design-Dokument 2.7). Die Plätze stehen in der Szene unter `plaetze`, die Reihenfolge der Arten in `gaeste.arten` (Balancing-Daten). Gäste gehören nie unter `modelle`, sonst sitzen sie doppelt.
 - **Rückwand:** ein eigenes Modell, damit sie sich für die Sicht schräg von oben ausblenden lässt.
@@ -121,13 +141,13 @@ Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuf
 **Am Tresen (E-032)**
 
 - **Abstand:** Die Vorderseite des Gasts reicht bis an die Hinterkante der Theke, vom Boden dazwischen ist nichts zu sehen (Plätze bei z = −73, Theke hinten bei z = −62). Der Bauch ragt dabei nicht in die Holzleiste (B-127).
-- **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur der servierte Teller steht unten vor der Brust.
+- **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur das Servierbrett (noch nicht gebaut) steht unten vor der Brust.
 - **Seitlich:** Jeder Gast sitzt über seiner Bestellkarte, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
 - **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, beide gleich. Er bleibt Modell und Platz und steht halb unter der Überkragung der Theke. In der Sicht schräg von oben ist er ganz zu sehen.
 - **Besetzt** verdeckt ihn der Gast. Nur seitlich bleibt ein schmaler Rand von Polster und Holzplatte zu sehen.
 - **Leer** schaut die hintere Hälfte des roten Polsters über die Holzleiste. Zu sehen ist das, bis der Gast sitzt. Tiefer unter die Theke passt der Hocker nicht, weil der Gast darauf sitzt.
 - **Oberfläche:** Handgriffleiste (V) und Gästezähler liegen oben, über Vorhang, Rückwand und Laternen. Eine Sprechblase sitzt 2 %B über dem Kopf, samt Zipfel 16 breit und 14 hoch, liegt vor den Gästen und verdeckt weder Gesicht noch Laterne.
-- **Servierter Teller** (Vorschlag des Teams (V), Design-Dokument 2.7): schrumpft samt Speise von 44 auf 18 %B und steht vor seinem Gast auf Höhe der Holzleiste, hinten bündig mit der Theke, nirgends unter y = 36. Er lässt Halstuch und Gesicht frei. Weil er vorn über die schmale Leiste ragt, wird beim Bauen am Bild geprüft, dass er nicht zu schweben scheint.
+- **Servierbrett** (Vorschlag des Teams (V), Design-Dokument 2.7, noch nicht gebaut): 30 × 16, vor seinem Gast auf Höhe der Holzleiste, hinten bündig mit der Theke, nirgends unter y = 38. Es lässt Halstuch und Gesicht frei. Weil es vorn über die schmale Leiste ragt, wird beim Bauen am Bild geprüft, dass es nicht zu schweben scheint.
 
 **Eingang, Boden und Laternen (E-033)**
 
@@ -253,7 +273,7 @@ Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt,
 
 | Erlaubt | Beispiel | Richtwert |
 |---|---|---|
-| Verschieben und Drehen, weich an- und auslaufend | Teller gleitet zum Gast (und schrumpft dabei, V), Scheibe kippt | Zeiten aus dem Design-Dokument |
+| Verschieben und Drehen, weich an- und auslaufend | Sushi gleitet zur Ablage oder zum Gast (und schrumpft dabei, V), Scheibe kippt | Zeiten aus dem Design-Dokument |
 | Kurzes Stauchen oder Strecken, höchstens 10 % | Fisch federt beim Andrücken, Teller setzt auf | 0,2 bis 0,3 Sekunden |
 | Hereinkommen mit Hoppeln (Vorgabe E-032, gebaut in der Ansicht) | Gast kommt zur Tür herein | 2 Sekunden in 4 Schritten zu je 0,5 Sekunden (Design-Dokument 2.7). Je Schritt ein weicher Bogen, am Anfang und Ende weich an- und auslaufend, 4 Einheiten hoch und rund 20 bis 23 weit (so weit ist es von der Tür): in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen |
 | Hinsetzen (Vorgabe E-032, gebaut in der Ansicht) | Gast hüpft auf den Hocker | 0,5 Sekunden (Design-Dokument 2.7): ein Hüpfer von hinten auf den Sitz, Fluganteil 0,6 (0,3 Sekunden in der Luft, der Rest ist die Landung), Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und noch innerhalb der Zeit zurück, ohne Nachwippen |
