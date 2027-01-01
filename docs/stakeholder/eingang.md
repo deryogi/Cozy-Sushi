@@ -24,6 +24,10 @@ Auf die Geschmacksfrage zum Maki („Solange die Rolle liegt, sieht man die Fül
 
 > Nee das ist schon okay, man füllt die Rolle ja: nori blatt hinlegen, Reis drauf, 1  Lachs in 2 Streifen schneiden dann die zwei streifen  reinlegen, dann rollen, dann schneiden. Dann weiß man ja was man da in der Hand hatte
 
+Nachtrag, zur Frage nach der Bambusmatte (so hell oder ruhiger und dunkler):
+
+> Bambusmatte ist toll so
+
 - Status: offen
 - Daraus wurde:
 - Anmerkung: Kein Schrägdrehen der Teile nötig. Er beschreibt den Ablauf mit „1 Lachs in 2 Streifen schneiden, dann die zwei Streifen reinlegen". Gebaut ist (Etappe 2): Die Rolle nimmt 2 der geschnittenen Scheiben aus der Lachsschüssel, in einem Zug als ein langer Streifen eingelegt. Ob er zwei einzelne Züge oder ein eigenes Streifenschneiden will, klärt sich am Probierstand (ihm so gesagt).
