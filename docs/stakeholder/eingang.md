@@ -58,7 +58,7 @@ Nachtrag kurz darauf, als eigene Nachricht (Antwort auf Frage 3):
 > 3. Okay ja, ich will es realistisch aber es wurde mehr Spaß machen sich einen kleinen Vorrat zu bauen und aus dem dann zu bedienen, das könnte sehr befriedigend sein. Und Tiere essen ja eh keine Menschen Portionen. 😅
 
 - Status: eingeplant
-- Daraus wurde: (1) Servieren in Teilen: B-015, B-018, B-119. (2) Drei Schnitte: B-115, B-020, B-021, B-007. (3) Startwerte 2 bis 6 Stücke, Platz für 6 Nigiri und 16 Maki: B-104, B-118, B-123; „befriedigend" als Prüfkriterium: B-019, B-022. Kein Sprint ist gestartet
+- Daraus wurde: (1) Servieren in Teilen: B-015, B-018, B-119. (2) Drei Schnitte: B-115, B-020, B-021, B-007. (3) Startwerte 2 bis 6 Stücke, Platz für 6 Nigiri und 16 Maki: B-104, B-118, B-123; „befriedigend" als Prüfkriterium: B-019, B-022. Noch nicht gebaut
 - Anmerkung: Antwort auf die drei Fragen des game-designers zur neuen Richtung (E-034, E-035), die der Lead weitergegeben hatte. Drei Punkte, einzeln einzusortieren:
   1. **Antwort auf Frage 1:** Ein Gast darf seine Bestellung in Teilen bekommen und isst, was ihm hinübergereicht wird. Das Servieren in Teilen ist damit bestätigt und kein Vorschlag des Teams mehr.
   2. **Antwort auf Frage 2, mit Korrektur:** Ja, die Teile liegen so, dass ein Schnitt alle trifft. Aber es sind insgesamt **drei Schnitte**: die ganze Rolle, dann die Hälften, dann die Viertel, jeweils alles mit einem Schnitt. Der game-designer hatte vier Wischer vorgeschlagen (nach dem ersten Schnitt je zwei Teile zugleich); das ist zu ändern: drei Wischer ergeben 8 Stücke.
@@ -68,7 +68,7 @@ Nachtrag kurz darauf, als eigene Nachricht (Antwort auf Frage 3):
 > Wir brauchen irgendwas was spaß macht dazu in jedem sprint, das ist aus Kundensicht wichtig. Für sprint 2 könnte zumindest das reinhoppeln ein Spaß Faktor sein
 
 - Status: eingeplant
-- Daraus wurde: (1) Regel in der Roadmap („Regeln"), Ausblick je Sprint mit etwas, das Spaß macht (Backlog „Als Nächstes"). (2) Hereinhoppeln als Auftritt in Sprint 2: B-108, B-109, B-101, B-105, B-110, B-111, B-102, B-112, B-113; der Rest bleibt in B-106. Kein Sprint ist gestartet, Start auf sein „passt"
+- Daraus wurde: (1) Regel in der Roadmap („Regeln"), Ausblick je Sprint mit etwas, das Spaß macht (Backlog „Als Nächstes"). (2) Hereinhoppeln als Auftritt in Sprint 2: B-108, B-109, B-101, B-105, B-110, B-111, B-102, B-112, B-113 (alle erledigt in v0.2.0); der Rest bleibt in B-106
 - Anmerkung: Reaktion auf die Übersicht des Leads, was er von Sprint 2 (neue Theke, wieder ein Standbild), Sprint 3 (Lachs schneiden) und Sprint 4 (Nigiri, Schatten) erwarten kann. Passt zu E-027 („Ich sehe da nur ein Standbild"). Zwei Punkte, einzeln einzusortieren:
   1. **Vorgabe für das Schneiden jedes Sprints, gilt ab jetzt:** Jeder Sprint bringt etwas mit, das Spaß macht, „aus Kundensicht". So liest es der Lead: Jede Version zeigt dem Spieler etwas Neues, das er sieht oder tut und an dem er Freude hat; ein Sprint nur aus Korrekturen und Umbauten im Hintergrund genügt nicht. Das steht neben der Regel aus E-025 (Kinderkrankheiten früh) und ersetzt sie nicht.
   2. **Wunsch für Sprint 2:** Mindestens das Hereinhoppeln der Gäste soll dabei sein. Bisher war es nach den Gästen mit Bestellen und Servieren eingeplant (B-106, nach B-018), weil der game-designer es als „idealerweise" gelesen hatte. Naheliegend ist eine reine Auftritts-Fassung: Beim Öffnen hoppeln Katze und Frosch zur Tür herein und setzen sich, noch ohne Bestellung (passt zu E-033: auch der erste Gast hoppelt herein). Was dafür mindestens nötig ist (Zeiten als Daten, Ort des Eingangs in der Szene, laufendes Bild, Spiegelbild in Bewegung nach B-102), schätzt der architekt; danach schneidet der product-owner Sprint 2 neu.
@@ -84,7 +84,7 @@ Zwei Nachträge kurz darauf, je als eigene Nachricht:
 > Nigiri ergibt immer 1
 
 - Status: eingeplant
-- Daraus wurde: 8 Maki je Rolle durch Halbieren, 1 Nigiri je Durchgang: B-114, B-115, B-116 (Sprint 3), B-010, B-020, B-021, B-022. Kein Sprint ist gestartet
+- Daraus wurde: 8 Maki je Rolle durch Halbieren, 1 Nigiri je Durchgang: B-114, B-115, B-116 (Sprint 3), B-010, B-020, B-021, B-022. Sprint 3 ist noch nicht gestartet
 - Anmerkung: Antwort auf die zweite Rückfrage aus E-034 (jeder Handgriff achtmal, oder ergibt ein Durchgang alle 8). So liest es der Lead:
   1. **Die 8 Stücke kommen vom Schneiden der Rolle:** Die fertige Rolle wird halbiert, die Teile wieder halbiert, bis es 8 Stücke sind. Die Handgriffe davor (Noriblatt, Reis, Zutaten, Rollen) macht man einmal je Rolle.
   2. **Zu den vier Punkten aus E-034 widerspricht er nicht** und baut darauf auf. Der Lead nimmt das als Bestätigung der Richtungsänderung (Vorrat, Stückzahlen, Servieren aus dem Vorrat) und hat ihm das so gesagt, damit er widersprechen kann.
@@ -95,7 +95,7 @@ Zwei Nachträge kurz darauf, je als eigene Nachricht:
 > Ich würde sagen, man macht ja immer 8 Sushi Stücke auf einmal und man kann das auch ein bisschen vorbereiten dann kommen Gäste und bestellen zB 2 maki, 2 nigiri und das machst du ihnen dann oder hast es schon gemacht. Du hast dann 8 Stücke und schiebst ihm 2 davon rüber und hast noch 6. Verstehst du wie ich das meine?
 
 - Status: eingeplant
-- Daraus wurde: Bestätigt mit E-035 und E-037. Vorrat und Spielstand: B-103, B-104, B-117, B-118; Gäste, Bestellungen, Servieren: B-015, B-016, B-018, B-119 bis B-123; Qualität: B-013; angepasst: B-014, B-019, B-022, B-023, B-027, B-029, B-030, B-032, B-039, B-040, B-059. Kein Sprint ist gestartet
+- Daraus wurde: Bestätigt mit E-035 und E-037. Vorrat und Spielstand: B-103, B-104, B-117, B-118; Gäste, Bestellungen, Servieren: B-015, B-016, B-018, B-119 bis B-123; Qualität: B-013; angepasst: B-014, B-019, B-022, B-023, B-027, B-029, B-030, B-032, B-039, B-040, B-059. Noch nicht gebaut
 - Anmerkung: Antwort auf die Rückfrage aus E-033 (mehrere Teller nacheinander oder ein Teller mit mehreren Stücken). Er beschreibt etwas Drittes, das über die Frage hinausgeht. So liest es der Lead:
   1. **Ein Durchgang ergibt 8 Stücke** einer Sorte („immer 8 Sushi Stücke auf einmal").
   2. **Es gibt einen Vorrat fertiger Stücke.** Man kann vorarbeiten, auch ohne Bestellung; was übrig ist, bleibt liegen („hast noch 6").
@@ -129,7 +129,7 @@ Diktiert, Wortlaut samt Wiederholung unverändert.
 > Ich fände es gut, wenn die Figuren quasi direkt am Tresen sitzen, also man muss sie nicht auf dem Hocker sitzen sehen. Eigentlich ist der Hocker auch dann überflüssig. Zumindest in der Szene. Ne, wobei, der muss schon da sein, weil es gibt ja auch eine andere Ansicht. Aber zeige ich nochmal gerade drauf. Die sitzen Die sitzen relativ weit weg, die müssen halt nicht hinten an der Wand sitzen, sondern die sollen halt direkt vor dem Sushi-Chef sitzen. Idealerweise kommen die zur Tür rein und setzen sich dahin. Und für die Animation vom Laufen könnte man ja einfach das 3D-Modell so im Schrittrhythmus lang und kurz ziehen, so ein bisschen, dass die so ein bisschen hoppeln.
 
 - Status: eingeplant
-- Daraus wurde: (1) Direkt am Tresen: B-101, Spiegelbild B-102, Kamera B-075 (Vorschlag: neues Sprint 2); Anzeigen und Teller passend dazu: B-014, B-016, B-018, B-023. (2) Hocker bleibt: B-101, sichtbar mit B-034. (3) Zur Tür herein („idealerweise"): B-103, B-104, B-105, B-015, B-027, sichtbar mit B-106 (nach den Gästen mit Servieren, hält nichts auf). (4) Hoppeln: B-106, hinaus B-107. Fassung und Tür beantwortet mit E-033. Die Reihenfolge der Sprints ist ein Vorschlag (Backlog „Als Nächstes"), kein Sprint ist gestartet
+- Daraus wurde: (1) Direkt am Tresen: B-101, Spiegelbild B-102, Kamera B-075 (Vorschlag: neues Sprint 2); Anzeigen und Teller passend dazu: B-014, B-016, B-018, B-023. (2) Hocker bleibt: B-101, sichtbar mit B-034. (3) Zur Tür herein („idealerweise"): B-103, B-104, B-105, B-015, B-027, sichtbar mit B-106 (nach den Gästen mit Servieren, hält nichts auf). (4) Hoppeln: B-106, hinaus B-107. Fassung und Tür beantwortet mit E-033. In v0.2.0 gebaut: direkt am Tresen und das Hereinhoppeln (B-101, B-102, B-105, B-110); offen: Bestellen und Hinaushoppeln, Tür-Auftritt B-126
 - Anmerkung: Rückmeldung zum Bild der Theke in Version 0.1.0, nachdem er es auf beiden Handys gesehen hat. Beantwortet die offene Frage zu den Abweichungen von der ersten Stilvorgabe (steht bei B-009): Die Fassung, in der die Gäste mit Abstand sitzen und samt Hocker ganz zu sehen sind, will er nicht. Vier Punkte, einzeln einzusortieren:
   1. **Feedback zum Aussehen:** Die Gäste sollen direkt am Tresen sitzen, unmittelbar vor dem Sushi-Chef (also dem Spieler gegenüber), nicht hinten an der Wand. Man muss sie nicht auf dem Hocker sitzen sehen. So liest es der Lead: wie im ersten Stilbild, Gäste etwa ab der Brust über der Thekenkante. Heute stehen die Plätze in `game/assets/szenen/theke.json` bei z = −116, die Rückwand bei z = −160; die Stilvorgabe beschreibt den Abstand ausdrücklich („Abstand zur Theke", „sind ganz zu sehen").
   2. **Klarstellung von ihm selbst:** Der Hocker wirkt in dieser Sicht überflüssig, muss aber bleiben, weil es die andere Ansicht gibt (Sicht von oben). Er ist also weiter Modell und Platz, nur in der Nahansicht verdeckt.
@@ -149,7 +149,7 @@ Mit zwei Bildern: ein Foto vom Startbildschirm des iPhones und ein Screenshot se
 > Glaube auch dass der Browser nicht gut dreht ist auch egal
 
 - Status: eingeplant
-- Daraus wurde: (1) Symbol auf dem iPhone: B-099 und Test B-100 (Sprint 2); (2) und (5) Drehen im Browser: B-096 gestrichen; (3) Drehen in der App: B-001 erledigt, B-094 und B-095 entfallen, die Nachfrage zum Doppeltippen und Herunterziehen steht bei B-009; (4) iPhone: B-098 neu gefasst (Sprint 2), Regel in der Roadmap
+- Daraus wurde: (1) Symbol auf dem iPhone: B-099 (gebaut in v0.2.0, wartet auf seine Rückmeldung) und Test B-100 (erledigt); (2) und (5) Drehen im Browser: B-096 gestrichen; (3) Drehen in der App: B-001 erledigt, B-094 und B-095 entfallen, die Nachfrage zum Doppeltippen und Herunterziehen steht bei B-009; (4) iPhone: B-098 neu gefasst (Sprint 2), Regel in der Roadmap
 - Anmerkung: Beantwortet die Rückfragen aus E-026 (iPhone) und E-029 (Drehen). Die Bilder liegen nicht im Repo (private Startbildschirme, das Repo ist öffentlich); hier steht, was fürs Spiel zählt. Fünf Punkte, einzeln einzusortieren:
   1. **Fehler, iPhone:** Auf dem Startbildschirm des iPhones liegt „Cozy Sushi", aber statt unseres Symbols zeigt es ein dunkles Feld mit einem weißen „C". Das Ablegen auf dem Startbildschirm klappt dort also, das Symbol nicht. Passt zum bekannten Stand: `game/index.html` hat keinen Verweis `apple-touch-icon` (E-026).
   2. **Beleg, Drehen im Browser (Android, Chrome, Querformat, 2400 × 1080 Bildpunkte):** Das Bild ist nicht zerstört. Die Szene steht klein und schmal in der Bildmitte (rund ein Fünftel der Breite), links und rechts ist alles dunkel. Zwischen den beiden Laternenspiegelungen liegt der helle waagerechte Streifen, den der qa-tester gemeldet hatte. `v0.1.0` steht unten rechts.
@@ -204,7 +204,7 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 > Ich sehe da nur ein Standbild
 
 - Status: Rückfrage
-- Daraus wurde: Kein neuer Eintrag: Etwas zum Anfassen kommt mit Sprint 2 (B-006 bis B-009). Welches Handy ist beantwortet (E-028); ob ihm das Bild gefällt, steht aus und wird bei B-009 geführt
+- Daraus wurde: Kein neuer Eintrag: Bewegung kam mit v0.2.0 (B-110), etwas zum Anfassen ist für Sprint 3 vorgeschlagen (B-006 bis B-009). Welches Handy ist beantwortet (E-028); ob ihm das Bild gefällt, steht aus und wird bei B-009 geführt
 - Anmerkung: Erste Rückmeldung nach dem Öffnen von Version 0.1.0 (Link aus E-026). Der Stand ist so gebaut: In 0.1.0 bewegt sich nichts und es gibt nichts zu tun, das Sprintziel war nur das Bild der Theke. Der Lead hatte das beim Abschluss von Sprint 1 gesagt; die Nachricht klingt trotzdem so, als habe er mehr erwartet.
   - **Was daraus folgt, ohne Deutung:** Auf mindestens einem Handy erscheint ein Bild. Auf welchem (sein Android oder das iPhone der Playtesterin, E-026), ob es die Theke mit Katze, Frosch und Laternen zeigt, ob unten rechts v0.1.0 steht und ob es ihm gefällt, hat er nicht gesagt. B-001 und B-002 sind damit noch nicht belegt.
   - **Rückfrage an ihn, Antwort steht aus:** auf welchem Handy, und ob ihm das Bild gefällt. Dazu das Angebot, Sprint 2 zu starten, mit dem der erste Handgriff (Lachs schneiden mit dem Finger) kommt.
@@ -381,7 +381,7 @@ Antworten auf die drei Rückfragen des Leads zu E-015. Frage jeweils davor, die 
 > Am Anfang sollte man nicht so viel Platz haben für Zutaten, man muss später erst das Kühlhaus ausbauen
 
 - Status: eingeplant
-- Daraus wurde: Wenig Platz am Anfang: B-036 (Phase 2); Kühlhaus ausbauen: B-056 (Phase 3); Roadmap-Tabelle
+- Daraus wurde: Wenig Platz am Anfang: B-036 (Phase 2); Kühlhaus ausbauen: B-056 (Phase 4a (V), nach E-039); Roadmap-Tabelle
 - Anmerkung: Kam direkt nach E-007. Zu prüfen durch den game-designer: Wenig Platz darf nach der Vision nichts kosten und nichts verfallen lassen (kein Druck, kein Scheitern).
 
 ### E-007 · 2026-12-31 · Wunsch

@@ -8,7 +8,7 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
-**Stand Phase 1 (2026-12-31):** Sprint 1 ist als Version 0.1.0 veröffentlicht. Die Theke mit zwei Hockern steht, noch bewegt sich nichts. M0 ist erreicht: Du hast sie auf deinem Handy gesehen. Du willst die Gäste direkt am Tresen und hast Fassung A gewählt (E-032, E-033). Neu seit E-034 bis E-037: Eine Rolle ergibt 8 Maki, ein Durchgang 1 Nigiri, fertige Stücke liegen in einem Vorrat, und daraus bedienst du deine Gäste. Vorschlag des Teams, noch ohne dein Ja: In Sprint 2 hoppeln Katze und Frosch zur Tür herein an die neue Theke, in Sprint 3 kommt M1, das Lachsschneiden. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
+**Stand Phase 1 (2027-01-01):** Sprint 2 ist gebaut und wird als Version 0.2.0 veröffentlicht: Katze und Frosch hoppeln zur Tür herein und setzen sich direkt vor dir an den Tresen. M0 ist erreicht. Noch gibt es nichts zu tun. Als Nächstes schlägt das Team Sprint 3 mit M1 vor, dem Lachsschneiden; er startet erst auf dein Wort. Seit E-034 bis E-037 gilt: Eine Rolle ergibt 8 Maki, ein Durchgang 1 Nigiri, fertige Stücke liegen in einem Vorrat, und daraus bedienst du deine Gäste. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
 
 | Phase | Ziel | Status |
 |---|---|---|
@@ -64,8 +64,11 @@ Die bisherige Phase 4 ist in 4a, 4b und 4c geteilt *(V)*. Verweise auf „Phase 
 
 Fragen des game-designers an dich, nicht eilig:
 
-1. Ist besseres Werkzeug, etwa ein schärferes Messer, im ersten Restaurant auch ausgegraut, oder ging es dir nur um Dinge, die Platz brauchen? Vorschlag *(V)*: Werkzeug erlauben, das Kühlhaus bleibt dort klein.
-2. Heißt „mieten": einmal bezahlen, ohne laufende Miete? Vorschlag *(V)*: ja, denn es bleibt bei „keine Miete" (E-003).
+1. Bleibt das Kühlhaus im ersten Restaurant so klein, wie es ist, und lässt sich erst im nächsten vergrößern? Vorschlag *(V)*: ja.
+2. Darf es im ersten Restaurant trotzdem besseres Werkzeug geben, etwa ein schärferes Messer, oder ist das dort auch ausgegraut? Vorschlag des product-owner *(V)*: Werkzeug erlauben. Das Design-Dokument liest E-039 bisher als „ausgegraut" *(V)*.
+3. Heißt „mieten": einmal bezahlen, ohne laufende Miete? Vorschlag *(V)*: ja, denn es bleibt bei „keine Miete" (E-003).
+
+Die Fragen zum heutigen Stand des Spiels stehen im Backlog unter „Wartet auf den Stakeholder".
 
 ## Regeln
 

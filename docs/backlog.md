@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-126**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-134**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -26,39 +26,75 @@ Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Ei
 
 ## In Arbeit
 
-Nichts.
+Nichts. Sprint 2 ist abgeschlossen (Version 0.2.0).
+
+## Wartet auf den Stakeholder
+
+### Fragen und Entscheidungen
+
+Nach Wichtigkeit, je mit dem Eintrag, der daran hängt.
+
+| Nr. | Frage | Hängt daran |
+|---|---|---|
+| 1 | Macht das Hoppeln Spaß und wirkt es gemütlich, läuft es auf seinem Handy flüssig, und stört das Warten auf den zweiten Gast? Sollen Höhe und Strecken einstellbar werden (heute fest im Code, als Stil eingestuft)? Unter 10 Bildern je Sekunde läuft der Auftritt langsamer als die Uhr. | B-110 (gebaut), B-106, B-090 |
+| 2 | Wie soll das Bild im kurzen Format seines Chrome-Browsers aussehen? Die geplante Kamerakorrektur schneidet dort Fisch, Vorhang, Türoberkante und knapp die Hälfte der Laternen ab (simuliert). | B-075 (Sprint 3), damit B-008 und B-009 |
+| 3 | Stört es ihn, dass sich die Gäste erst beim Hinsetzen im Lack spiegeln? Gefällt ihm (und der Playtesterin) die Theke samt Spiegelbildern? | B-102, B-101 (gebaut) |
+| 4 | Erscheint am iPhone das Nigiri-Symbol statt des „C", und welche iOS-Version hat es? | B-099, B-098 |
+| 5 | Darf die geplante Handgriffleiste oben Türoberkante und einen Teil des Fischs verdecken, solange gearbeitet wird? | B-023 (Sprint 6), B-014 |
+| 6 | Später, sobald er einen Teller sieht: Durch den Ausgleich der schrägen Kamera erscheinen Teller rund statt oval. Passt das? | B-012, Entscheidung 0011 |
+| 7 | Was soll gelten, falls ein frei stehendes App-Symbol nicht geht (E-030)? | B-097 |
+| 8 | Vor Phase 2: Bleibt das Kühlhaus im ersten Restaurant klein, ist besseres Werkzeug dort erlaubt, und heißt „mieten" einmal bezahlen? | B-041, B-056, B-046 (Roadmap „Offen") |
+
+E-027 („nur ein Standbild") steht noch auf Rückfrage; seine Antwort zu Frage 1 und 3 klärt sie mit.
+
+### B-099 Auf dem iPhone zeigt der Startbildschirm unser Symbol statt eines „C"
+- Art: Fehler
+- Bereich: ui (`game/index.html`)
+- Status: offen (gebaut in v0.2.0, wartet auf den Stakeholder)
+- Frage an ihn: Erscheint auf dem iPhone jetzt das Nigiri-Symbol, und welche iOS-Version läuft dort?
+- Herkunft: E-031 (gemeldeter Fehler), E-026, E-029
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Legt die Spielerin das Spiel in Safari über Teilen und „Zum Home-Bildschirm" ab, sieht sie dort das Lachs-Nigiri wie auf dem Android-Handy, kein „C".
+  - Auf Android sehen Symbol und Installieren aus wie bisher.
+  - Nach der Veröffentlichung erfährt der Stakeholder, dass der alte Eintrag auf dem iPhone vermutlich entfernt und neu abgelegt werden muss, und wird gefragt, ob jetzt das Symbol erscheint. Erledigt ist der Eintrag erst mit diesem Beleg vom Gerät.
+- Vermerk (Sprint 2): Die Ursache ist nicht sicher. Nach fremden Berichten (nicht belegt) laden frühe Stände von iOS 27 auch den Verweis nicht, behoben angeblich mit 27.2. Bleibt das „C", wird das Einbetten des Symbols in die Seite ein eigener Eintrag (die Seite wächst gepackt von 0,4 auf 25 kB; ob ein iPhone das annimmt, ist nicht belegt).
+
+### B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen
+- Art: Aufräumen
+- Bereich: build
+- Status: offen (Prüfliste geht mit v0.2.0 an ihn, wartet auf den Stakeholder)
+- Frage an ihn: Was zeigt das iPhone bei den Punkten der Prüfliste?
+- Herkunft: E-031 („mit ziehen wäre gut, aber ist nicht oberstes credo"), E-026, E-029
+- Hängt ab von: B-099, B-101, B-110, B-111
+- Ausgangslage: Android bleibt das Ziel (E-005). Das iPhone der Playtesterin läuft mit, ohne Vorrang. Eigene automatische Tests fürs iPhone gibt es vorerst nicht. Nach Kenntnis des Teams (nicht geprüft) kann eine Webseite das iPhone nicht vibrieren lassen.
+- Akzeptanzkriterien:
+  - Mit der Veröffentlichung bekommt der Stakeholder eine kurze Prüfliste fürs iPhone: Symbol auf dem Startbildschirm, Start ohne Browserleisten, Bild beim Drehen der installierten App, Theke mit beiden Gästen vollständig, beide hoppeln herein.
+  - Er erfährt, was auf dem iPhone nicht geprüft ist.
+  - Was er oder die Playtesterin meldet, wird festgehalten (offen, bis er sich meldet). Mit wenig Aufwand Behebbares bekommt einen eigenen Eintrag; beim Rest erfährt er, warum es wartet. Die Version für Android wartet nicht darauf.
 
 ## Als Nächstes
 
 Alles für Phase 1.
 
-**Vorschlag an den Stakeholder nach E-033 bis E-037, kein Sprint ist gestartet.** Start erst auf sein „passt".
-Grundlage: `docs/sprints/sprint-002-vorbereitung.md` (architekt und game-designer). Jeder Sprint bringt etwas, das Spaß macht (E-036, Roadmap „Regeln").
+**Vorschlag an den Stakeholder, Sprint 3 ist nicht gestartet.** Start erst auf sein Wort.
+Jeder Sprint bringt etwas, das Spaß macht (E-036, Roadmap „Regeln").
 
-**Sprint 2** (B-074, B-099, B-100, B-108, B-109, B-077, B-101, B-105, B-110, B-112, B-111, B-102, B-113, B-098).
-Ziel: Du öffnest das Spiel, und Katze und Frosch hoppeln zur Tür herein und setzen sich direkt vor dir an den Tresen.
-
-Der Auftritt ist reine Ansicht: kein Spielstand, noch keine Bestellung, kein Servieren.
-
-Reihenfolge und was gleichzeitig geht:
-
-1. Gleichzeitig: B-108 (architekt) mit B-109 (game-designer), B-074 (technical-artist), B-099 (ui-entwickler) mit B-100 (qa-tester). Danach beim architekt B-077.
-2. Gleichzeitig: B-101 mit B-105 (technical-artist, ein Auftrag) und B-110 (gameplay-entwickler, zuerst gegen erfundene Punkte), dazu B-112 (qa-tester).
-3. Gleichzeitig: B-111 (engine-entwickler) und B-102 (technical-artist).
-4. B-113 (qa-tester), zuletzt Veröffentlichung unter derselben Adresse nach Entscheidung 0005 (build-release) mit B-098.
-
-Zusammen übernommen werden: B-108 mit B-109 (neue Pflichtfelder lassen sonst die Prüfung der Daten scheitern), B-099 mit B-100, sowie B-101, B-105, B-110 und B-112 (sonst sitzen die Tiere doppelt oder gar nicht da).
-Wird es eng, rutscht zuerst B-077 nach Sprint 3, danach `--zeit` aus B-111. B-102 wird nicht gestrichen.
-
-**Sprint 3** (B-114, B-115, B-116, B-075, B-076, B-006, B-007, B-078, B-008, B-009).
+**Sprint 3** (B-126, B-127, B-114, B-115, B-116, B-075, B-076, B-006, B-007, B-078, B-008, B-009).
 Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
+Das macht Spaß: der erste eigene Handgriff, mit Messer am Finger, kippender Scheibe, Glanzstreifen und Vibration bei „Sauber". Dazu treten die Gäste sauber aus der Tür (E-025).
 
 Reihenfolge und was gleichzeitig geht:
 
-1. B-114 (architekt), dann gleichzeitig B-115 (game-designer) und B-116 (gameplay-entwickler). Alle drei werden zusammen übernommen. Gleichzeitig dazu B-075 (technical-artist) und B-006 (engine-entwickler).
-2. Gleichzeitig: B-076 (technical-artist, nach B-075), B-007 (gameplay-entwickler, nach B-116), B-078 (architekt, blockiert das Ziel nicht).
+1. B-114 (architekt), dann gleichzeitig B-115 (game-designer) und B-116 (gameplay-entwickler). Alle drei werden zusammen übernommen. Gleichzeitig dazu B-126 mit B-127 (technical-artist, ein Auftrag) und B-006 (engine-entwickler).
+2. Gleichzeitig: B-075 und danach B-076 (technical-artist), B-007 (gameplay-entwickler, nach B-116), B-078 (architekt, blockiert das Ziel nicht).
 3. B-008 (gameplay-entwickler), nach B-007, B-075, B-076, B-077 und B-101.
 4. B-009 (engine-entwickler), zuletzt Veröffentlichung (build-release).
+
+Wird es eng, rutscht zuerst B-078, dann B-127. B-126 wird nicht gestrichen.
+B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn sie die Datei ohnehin anfasst.
+
+**Für alle künftigen Änderungen am Auftritt:** `game/tests/auftritt.test.ts` und `game/src/main.test.ts` werden nicht ausgedünnt (der Bildtest am Build allein merkt Gangart, Aufblitzen und Zeitumrechnung nicht). Wer die Zeiten ändert, zieht Design 2.7 und `game/tests/auftritt.test.ts` mit.
 
 **Grober Ausblick, noch nicht geschnitten.** Die Reihenfolge „erst die Nigiri-Runde, dann Maki" ist die Empfehlung des game-designers (V). Jeder Sprint wird vor seinem Start neu geschnitten.
 
@@ -70,174 +106,29 @@ Reihenfolge und was gleichzeitig geht:
 | 7 | Du rollst dein erstes Maki, halbierst es mit drei Schnitten zu 8 Stück und legst sie in den Vorrat. | B-020, B-021, B-082, B-083, B-022 |
 | 8 | Deine Gäste bestellen jedes Mal etwas anderes, auch gemischt, und du bedienst sie aus beiden Brettern. | B-123, B-029 bis B-032 |
 
-### B-074 Nach Verlust des Grafikkontexts bleibt das Bild dunkel
+### B-126 Die Gäste treten aus dem Dunkel der Tür, statt aufzuploppen
 - Art: Fehler
-- Bereich: grafik (`game/src/grafik/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: Team (qa-tester, Gesamttest Sprint 1)
+- Bereich: grafik (technical-artist; `game/assets/` oder `game/src/grafik/`, je nach Ursache)
+- Status: offen
+- Herkunft: Team (qa-tester, Gesamttest Sprint 2, Befund „störend"), E-025, E-032, B-105
 - Hängt ab von: nichts
-- Nachstellen: Build öffnen, in der Konsole `const x = document.querySelector('#bild').getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 1000)`. Gemessen: mittlere Helligkeit 32,7 statt 68,4, auch nach 18 Sekunden. Neuladen hilft. Vermutete Ursache in `buehne.ts`: Das Umgebungsbild wird nur einmal erzeugt, `webglcontextrestored` wird nicht behandelt. Android kann den Kontext beim App-Wechsel oder bei knappem Speicher verlieren.
+- Ausgangslage: Bei rund 0,69 Sekunden (Katze) und 1,68 Sekunden (Frosch) schweben zuerst einzelne Teile in der dunklen Türfläche (Gesicht und Bauchfleck, beim Frosch Augen und Maul), rund 0,05 Sekunden später steht die ganze, voll beleuchtete Figur da. Vermutung, nicht belegt: Die vorderen Modellteile stoßen zuerst durch die Fläche. Das Material kennt keine Durchsichtigkeit.
 - Akzeptanzkriterien:
-  - Kommt der Spieler zurück, nachdem das Handy den Grafikkontext entzogen hat, sieht die Theke ohne Neuladen wieder so hell aus wie vorher, samt Spiegelung und Leuchten.
-  - Das gilt auch beim zweiten Verlust hintereinander.
-  - Ein Test vergleicht die Helligkeit vor dem Verlust und nach der Wiederherstellung und schlägt ohne die Korrektur fehl. Mit dem Hereinhoppeln (B-110) misst er beide Male mit sitzenden Gästen.
-- Vermerk (E-029): Auf dem echten Handy sah das Bild nach einem App-Wechsel aus wie vorher. Das widerlegt den Fehler nicht, ein kurzer Wechsel entzieht den Grafikkontext nicht unbedingt. Er bleibt nachgestellt und offen.
+  - Der Spieler sieht jeden Gast als zusammenhängende Figur aus dem Dunkel der Tür treten. In keinem Moment schweben nur Gesicht, Bauchfleck, Augen oder Maul ohne den Körper darin, und die ganze Figur erscheint nicht schlagartig.
+  - Bilder in dichten Abständen um beide Eintritte (höchstens 0,05 Sekunden) zeigen das vorher und nachher.
+  - Ein Test schlägt ohne die Korrektur fehl.
+  - Zeiten, Weg und die Tür, die er in Ordnung findet (E-038), bleiben. Braucht die Lösung Änderungen in Schema oder Ansicht, meldet der technical-artist das dem Lead.
 
-### B-099 Auf dem iPhone zeigt der Startbildschirm unser Symbol statt eines „C"
+### B-127 Kein Fleck unter der Tür, kein Bauch in der Holzleiste
 - Art: Fehler
-- Bereich: ui (`game/index.html`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-031 (gemeldeter Fehler), E-026, E-029
-- Hängt ab von: nichts
-- Ausgangslage: `game/index.html` hat keinen Verweis `apple-touch-icon`; das iPhone zeigt stattdessen ein „C" auf dunklem Grund. Das deckende `symbol-192.png` wird schon ausgeliefert. Nach Kenntnis des Teams genügt ein Verweis darauf, weil das iPhone die Größe selbst anpasst; belegt ist das erst am Gerät. Eine neue Datei ist dafür nicht vorgesehen. Wirkt das Symbol dort unscharf oder falsch, meldet der ui-entwickler das dem Lead.
+- Bereich: grafik (`game/assets/`; liegt die Ursache des Flecks in `game/src/grafik/`, meldet der technical-artist das dem Lead)
+- Status: offen
+- Herkunft: Team (qa-tester, Gesamttest Sprint 2, code-reviewer), E-025
+- Hängt ab von: nichts (ein Auftrag mit B-126)
 - Akzeptanzkriterien:
-  - Legt die Spielerin das Spiel in Safari über Teilen und „Zum Home-Bildschirm" ab, sieht sie dort das Lachs-Nigiri wie auf dem Android-Handy, kein „C".
-  - Auf Android sehen Symbol und Installieren aus wie bisher.
-  - Nach der Veröffentlichung erfährt der Stakeholder, dass der alte Eintrag auf dem iPhone vermutlich entfernt und neu abgelegt werden muss, und wird gefragt, ob jetzt das Symbol erscheint. Erledigt ist der Eintrag erst mit diesem Beleg vom Gerät.
-
-### B-100 Test: Die Seite nennt dem iPhone ein Symbol
-- Art: Aufräumen
-- Bereich: test (`game/tests/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-031, Arbeitsregeln (jeder behobene Fehler bekommt einen Test)
-- Hängt ab von: B-099 (wird zusammen mit ihm übernommen)
-- Akzeptanzkriterien:
-  - Damit die Spielerin nicht wieder ein „C" sieht: Ein Test schlägt fehl, wenn die gebaute Seite keinen Verweis `apple-touch-icon` hat, die genannte Datei nicht ausgeliefert wird oder durchsichtige Stellen hat.
-- Anmerkung: Er prüft nur die ausgelieferten Dateien und läuft wie bisher ohne iPhone und ohne Safari.
-
-### B-108 Schema: Zeiten und Orte für das Hereinhoppeln
-- Art: Aufräumen
-- Bereich: architektur
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-036, E-033, E-032 (Teil von B-103 für Sprint 2)
-- Hängt ab von: nichts (wird mit B-109 übernommen)
-- Akzeptanzkriterien:
-  - Die Balancing-Daten kennen unter `gaeste` fünf Zeiten: erster Gast, Mindestabstand im Eingang, Hereinkommen, Hinsetzen, Schritt.
-  - Eine Szene kann `eingang` nennen und je Platz den Punkt, von dem der Gast auf den Hocker hüpft.
-  - Die Architektur ist ergänzt: Der Auftritt ist in Sprint 2 reine Ansicht ohne Spielstand und Ereignisse; später ersetzen die Regeln nur die Quelle der Zeit.
-  - Spielstand und Ereignisse bleiben unverändert (Rest in B-103).
-
-### B-109 Datendateien: Zeiten für das Hereinhoppeln
-- Art: Aufräumen
-- Bereich: design
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-036, E-033, Design 2.7 (Teil von B-104 für Sprint 2)
-- Hängt ab von: B-108 (wird zusammen übernommen)
-- Akzeptanzkriterien:
-  - In `balancing.json` stehen: erster Gast nach 0,5 Sekunden, Abstand im Eingang 1, Hereinkommen 2, Hinsetzen 0,5, Schritt 0,5.
-  - Die Werte passen zur Vorstufe in Design 2.7: Der Frosch tritt 1 Sekunde nach der Katze ein (Mindestabstand im Eingang), ab 4 Sekunden sitzen beide. Zeiten sind Vorschlag des Teams (V).
-  - Die Prüfungen der Datendateien laufen durch.
-
-### B-077 Vorgaben für die Nahansicht: Tiefen und Höhen auf dem Bildschirm
-- Art: Aufräumen
-- Bereich: architektur
-- Status: in Arbeit (Sprint 2)
-- Herkunft: Design 2.1, 5, Architektur „Maßstab", Team (technical-artist)
-- Hängt ab von: nichts
-- Ausgangslage: Die schräge Kamera staucht Tiefen. Das Brett (48 tief) sieht rund 41 %B hoch aus, der Lachsblock (30 tief) rund 26 %B. Design 2.1 sagt, die Maße gelten auf dem Bildschirm. Empfehlung: `ansicht` streckt in der Tiefe (rund 1,17); die Alternativen sind tiefere Modelle oder eine begründete Änderung an Design 2.1 durch den game-designer.
-- Akzeptanzkriterien:
-  - Die Architektur sagt eindeutig, wie erreicht wird, dass der Spieler Brett (72 × 48) und Block (60 × 30) in diesen Maßen sieht.
-  - Sie sagt, wie ein Ort in %B zu einem Ort in der Welt wird (Design y = +44 bis −44 entspricht z = −56 bis +47) und wie die Höhe eines Gegenstands sein Bild verschiebt (die Oberseite des Blocks erscheint bei y = +8), damit Linie und Finger trotzdem auf dem Werkstück liegen.
-
-### B-101 Die Gäste sitzen direkt am Tresen
-- Art: Feature
-- Bereich: grafik (`game/assets/`, Stilvorgabe)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-032, E-033 (Fassung A; Tür, Boden, tiefere Laternen bestätigt); Design 2.7 und 5, Stilvorgabe „Theke, Hocker und Sitzordnung"
-- Hängt ab von: B-108 (ein Auftrag mit B-105; übernommen mit B-105, B-110, B-112)
-- Akzeptanzkriterien:
-  - Die Theke sieht aus wie die gewählte Fassung A: Der Spieler sieht beide Gäste direkt vor sich am Tresen, zwischen Gast und Theke keinen freien Boden.
-  - Über der Thekenkante sieht er Kopf, Halstuch und einen Streifen Brust. Die Hocker bleiben Modell und Platz, in der Nahansicht sind sie verdeckt. Keine Laterne verdeckt ein Gesicht.
-  - Jeder Gast sitzt über seiner Bestellkarte (x = −20 und 20, höchstens 2 %B daneben), die Arbeitsfläche bleibt frei.
-  - In der Mitte der Rückwand ist eine Tür mit kurzem Vorhang, davor dunkler Boden; die Laternen hängen tiefer und hinter den Gästen.
-  - Die Tür sitzt sichtbar höher und weiter hinten als auf dem Vorschaubild („bisschen tief und nah", E-033). Der technical-artist zeigt das am Bild, und der Stakeholder wird gefragt, ob es jetzt passt.
-  - Die Referenzbilder und die Stilvorgabe zeigen den gebauten Stand (Tür, Boden und Laternen nicht mehr als Vorschlag); Zeichenaufrufe und Dreiecke werden gemeldet und bleiben in den Grenzen für das Handy.
-  - Nach der Veröffentlichung wird er gefragt, ob ihm (und der Playtesterin) die Theke so gefällt, samt den Spiegelbildern im Lack.
-- Vermerk (E-038): Beim Ansehen der Bilder der neuen Theke sagte er: „Die Tür ist okay, ich denke", die Perspektive passt, „nicht ganz so gedrungen". Die Frage zur Tür ist damit beantwortet.
-
-### B-105 Die Szene nennt Eingang und Absprungpunkte, die Tiere stehen nicht mehr fest darin
-- Art: Aufräumen
-- Bereich: grafik (`game/assets/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-032, E-033, E-036, Design 2.7 und 5
-- Hängt ab von: B-101, B-108 (ein Auftrag mit B-101)
-- Akzeptanzkriterien:
-  - Die Szene `theke` nennt `eingang` hinter der dunklen Türfläche (z um −170). So tritt der Gast für den Spieler aus dem Dunkel der Tür und erscheint nie mitten im Raum. Ein Einblenden gibt es nicht.
-  - Sie nennt je Platz den Absprungpunkt. Der Weg dorthin führt hinter den Hockern entlang, nie zwischen Theke und einem sitzenden Gast.
-  - Katze und Frosch stehen nicht mehr fest unter `modelle`; ihre Plätze stehen unter `plaetze`. Der Spieler sieht trotzdem nie doppelte oder fehlende Tiere (zusammen mit B-110 übernommen).
-
-### B-110 Ansicht: Katze und Frosch hoppeln herein und setzen sich
-- Art: Feature
-- Bereich: gameplay (`game/src/ansicht/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-036 (Spaß in Sprint 2), E-032, E-033, Design 2.7, Stilvorgabe „Animation" (Teil von B-106 und B-018)
-- Hängt ab von: B-108, B-109 (arbeitet zuerst gegen erfundene Punkte, übernommen mit B-101, B-105, B-112)
-- Akzeptanzkriterien:
-  - Beim Öffnen ist zuerst niemand da. Nach 0,5 Sekunden tritt die Katze durch die Tür, hoppelt in 2 Sekunden mit 4 Schritten zu ihrem Hocker und hüpft in 0,5 Sekunden auf den Sitz. Der Frosch tritt 1 Sekunde nach ihr ein. Nach 4 Sekunden sitzen beide links und rechts am Tresen.
-  - Beim Hoppeln wird der Gast im Schrittrhythmus etwas länger und kürzer (höchstens 10 %). Gestreckt wird das Netz selbst, nicht eine Gruppe darum (sonst verzieht sich das Spiegelbild).
-  - Reine Ansicht: kein Spielstand, keine Ereignisse, nichts wird gespeichert, niemand bestellt, keine Sprechblase, keine Karte.
-  - Die Bewegung ist eine reine Funktion (Zeit seit dem ersten Bild ergibt Ort, Drehung, Streckung, sichtbar), ohne eigene Uhr. Ohne Zeitangabe sitzen die Gäste.
-  - Tier und Ort kommen aus den Daten (`gaeste.arten`, `plaetze`), die Zeiten aus `balancing.json`.
-  - Bei jedem neuen Öffnen kommen die Gäste neu herein. Nach einem App-Wechsel ohne Neuladen geht es an derselben Stelle weiter; wer saß, bleibt sitzen.
-  - Niemand steht wieder auf, und der Auftritt sperrt keine Eingabe.
-  - Das ist die „Vorstufe" aus Design 2.7; sie endet mit den Bestellungen (B-015).
-  - Nach der Veröffentlichung wird der Stakeholder gefragt, ob das Hoppeln Spaß macht und gemütlich wirkt und ob das Warten auf den zweiten Gast stört. Falls ja, ändern sich nur Zahlen.
-
-### B-112 Test: Der Auftritt rechnet richtig, die Gäste stehen nicht mehr fest in der Szene
-- Art: Aufräumen
-- Bereich: test (`game/tests/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-036, Arbeitsregeln (Teil von B-087)
-- Hängt ab von: B-108, B-109 (übernommen mit B-101, B-105, B-110)
-- Akzeptanzkriterien:
-  - Ein Rechentest belegt: Bei Zeit 0 ist niemand zu sehen. Am Ende stimmen Ort, Drehung und Größe genau mit `plaetze` überein. Dazwischen springt nichts, die Streckung beträgt höchstens 10 %, im Eingang liegt 1 Sekunde zwischen den beiden.
-  - `theke-gaeste.test.ts` belegt, dass je Hocker ein Gast aus den Daten aufgestellt wird und keiner mehr fest in der Szene steht.
-
-### B-111 Die Zeit läuft ins Bild, und der Bild-Befehl kennt `--zeit`
-- Art: Feature
-- Bereich: engine (`game/src/main.ts`, `game/tools/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-036, Team (architekt)
-- Hängt ab von: B-110
-- Akzeptanzkriterien:
-  - Im Spiel sieht der Spieler die Gäste hereinhoppeln. `main.ts` gibt die Zeit der vorhandenen Bildschleife weiter; die Schleife ruht nicht.
-  - Der Bild-Befehl rendert mit `--zeit` einen beliebigen Moment des Auftritts, ohne die Angabe wie bisher die fertige Theke mit sitzenden Gästen.
-
-### B-102 Das Spiegelbild bleibt am Gast, am Tresen und in Bewegung
-- Art: Fehler
-- Bereich: grafik (`game/src/grafik/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-032, E-023, Stilvorgabe „Spiegelung in der Theke", Team (technical-artist, architekt)
-- Hängt ab von: B-101, B-110, B-074 (gleicher Bereich)
-- Ausgangslage: Das Anheben fürs Spiegelbild hängt vom Abstand zur Theke ab. Nach der Rechnung des architekt läuft das Spiegelbild des Kopfs beim Hereinkommen nach vorn und auf den letzten 15 Einheiten zurück, es rutscht sichtbar gegen den Gast. Empfohlene Lösung: Gäste bekommen ein festes Anheben von rund 14 (der Wert am Sitzplatz); Laternen im Lack bleiben unverändert. Der Spiegeltest in `theke.test.ts` rechnet mit vollem Anheben und prüft den Fall am Tresen nicht richtig.
-- Akzeptanzkriterien:
-  - Der Spieler sieht unter jedem sitzenden Gast sein Spiegelbild im Lack; die Spiegelbilder der Laternen und die Lichtbahnen sehen aus wie in der bestätigten Fassung.
-  - Bewegt sich ein Gast zwischen Eingang und Platz oder hüpft er, rutscht sein Spiegelbild nicht gegen ihn, springt nicht und hüpft nicht höher als er. Ein Test belegt das, auch bevor die Bewegung im Spiel zu sehen ist.
-  - Der Spiegeltest prüft den Fall am Tresen mit dem dort wirklichen Anheben und schlägt fehl, wenn das Spiegelbild dort verrutscht.
-
-### B-113 Test: Der Auftritt ist im fertigen Spiel zu sehen
-- Art: Aufräumen
-- Bereich: test (`game/tests/`)
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-036, Team (architekt)
-- Hängt ab von: B-111
-- Akzeptanzkriterien:
-  - Ein Bildtest am Build wartet, bis das Bild mit dem Werkstattbild der sitzenden Gäste übereinstimmt. Ein Bild bei Zeit 0 muss davon abweichen.
-  - Der Startbildtest in `game/tests/start.browser.ts` wartet heute fest 1,5 Sekunden und schlägt mit dem Hoppeln fehl. Er wartet auf das passende Bild; eine längere feste Wartezeit genügt nicht, weil Chrome im Test langsamer zeichnet.
-
-### B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen
-- Art: Aufräumen
-- Bereich: build
-- Status: in Arbeit (Sprint 2)
-- Herkunft: E-031 („mit ziehen wäre gut, aber ist nicht oberstes credo"), E-026, E-029
-- Hängt ab von: B-099, B-101, B-110, B-111
-- Ausgangslage: Android bleibt das Ziel (E-005). Das iPhone der Playtesterin läuft mit, ohne Vorrang; die Regel für jede Version steht in der Roadmap. Eigene automatische Tests fürs iPhone gibt es vorerst nicht, solange das Team sie nicht begründet vorschlägt. Nach Kenntnis des Teams (nicht geprüft) kann eine Webseite das iPhone nicht vibrieren lassen.
-- Akzeptanzkriterien:
-  - Mit der Veröffentlichung bekommt der Stakeholder eine kurze Prüfliste fürs iPhone: Symbol auf dem Startbildschirm, Start ohne Browserleisten, Bild beim Drehen der installierten App, Theke mit beiden Gästen vollständig, beide hoppeln herein.
-  - Er erfährt, was auf dem iPhone nicht geprüft ist.
-  - Was er oder die Playtesterin meldet, wird festgehalten. Mit wenig Aufwand Behebbares bekommt einen eigenen Eintrag; beim Rest erfährt er, warum es wartet. Die Version für Android wartet nicht darauf.
-
-*Ende Sprint 2.*
+  - Bei leerer Theke sieht der Spieler auf dem Boden rechts unter der Tür keinen dunklen ovalen Fleck (vermutlich ein Laternenschatten, nicht belegt).
+  - Der Bauch der sitzenden Gäste ragt nicht mehr in die Holzleiste der Theke (heute 1 bis 2 helle Bildpunkte an ihrer Oberkante).
+  - Die Referenzbilder zeigen den neuen Stand.
 
 ### B-114 Schema: Durchgang statt Teller, Stücke je Durchgang, Schritte
 - Art: Aufräumen
@@ -260,6 +151,7 @@ Reihenfolge und was gleichzeitig geht:
 - Akzeptanzkriterien:
   - `lachs-nigiri` ergibt 1 Stück, „Fisch schneiden" hat genau einen Schritt mit der Linie bei x = 12.
   - `gurken-maki` ergibt 8 Stücke. „Gurke legen" hat einen Schritt, „Schneiden" drei Halbierungen mit je einem Wisch (E-037: ganz, Hälften, Viertel, jeweils alles mit einem Schnitt), nach Design 2.5.
+  - Das Brett liegt bei M5 mit der Mitte bei [0, −7] (Vorschlag aus dem Design (V)); Rolle, Teile, Linien und Messstrecken bleiben um (0, 0). Heute steht im Rezept noch [0, 0] mit den alten Schnitten.
   - Die Prüfungen der Datendateien laufen durch.
 
 ### B-116 Regeln: Spielstand auf Durchgänge umstellen
@@ -286,6 +178,7 @@ Reihenfolge und was gleichzeitig geht:
   - Beide Laternen sieht er ganz. Lässt sich das nicht zugleich mit der Arbeitsfläche halten, meldet der technical-artist das dem Lead mit Bild.
   - Bei allen vier Formaten ist unter dem freien Rand Platz für die obere Leiste (14 %B) und zwischen ihr und den Köpfen für eine Sprechblase von mindestens 14 × 12 %B (Design 5).
 - Vermerk (E-029): Im normalen Browser bleibt auf seinem Handy eine Bildfläche von rund 1080 × 1915 Bildpunkten, also rund 9:16 wie bei 360 × 640. Dort kann die Türoberkante angeschnitten sein, in der installierten App nicht. Er erfährt das vor dem Start. Querformat gehört nicht dazu (E-031).
+- Vermerk (Sprint 2): Simuliert mit der neuen Theke schneidet die Korrektur bei 360 × 640 Fisch, Vorhang, Türoberkante und knapp die Hälfte der Laternen ab; tiefer hängen löst es nicht. Vor dem Bau braucht es seine Antwort (Frage 2 oben), sonst zeigt der technical-artist das Ergebnis am Bild. Hinweis des architekt: Kamera nicht drehen oder verschieben, waagerechten Bildwinkel auf 14,08° festhalten und das Bild mit `setViewOffset` versetzen, nur für Szenen mit Arbeitsfläche.
 
 ### B-076 Modelle für den zerlegten Lachsblock
 - Art: Feature
@@ -297,6 +190,7 @@ Reihenfolge und was gleichzeitig geht:
   - Es gibt Restblock und Scheibe als eigene Modelle, je drei Fassungen für die Noten: Die Kante ist gerade, leicht schräg oder deutlich schräg, und der Spieler erkennt den Unterschied.
   - Aneinandergelegt sehen Rest und Scheibe wie der ganze Lachsblock aus, mit dem Schnitt bei x = 12.
   - Ein Test belegt, dass die Schneide des Messers auf seiner Achse liegt (heute fällt ein Fehler dort nicht auf).
+- Hinweis (architekt): nicht tiefer bauen; Rest und Scheibe je im vollen Raster 60 × 11 × 30, der fehlende Teil bleibt leer.
 
 ### B-006 Das Spiel spürt den Finger
 - Art: Feature
@@ -340,6 +234,7 @@ Reihenfolge und was gleichzeitig geht:
   - Bei „Sauber" vibriert das Handy kurz und ein Glanzstreifen läuft über das Werkstück (Design 2.2).
   - Fehlt ein Modell, sieht der Spieler einen einfachen Platzhalter, und das Spiel läuft weiter (heute bricht `ladeModell` ab).
   - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Ansicht den richtigen Stand.
+- Hinweise (architekt, code-reviewer, Sprint 2): je Werkstück eine `Group`, gedreht und gekippt wird das Netz darin; der Fuß steht auf der wirklichen Auflage, nur x und z kommen aus der Arbeitshöhe; Toleranz im Test Orte 0,5 %B, Maße von Brett und Block 1 %B; die Breite in der Mitte der Oberseite messen; der Ursprung der Scheibe ist die Mitte des ganzen Blocks, die Kippachse wird eigens gesetzt; der Platzhalter braucht eine angenommene Höhe.
 
 ### B-009 Lachs schneiden ist auf dem Handy spielbar
 - Art: Feature
@@ -499,6 +394,7 @@ Reihenfolge und was gleichzeitig geht:
 - Akzeptanzkriterien (Einzelheiten beim Schneiden des Sprints, Grundlage Vorbereitungsblatt Abschnitt B):
   - Spielstand: Vorrat (Rezept und Qualität, älteste zuerst), Plätze leer, kommt, sitzt, bedient, geht samt Bestellung, Serviertem und Essfortschritt, gleitende Stücke, Gästezähler, letzte Bestellung und Zahl der Bestellungen, Zufall.
   - Eingaben, Ereignisse, Rezept (Modell des einzelnen Stücks) und Daten (Bretter, Texte der Knöpfe, Zeiten) kennen, was dafür nötig ist.
+  - Das Schema weist in `gaeste.arten` Namen ab, die nicht mit `gast-` beginnen (an der Namensregel hängt das Spiegelbild, B-102).
   - Die Architektur beschreibt, dass der Weg eines Gasts an der Spielzeit hängt. Zwei Entscheidungen sind protokolliert: Vorrat und Zufall im Spielstand; gleiche Stücke gemeinsam zeichnen (Grenze 150 Zeichenaufrufe, gerechnet rund 159 bei vollem Vorrat).
 
 ### B-104 Datendateien: Vorrat, Bestellungen und Zeiten
@@ -613,6 +509,8 @@ Reihenfolge und was gleichzeitig geht:
   - Die Hilfe-Hand macht das Hinüberschieben vor.
   - Der Spieler sieht unter jedem Gast sein Spiegelbild, und es verzieht sich nicht, auch wenn der Gast gestreckt wird oder sich bewegt.
   - Auch nur aus dem Spielstand sitzen die richtigen Gäste an ihrem Platz.
+  - Sprechblase, Herzen und anderes, das zu einem Gast gehört, erscheinen im Lack nicht gegen ihn versetzt (Netze, die nicht `gast-…` heißen, werden nach Abstand angehoben; `Sprite`, `Points` und `Line` gar nicht).
+- Vermerk (Sprint 2): `theke-gaeste.test.ts` zählt jedes Netz namens `gast-…` als Gast, und `buehne.test.ts` braucht ein stillstehendes Bild; weitere Gast-Netze oder eine Daueranimation ziehen die Tests mit.
 
 ### B-119 Ansicht: Vorratsbretter und Hinüberschieben
 - Art: Feature
@@ -623,6 +521,7 @@ Reihenfolge und was gleichzeitig geht:
 - Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
   - Der Spieler sieht seine fertigen Stücke auf dem Brett liegen, setzt den Finger darauf und schiebt dem Gast die fehlenden Stücke hinüber.
   - Zu kurz geschoben gleiten sie zurück; nichts geht verloren.
+  - Was zu einem Gast gehört (Sprechblase, Herzen, Teller, Stücke vor ihm), erscheint im Lack nicht gegen ihn versetzt.
 
 ### B-120 Knöpfe „Nigiri machen" und „Maki machen"
 - Art: Feature
@@ -643,6 +542,7 @@ Reihenfolge und was gleichzeitig geht:
 - Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
   - Der Spieler erkennt zwei Vorratsbretter und das Servierbrett vor jedem Gast; Nigiri sind im Vorrat und beim Gast klar zu erkennen. Halstuch und Gesicht bleiben frei.
   - Die Stilvorgabe ist angeglichen (Teller beim Gast, Tellerzähler, „Arbeitsfläche bleibt leer" gilt nur während eines Durchgangs). Zwei Zeilen in der Sprechblase sind auch klein lesbar.
+  - Servierbrett und was zu einem Gast gehört, erscheinen im Lack nicht gegen ihn versetzt. „Nicht angehoben" gilt nur für Dinge, deren Vorderkante vor z = −57 liegt (die Theke reicht bis z = −62).
 
 ### B-122 Gleiche Stücke gemeinsam zeichnen
 - Art: Aufräumen
@@ -717,6 +617,7 @@ Reihenfolge und was gleichzeitig geht:
 - Akzeptanzkriterien:
   - Der Spieler erkennt Bambusmatte, Noristapel, Noriblatt, Blatt mit Reis, belegtes Blatt und Makirolle; die Modellnamen passen zum Rezept `gurken-maki`.
   - Neu nach E-035, E-037: Er erkennt Hälften, Viertel und 8 einzelne Maki (das heutige Modell zeigt vier). Vier Viertel hintereinander sind 56 %B hoch, das Brett 58; am Bild wird geprüft, ob das zu knapp wirkt.
+  - Am Bild wird auch angesehen, ob bei M5 mit dem Brett bei (0, −7) das hinterste Viertel (rund 7 %B über der hinteren Brettkante) und der schmale Lack vorn (eher rund 4 %B) gut aussehen.
   - Die Bambusmatte hält mit der übrigen Szene die Grenzen für das Handy ein.
 
 ### B-081 „Inhalte prüfen" meldet Tippfehler bei Modellen in Rezepten
@@ -852,6 +753,70 @@ Reihenfolge und was gleichzeitig geht:
 
 **Kleines und Aufräumen in Phase 1.** Passt neben größere Einträge oder in den Aufräum-Sprint.
 
+### B-128 Bei verlorenem Grafikkontext bleibt die Fläche dunkel statt weiß
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`; liegt die Lösung in `game/index.html` oder in `engine`, meldet der technical-artist das dem Lead)
+- Status: offen (nach E-025 früh: in Sprint 3 mit B-075 mitnehmen, wenn Luft ist, sonst Sprint 4)
+- Herkunft: Team (qa-tester, Gesamttest Sprint 2), E-025
+- Hängt ab von: nichts
+- Ausgangslage: Während des Verlusts ist die Fläche weiß. Kommt der Kontext nicht zurück, bliebe sie vermutlich so. Ob das in 0.1.0 auch so war, ist nicht geprüft.
+- Akzeptanzkriterien:
+  - Entzieht das Handy den Grafikkontext, sieht der Spieler eine dunkle Fläche, nie eine weiße, auch wenn der Kontext nicht zurückkommt.
+  - Ein Test belegt das.
+
+### B-129 Test: Die Schrittzahl folgt aus den Daten
+- Art: Aufräumen
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: Team (code-reviewer, Review B-110)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Ein Test mit `hereinkommen: 2.1, schritt: 0.7` schlägt fehl, wenn ein fest eingebautes 0,5 oder eine feste Schrittzahl 4 im Code steht.
+
+### B-130 Tests zur Theke: Gäste schauen zum Spieler und sitzen, wo sie sollen
+- Art: Aufräumen
+- Bereich: grafik (`game/src/grafik/`, vor allem `theke.test.ts`)
+- Status: offen
+- Herkunft: Team (code-reviewer, Reviews B-101 und B-112)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Je ein Test schlägt fehl, wenn ein sitzender Gast um mehr als 15 Grad vom Spieler weggedreht ist, wenn die Laternen auf der alten Höhe (62) oder vor den Gästen hängen, wenn ein Gast 10 Einheiten in die Theke geschoben ist oder ein Absprungpunkt seitlich hinausliegt (x = ±60).
+
+### B-131 Tests im fertigen Spiel: aussagekräftig bei Rot und unter Last
+- Art: Aufräumen
+- Bereich: test (`game/tests/`)
+- Status: offen
+- Herkunft: Team (qa-tester, code-reviewer)
+- Hängt ab von: B-127 (ändert die Referenzbilder)
+- Akzeptanzkriterien:
+  - `start.browser.ts` schreibt jedes Bild gleich nach der Aufnahme, damit bei Rot die Bilder dieses Laufs daliegen.
+  - Der Test „passt sich an, wenn sich die Fenstergröße ändert" wartet mit `expect.poll` etwa 15 Sekunden statt 1.
+  - Ein Test am Build mit echter Uhr wartet, bis sich das Bild vom ersten unterscheidet.
+  - Ein Bildvergleich der Szene `theke` mit `referenz/theke.png` schlägt fehl, wenn das Spiegelbild seitlich versetzt ist oder der Spiegel bei y = −6 oder −100 liegt.
+  - Ein Test schlägt fehl, wenn ein Gast samt Hüpfer höher als 56 wird (Stilvorgabe).
+
+### B-132 Bild-Befehl und Bildschleife: Fehlermeldungen und Untergrenze
+- Art: Aufräumen
+- Bereich: engine (`game/tools/`, `game/src/engine/`)
+- Status: offen
+- Herkunft: Team (code-reviewer, Review B-111)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - `--zeit -1` und `--zeit` ohne Wert enden mit unserer Meldung statt einer englischen von Node.
+  - Die Werkstattseite weist einen leeren oder unlesbaren Wert für `zeit` ab, statt ihn still als 0 oder NaN zu nehmen.
+  - Ein Test schlägt fehl, wenn die Untergrenze 0 in der Bildschleife wegfällt.
+
+### B-133 Stoff sieht aus wie Stoff, und die Stilvorgabe widerspricht sich nicht
+- Art: Aufräumen
+- Bereich: grafik (`game/assets/`, Stilvorgabe)
+- Status: offen
+- Herkunft: Team (technical-artist, code-reviewer, architekt)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Der Spieler sieht am Vorhang in `tuer` keinen Glasurglanz; dasselbe gilt für `noren` in `stil-referenz`. Die Referenzbilder zeigen das.
+  - In der Stilvorgabe sagt der Abschnitt „Spiegelung in der Theke" nicht mehr zugleich „zeigt nur die Laternen" und „zeigt auch die Köpfe".
+  - Der Satz „`groesse` ist immer 1" nennt die dauerhafte Streckung in der Tiefe durch `ansicht` (Entscheidung 0011).
+
 ### B-090 Weniger Rechenleistung für den Lack, nur falls es ruckelt
 - Art: Fehler
 - Bereich: grafik (`game/src/grafik/`)
@@ -874,7 +839,7 @@ Reihenfolge und was gleichzeitig geht:
   - Der Stakeholder sieht Fassungen nebeneinander (mindestens die heutige und die durchsichtige, so wie das Handy sie zeigen würde) und wählt, bevor etwas veröffentlicht wird.
   - Nach der Veröffentlichung sieht das Symbol auf seinem Startbildschirm aus wie die gewählte Fassung. Er erfährt, ob er dafür neu installieren muss. Die Stilvorgabe beschreibt den gebauten Stand.
   - Bleibt er bei der heutigen Fassung, endet der Eintrag ohne Änderung am Spiel.
-- Anmerkung: Braucht es Änderungen am Manifest, an `game/index.html` oder an `game/tests/`, meldet der technical-artist das dem Lead. Seit B-099 nutzt auch das iPhone `symbol-192.png`. Nach Kenntnis des Teams füllt es durchsichtige Stellen dunkel; wird die durchsichtige Fassung gewählt, braucht das iPhone vermutlich eine eigene deckende Datei (sonst schlägt B-100 an).
+- Anmerkung: Braucht es Änderungen am Manifest, an `game/index.html` oder an `game/tests/`, meldet der technical-artist das dem Lead. Seit B-099 nutzt auch das iPhone `symbol-192.png`. Nach Kenntnis des Teams füllt es durchsichtige Stellen dunkel; wird die durchsichtige Fassung gewählt, braucht das iPhone vermutlich eine eigene deckende Datei (sonst schlägt B-100 an). Der Zweig für `data:image/png;` im Test aus B-100 ist heute ungenutzt.
 
 ### B-089 Streifen und ausgefranste Ränder im Lack glätten
 - Art: Fehler
@@ -903,7 +868,7 @@ Reihenfolge und was gleichzeitig geht:
 - Hängt ab von: B-001
 - Akzeptanzkriterien:
   - Die Szene `beispiel` und die Modelle `beispiel-*` sind entfernt, alle Prüfungen laufen durch.
-  - `game/assets/referenz/stil-referenz.png` ist neu gerendert (das Bild ist älter als B-003).
+  - `game/assets/referenz/stil-referenz.png` ist neu gerendert (das Bild ist älter als B-003 und weicht vom frischen Rendern in 4.776 Bildpunkten ab, 73 davon deutlich).
 
 ### B-092 Nur benutzte Szenen ausliefern
 - Art: Aufräumen
@@ -913,15 +878,6 @@ Reihenfolge und was gleichzeitig geht:
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
   - Der Build für den Spieler enthält nur Szenen, die das Spiel benutzt. Der Bild-Befehl kann weiter alle Szenen rendern, das Spiel sieht unverändert aus.
-
-### B-091 Szene ohne Gäste als Bild rendern
-- Art: Aufräumen
-- Bereich: engine (`game/tools/`)
-- Status: offen
-- Herkunft: Team (technical-artist)
-- Hängt ab von: nichts (nach B-105 sitzen in `theke` keine festen Gäste mehr, dann vor dem Bau prüfen, ob es noch gebraucht wird)
-- Akzeptanzkriterien:
-  - Ein Aufruf des Bild-Befehls rendert eine Szene ohne ihre Gäste.
 
 ### B-067 Test: Erzeuger und Modelldateien stimmen überein
 - Art: Aufräumen
@@ -975,7 +931,7 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Status: offen
 - Herkunft: E-002, E-012, E-015, Design 1, Entscheidung 0008
 - Hängt ab von: B-032, B-085
-- Akzeptanzkriterien: noch offen. Leitplanke: Ein Tipp genügt in beide Richtungen, jederzeit, auch mitten im Teller, ohne Nachfrage und ohne Ladebildschirm. Derselbe Raum, dieselben Gäste, derselbe Vorrat und dasselbe angefangene Sushi (E-034). Für die Sicht von oben müssen neben `rueckwand` vermutlich auch `noren`, `laternen` und die Tür ausgeblendet werden. Hier sind die Hocker unter den Gästen zu sehen (E-032).
+- Akzeptanzkriterien: noch offen. Leitplanke: Ein Tipp genügt in beide Richtungen, jederzeit, auch mitten im Teller, ohne Nachfrage und ohne Ladebildschirm. Derselbe Raum, dieselben Gäste, derselbe Vorrat und dasselbe angefangene Sushi (E-034). Für die Sicht von oben müssen neben `rueckwand` vermutlich auch `noren`, `laternen` und die Tür ausgeblendet werden. Hier sind die Hocker unter den Gästen zu sehen (E-032). Zu beachten (Sprint 2): Blenden Rückwand und Tür aus, steht ein Gast am Eingang sichtbar im Freien; beim Wechsel genügt es nicht, die Streckung zurückzunehmen, der Ort bleibt verschoben (Entscheidung 0011).
 
 ### B-039 Geld für Sushi (Phase 2)
 - Art: Feature
@@ -1241,6 +1197,158 @@ Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst
   - Beschreibung im Design-Dokument.
 
 ## Erledigt
+
+### B-074 Nach Verlust des Grafikkontexts bleibt das Bild dunkel
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: Team (qa-tester, Gesamttest Sprint 1)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Kommt der Spieler zurück, nachdem das Handy den Grafikkontext entzogen hat, sieht die Theke ohne Neuladen wieder so hell aus wie vorher, samt Spiegelung und Leuchten.
+  - Das gilt auch beim zweiten Verlust hintereinander.
+  - Ein Test vergleicht die Helligkeit vor dem Verlust und nach der Wiederherstellung und schlägt ohne die Korrektur fehl, beide Male mit sitzenden Gästen.
+- Ergebnis: Belegt per Test (`buehne.test.ts`), nicht am echten Handy. Gibt der Browser den Kontext nicht zurück, hilft die Korrektur nicht (B-128). Der Test nimmt an, dass das Bild nach 5 Sekunden still steht; der erste Eintrag mit Daueranimation muss ihn anpassen.
+
+### B-100 Test: Die Seite nennt dem iPhone ein Symbol
+- Art: Aufräumen
+- Bereich: test (`game/tests/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-031, Arbeitsregeln
+- Hängt ab von: B-099
+- Akzeptanzkriterien:
+  - Damit die Spielerin nicht wieder ein „C" sieht: Ein Test schlägt fehl, wenn die gebaute Seite keinen Verweis `apple-touch-icon` hat, die genannte Datei nicht ausgeliefert wird oder durchsichtige Stellen hat.
+
+### B-108 Schema: Zeiten und Orte für das Hereinhoppeln
+- Art: Aufräumen
+- Bereich: architektur
+- Status: erledigt (v0.2.0)
+- Herkunft: E-036, E-033, E-032
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Die Balancing-Daten kennen unter `gaeste` fünf Zeiten: erster Gast, Mindestabstand im Eingang, Hereinkommen, Hinsetzen, Schritt.
+  - Eine Szene kann `eingang` nennen und je Platz den Punkt, von dem der Gast auf den Hocker hüpft.
+  - Die Architektur ist ergänzt: Der Auftritt ist reine Ansicht ohne Spielstand und Ereignisse; später ersetzen die Regeln nur die Quelle der Zeit.
+  - Spielstand und Ereignisse bleiben unverändert (Rest in B-103).
+
+### B-109 Datendateien: Zeiten für das Hereinhoppeln
+- Art: Aufräumen
+- Bereich: design
+- Status: erledigt (v0.2.0)
+- Herkunft: E-036, E-033, Design 2.7
+- Hängt ab von: B-108
+- Akzeptanzkriterien:
+  - In `balancing.json` stehen: erster Gast nach 0,5 Sekunden, Abstand im Eingang 1, Hereinkommen 2, Hinsetzen 0,5, Schritt 0,5.
+  - Die Werte passen zur Vorstufe in Design 2.7: Der Frosch tritt 1 Sekunde nach der Katze ein, ab 4 Sekunden sitzen beide. Zeiten sind Vorschlag des Teams (V).
+  - Die Prüfungen der Datendateien laufen durch.
+
+### B-077 Vorgaben für die Nahansicht: Tiefen und Höhen auf dem Bildschirm
+- Art: Aufräumen
+- Bereich: architektur
+- Status: erledigt (v0.2.0)
+- Herkunft: Design 2.1, 5, Architektur „Maßstab", Team (technical-artist)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Die Architektur sagt eindeutig, wie erreicht wird, dass der Spieler Brett (72 × 48) und Block (60 × 30) in diesen Maßen sieht.
+  - Sie sagt, wie ein Ort in %B zu einem Ort in der Welt wird und wie die Höhe eines Gegenstands sein Bild verschiebt, damit Linie und Finger auf dem Werkstück liegen.
+- Ergebnis: Entscheidung 0011. Alles gerechnet und an Probebildern geprüft, nicht am Handy.
+
+### B-101 Die Gäste sitzen direkt am Tresen
+- Art: Feature
+- Bereich: grafik (`game/assets/`, Stilvorgabe)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-032, E-033; Design 2.7 und 5, Stilvorgabe „Theke, Hocker und Sitzordnung"
+- Hängt ab von: B-108
+- Akzeptanzkriterien:
+  - Die Theke sieht aus wie die gewählte Fassung A: Der Spieler sieht beide Gäste direkt vor sich am Tresen, zwischen Gast und Theke keinen freien Boden.
+  - Über der Thekenkante sieht er Kopf, Halstuch und einen Streifen Brust. Die Hocker bleiben Modell und Platz; solange ein Gast darauf sitzt, sind sie bis auf einen schmalen Rand an den Seiten verdeckt, leer schaut die hintere Hälfte des Polsters über die Theke. Keine Laterne verdeckt ein Gesicht.
+  - Jeder Gast sitzt über seiner Bestellkarte (x = −20 und 20, höchstens 2 %B daneben), die Arbeitsfläche bleibt frei.
+  - In der Mitte der Rückwand ist eine Tür mit kurzem Vorhang, davor dunkler Boden; die Laternen hängen tiefer und hinter den Gästen.
+  - Die Tür sitzt sichtbar höher und weiter hinten als auf dem Vorschaubild (E-033), und der Stakeholder wird gefragt, ob es passt.
+  - Die Referenzbilder und die Stilvorgabe zeigen den gebauten Stand; Zeichenaufrufe und Dreiecke bleiben in den Grenzen für das Handy.
+  - Nach der Veröffentlichung wird er gefragt, ob ihm die Theke so gefällt, samt den Spiegelbildern im Lack.
+- Ergebnis: Tür bestätigt (E-038: „Die Tür ist okay, ich denke"). Die Frage zum Gefallen steht oben unter „Wartet auf den Stakeholder".
+
+### B-105 Die Szene nennt Eingang und Absprungpunkte, die Tiere stehen nicht mehr fest darin
+- Art: Aufräumen
+- Bereich: grafik (`game/assets/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-032, E-033, E-036, Design 2.7 und 5
+- Hängt ab von: B-101, B-108
+- Akzeptanzkriterien:
+  - Die Szene `theke` nennt `eingang` hinter der dunklen Türfläche (gebaut: z = −184), ohne Einblenden. Dass der Gast dabei nicht aufploppt, ist noch nicht erreicht und steht bei B-126.
+  - Sie nennt je Platz den Absprungpunkt. Der Weg dorthin führt hinter den Hockern entlang, nie zwischen Theke und einem sitzenden Gast.
+  - Katze und Frosch stehen nicht mehr fest unter `modelle`; ihre Plätze stehen unter `plaetze`.
+
+### B-110 Ansicht: Katze und Frosch hoppeln herein und setzen sich
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-036, E-032, E-033, Design 2.7, Stilvorgabe „Animation"
+- Hängt ab von: B-108, B-109
+- Akzeptanzkriterien:
+  - Beim Öffnen ist zuerst niemand da. Nach 0,5 Sekunden tritt die Katze durch die Tür, hoppelt in 2 Sekunden mit 4 Schritten zu ihrem Hocker und hüpft in 0,5 Sekunden auf den Sitz. Der Frosch tritt 1 Sekunde nach ihr ein. Nach 4 Sekunden sitzen beide.
+  - Beim Hoppeln wird der Gast im Schrittrhythmus etwas länger und kürzer (höchstens 10 %); gestreckt wird das Netz selbst.
+  - Reine Ansicht: kein Spielstand, keine Ereignisse, keine Bestellung, keine Sprechblase, keine Karte.
+  - Die Bewegung ist eine reine Funktion der Zeit seit dem ersten Bild. Ohne Zeitangabe sitzen die Gäste.
+  - Tier und Ort kommen aus den Daten, die Zeiten aus `balancing.json`.
+  - Bei jedem neuen Öffnen kommen die Gäste neu herein; nach einem App-Wechsel ohne Neuladen geht es an derselben Stelle weiter.
+  - Niemand steht wieder auf, und der Auftritt sperrt keine Eingabe.
+  - Das ist die „Vorstufe" aus Design 2.7; sie endet mit den Bestellungen (B-015).
+  - Nach der Veröffentlichung wird der Stakeholder gefragt, ob das Hoppeln Spaß macht und gemütlich wirkt und ob das Warten stört.
+- Ergebnis: Der App-Wechsel ist nicht am Handy belegt. Die Frage steht oben unter „Wartet auf den Stakeholder".
+
+### B-112 Test: Der Auftritt rechnet richtig, die Gäste stehen nicht mehr fest in der Szene
+- Art: Aufräumen
+- Bereich: test (`game/tests/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-036, Arbeitsregeln
+- Hängt ab von: B-108, B-109
+- Akzeptanzkriterien:
+  - Ein Rechentest belegt: Bei Zeit 0 ist niemand zu sehen. Am Ende stimmen Ort, Drehung und Größe genau mit `plaetze` überein. Dazwischen springt nichts, die Streckung beträgt höchstens 10 %, im Eingang liegt 1 Sekunde zwischen den beiden.
+  - `theke-gaeste.test.ts` belegt, dass je Hocker ein Gast aus den Daten aufgestellt wird und keiner mehr fest in der Szene steht.
+
+### B-111 Die Zeit läuft ins Bild, und der Bild-Befehl kennt `--zeit`
+- Art: Feature
+- Bereich: engine (`game/src/main.ts`, `game/tools/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-036, Team (architekt)
+- Hängt ab von: B-110
+- Akzeptanzkriterien:
+  - Im Spiel sieht der Spieler die Gäste hereinhoppeln; die Bildschleife ruht nicht.
+  - Der Bild-Befehl rendert mit `--zeit` einen beliebigen Moment des Auftritts, ohne die Angabe die fertige Theke mit sitzenden Gästen.
+
+### B-102 Das Spiegelbild bleibt am Gast, am Tresen und in Bewegung
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-032, E-023, Stilvorgabe „Spiegelung in der Theke"
+- Hängt ab von: B-101, B-110, B-074
+- Akzeptanzkriterien:
+  - Der Spieler sieht unter jedem sitzenden Gast sein Spiegelbild im Lack; Laternenspiegel und Lichtbahnen sehen aus wie in der bestätigten Fassung.
+  - Bewegt sich ein Gast oder hüpft er, rutscht sein Spiegelbild nicht gegen ihn, springt nicht und hüpft nicht höher als er. Ein Test belegt das.
+  - Der Spiegeltest prüft den Fall am Tresen mit dem dort wirklichen Anheben und schlägt fehl, wenn das Spiegelbild dort verrutscht.
+- Ergebnis: Gäste werden fest um 12 angehoben. Beim Hoppeln ist kein Spiegelbild zu sehen, es kommt erst beim Hüpfer auf den Hocker (Frage an den Stakeholder oben).
+
+### B-113 Test: Der Auftritt ist im fertigen Spiel zu sehen
+- Art: Aufräumen
+- Bereich: test (`game/tests/`)
+- Status: erledigt (v0.2.0)
+- Herkunft: E-036, Team (architekt)
+- Hängt ab von: B-111
+- Akzeptanzkriterien:
+  - Ein Bildtest am Build wartet, bis das Bild mit dem Werkstattbild der sitzenden Gäste übereinstimmt. Ein Bild bei Zeit 0 muss davon abweichen.
+  - Der Startbildtest wartet auf das passende Bild statt eine feste Zeit.
+
+### B-091 Szene ohne Gäste als Bild rendern
+- Art: Aufräumen
+- Bereich: engine (`game/tools/`)
+- Status: erledigt (v0.2.0, durch B-111 erfüllt)
+- Herkunft: Team (technical-artist)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Ein Aufruf des Bild-Befehls rendert eine Szene ohne ihre Gäste.
+- Ergebnis: Für `theke` leistet das `--zeit 0`. Szenen ohne `eingang` lässt die Angabe unverändert; das wird nicht weiterverfolgt, weil `theke` die einzige Szene mit Plätzen ist und in `stil-referenz` die Tiere fest zum Bild gehören.
 
 ### B-001 Startbild ist die Sushi-Theke im Hochformat
 - Art: Feature
