@@ -1,17 +1,14 @@
 import { type Bildschirm, inhalte, texte } from '../engine/index.ts';
-import { lage, type Spielstand } from '../schema/index.ts';
+import type { Ereignis, Spielstand } from '../schema/index.ts';
 import { aufDemSchirm } from './lage-auf-dem-schirm.ts';
 
-/** Wie in den Regeln: So stört kein Rundungsfehler beim Zusammenzählen der Zeit. */
+/** So stört kein Rundungsfehler beim Zusammenzählen der Zeit. */
 const ZEIT_TOLERANZ = 0.000001;
 
-/**
- * Bis hierher, als Anteil der Bildschirmhöhe, reichen Kopf, Halstuch und Brust der Gäste (Szene `theke`, am Bild
- * gemessen). Die Kamera hat einen festen Bildwinkel in der Höhe, darum hängt das nicht an der Breite wie die %B.
- */
-const GAESTE_BIS = 0.49;
-/** Abstand wie in `stil.css`, in CSS-Pixeln, und die Größe einer Blüte in %B. */
-const MASSE = { abstand: 8, bluete: 8 };
+/** Größe einer Blüte, wie in `stil.css`, und Abstand der Anzeige zum Sushi (Design 2.6), alles in %B. */
+const BLUETE = 8;
+const UEBER_DEM_SUSHI = 6;
+const UNTER_DEM_SUSHI = 4;
 
 /** Eine Blüte als Würfelbild, passend zu den Voxeln: `#` ist Blatt, `o` die Mitte. */
 const MUSTER = [
@@ -26,21 +23,64 @@ const MUSTER = [
   '.##...##.',
 ];
 
-/** Was im Moment zu sehen ist: so viele Blüten, so deckend. null, wenn nichts. Allein aus dem Spielstand. */
-export function bluetenBild(stand: Readonly<Spielstand>): { sichtbar: number; deckkraft: number } | null {
-  const { ablauf, vorDemChef } = stand;
-  if (!ablauf || !vorDemChef) return null;
-  const { bluetenAbstand, ablageHerein } = inhalte.balancing.ablauf;
-  switch (lage(stand)) {
-    case 'blueten': {
-      const sichtbar = Math.min(vorDemChef.blueten, Math.floor((ablauf.seit + ZEIT_TOLERANZ) / bluetenAbstand));
-      return sichtbar > 0 ? { sichtbar, deckkraft: 1 } : null;
-    }
-    case 'ablageHerein':
-      return { sichtbar: vorDemChef.blueten, deckkraft: Math.max(0, 1 - ablauf.seit / ablageHerein) };
-    default:
-      return null;
+/** Eine laufende Anzeige. Sie lebt nur in der Bildzeit, im Spielstand steht davon nichts. */
+export interface Lauf {
+  rezept: string;
+  stufe: string;
+  blueten: number;
+  /** Sekunden seit dem Ereignis. */
+  seit: number;
+  /** Sekunden, seit der Spieler weitermacht. null, solange er das nicht tut. */
+  abbruch: number | null;
+}
+
+/** Was im Moment zu sehen ist: so viele Blüten, so deckend. null, wenn nichts mehr. */
+export function bluetenBild(lauf: Readonly<Lauf> | null): { sichtbar: number; deckkraft: number } | null {
+  if (!lauf) return null;
+  const { bluetenAbstand, bluetenStehen, bluetenVerblassen, bluetenAbbruch } = inhalte.balancing.bewegung;
+  const verblasst = (lauf.seit - (lauf.blueten - 1) * bluetenAbstand - bluetenStehen) / bluetenVerblassen;
+  const abgebrochen = (lauf.abbruch ?? 0) / bluetenAbbruch;
+  const deckkraft = (1 - Math.max(0, verblasst)) * (1 - abgebrochen);
+  if (deckkraft <= ZEIT_TOLERANZ) return null;
+  const sichtbar = Math.min(lauf.blueten, 1 + Math.floor((lauf.seit + ZEIT_TOLERANZ) / bluetenAbstand));
+  return { sichtbar, deckkraft: Math.min(1, deckkraft) };
+}
+
+/**
+ * Ein Bild weiter. `durchgangFertig` beginnt von vorn, im selben Bild steht die erste Blüte. Nimmt der Spieler das
+ * Sushi weg, läuft alles zu Ende. Beginnt er Neues oder öffnet das Regal, bleiben nur noch `bluetenAbbruch` Sekunden.
+ */
+export function naechsterLauf(
+  lauf: Readonly<Lauf> | null,
+  stand: Readonly<Spielstand>,
+  ereignisse: readonly Ereignis[],
+  sekunden: number,
+): Lauf | null {
+  let neu = lauf && {
+    ...lauf,
+    seit: lauf.seit + sekunden,
+    abbruch: lauf.abbruch === null ? null : lauf.abbruch + sekunden,
+  };
+  for (const ereignis of ereignisse) {
+    if (ereignis.art !== 'durchgangFertig') continue;
+    const { rezept, stufe, blueten } = ereignis;
+    neu = { rezept, stufe, blueten, seit: 0, abbruch: null };
   }
+  if (neu && neu.abbruch === null && (stand.durchgang || stand.geholt || stand.regalOffen)) neu.abbruch = 0;
+  return bluetenBild(neu) ? neu : null;
+}
+
+/** Mitte, Oberkante und Unterkante aller Stücke, die ein Rezept ergibt, in %B der Arbeitsfläche. */
+function umriss(rezept: string): { mitte: number; oben: number; unten: number } {
+  const fertig = inhalte.rezepte.find(({ id }) => id === rezept)?.fertig;
+  if (!fertig) throw new Error(`Rezept "${rezept}" fehlt in content/rezepte`);
+  const x = fertig.orte.map(([links]) => links);
+  const y = fertig.orte.map(([, hoch]) => hoch);
+  return {
+    mitte: (Math.min(...x) + Math.max(...x)) / 2,
+    oben: Math.max(...y) + fertig.hoehe / 2,
+    unten: Math.min(...y) - fertig.hoehe / 2,
+  };
 }
 
 function zeichneBluete(): SVGSVGElement {
@@ -59,9 +99,8 @@ function zeichneBluete(): SVGSVGElement {
 }
 
 /**
- * Nach dem letzten Handgriff: die Blüten nacheinander über dem Teller, gleich unter den Gästen, und der Name der Stufe
- * unter dem Teller. So verdeckt beides weder die Gäste noch das Sushi, und der Name auch den Tellerrand nicht. Auf
- * kurzen Bildschirmen (360 × 640) reichen die Blüten über den oberen Tellerrand, dort ist nicht mehr Platz.
+ * Nach dem letzten Handgriff: die Blüten nacheinander über dem Sushi, der Name der Stufe darunter. So bleiben das Sushi
+ * und die Teller der Gäste frei.
  */
 export function erzeugeBlueten(ziel: HTMLElement) {
   const stufen = inhalte.balancing.qualitaetsstufen;
@@ -85,27 +124,29 @@ export function erzeugeBlueten(ziel: HTMLElement) {
   anzeige.append(reihe, name);
   ziel.append(anzeige);
 
-  return (stand: Readonly<Spielstand>, bildschirm: Bildschirm) => {
-    const bild = bluetenBild(stand);
+  let lauf: Lauf | null = null;
+  return (stand: Readonly<Spielstand>, ereignisse: readonly Ereignis[], sekunden: number, bildschirm: Bildschirm) => {
+    lauf = naechsterLauf(lauf, stand, ereignisse, sekunden);
+    const bild = bluetenBild(lauf);
     anzeige.hidden = !bild;
-    const fertig = stand.vorDemChef;
-    if (!bild || !fertig) return;
+    if (!bild || !lauf) return;
 
-    const { ort, durchmesser } = inhalte.balancing.teller;
-    const pb = bildschirm.breite / 100;
-    const oben = GAESTE_BIS * bildschirm.hoehe;
-    const unterDemTeller = aufDemSchirm(ort[0], ort[1] - durchmesser / 2, bildschirm);
-    // Blüten und Name sind ein Block, damit sie zusammen verblassen. Dazwischen bleibt der Teller frei.
-    const luecke = unterDemTeller.oben - oben - MASSE.bluete * pb - MASSE.abstand;
-    name.style.marginTop = `${Math.max(0, luecke)}px`;
-    anzeige.style.left = `${unterDemTeller.links}px`;
-    anzeige.style.top = `${oben}px`;
+    const { mitte, oben, unten } = umriss(lauf.rezept);
+    for (const [element, kante] of [
+      [reihe, oben + UEBER_DEM_SUSHI + BLUETE],
+      [name, unten - UNTER_DEM_SUSHI],
+    ] as const) {
+      const ort = aufDemSchirm(mitte, kante, bildschirm);
+      element.style.left = `${ort.links}px`;
+      element.style.top = `${ort.oben}px`;
+    }
     anzeige.style.opacity = String(bild.deckkraft);
+    const { blueten: anzahl, stufe } = lauf;
     // Wer noch nicht dran ist, hält seinen Platz schon frei: So rückt keine Blüte zur Seite.
     blueten.forEach((bluete, nummer) => {
-      bluete.style.display = nummer < fertig.blueten ? '' : 'none';
+      bluete.style.display = nummer < anzahl ? '' : 'none';
       bluete.style.visibility = nummer < bild.sichtbar ? '' : 'hidden';
     });
-    name.textContent = namen.get(fertig.stufe) ?? '';
+    name.textContent = namen.get(stufe) ?? '';
   };
 }
