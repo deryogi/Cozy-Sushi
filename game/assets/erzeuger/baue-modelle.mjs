@@ -647,3 +647,61 @@ baue('gast-frosch', 2, 16, 24, 12, (x, y, z) => {
   }
   return null;
 });
+
+// ---------------------------------------------------------------------------
+// Maki (voxel 1), Design-Dokument 2.5
+// ---------------------------------------------------------------------------
+
+// Querschnitt der Rolle, 11 rund: außen eine Lage Nori, darin Reis, in der Mitte die Füllung. (p, q) sind ganze
+// Zahlen von -5 bis 5. Rolle, Hälfte, Viertel und Stück haben alle denselben.
+const imRund = (p, q) => Math.hypot(p, q) <= 5.4;
+const aussen = (p, q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dp, dq]) => !imRund(p + dp, q + dq));
+
+/**
+ * Die Modelle einer Sorte. `kern(p, q)` färbt die Füllung im Querschnitt (oder liefert nichts, dann ist dort Reis),
+ * `streifen(x, z)` die Einlage, die auf den Reis gelegt wird. Eine neue Sorte ist ein weiterer Aufruf.
+ */
+function maki(sorte, { kern, streifen }) {
+  // `l` zählt die Lage längs der Rolle und wiederholt sich alle 15: So sind vier Viertel und zwei Hälften
+  // Würfel für Würfel die ganze Rolle.
+  const querschnitt = (p, q, l) => {
+    if (!imRund(p, q)) return null;
+    if (aussen(p, q)) {
+      // Ein heller Streif auf der Schulter: Ohne ihn liest sich die dunkle Walze von oben als flaches Brett,
+      // und hintereinanderliegende Teile verschmelzen.
+      const streif = q === 5 && (p === -1 || p === -2);
+      return streif || zufall(l, p, q, 31) < 0.06 ? 'nori-glanz' : 'nori';
+    }
+    return kern(p, q) ?? reiskorn(l, p, q);
+  };
+  // Liegende Teile, längs in x.
+  for (const [teil, laenge] of [['rolle', 60], ['haelfte', 30], ['viertel', 15]]) {
+    baue(`${sorte}-maki-${teil}`, 1, laenge, 11, 11, (x, y, z) =>
+      querschnitt(z, y - 5, rest(Math.round(x + laenge / 2 - 0.5), 15)),
+    );
+  }
+  // Das einzelne Stück steht auf einer Schnittfläche, die andere zeigt nach oben.
+  baue(`${sorte}-maki`, 1, 11, 7, 11, (x, y, z) => querschnitt(x, z, y));
+
+  // Die Einlage, 56 x 8 x 4: zwei Stücke hintereinander mit einer flachen Kerbe, oben gebrochene Kanten.
+  baue(`${sorte}streifen`, 1, 56, 4, 8, (x, y, z) => {
+    const [ax, az] = [Math.abs(x), Math.abs(z)];
+    if (ax > 27 && az > 3) return null;
+    if (y === 3 && (ax > 27 || az > 3 || ax < 1)) return null;
+    return streifen(x, z);
+  });
+}
+
+maki('lachs', {
+  // Ein Würfel aus dem Lachsstreifen, 5 x 5 mit gebrochenen Ecken, quer darüber ein Fettstreifen.
+  kern: (p, q) =>
+    Math.abs(p) > 2 || Math.abs(q) > 2 || Math.abs(p) + Math.abs(q) > 3 ? null : p + q === 1 ? 'lachs-fett' : 'lachs',
+  streifen: lachsfarbe,
+});
+
+// Noriblatt, 60 x 48, eine Lage. Kurze helle Striche längs der Rolle, sonst läse es sich als Loch.
+baue('noriblatt', 1, 60, 1, 48, (x, y, z) => {
+  if (Math.abs(x) > 29 && Math.abs(z) > 23) return null;
+  return zufall(Math.floor((x + 30) / 3), 0, z, 33) < 0.09 ? 'nori-glanz' : 'nori';
+});
+
