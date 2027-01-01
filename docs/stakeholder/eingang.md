@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-043**.
+Die nächste freie Nummer ist **E-044**.
 
 ## Einträge
+
+### E-043 · 2027-01-01 · Antwort
+Auf die Rückfrage des Leads zu E-042. Der Lead hatte seine Lesart in fünf Punkten genannt (1. Nigiri zuerst, ohne Schneiden: die Lachsscheibe liegt fertig bereit, Reis formen, Lachs auflegen, andrücken, anrichten; 2. gleich danach bedienen: die Gäste bestellen, die Stücke werden über die Theke geschoben; 3. dann Maki mit Rollen und Schneiden, dort wird zum ersten Mal mit dem Finger geschnitten; 4. später Zutaten vorbereiten, dorthin wandert das Lachsschneiden und gehört dann nicht mehr zu jedem Nigiri; 5. später Reis zubereiten: waschen, im Reiskocher kochen, würzen, abkühlen lassen) und gefragt: „Passt das so, vor allem Punkt 4?"
+
+> Jau
+
+- Status: offen
+- Daraus wurde: (setzt der product-owner mit dem neuen Zuschnitt)
+- Anmerkung: Damit ist die Richtungsänderung aus E-042 in der Lesart des Leads bestätigt, auch Punkt 4. Sprint 3 bleibt ungestartet, bis er den neuen Zuschnitt gesehen und „passt" gesagt hat.
 
 ### E-042 · 2027-01-01 · Richtungsänderung
 Antwort auf die Frage des Leads, ob Sprint 3 (Lachs schneiden mit dem Finger) starten soll. Wortlaut unverändert.
