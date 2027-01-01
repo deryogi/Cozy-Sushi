@@ -39,7 +39,7 @@ describe('Qualität je Durchgang', () => {
   test('die Punkte der Noten und die Blüten der Stufen kommen aus den Daten', () => {
     const anders = structuredClone(balancing);
     anders.noten.sauber.punkte = 60;
-    anders.qualitaetsstufen = [{ id: 'einzig', ab: 0, blueten: 5 }];
+    anders.qualitaetsstufen = [{ id: 'einzig', ab: 0, blueten: 5, trinkgeld: 0 }];
 
     expect(fertiges(nigiri, handgriffe([S, S]), anders)).toMatchObject({ qualitaet: 60, stufe: 'einzig', blueten: 5 });
   });
