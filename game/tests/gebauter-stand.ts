@@ -70,9 +70,9 @@ export function ausschnitt(mitte: Ort, breite: number, hoehe: number): Ausschnit
 
 /**
  * Anzahl verschiedener Farben, und der Anteil Bildpunkte, die vom zweiten Bild abweichen, im Ganzen und je Bildhälfte.
- * Mit `nur` oder `ohne` zählen allein die Bildpunkte in oder außerhalb dieses Ausschnitts, auch für die Anteile.
+ * Mit `nur` oder `ohne` zählen allein die Bildpunkte in diesem oder außerhalb dieser Ausschnitte, auch für die Anteile.
  */
-export function vergleiche(seite: Page, bild: Buffer, vorlage: Buffer, { nur, ohne }: { nur?: Ausschnitt; ohne?: Ausschnitt } = {}) {
+export function vergleiche(seite: Page, bild: Buffer, vorlage: Buffer, { nur, ohne = [] }: { nur?: Ausschnitt; ohne?: Ausschnitt[] } = {}) {
   return seite.evaluate(
     async ({ a, b, nur, ohne, breite }) => {
       const punkte = async (daten: string) => {
@@ -94,7 +94,7 @@ export function vergleiche(seite: Page, bild: Buffer, vorlage: Buffer, { nur, oh
       for (let i = 0; i < ende; i += 4) {
         const x = (i / 4) % eins.width;
         const y = Math.floor(i / 4 / eins.width);
-        if ((nur && !liegtIn(nur, x, y)) || (ohne && liegtIn(ohne, x, y))) continue;
+        if ((nur && !liegtIn(nur, x, y)) || ohne.some((teil) => liegtIn(teil, x, y))) continue;
         farben.add((eins.data[i]! << 16) | (eins.data[i + 1]! << 8) | eins.data[i + 2]!);
         const haelfte = x < eins.width / 2 ? 0 : 1;
         gezaehlt[haelfte]! += 1;
