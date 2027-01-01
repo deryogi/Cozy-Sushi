@@ -47,9 +47,23 @@ describe('Gäste als Netze', () => {
       { sichtbar: true, ort: [22, -8, -72], drehung: (-10 * Math.PI) / 180, masse: [1, 1, 1] },
     ];
     expect(stand(netze)).toEqual(sitzen);
-    zeige(0);
-    zeige();
-    expect(stand(netze)).toEqual(sitzen);
+    // Mitten im Schritt und im Hüpfer sind die Netze verschoben, gedreht und gestreckt. Nichts davon darf bleiben.
+    for (const sekunden of [0, 0.75, 2.75]) {
+      zeige(sekunden);
+      expect(stand(netze)).not.toEqual(sitzen);
+      zeige();
+      expect(stand(netze)).toEqual(sitzen);
+    }
+  });
+
+  test('merken sich nichts: derselbe Moment sieht auch nach einem späteren gleich aus', () => {
+    const { netze, zeige } = stelleGaesteAuf(szene, gaeste, material);
+    zeige(0.75);
+    const vorher = stand(netze);
+    zeige(9);
+    expect(stand(netze)).not.toEqual(vorher);
+    zeige(0.75);
+    expect(stand(netze)).toEqual(vorher);
   });
 
   test('sind bei Zeit 0 unsichtbar und erscheinen nacheinander', () => {
