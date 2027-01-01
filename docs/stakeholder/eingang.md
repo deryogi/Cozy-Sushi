@@ -15,9 +15,19 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-051**.
+Die nächste freie Nummer ist **E-052**.
 
 ## Einträge
+
+### E-051 · 2027-01-01 · Antwort
+Auf die Rückfragen zu E-050 (1: Maki startet mit Lachs, Gurke später als weitere Zutat; 2: Reis kommt in Sprint 4 fertig aus dem Lager; 3: Umfang von Sprint 4). Dazwischen seine Bitte: „Schneiden mal sprint 4 sinnvoll, einfach nur Zutaten dazu oder Zutaten und 1 Maki?" und sein Hinweis: „Maki muss man dann noch schneiden, also 3x halbieren".
+
+> 1. Genau und weitere: Gurke, avocado, paprika und was uns noch einfällt
+> Gäste können sich auch unspezifisch maki wünschen und geben bonus wenn man dann verschiedene Sorten rüber reicht (bonus wegen Abwechslung oder für kreativität)
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Punkt 1 bestätigt (Lachs-Maki zum Start; weitere Zutaten später: Gurke, Avocado, Paprika und mehr). Neuer Wunsch fürs Bedienen: Gäste wünschen sich auch unbestimmt „Maki" und geben einen Bonus für Abwechslung. Zu 2 und 3 keine ausdrückliche Antwort; der Lead hat Sprint 4 auf seine Bitte so geschnitten und ihm vorgelegt: Etappe 1 Zutaten (Lager, Lachs schneiden, drei Schüsseln, Reis fertig aus dem Lager, Start des Nigiri über den Reis statt über den Knopf), Probierstand; Etappe 2 das erste Maki mit Lachs (Nori-Platz, Reis verteilen, einlegen, rollen, dreimal halbieren), Probierstand; Testplan Stufe 1. Start von Sprint 4 erst auf sein Wort.
 
 ### E-050 · 2027-01-01 · Richtungsänderung
 Nach dem Anspielen des Probierstands 0.3.0-probe.1:
