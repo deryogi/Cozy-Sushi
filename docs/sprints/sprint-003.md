@@ -156,6 +156,8 @@ So wird gearbeitet:
 
 - **B-120 und B-014 gebaut** (`5d939a8`, `5a3ebac` in `b-ui`; `pruefen` grün: 420 schnelle Tests, 13 Browsertests). `game/src/ui/`: `erzeugeOberflaeche(oberflaeche, melde)`, je Bild `ui.aktualisiere(spiel, ereignisse, vergangen)`, kein Abbauen. Knopf nur in Lage `frei`, Tipp meldet genau einmal; 1 bis 3 Blüten alle 0,3 s mit Stufenname, allein aus dem Stand. Bilder in `/tmp/cozy-sushi/ui/`. Auffällig (Lead, am Bild): Das Namensschild liegt bei 390 × 844 auf der oberen Kante des Lachses; bei 360 × 640 liegen Blüten und Name auf der vorderen Tellerhälfte (Design 2.6 sagt „über dem Teller"; dort ist kein Platz ohne die Halstücher zu verdecken) → game-designer. Für B-024/B-009: Die Hilfe-Hand in 3D läge in Lage `frei` unter dem HTML-Knopf. Für den architekt: `erzeugeOberflaeche` eintragen; `blueten.ts` enthält am Bild gemessene Werte (Gäste bis 49 % der Höhe), die bei geänderter Kamera mitmüssen. **Frage an den Stakeholder:** Gefallen dir der braune Knopf und die Würfel-Blüten mit dem Namen darunter, oder soll etwas größer oder auffälliger sein; stört es, dass das Namensschild den Lachs oben anschneidet? Review gestartet, gebündelt: B-118 (gründlich), B-120/B-014 (normal).
 
+- **B-135 nachgebessert** (`46029e3` in `b-135`; `pruefen` grün: 269 schnelle Tests, 13 Browsertests). Ellipse in Chrome 250 → 10 ms, Umriss Nigiri 42 → 14 ms, Teller 57 → 22 ms; Netz unverändert (SHA-256 über Position, Farbe, Index in 37 Fällen gleich). Neuer Test mit L-förmigem Modell (beide Vertauschungen rot), Zeittest mit Grenze 150 ms (fängt die alte Ellipse, nicht eine Verlangsamung allein des Umrisses). Umriss auf der Ablage bei y = 2,2. Die zweite Prüfrunde macht der Reviewer von B-012 mit; zusammengeführt wird danach.
+
 ## Ergebnis
 
 **Erreicht:**
