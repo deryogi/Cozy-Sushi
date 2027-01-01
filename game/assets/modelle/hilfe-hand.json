@@ -1,0 +1,31 @@
+{
+  "id": "hilfe-hand",
+  "voxel": 1,
+  "farben": { "h": "porzellan-rand", "r": "nacht" },
+  "schichten": [
+    [
+      "....rrr...........",
+      "...rhhhr..........",
+      "...rhhhr..........",
+      "...rhhhr..........",
+      "...rhhhr..........",
+      "...rhhhr..........",
+      "...rhhhr..........",
+      "...rhhhrrr........",
+      "...rhhhrhhrrr.....",
+      "...rhhhrhhrhhrr...",
+      "...rhhhrhhrhhrhr..",
+      "rrrrhhhhhhhhhrhhr.",
+      "rhhrhhhhhhhhhhhhr.",
+      "rhhhhhhhhhhhhhhhr.",
+      ".rhhhhhhhhhhhhhhr.",
+      "..rhhhhhhhhhhhhhr.",
+      "..rhhhhhhhhhhhhr..",
+      "...rhhhhhhhhhhhr..",
+      "....rhhhhhhhhhr...",
+      "....rhhhhhhhhhr...",
+      "....rhhhhhhhhhr...",
+      "....rrrrrrrrrrr..."
+    ]
+  ]
+}
