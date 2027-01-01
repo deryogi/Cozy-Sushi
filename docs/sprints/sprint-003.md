@@ -179,28 +179,30 @@ So wird gearbeitet:
 - **FA-008** (E-048): Testen in Stufen, Testplan je Sprint, Probierstand; der Gesamttest von Sprint 3 entfällt, die Rückmeldung des Stakeholders am Handy entscheidet über Nachbessern oder höhere Stufe.
 - **E-049:** Sprint 4 bringt das Zubereiten der Zutaten fürs Vorhandene, Bedienen rückt dahinter (Richtungsänderung gegenüber E-042, vom Stakeholder so gesagt).
 
+- **Version 0.3.0 veröffentlicht** (Hauptzweig `8e5f132`, `gh-pages` `4d4b44f`; `pruefen` grün: 770 schnelle Tests, 16 Browsertests; vom Lead nachgesehen: Das ausgelieferte Skript trägt 0.3.0). Sie ist der Probierstand plus das behobene Wackeln.
+
 ## Ergebnis
 
-**Erreicht:**
+**Erreicht:** Das Sprintziel. Der Spieler formt am Handy mit dem Finger ein Lachs-Nigiri (Reis kreisen, Lachs auflegen, mit zwei Tipps andrücken, auf den Teller setzen), bekommt 1 bis 3 Blüten mit dem Namen der Stufe und legt es rechts aufs Brettchen; danach ein zweites. Eine Hilfe-Hand macht beim ersten Mal jeden Schritt vor. Dazu: Gäste treten als dunkler Umriss aus der Tür (B-126), der Bauch ragt nicht mehr in die Holzleiste (B-127, Teil). Erledigt: B-006, B-114, B-115, B-116, B-010, B-013, B-118, B-011, B-121, B-135, B-008, B-012, B-119, B-120, B-014, B-009, B-126, B-134. Vom Stakeholder am Handy abgenommen (E-050: „Hey ist super so!", E-052: „Sprint 3 war total erfolgreich! Das Ergebnis ist toll, hat aber lange gedauert.").
 
-**Nicht erreicht, und warum:**
+**Nicht erreicht, und warum:** Vibration aus B-024 (bewusst nicht in diesem Sprint); der Fleck am Boden aus B-127 (Beheben hätte das Laternenlicht verändert; Vergleichsbild nicht mehr vorgelegt); die Zugabe B-128. Ein sehr kurzer Tipp ins Leere lässt die Hilfe-Hand stehen (klein, im Backlog).
 
 ## Prüfung
 
-- Review:
-- QA:
-- Spielspaß-Analyse:
+- Review: Jedes Paket durch den code-reviewer, bis zur Mitte des Sprints mit breiten Gegenproben, danach nach Risiko (FA-007). Nachbesserungen: B-006 (Tests, leere Funktion), B-126 (heller Strich, helle Punkte), B-011 (Körner ragen in die Scheibe), B-135 (Ellipse erzeugen dauerte 320 ms), B-024 (Wackeln bei gedrehtem Ballen). Ohne Befund: Vertrag, Regeln, Ablage-Regeln, Oberfläche, Ansicht der Handgriffe, Verbinden.
+- QA: kein Gesamttest. Auf Wunsch des Stakeholders (E-047, E-048) ging der Stand nach dem automatischen Komplettlauf als Probierstand 0.3.0-probe.1 an ihn; sein Urteil am Handy ersetzte den Gesamttest (FA-008). Der Komplettlauf enthält seit diesem Sprint einen Test, der ein ganzes Nigiri mit echten Berührungen am gebauten Stand durchspielt.
+- Spielspaß-Analyse: keine. Offene Beobachtung für den game-designer: Hin- und Herreiben füllt den Reis auch (4,5 bis 7,3 Striche, meist Note Sauber).
 
 ## Für den Stakeholder
 
-- **Neu im Spiel:**
-- **So startest du den Build:**
-- **Achte beim Anspielen auf:**
-- **Offene Fragen an dich:**
+- **Neu im Spiel:** das erste Nigiri mit dem Finger, Blüten, Brettchen, Hilfe-Hand; Gäste treten aus dem Dunkel der Tür.
+- **So startest du den Build:** über dein App-Symbol, Adresse `https://deryogi.github.io/Cozy-Sushi/`; unten rechts steht v0.3.0.
+- **Achte beim Anspielen auf:** erledigt, er hat den Probierstand gespielt und abgenommen.
+- **Offene Fragen an dich:** stehen kurz im Backlog unter „Wartet auf den Stakeholder" (leuchtender Teller milchig statt blau; Namensschild verdeckt den Tellerrand; iPhone).
 
 ## Für das Team
 
-- Modell-Eskalationen:
-- Was gut lief:
-- Was gebremst hat:
-- Daraus folgende Regeländerung:
+- Modell-Eskalationen: keine.
+- Was gut lief: Der Vertrag zuerst (Entscheidung 0012) ließ Regeln, Ansicht, Oberfläche und Modelle gleichzeitig entstehen, und beim Verbinden passte alles ohne Umbau. Nichts am Lachs steckt im Code: Regeln kennen drei Gesten, das Rezept ist eine Datendatei. Die Sperre für Browserläufe (FA-005) hielt jeden vollen Lauf grün. Der Spieltest mit echten Berührungen fand den einzigen Fehler beim Veröffentlichen selbst.
+- Was gebremst hat: rund 20 kleine Einträge mit je eigenem Auftrag, Bericht und Review; jeder Stand dreimal voll getestet, Warteschlange an der Sperre (der Browserteil dauert inzwischen 5 Minuten); Reviews mit bis zu 37 eingebauten Fehlern, auch für Modelle; aufwendige interne Abschätzungen zu Dingen, die der Stakeholder am Handy in einer Minute sieht; die Architektur mit Standvermerken, die nach jedem Schritt nachgezogen werden mussten; zwei Umplanungen (E-042, E-044 bis E-046) und zwei Neustarts der Sitzung. Der Stakeholder sah bis zum Schluss nichts am Handy.
+- Daraus folgende Regeländerung: FA-006 (nichts zum Wegwerfen), FA-007 (Pakete, Prüfen nach Risiko, weniger Testläufe, durchgehender Faden zuerst, kurze Berichte, kleine Dokumente), FA-008 (Testen in Stufen, Testplan je Sprint, Probierstand). Alle auf Probe; Sprint 4 ist der Vergleich.

@@ -23,7 +23,7 @@ Die nächste freie Nummer ist **FA-009**.
 - Anlass: Sprint 3. Der Stakeholder (E-047, E-048): Qualität gut, Tempo „sehr ernüchternd"; „Statt selber auswendig alles dreifach abzusichern"; „Du gibst mir erstmal eine Testversion mit den billigen basic tests. Ich feedbacke Qualität. Damit entscheiden wir, ob wir weitere Tests fahren". Erster Probierstand: 0.3.0-probe.1, veröffentlicht vor dem Gesamttest.
 - Auf Probe wie FA-007; der Stakeholder dreht den Testplan je Sprint hoch oder herunter.
 - Für build-release gelernt: Vorab-Version `-probe.N` vorher gegen Tests abgleichen, die eine feste Form der Version erwarten; Nachsehen auf der Seite braucht rund 2 Minuten.
-- Dateien: docs/team/arbeitsregeln.md, .claude/skills/sprint/SKILL.md
+- Dateien: docs/team/arbeitsregeln.md, .claude/skills/sprint/SKILL.md, .claude/agents/build-release.md (Abschnitt „Probierstand")
 - Zurückgemeldet: nein (erst nach Bewährung)
 
 ### FA-007 · 2027-01-01 · für alle

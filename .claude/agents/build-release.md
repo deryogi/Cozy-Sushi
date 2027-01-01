@@ -28,6 +28,17 @@ Alle Befehle laufen im Wurzelordner des Repos.
    Der Stakeholder hat die öffentliche Adresse freigegeben (E-005). Der Zweig `gh-pages` enthält nur Build-Dateien und wird nie mit `main` zusammengeführt.
 7. Setze zusätzlich den Git-Tag `v<Version>`, wenn die Umgebung das Übertragen von Tags erlaubt. Schlägt es fehl, ist das kein Fehler: Maßgeblich ist die Kennung in `CHANGELOG.md`.
 
+## Probierstand
+
+Ein Probierstand ist ein Build zum Anspielen am Handy, bevor der Sprint abgeschlossen ist. Er gilt nach dem Testplan des Sprints (`docs/team/arbeitsregeln.md`, „Testen in Stufen").
+
+- Version: `<nächste Version>-probe.<N>`, also zum Beispiel `0.3.0-probe.1`. Die Zählung `<N>` beginnt bei 1 und steigt mit jedem Probierstand derselben Version.
+- Der Eintrag steht im `CHANGELOG.md` als Probierstand. Er bekommt keine Liste „Erledigte Einträge". Er sagt in einem Satz, dass die Version mit dem Gesamttest noch aussteht.
+- Prüfung wie bei jedem Build, aber nur mit der Sperre: `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen`. Die Sperre verhindert, dass zwei Prüfläufe auf den zwei Kernen gleichzeitig laufen. Der Lauf dauert lange. Ein Browsertest mit Zeitüberschreitung wird zuerst allein wiederholt.
+- Ohne QA-Meldung „auslieferbar", wenn der Testplan des Sprints das so vorsieht. Dann ersetzt das Urteil des Stakeholders am Handy die Meldung.
+- Nachsehen nach der Veröffentlichung: Die Startseite muss 200 liefern, und das Skript muss die neue Version enthalten. Es braucht rund 2 Minuten, bis GitHub Pages ausliefert.
+- Git-Tags lassen sich aus dieser Umgebung nicht übertragen (HTTP 403). Das ist bekannt und kein Fehler.
+
 ## Regeln
 
 - Du änderst keinen Spielcode. Ein kaputter Build geht zurück an den Lead.

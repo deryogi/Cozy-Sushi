@@ -15,15 +15,24 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-053**.
+Die nächste freie Nummer ist **E-054**.
 
 ## Einträge
+
+### E-053 · 2027-01-01 · Antwort
+Auf die drei Geschmacksfragen zu Etappe 1 (1: Soll schön geschnittener Lachs das Sushi besser machen? Vorschlag: nein, der Schnitt glänzt nur und wird nicht bewertet. 2: Lager als hereingleitendes Regal oder eigener Raum? Vorschlag: Regal. 3: Sieben Striche je Lachs? Vorschlag: im Probierstand ausprobieren, sonst fünf Striche für 6 Scheiben.)
+
+> Deine Vorschläge passen
+
+- Status: eingeplant
+- Daraus wurde: gilt für B-145 bis B-147 (Schnitt ohne Note, Lager als Regal, sieben Striche bis zum Urteil am Probierstand).
+- Anmerkung:
 
 ### E-052 · 2027-01-01 · Feedback
 > Prima! Sprint 3 war total erfolgreich! Das Ergebnis ist toll, hat aber lange gedauert. Jetzt Etappe 1 Sprint 4!
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Sprint 3 im Backlog abgeschlossen; Sprint 4, Etappe 1: B-144 bis B-150
 - Anmerkung: Sprint 3 abgenommen. Startfreigabe für Sprint 4, Etappe 1 (Zutaten: Lager, Lachs schneiden, drei Schüsseln, Reis fertig aus dem Lager, Start des Nigiri über den Reis statt über den Knopf), Testplan Stufe 1 mit Probierstand. Damit ist auch Punkt 3 der Rückfrage zu E-050 beantwortet (Zuschnitt in zwei Etappen).
 
 ### E-051 · 2027-01-01 · Antwort
@@ -40,8 +49,8 @@ Zweiter Nachtrag:
 
 > 2. Reiszubereitung folgt später. Noch für später: Ingwer und wasabi und Sojasauce rüber reichen
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Lachs zum Start und Reis aus dem Lager: B-144 bis B-154; später: B-155 bis B-159 (dazu B-156, Schüsseln frei machen, vom Team), Reiszubereitung B-136
 - Anmerkung: Punkt 1 bestätigt (Lachs-Maki zum Start; weitere Zutaten später: Gurke, Avocado, Paprika und mehr). Neuer Wunsch fürs Bedienen: Gäste wünschen sich auch unbestimmt „Maki" und geben einen Bonus für Abwechslung. Punkt 2 im zweiten Nachtrag bestätigt (Reis kommt in Sprint 4 fertig aus dem Lager, Reiszubereitung später); für später: Ingwer, Wasabi und Sojasauce rüberreichen. Zu 3 keine ausdrückliche Antwort; der Lead hat Sprint 4 auf seine Bitte so geschnitten und ihm vorgelegt: Etappe 1 Zutaten (Lager, Lachs schneiden, drei Schüsseln, Reis fertig aus dem Lager, Start des Nigiri über den Reis statt über den Knopf), Probierstand; Etappe 2 das erste Maki mit Lachs (Nori-Platz, Reis verteilen, einlegen, rollen, dreimal halbieren), Probierstand; Testplan Stufe 1. Start von Sprint 4 erst auf sein Wort.
 
 ### E-050 · 2027-01-01 · Richtungsänderung
@@ -60,8 +69,8 @@ Nachtrag, kurz danach:
 > Und die Art des sushis die man macht folgt aus den Zutaten die man nimmt. Nori blatt hinlegen -> maki machen
 > Reis zuerst nehmen -> nigiris formen
 
-- Status: Rückfrage
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Etappe 1: B-144 bis B-150; Etappe 2: B-082, B-151 bis B-154
 - Anmerkung: Lob für den Probierstand („super so"). Richtungsänderung: Der Knopf „Nigiri machen" (B-120, gebaut) entfällt später; die erste Zutat bestimmt das Sushi (Nori zuerst: Maki; Reis zuerst: Nigiri). Neu: Lager, Zutat holen, schneiden, links in anfangs 3 Schüsseln, Nori auf einem quadratischen Platz ohne Schüssel; Zutaten reichen für mehrere Sushi, Mengen realistisch (game-designer). Rückfragen des Leads an den Stakeholder: (1) Maki mit Lachs statt Gurke zum Start oder Gurke als weitere Zutat; (2) Reis in Sprint 4 einfach aus dem Lager in die Schüssel oder schon mit Waschen, Kochen, Würzen, Abkühlen; (3) ob Sprint 4 nur Lager, Schneiden, Schüsseln und den Start mit der ersten Zutat fürs Nigiri bringt und das Maki (Rollen, Schneiden) danach folgt.
 
 ### E-049 · 2027-01-01 · Richtungsänderung
@@ -71,8 +80,8 @@ Auf die Frage des Leads, ob Sprint 4 neben dem Bedienen zwei weitere Nigiri-Sort
 
 > Zutaten zubereiten für die vorhandenen sushis. Danach erweitern wir dann beides.
 
-- Status: offen
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Sprint 4: B-144 bis B-154; weitere Zutaten B-155; Reiszubereitung B-136 (nach E-051 später)
 - Anmerkung: So liest es der Lead und hat es dem Stakeholder so gesagt: Sprint 4 bringt das Zubereiten der Zutaten für das Vorhandene (Lachs in Scheiben schneiden, Reis vorbereiten: waschen, kochen, würzen, abkühlen); danach mehr Zutaten und mehr Sorten; das Bedienen rückt hinter Sprint 4. Hinweis an ihn: Ohne Bedienen bleibt nach zwei Nigiri Schluss; stört ihn das, kommt das Bedienen in kleiner Form mit. Ändert die Reihenfolge aus E-042 (dort: Bedienen, dann Maki, dann Zutaten vorbereiten).
 
 ### E-048 · 2027-01-01 · Wunsch
@@ -95,8 +104,8 @@ Nachtrag, wenige Minuten später:
 
 > Vielleicht musst du mich zum Testen mehr einbinden und regelmäßiger testfähige Versionen deployen? Ich sehe dich screenshots machen, testest du auf der Basis?
 
-- Status: offen
-- Daraus wurde:
+- Status: erledigt
+- Daraus wurde: FA-007 (schlankerer Ablauf), FA-008 (Probierstände, Testplan je Sprint)
 - Anmerkung: Antwort des Leads (Sprint 3, vor dem Abschluss): Bisher war fast alles einmalige Grundlage. Im Spielcode kommt der Lachs nicht vor; die Regeln kennen drei Fingerbewegungen (Kreisen, Ablegen, Tippen), das Rezept ist eine Datendatei. Eine weitere Nigiri-Sorte braucht nach Bauart nur Rezeptdaten, ein Modell für den Belag, das fertige Stück und einen Text; noch nicht entworfen ist, wie der Spieler die Sorte wählt. Maki braucht einmalig drei neue Fingerbewegungen (Ausstreichen, Linie für Gurke legen und Schneiden, Rollen); zwei seiner sechs Schritte gehen mit dem Vorhandenen. Der Ablauf war zu schwer und ist seit FA-007 schlanker (auf Probe). Vorschläge an den Stakeholder, noch nicht bestätigt: in Sprint 4 neben dem Bedienen zwei weitere Nigiri-Sorten samt Sortenwahl als Probe aufs Exempel; neue Mechaniken zuerst roh spielbar, Feinschliff danach. Zum Nachtrag: Getestet wird mit automatischen Tests der Regeln, mit Tests in einem echten Chrome, die Berührungen nachstellen und das gebaute Spiel durchspielen, und mit Bildern fürs Aussehen; nicht prüfbar ist das Handy des Stakeholders (Gefühl unter dem Finger, Tempo, Android-Gesten, Spaß). Vorschlag, noch nicht bestätigt: Probierstände mitten im Sprint unter derselben Adresse, sobald etwas spielbar und automatisch grün ist, mit zwei, drei gezielten Fragen; der erste gleich nach dem Review von Sprint 3, der Gesamttest läuft dann parallel zum Anspielen.
 
 ### E-046 · 2027-01-01 · Antwort
