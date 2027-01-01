@@ -15,9 +15,29 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-044**.
+Die nächste freie Nummer ist **E-045**.
 
 ## Einträge
+
+### E-044 · 2027-01-01 · Richtungsänderung
+Antwort auf den vorgestellten Zuschnitt (Sprint 3 mit einem Brett für sechs Nigiri) und die zwei Fragen des Leads (volles Brett per Tipp leeren; Startbildschirm oder Browser). Wortlaut unverändert.
+
+> Ich spiele über das app Symbol.
+> Wir brauchen eine kleine Ablage für das gemachte Sushi rechts, zB ein Brettchen, ja. Ich würde sagen das kann man später upgraden, am Anfang ist Platz für 1 Maki und 1 nigiri. Der Platz vorm sushi chef darf aber auch belegt sein. So lange da etwas liegt, kann man halt nichts neues herstellen
+
+Nachtrag kurz darauf, als eigene Nachricht:
+
+> Also man macht das Sushi, legt es nach rechts auf die Ablage (Brett) oder lässt es vor sich liegen und verteilt es von da.
+
+- Status: offen
+- Daraus wurde: (noch nichts; Rückfrage gestellt, danach ziehen game-designer und product-owner nach)
+- Anmerkung: Widerspricht dem Design 2.7 (Platz für 6 Nigiri und 16 Maki als Startwert nach E-037, Bretter links, das fertige Stück gleitet von selbst in den Vorrat) und dem eben vorgestellten Zuschnitt (Brett mit sechs Plätzen in Sprint 3). Gebaut ist davon noch nichts. Sprint 3 ist weiter **nicht gestartet**. So liest es der Lead:
+  1. **Er spielt über das App-Symbol,** nicht im Browser. Die Korrektur fürs kurze Browser-Format (B-075) eilt damit nicht.
+  2. **Kleine Ablage rechts,** zum Beispiel ein Brettchen, für fertiges Sushi. Am Anfang ist dort Platz für 1 Maki und 1 Nigiri; später lässt sich das aufwerten. Das ersetzt die Startwerte 6 und 16.
+  3. **Auch der Platz vor dem Sushi-Chef darf belegt sein.** Solange dort etwas liegt, kann nichts Neues hergestellt werden.
+  4. **Ablauf:** Sushi machen; es selbst nach rechts auf die Ablage legen oder vor sich liegen lassen; von beiden Orten aus an die Gäste verteilen.
+  5. **Nicht klar, deshalb zurückgefragt:** (a) Ob „1 Maki" eine ganze Rolle (8 Stücke) oder ein einzelnes Stück meint. (b) Sein „ja" liest der Lead als Ja zum Brettchen, nicht als Antwort auf die Frage, ob ein volles Brett per Tipp geleert werden darf. Mit der kleinen Ablage geht in Sprint 3 nach zwei Nigiri nichts mehr (eines auf der Ablage, eines vor dem Chef), solange noch kein Gast etwas abnimmt.
+  6. **Für später, nicht hineinlesen:** Wie das Aufwerten der Ablage zu E-039 passt (im ersten Restaurant nur dritter Hocker und Deko), hat er nicht gesagt.
 
 ### E-043 · 2027-01-01 · Antwort
 Auf die Rückfrage des Leads zu E-042. Der Lead hatte seine Lesart in fünf Punkten genannt (1. Nigiri zuerst, ohne Schneiden: die Lachsscheibe liegt fertig bereit, Reis formen, Lachs auflegen, andrücken, anrichten; 2. gleich danach bedienen: die Gäste bestellen, die Stücke werden über die Theke geschoben; 3. dann Maki mit Rollen und Schneiden, dort wird zum ersten Mal mit dem Finger geschnitten; 4. später Zutaten vorbereiten, dorthin wandert das Lachsschneiden und gehört dann nicht mehr zu jedem Nigiri; 5. später Reis zubereiten: waschen, im Reiskocher kochen, würzen, abkühlen lassen) und gefragt: „Passt das so, vor allem Punkt 4?"
