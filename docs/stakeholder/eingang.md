@@ -15,9 +15,23 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-084**.
+Die nächste freie Nummer ist **E-085**.
 
 ## Einträge
+
+### E-084 · 2027-01-01 · Richtungsänderung
+Zum Weiterdenken, nach dem Abschluss von Etappe 2 und der bestätigten Reihenfolge (E-083).
+
+> Lass mal weiter denken mit dem anderen Anmerkungen von mir früher:
+> Restaurantmanagement und damit 3. Hocker bauen
+> Upgrades für Messer etc
+> Einkaufen im Großhandel
+> Tageszeiten - vllt machen wir doch nicht restaurant = echte Zeit
+> Sondern einen Tagesablauf mit Öffnungszeiten. Außerhalb der Öffnungszeiten können wir im Großhandel einkaufen, etc. Aber das Restaurant hat zu d.h. keine Kunden. Wir können sauber machen, spülen, vorbereiten, Management modus verwenden
+
+- Status: Rückfrage
+- Daraus wurde: (offen; Gespräch zum Weiterdenken, heute wird nichts gebaut und kein Agent gestartet)
+- Anmerkung: Der Tagesablauf mit Öffnungszeiten würde E-005 ändern (Lichtstimmung nach der Uhrzeit des Handys; Vision Zeile 47, Design „Lichtstimmung", Roadmap Phase 3, B-044) und berührt „cozy = kein Stress" (keine Uhr, die drängt). Betroffene Einträge: B-069 dritter Hocker (braucht B-034), B-041 Ausrüstung/Messer, B-047 Großhandel, B-185 Spülen, B-186 Geschirr-Inventar, B-178 bis B-184 Inventar mit Nachkaufen. Gedanken und Rückfragen des Leads an ihn: Wer beendet den Tag (Vorschlag: er selbst dreht ein Schild „geöffnet/geschlossen", keine Uhr); das Licht folgt der Phase im Spiel statt der Handy-Uhr; Nachkaufen per Tipp bleibt als Übergang, bis es den Großhandel gibt.
 
 ### E-083 · 2027-01-01 · Antwort
 Zum Vorschlag des Leads für die Reihenfolge: „1. Jetzt die Feinschliff-Etappe, danach Version 0.5.0. 2. Sprint 6: Gurke und Avocado mit ihren Sorten, dazu Schüsseln kaufen und ein größeres Brettchen. 3. Sprint 7: Inventar mit Nachkaufen. Passt das so?"
