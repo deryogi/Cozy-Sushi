@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import balancingDatei from '../../content/balancing/balancing.json';
-import { Balancing, Handgriff, Palette, Rezept, Szene } from './index.ts';
+import { Balancing, Handgriff, inArbeitsflaeche, type Ort, Palette, Rezept, Szene } from './index.ts';
 
 const { ablage, ablauf, gaeste, gesten, versatz, vorDemChef } = Balancing.shape;
 
@@ -59,6 +59,7 @@ const gestenwerte = {
   ablegenGreifradius: 14,
   ablegenSchwebehoehe: 10,
   ablegenZielradius: 20,
+  ablegenMindestweg: 5,
   linieGreifabstand: 15,
   kreisenHoechstabstand: 15,
   kreisenToteZone: 3,
@@ -103,6 +104,19 @@ test('Kreisen braucht Höchstabstand und tote Zone, der alte Name gilt nicht meh
   expect(gesten.safeParse({ ...rest, kreisenHoechstabstand }).success).toBe(false);
   expect(gesten.safeParse({ ...rest, kreisenToteZone }).success).toBe(false);
   expect(gesten.safeParse({ ...gestenwerte, kreisenGreifabstand: 15 }).success).toBe(false);
+});
+
+test('Ablegen braucht einen Mindestweg größer als 0', () => {
+  const { ablegenMindestweg: _, ...ohne } = gestenwerte;
+  expect(gesten.safeParse(ohne).success).toBe(false);
+  expect(gesten.safeParse({ ...ohne, ablegenMindestweg: 0 }).success).toBe(false);
+});
+
+test('der Rand gehört zur Arbeitsfläche, alles dahinter nicht', () => {
+  const drinnen: Ort[] = [[0, 0], [50, 44], [-50, 44], [50, -44], [-50, -44]];
+  const draussen: Ort[] = [[50.01, 0], [-50.01, 0], [0, 44.01], [0, -44.01], [-48, 60]];
+  for (const ort of drinnen) expect(inArbeitsflaeche(ort), `${ort}`).toBe(true);
+  for (const ort of draussen) expect(inArbeitsflaeche(ort), `${ort}`).toBe(false);
 });
 
 test('die Zahl der Hocker ist frei, mindestens einer muss da sein', () => {
@@ -223,7 +237,7 @@ describe('Rezept', () => {
   });
 
   test('ein Werkstück erscheint erst, wenn seine Note und sein Versatz feststehen', () => {
-    const zuFrueh = { ...auflegen, aufbau: [{ modell: 'nigiri', ort: [0, 10] }] };
+    const zuFrueh = { ...auflegen, aufbau: [...auflegen.aufbau, { modell: 'nigiri', ort: [0, 10] }] };
     expect(fehlerBei(Rezept, { ...nigiri, handgriffe: [kreisen, zuFrueh, andruecken, anrichten] })).toEqual(['handgriffe.1']);
   });
 
@@ -243,6 +257,14 @@ describe('Rezept', () => {
     expect(mit([0, 719])).toBeUndefined();
     for (const falsch of [[], [10, 240], [0, 240, 240], [0, 720]]) expect(mit(falsch), `${falsch}`).toEqual(['handgriffe.0.stufen']);
     expect(mit([0, 240, 480], 1)).toEqual(['handgriffe.0.stufen']);
+  });
+
+  test('was beim Kreisen entsteht, kommt im nächsten Handgriff vor, als Aufbau oder als Gegenstand', () => {
+    const mit = (wird: string, danach: object) =>
+      fehlerBei(Rezept, { ...nigiri, handgriffe: [{ ...kreisen, wird }, danach, andruecken, anrichten] });
+    expect(mit('reisballen', auflegen)).toBeUndefined();
+    expect(mit('reisballen', { ...auflegen, aufbau: [], gegenstand: 'reisballen' })).toBeUndefined();
+    for (const falsch of ['reisbalen', 'nigiri']) expect(mit(falsch, auflegen), falsch).toEqual(['handgriffe.0.wird']);
   });
 });
 
@@ -311,6 +333,11 @@ describe('Balancing: Platz vor dem Chef und Ablage', () => {
 
   test('der Versatz wächst mit der schlechteren Note', () => {
     expect(fehlerBei(versatz, { ...gesamt.versatz, auflegen: { ordentlich: 5, eigenwillig: 4 } })).toEqual(['auflegen']);
-    expect(fehlerBei(versatz, { ...gesamt.versatz, jeTipp: 1.1 })).toEqual(['jeTipp']);
+  });
+
+  test('ein einzelner Tipp nimmt nie den ganzen Versatz weg', () => {
+    const mit = (jeTipp: number) => fehlerBei(versatz, { ...gesamt.versatz, jeTipp });
+    for (const gut of [0, 0.25, 0.5, 0.99]) expect(mit(gut), `${gut}`).toBeUndefined();
+    for (const falsch of [-0.1, 1, 1.1]) expect(mit(falsch), `${falsch}`).toEqual(['jeTipp']);
   });
 });

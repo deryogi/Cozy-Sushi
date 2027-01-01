@@ -8,6 +8,11 @@ export type Ort = z.infer<typeof Ort>;
 /** Maße der Arbeitsfläche in %B (Design-Dokument 2.1). Orte darauf reichen von −50 bis 50 und von −44 bis 44. */
 export const ARBEITSFLAECHE = { breite: 100, hoehe: 88 } as const;
 
+/** Der Rand gehört dazu. Ob ein Finger zählt, entscheidet `engine` damit, ob ein Stück Kreis zählt, entscheiden die Regeln damit. */
+export function inArbeitsflaeche([x, y]: Ort): boolean {
+  return Math.abs(x) <= ARBEITSFLAECHE.breite / 2 && Math.abs(y) <= ARBEITSFLAECHE.hoehe / 2;
+}
+
 const Mass = z.number().positive();
 
 /** `content/zutaten.json` */
@@ -62,7 +67,7 @@ export const Handgriff = z.discriminatedUnion('geste', [
     stufen: z
       .array(z.strictObject({ ab: z.number().min(0), modell: Kennung }))
       .refine(beginntBei0UndSteigt, 'ab muss bei 0 beginnen und steigen'),
-    /** So heißt das Werkstück, sobald der Handgriff fertig ist: derselbe Name wie im `aufbau` des nächsten Handgriffs. */
+    /** So heißt das Werkstück, sobald der Handgriff fertig ist: derselbe Name wie im `aufbau` oder `gegenstand` des nächsten Handgriffs. */
     wird: Kennung,
     von,
   }),
@@ -119,6 +124,10 @@ export const Rezept = z
     const melde = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
     const nummerVon = (id: string) => handgriffe.findIndex((h) => h.id === id);
     const legtAb = (id: string) => handgriffe[nummerVon(id)]?.geste === 'ablegen';
+    const liegtBei = (handgriff: Handgriff) => [
+      ...handgriff.aufbau.map((teil) => teil.modell),
+      ...(handgriff.geste === 'ablegen' ? [handgriff.gegenstand] : []),
+    ];
 
     if (handgriffe.at(-1)!.geste !== 'ablegen') melde(['handgriffe'], 'der letzte Handgriff muss ablegen sein');
     for (const [name, teile] of Object.entries(werkstuecke)) {
@@ -136,15 +145,17 @@ export const Rezept = z
       if (handgriff.geste === 'kreisen' && (handgriff.stufen.at(-1)?.ab ?? 0) >= handgriff.runden * 360) {
         melde(['handgriffe', nummer, 'stufen'], 'die letzte Stufe beginnt erst, wenn der Handgriff schon fertig ist');
       }
+      const danach = handgriffe[nummer + 1];
+      if (handgriff.geste === 'kreisen' && danach && !liegtBei(danach).includes(handgriff.wird)) {
+        melde(['handgriffe', nummer, 'wird'], `"${handgriff.wird}" kommt im nächsten Handgriff "${danach.id}" nicht vor`);
+      }
       if (handgriff.geste === 'tippen' && handgriff.rueckt) {
         if (!legtAb(handgriff.rueckt) || nummerVon(handgriff.rueckt) >= nummer) {
           melde(['handgriffe', nummer, 'rueckt'], `"${handgriff.rueckt}" ist kein früherer Handgriff ablegen`);
         }
       }
       // Note und Versatz eines Handgriffs stehen erst fest, wenn er fertig ist.
-      const namen = handgriff.aufbau.map((teil) => teil.modell);
-      if (handgriff.geste === 'ablegen') namen.push(handgriff.gegenstand);
-      for (const name of namen) {
+      for (const name of liegtBei(handgriff)) {
         const zuFrueh = werkstuecke[name]?.some(
           ({ fassungNach, versatzNach }) => Math.max(...[fassungNach, versatzNach].map((id) => (id ? nummerVon(id) : -1))) >= nummer,
         );
@@ -196,6 +207,8 @@ export const Balancing = z
       ablegenGreifradius: Mass,
       ablegenSchwebehoehe: Mass,
       ablegenZielradius: Mass,
+      /** Liegt der Finger beim Loslassen näher als so viel an seinem Aufsetzpunkt, ist nichts geschehen. Gilt auch beim Ablegen auf die Ablage. */
+      ablegenMindestweg: Mass,
       linieGreifabstand: Mass,
       /** Größere Abstände zur Führung zählen als dieser Wert. */
       kreisenHoechstabstand: Mass,
@@ -210,8 +223,8 @@ export const Balancing = z
     versatz: z.strictObject({
       auflegen: Versatz,
       anrichten: Versatz,
-      /** Um diesen Anteil des ursprünglichen Versatzes rückt ein Teil mit jedem gezählten Tipp zur Mitte. */
-      jeTipp: z.number().min(0).max(1),
+      /** Um diesen Anteil des ursprünglichen Versatzes rückt ein Teil mit jedem gezählten Tipp zur Mitte. Ein Tipp allein genügt nie. */
+      jeTipp: z.number().min(0).lt(1),
     }),
     /** Spielzeit. Was davon Eingaben sperrt, steht beim Feld `ablauf` im Spielstand. */
     ablauf: z.strictObject({
@@ -231,7 +244,7 @@ export const Balancing = z
       aufnehmen: Mass,
       /** Bei Sauber genau ins Ziel */
       einrasten: Mass,
-      /** Sonst ins Ziel, auf die Ablage und zurück auf den Teller */
+      /** Sonst ins Ziel, auf die Ablage und zurück an den alten Ort, wenn nichts abgelegt wurde */
       absinken: Mass,
       federn: Mass,
       stufenwechsel: Mass,

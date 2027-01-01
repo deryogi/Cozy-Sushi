@@ -10,7 +10,7 @@ const ERLAUBT: Record<string, { module: string[]; pakete: string[] }> = {
   engine: { module: ['schema'], pakete: ['three'] },
   grafik: { module: ['schema', 'engine'], pakete: ['three'] },
   klang: { module: [], pakete: [] },
-  gameplay: { module: ['schema'], pakete: ['zod'] },
+  gameplay: { module: ['schema'], pakete: [] },
   ansicht: { module: ['schema', 'engine', 'grafik', 'klang'], pakete: ['three'] },
   ui: { module: ['schema', 'engine'], pakete: [] },
 };
@@ -25,7 +25,9 @@ function verstoesse(datei: string): string[] {
   if (!regel) return [`${datei}: Modul "${modul}" steht nicht in der Modultabelle`];
   const quelltext = readFileSync(join(src, datei), 'utf8');
   const importe = [...quelltext.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map((treffer) => treffer[1]!);
-  return importe.flatMap((ziel) => {
+  const sammelt = modul !== 'engine' && quelltext.includes('import.meta.glob');
+  const gesammelt = sammelt ? [`${datei}: import.meta.glob, Dateien lädt nur engine`] : [];
+  const importiert = importe.flatMap((ziel) => {
     if (!ziel.startsWith('.')) return regel.pakete.includes(ziel.split('/')[0]!) ? [] : [`${datei}: Paket "${ziel}"`];
     if (ziel.endsWith('.json')) return modul === 'engine' ? [] : [`${datei}: Datendatei "${ziel}" gehört über engine geladen`];
     const pfad = relative(src, resolve(src, dirname(datei), ziel));
@@ -34,6 +36,7 @@ function verstoesse(datei: string): string[] {
     if (!regel.module.includes(zielmodul)) return [`${datei}: Modul "${zielmodul}"`];
     return pfad === `${zielmodul}/index.ts` ? [] : [`${datei}: "${pfad}" statt ${zielmodul}/index.ts`];
   });
+  return [...gesammelt, ...importiert];
 }
 
 test('jedes Modul benutzt nur, was die Architektur erlaubt', () => {

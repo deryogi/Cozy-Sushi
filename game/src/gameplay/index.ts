@@ -1,2 +1,2 @@
-export { Spielstand } from './spielstand.ts';
-export type { Anzeige, Eingabe, Ereignis, ErzeugeSpiel, Spiel } from './spiel.ts';
+export { neuerSpielstand } from './neuer-spielstand.ts';
+export { erzeugeSpiel } from './spiel.ts';

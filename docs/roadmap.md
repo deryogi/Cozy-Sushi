@@ -8,7 +8,7 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
-**Stand Phase 1 (2027-01-01):** Version 0.2.0 ist veröffentlicht: Katze und Frosch hoppeln zur Tür herein und setzen sich direkt vor dir an den Tresen. Auf deinem Android-Handy passt alles und läuft flüssig (E-041), das iPhone wird noch angesehen. M0 ist erreicht. Noch gibt es nichts zu tun. Als Nächstes schlägt das Team Sprint 3 vor, dein erstes Nigiri (M1); er startet erst auf dein Wort. Seit E-034 bis E-037 gilt: Eine Rolle ergibt 8 Maki, ein Durchgang 1 Nigiri, fertige Stücke liegen in einem Vorrat, und daraus bedienst du deine Gäste. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
+**Stand Phase 1 (2027-01-01):** Version 0.2.0 ist veröffentlicht: Katze und Frosch hoppeln zur Tür herein und setzen sich direkt vor dir an den Tresen. Auf deinem Android-Handy passt alles und läuft flüssig (E-041), das iPhone wird noch angesehen. M0 ist erreicht. Noch gibt es nichts zu tun. Sprint 3 läuft: Du formst dein erstes Nigiri (M1) und legst es rechts aufs Brettchen. Eine Rolle ergibt 8 Maki, ein Durchgang 1 Nigiri (E-034 bis E-037). Fertiges bleibt vor dir liegen oder kommt auf die kleine Ablage rechts, und von beiden Orten bedienst du deine Gäste (E-044); bestellt wird ab Sprint 4. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
 
 **Reihenfolge der Inhalte (E-042, bestätigt mit E-043):**
 
@@ -40,7 +40,8 @@ Die bisherige Phase 4 ist in 4a, 4b und 4c geteilt *(V)*. Verweise auf „Phase 
 |---|---|---|
 | Sushi von Hand (der meiste Aufwand) | 1 | Meditativ, genau, zuverlässig, cozy (E-010). |
 | Theke mit zwei Hockern, Gäste bestellen Stückzahlen, auch gemischt, Stücke über die Theke schieben, Anzeige der Qualität in Blüten | 1 | (E-009, E-018, E-034) |
-| Vorrat fertiger Stücke: vorarbeiten und daraus bedienen | 1 | Soll sich befriedigend anfühlen (E-034, E-037). |
+| Kleine Ablage rechts und Platz vor dir: vorarbeiten und von beiden Orten bedienen | 1 | Am Anfang Platz für 1 Nigiri und die 8 Stücke einer Rolle (E-044, E-045). Soll sich befriedigend anfühlen (E-034, E-037). Was voll ist, ist voll (E-046). |
+| Ablage aufwerten | später, Phase 2 *(V)* | (E-044) Ob schon im ersten Restaurant, ist offen. |
 | Gäste direkt am Tresen, sie hoppeln zur Tür herein und wieder hinaus | 1 | (E-032, E-033, E-036). Das Hereinhoppeln kommt in Sprint 2 als Auftritt beim Öffnen, Bestellen und Hinaushoppeln kommen mit den Gästen. |
 | Blickfang durch Spiegelung, Glanz und Leuchten statt mehr Geometrie | ab 1, in jeder Phase | Gäste und Laternen spiegeln sich seit 0.1.0 im Lack (E-023). |
 | Schattierung in Ecken und Fugen, vorab eingerechnet | 1 *(V: Zeitpunkt)* | Dein Wunsch (E-024). Kommt nach der Nigiri-Runde, zusammen mit Klang und Speichern. |
@@ -48,7 +49,7 @@ Die bisherige Phase 4 ist in 4a, 4b und 4c geteilt *(V)*. Verweise auf „Phase 
 | Geld, Geldstand und Erfahrungsleiste | 2 | Geld und Erfahrung kommen aus der Arbeit als Chef (E-018). |
 | Dritter Hocker als erster und zunächst einziger Kauf, selbst aufstellen | 2 | Daran lernst du das Platzieren, „vielleicht" später als Tutorial (E-039). |
 | Deko | 2 erste Stücke *(V)*, 3 Auswahl | Wird frei, sobald der Hocker steht (E-039). |
-| Der Chef macht langsam weiter und füllt den Vorrat | 2 *(V)* | Er braucht deutlich länger. Geld und Erfahrung nach derselben Regel wie bei deinem Sushi: mindestens 90 Prozent, die Qualität entscheidet über den Rest (E-021, E-022). Dass er der eigene Avatar ist, ist ein „vielleicht" von dir (E-015). |
+| Der Chef macht langsam weiter und nutzt dieselbe Ablage | 2 *(V)* | Er braucht deutlich länger. Geld und Erfahrung nach derselben Regel wie bei deinem Sushi: mindestens 90 Prozent, die Qualität entscheidet über den Rest (E-021, E-022). Dass er der eigene Avatar ist, ist ein „vielleicht" von dir (E-015). |
 | Einkaufszettel, einfacher Einkauf, Lieferung einräumen | 2 | Auflockerung (E-007, E-011). |
 | Kühlhaus und Vorräte, am Anfang wenig Platz | 2 | Volles Lager: Es wird nur gekauft, was hineinpasst (E-008, E-016). |
 | Vorbereiten: Lachs in Scheiben schneiden, andere Zutaten klein schneiden | 2 | Erst nach Nigiri, Bedienen und Maki; Sushi machen ist das Wichtigste (E-042). |
@@ -77,6 +78,8 @@ Fragen des game-designers an dich, nicht eilig:
 2. Darf es im ersten Restaurant trotzdem besseres Werkzeug geben, etwa ein schärferes Messer, oder ist das dort auch ausgegraut? Vorschlag des product-owner *(V)*: Werkzeug erlauben. Das Design-Dokument liest E-039 bisher als „ausgegraut" *(V)*.
 3. Heißt „mieten": einmal bezahlen, ohne laufende Miete? Vorschlag *(V)*: ja, denn es bleibt bei „keine Miete" (E-003).
 
+4. Kann man das Brettchen für fertiges Sushi schon im ersten Restaurant vergrößern, oder erst im nächsten? (E-044)
+
 Die Fragen zum heutigen Stand des Spiels stehen im Backlog unter „Wartet auf den Stakeholder".
 
 ## Regeln
@@ -84,6 +87,7 @@ Die Fragen zum heutigen Stand des Spiels stehen im Backlog unter „Wartet auf d
 - Das Sushi-Machen bekommt den meisten Aufwand, in jeder Phase (E-010). Vorschlag des Teams, noch ohne dein Ja: In Phase 4 darf das Planen in einzelnen Sprints den größeren Teil bekommen, weil es dort vollwertig wird. Bis zu deinem Ja gilt die Regel ohne Ausnahme.
 - In Phase 1 bleiben die Modelle Platzhalter. Ausnahme ist das Licht, das du dir gewünscht hast: Spiegelung, Leuchten und die Schattierung in den Ecken (E-023, E-024). Wie sich die Handgriffe anfühlen (Genauigkeit, sofortige Reaktion, Ruhe), ist gerade der Gegenstand dieser Phase und wird so lange verbessert, bis es trägt. Trägt der Kern trotzdem nicht, wird die Idee geändert, nicht die Grafik verschönert.
 - Kein Zeitdruck und kein Scheitern, in keiner Phase.
+- Es wird nichts gebaut, was später zurückgebaut werden muss, auch nicht als Zwischenstand (E-046).
 - Bekannte Kinderkrankheiten und Edge Cases am bestehenden Stand kommen vor oder zusammen mit dem nächsten Feature dran, statt sich anzusammeln (E-025).
 - Jeder Sprint bringt etwas mit, das dir Spaß macht, also etwas Neues, das du siehst oder tust; ein Sprint nur aus Korrekturen und Umbauten genügt nicht (E-036).
 - Android ist das Ziel (E-005). Das iPhone wird bei jeder Version mit angesehen, und was sich dort mit wenig Aufwand beheben lässt, wird behoben. Es hat keinen Vorrang vor dem Spiel (E-031). Eigene automatische Tests fürs iPhone gibt es vorerst nicht.
