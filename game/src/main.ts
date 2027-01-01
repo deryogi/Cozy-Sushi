@@ -1,5 +1,5 @@
 import { stelleSzeneAuf } from './ansicht/index.ts';
-import { starteBildschleife } from './engine/index.ts';
+import { leseFinger, starteBildschleife } from './engine/index.ts';
 import { zeigeVersion } from './ui/index.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#bild')!;
@@ -9,6 +9,9 @@ const buehne = stelleSzeneAuf(canvas, 'theke');
 const passeAn = () => buehne.setzeGroesse(window.innerWidth, window.innerHeight, window.devicePixelRatio);
 window.addEventListener('resize', passeAn);
 passeAn();
+
+// Noch hört niemand zu: Empfänger werden die Spielregeln, sobald es etwas zu tun gibt (B-009).
+leseFinger(canvas, () => {});
 
 zeigeVersion(oberflaeche, __VERSION__);
 
