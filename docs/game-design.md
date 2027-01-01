@@ -882,7 +882,7 @@ Beschreibt die erste spielbare Version [V1].
 |---|---|---|
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
 | Obere Leiste | 14 %B hoch, direkt unter dem freien Rand | in der Mitte die Handgriffleiste (V), rechts der Gästezähler |
-| Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen die Servierbretter. Ein Hocker ist verdeckt, solange ein Gast darauf sitzt |
+| Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen die Servierbretter. Ein Hocker ist bis auf einen schmalen Rand an den Seiten verdeckt, solange ein Gast darauf sitzt |
 | Arbeitsfläche | 88 %B hoch | Lack der Theke mit den Handgriffen, nur bei N1 und M5 das Schneidebrett. Zwischen zwei Durchgängen Bestellkarten, Vorratsbretter und Knöpfe |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
 
@@ -906,7 +906,7 @@ Den Rahmen setzt dieses Dokument, das Aussehen die Stilvorgabe.
 
 - Jeder Gast sitzt über seiner Bestellkarte, also bei x = −20 und 20, höchstens 2 %B daneben.
 - Über der Thekenkante sind Kopf, Halstuch und ein Streifen Brust zu sehen. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit. Nur das Servierbrett steht vor der Brust.
-- Ein Hocker ist in der Nahansicht verdeckt, solange ein Gast darauf sitzt. Ist er leer, schaut die hintere Hälfte des Polsters über die Theke, das darf so bleiben.
+- Ein Hocker ist in der Nahansicht bis auf einen schmalen Rand an den Seiten verdeckt, solange ein Gast darauf sitzt. Ist er leer, schaut die hintere Hälfte des Polsters über die Theke, das darf so bleiben.
 - **Eingang (bestätigt, E-033):** eine Tür mit kurzem Vorhang in der Mitte der Rückwand, zwischen den beiden Plätzen. So sind beide Wege gleich lang. Davor liegt ein dunkler Boden, über den die Gäste gehen. Die Tür sitzt höher und weiter hinten als auf dem Vorschaubild. Wie viel, zeigt der technical-artist am Bild.
 - Der Spieler sieht mindestens die letzten 3 Schritte (1,5 Sekunden) des Wegs.
 - Unterwegs verdeckt kein Gast eine Sprechblase oder den Gästezähler.
