@@ -14,6 +14,7 @@
 | Inhalte | JSON, geprüft mit `zod` | [0003](entscheidungen/0003-inhalte-als-json.md) |
 | Modelle zeichnen | Ein Netz je Modell, ein gemeinsames Material | [0007](entscheidungen/0007-ein-netz-je-modell.md) |
 | Zwei Sichten | Eine Szene, eine bewegte Kamera (ab Phase 2) | [0008](entscheidungen/0008-zwei-sichten-ein-raum.md) |
+| Nahansicht | Fingerort und Bild über den Sehstrahl, `ansicht` streckt Tiefen | [0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md) |
 | Chef und Personal | In denselben Spielregeln (ab Phase 2) | [0009](entscheidungen/0009-automatik-in-denselben-regeln.md) |
 | Testwerkzeug | Vitest, dazu Chrome ohne Bildschirm über playwright-core | [0004](entscheidungen/0004-werkzeuge-fuer-build-und-test.md) |
 | Build | Vite, Ergebnis in `game/dist/` | [0004](entscheidungen/0004-werkzeuge-fuer-build-und-test.md) |
@@ -29,7 +30,7 @@ Alle Befehle laufen per Kommandozeile ohne Bildschirm und werden im Wurzelordner
 |---|---|
 | Abhängigkeiten installieren | `npm --prefix game ci` |
 | **Alles prüfen** (Tests, Build, Browsertest) | `npm --prefix game run pruefen` |
-| Tests ausführen (einer davon braucht Chrome) | `npm --prefix game test` |
+| Tests ausführen (zwei davon brauchen Chrome: `voxelmaterial.test.ts` und `buehne.test.ts`) | `npm --prefix game test` |
 | Browsertest gegen den letzten Build | `npm --prefix game run test:browser` |
 | Nur Typen prüfen | `npm --prefix game run typen` |
 | Inhalte prüfen (Schemata und Verweise) | `npm --prefix game run inhalte` |
@@ -86,6 +87,7 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 - Der Test der Modulgrenzen erzwingt die letzte Spalte für die Module unter `game/src/`. Ausgenommen sind `main.ts` und Testdateien (`*.test.ts`). Ändert sich die Tabelle, ändert sich der Test mit.
 - **Testdateien** dürfen zusätzlich `game/tools/browser.ts` benutzen, um in Chrome zu prüfen, was nur dort sichtbar ist.
 - **Tests in `game/src/grafik/`:** `voxelmaterial.test.ts` vergleicht das Material in Chrome mit dem gewöhnlichen von three.js, das Probebild dafür baut `voxelmaterial.probe.ts` (nicht Teil des Spiels).
+  `buehne.test.ts` öffnet das Spiel in Chrome, entzieht den Grafikkontext, gibt ihn wieder und vergleicht das Bild vorher und nachher.
   `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel. `theke.test.ts` prüft die Szene `theke` (Plätze, Hocker, Bildausschnitt, Spiegelbild der Gäste) und die Maße von Schneidebrett, Lachsblock und Messer.
 
 ## Öffentliche Schnittstellen
@@ -142,8 +144,9 @@ Eingeschaltet wird er allein über die Höhe der Spiegelfläche in der Szenendat
 `symbol` steht auf −0,01: Dort zählt nur das Aussehen des Lacks, angehoben wird praktisch nichts.
 
 - **Keine Spiegelfläche für den Boden eintragen,** solange y diese Doppelbedeutung hat. Eine Fläche bei y = −39,9 erschiene ohne Fehlermeldung als Schleier bei 0,05 vor den Beinen der Gäste. Vor einer zweiten Art von Spiegelfläche braucht der tiefe Spiegel ein eigenes Feld im Schema.
-- **Teile eines Gasts in eine `Group` legen, nie als Netz in ein Netz.** Angehoben wird jedes Netz einzeln. Ein Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, also 168 statt 84. `baueSzene` baut keine Kind-Netze, betroffen ist erst die Ansicht der Gäste (B-018).
-  Wird eine solche `Group` in der Höhe gestaucht, schrumpft auch das Anheben: bei 10 % auf 75,6. Das Spiegelbild rutscht dann kurz.
+- **Ein Gast ist ein einziges Netz.** So baut ihn `baueModell`, und so stellt ihn die Ansicht der Gäste auf (B-110).
+- **Beim Hoppeln das Netz selbst strecken, nie eine `Group` darum.** Angehoben wird jedes Netz über seine eigene Höhe. Eine `Group`, die auf 90 % gestaucht ist, staucht auch das Anheben, von 84 auf 75,6: Das Spiegelbild rutscht dann kurz.
+- **Nie ein Netz in ein Netz legen.** Das Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, also 168 statt 84. Besteht ein Gast später aus mehreren Teilen, liegen sie nebeneinander in einer ungestreckten `Group`, und jedes Netz wird einzeln gestreckt.
 - **Kosten:** 25 statt 9 Bildproben je Bildpunkt der Lackfläche, dazu in jedem Bild Verkleinerungsstufen des Spiegelbilds. Zeichenaufrufe und Dreiecke zeigen das nicht, die Zeit auf dem Handy ist nicht belegt.
 - **Abschalten:** in `game/assets/szenen/theke.json` y auf 0,05 setzen. Die Gäste verschwinden dann aus dem Lack. `theke.test.ts` verlangt ihr Spiegelbild und schlägt fehl, der technical-artist muss ihn mit ändern. Werte im Vergleich stehen unter „Grenzen für das Handy".
 
@@ -210,7 +213,7 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 | **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | offen (B-015) |
 | **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | offen (B-008, B-012, B-014, B-016, B-018) |
 | **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Einräumen und Vorbereiten benutzen sie später. | `gameplay` | offen (B-007, B-010) |
-| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | Schema und Szene `theke` gebaut (B-060, B-005), Ansicht offen (B-018) |
+| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | Schema und Szene `theke` gebaut (B-060, B-005), Ansicht offen (B-110) |
 
 **Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert Gäste, später Chef und Personal.
 Bildzeit ist der Wert `sekunden` in `Anzeige.aktualisiere` und steuert Bewegungen, Kamerafahrt und Licht. Eine Regel hängt nie an der Bildzeit, eine Bewegung nie an der Spielzeit.
@@ -219,15 +222,113 @@ Der Weg eines Gasts wird die Ausnahme, sobald er im Spielstand steht (B-103): Er
 
 ### Maßstab
 
-In der Nahansicht gilt: **1 Welteinheit = 1 %B** auf der Arbeitsfläche. Maße aus dem Design-Dokument sind damit Modellmaße.
+In der Nahansicht gilt: **1 Welteinheit = 1 %B**, gemessen auf dem Lack in der Mitte der Arbeitsfläche. Maße aus dem Design-Dokument sind damit Modellmaße.
 Ein Lachsblock mit 60 %B Breite ist bei `"voxel": 1` genau 60 Zeichen breit, bei `"voxel": 2` sind es 30.
 Achsen: x nach rechts, y nach oben, z zum Spieler. Die Höhe „auf dem Bildschirm" ist auf der Theke die Tiefe.
-Die schräge Kamera staucht sie, das gleicht `ansicht` aus (offen, B-008).
-
-**Ausnahme M5, Maki schneiden:** Die Sicht rückt auf das 1,2-Fache heran, 1 Welteinheit erscheint dann als 1,2 %B. Die Rolle wird 60 breit gebaut und erscheint 72 breit.
-Maße im Rezept und Fingerorte bleiben %B auf dem Bildschirm. `ansicht` teilt sie bei M5 durch 1,2, um den Ort in der Welt zu bekommen: Die Schnittlinie bei x = 18 liegt dort bei 15.
 
 Derselbe Maßstab gilt später für den ganzen Raum ([0008](entscheidungen/0008-zwei-sichten-ein-raum.md)).
+
+### Vom Bildschirm in die Welt
+
+Vereinbart für B-007, B-008, B-075 und B-076, noch nicht gebaut. Gründe und verworfene Wege stehen in [0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md).
+
+Die Kamera schaut schräg. Das hat zwei Folgen, und beide gleicht allein `ansicht` aus:
+
+- **Tiefen erscheinen kürzer.** Eine Einheit nach hinten ist auf dem Bildschirm nur 0,86 %B hoch. Das 48 tiefe Brett erschiene 41 hoch, der 30 tiefe Block 26.
+- **Höhe schiebt das Bild nach oben,** gut 0,5 %B je Einheit. Die Oberseite des Blocks liegt auf Höhe 15 und erschiene mit ihrer Mitte bei y = +8 statt 0.
+
+Regeln, Rezepte und Modelle wissen davon nichts. Sie rechnen in %B, und Modelle werden so tief gebaut, wie das Design-Dokument sie hoch nennt.
+
+#### Regel 1: Orte über den Sehstrahl
+
+Ein Ort (x, y) in %B gehört immer zu einer **Arbeitshöhe** h. Das ist die Höhe der Fläche, auf die der Finger zeigt, in Welteinheiten über dem Lack.
+`ansicht` rechnet `zuBildschirm` aus `engine` und schickt von dort einen Strahl durch die Kamera bis zur waagerechten Ebene auf Höhe h. Der Treffer ist der Ort in der Welt.
+Fingerort und Bild benutzen damit dieselbe Mitte der Arbeitsfläche und decken sich.
+
+Zur Kontrolle dasselbe als Formel. Sie gilt für die Kamera in `theke` (Ort `[0, 348, 212]`, Ziel `[0, 0, -60]`), sobald B-075 erledigt ist:
+
+```
+t = (348 − h) / (348 − 0,616·y)
+Welt: x·t,  h,  212 − (212 + 0,788·y)·t
+
+Rückweg für einen Punkt (X, h, Z):
+n = 0,788·(348 − h) + 0,616·(212 − Z)
+%B: x = 404,74·X / n,  y = (348·(212 − Z) − 212·(348 − h)) / n
+```
+
+| y in %B | z bei h = 0 (Lack) | z bei h = 4 (Brett) | z bei h = 15 (Lachsblock) | x = 50 liegt bei h = 0 auf |
+|---|---|---|---|---|
+| +44 | −55,5 | −52,4 | −44,0 | 54,2 |
+| +20 | −24,1 | −21,4 | −13,9 | 51,8 |
+| +15 | −17,9 | −15,3 | −8,0 | 51,4 |
+| 0 | 0 | 2,4 | 9,1 | 50 |
+| −15 | 17,0 | 19,2 | 25,4 | 48,7 |
+| −20 | 22,5 | 24,6 | 30,6 | 48,3 |
+| −44 | 47,5 | 49,4 | 54,6 | 46,4 |
+
+`ansicht` übernimmt keine dieser Zahlen in den Code, sie gehören in den Test. Ändert jemand die Kamera, stimmt die Ansicht weiter, und Tabelle und Test werden angepasst.
+
+#### Regel 2: Größen über eine gestreckte Gruppe
+
+Jedes Werkstück steckt in einer eigenen `Group`. Ihr Ort kommt aus Regel 1, ihre Streckung ist:
+
+```
+e = (348 − h) / 348           gleicht aus, dass Höheres näher an der Kamera liegt
+Streckung = (e, 1, e · 1,163) Breite, Höhe, Tiefe
+```
+
+- 348 ist die Höhe der Kamera. 1,163 ist ihr Abstand zum Punkt (0, 0, 0) entlang der Blickrichtung geteilt durch diese Höhe, also 404,74 / 348. `ansicht` berechnet beides aus der Kamera.
+- Der Fuß der `Group` steht dort, wo das Werkstück aufliegt: auf dem Lack bei 0, auf dem Brett bei 4. Nur x und z kommen aus der Arbeitshöhe.
+- Gedreht und gekippt wird das Netz **in** der `Group`, nie sie selbst. Sonst dreht sich die Streckung mit.
+- Die Höhe wird nicht gestreckt, das Spiegelbild bleibt also richtig.
+- **Gilt für** alles, was auf der Theke liegt und dessen Maße das Design-Dokument in %B nennt, auch Teller, Vorratsbretter, Servierbretter und Messer. **Gilt nicht für** Theke, Raum, Hocker und Gäste.
+
+#### Regel 3: Welche Arbeitshöhe
+
+- **Ein Werkstück** hat seine Oberseite als Arbeitshöhe, das Brett also 4 und der Lachsblock darauf 15.
+- **Linie, Markierungen, Hilfe-Hand und Messer** liegen auf der Arbeitshöhe des Werkstücks, das bearbeitet wird, auch neben ihm. Bei N1 ist das überall 15. Damit nichts flimmert, dürfen sie 0,2 darüber liegen.
+- **Was der Spieler zieht,** hat die Höhe, auf der seine Oberseite gerade schwebt. So bleibt es genau über dem Finger.
+- **Teile eines Werkstücks** teilen sich eine `Group` mit einem Ort, so passen sie lückenlos aneinander. Die vier Viertel bei M5 schöben sich sonst um 0,5 ineinander. In der `Group` liegen ihre Mitten höchstens 0,7 %B neben dem Design-Dokument.
+- **Restblock und Scheibe (B-076)** werden im vollen Raster des Lachsblocks gebaut, 60 × 11 × 30, der fehlende Teil bleibt leer. Beide haben so denselben Ursprung wie der ganze Block, passen ohne Versatz aneinander und glänzen gleich.
+- **Legt der Spieler etwas auf etwas anderes,** gleitet es beim Absinken auf die Mitte des unteren Teils. Der Versatz beträgt rund 0,6 je Einheit Dicke.
+
+#### Was der Spieler bei N1 sieht
+
+Gerechnet, bei allen vier Formaten gleich. Die Höhe des Bretts ist an Probebildern in allen vier Formaten nachgemessen:
+
+| | Bild in %B |
+|---|---|
+| Brett, Oberseite | 72 breit, 48 hoch, von y = 23 bis −25. Darunter die Vorderkante bis −27 |
+| Lachsblock, Oberseite | 60 breit, 30 hoch, von y = 15 bis −15. Darunter die Vorderseite bis −21 |
+| Kante im Modell bei x = 12 | hinten 11,7, in der Mitte 12,0, vorn 12,3 |
+
+- **Die Maße gelten für die Oberseite.** Die Vorderseite kommt darunter dazu, für den Finger zählt sie nicht.
+- **Was bleibt:** Hinten erscheint alles etwas schmaler als vorn, das Brett 69 gegen 75. Das ist gewollt, sonst passte es nicht zum Raum. Am vorderen und hinteren Rand der Arbeitsfläche weichen Breiten darum um bis zu 8 % und Tiefen um bis zu 16 % ab, Orte nicht.
+- **Toleranz für Tests:** Orte auf 0,5 %B genau, Breite und Höhe von Brett und Block auf 1 %B.
+
+#### Die vier Formate
+
+Die Umrechnung ist bei allen Formaten gleich, sobald B-075 zwei Dinge herstellt. Erstens bleibt der waagerechte Bildwinkel fest bei 14,08°.
+Zweitens wird das Bild senkrecht versetzt, bis der Punkt (0, 0, 0) in der Mitte der Arbeitsfläche liegt (`setViewOffset`). Drehen oder verschieben darf B-075 die Kamera nicht, sonst ändern sich alle Zahlen oben.
+
+| Format | 100 Einheiten heute | Mitte heute | Senkrechter Bildwinkel danach | Bild nach oben versetzt um | Oberer Bildrand danach bei y |
+|---|---|---|---|---|---|
+| 360 × 640 | 82,0 %B | 29,1 px zu tief | 24,77° | 59,8 px | 119,6 |
+| 390 × 844 | 99,8 %B | 1,1 px zu tief | 29,94° | 1,5 px | 155,1 |
+| 412 × 915 | 102,4 %B | 3,6 px zu hoch | 30,68° | −8,3 px | 160,3 |
+| 430 × 932 | 99,9 %B | 0,9 px zu tief | 29,98° | 1,0 px | 155,4 |
+
+- Regel 1 legt Orte auch ohne B-075 richtig unter den Finger. Größen stimmen erst damit: Bei 360 × 640 wäre das Brett sonst 59 statt 72 breit.
+- Alles über dem oberen Bildrand ist abgeschnitten. Wo ein Punkt des Raums erscheint, sagt der Rückweg in Regel 1.
+- Modellbilder und die Szene `symbol` haben keine Arbeitsfläche und behalten ihren Bildausschnitt.
+
+#### M5: Maki schneiden
+
+- **Heranrücken** heißt: Die Kamera bleibt stehen, nur der Bildausschnitt wird enger (`kamera.zoom` = 1,2). Der Versatz wird dafür neu berechnet, damit (0, 0) in der Mitte bleibt.
+- Eine Einheit erscheint dann als 1,2 %B. Die Rolle wird 60 breit gebaut und erscheint 72 breit. Maße im Rezept und Fingerorte bleiben %B auf dem Bildschirm.
+- Regel 1 teilt von selbst durch 1,2, weil der Strahl durch die herangerückte Kamera geht. `ansicht` rechnet immer mit der Kamera am Ende der Fahrt. Regel 2 bleibt unverändert.
+- **Offen vor B-021 und B-022:** Mit dem Brett bei (0, 0) steht das vorderste der vier Viertel 5 Einheiten über die Brettkante hinaus, denn die Teile sind rund 12 hoch und rücken nach Regel 1 nach vorn.
+  Liegt die Mitte des Bretts bei M5 rund 6 %B tiefer, passen alle vier darauf. Das entscheidet der game-designer.
 
 ### Grenzen für das Handy
 
@@ -290,7 +391,7 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 - Schichten von unten nach oben, darin Zeilen von hinten nach vorn, darin Zeichen von links nach rechts. Ein Punkt ist leer.
 - Alle Zeilen sind gleich lang, alle Schichten haben gleich viele Zeilen.
 - `voxel` ist die Kantenlänge eines Voxels in Welteinheiten. Welche Werte erlaubt sind, legt die Stilvorgabe fest.
-- Der Ursprung ist die Mitte der Unterseite. Ein Modell ist starr. Was sich einzeln bewegt, ist ein eigenes Modell.
+- Der Ursprung ist die Mitte der Unterseite des Rasters, leere Zeichen zählen mit. Ein Modell ist starr. Was sich einzeln bewegt, ist ein eigenes Modell.
 
 ### Szenen
 
@@ -338,7 +439,7 @@ Neue Rezepte mit diesen Gesten brauchen keinen neuen Code in `gameplay`. Eine ne
 Solange ein Modell fehlt, soll `ansicht` einen einfachen Platzhalter zeigen (offen, B-008). `ladeModell` bricht bei einem fehlenden Modell mit einem Fehler ab.
 
 `aufbau` kennt nur x und y in %B, keine Höhe. Überdecken sich zwei Einträge, liegt der spätere auf dem früheren: der Lachsblock auf dem 4 dicken Schneidebrett, das Noriblatt auf der Bambusmatte.
-Das Anheben übernimmt `ansicht` (offen, B-008). Positionen und Messungen auf dem Bildschirm verschiebt es nicht.
+Das Anheben übernimmt `ansicht` (offen, B-008). Positionen und Messungen auf dem Bildschirm verschiebt es nicht, siehe „Vom Bildschirm in die Welt".
 
 ### Balancing
 
