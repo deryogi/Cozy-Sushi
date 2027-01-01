@@ -3,7 +3,7 @@ import { inhalte } from '../engine/index.ts';
 import type { Gezogen, Spielstand } from '../schema/index.ts';
 import { aufstellung } from './aufstellung.ts';
 import { fuellmodell, rechtsDa, zutatVon } from './lager.ts';
-import { ALLE_STAENDE, amFinger, ausPlatz, geholtesBei, STAENDE, uebergang } from './proben.probe.ts';
+import { ALLE_STAENDE, amFinger, ausPlatz, geholtesBei, inDenMuell, STAENDE, uebergang } from './proben.probe.ts';
 import { schnittBis } from './schnitt.ts';
 
 const lege = (stand: Spielstand, gezogen: Gezogen | null = null) => aufstellung(stand, inhalte, gezogen);
@@ -60,14 +60,14 @@ describe('die Lagertür', () => {
   const draussen = (x: number) => x - breite / 2 > 50;
 
   test('steht rechts, solange sich holen lässt', () => {
-    for (const stand of [STAENDE.anfang(), STAENDE.frei(), STAENDE.bereit(), STAENDE.tellerHinaus(0.1)]) {
+    for (const stand of [STAENDE.anfang(), STAENDE.frei(), STAENDE.bereit()]) {
       expect(tuer(stand)!.ort).toEqual(ort);
     }
   });
 
   test('fehlt beim Schneiden, im offenen Regal und während eines Sushi', () => {
     const ohne = [STAENDE.regal(), STAENDE.geholt('lachs'), STAENDE.nachruecken(1), STAENDE.faechern()];
-    for (const stand of [...ohne, STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken(), STAENDE.blueten()]) {
+    for (const stand of [...ohne, STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken()]) {
       expect(tuer(stand)).toBeUndefined();
     }
   });
@@ -82,13 +82,23 @@ describe('die Lagertür', () => {
     ['beim Öffnen des Regals hinaus', (seit: number) => STAENDE.regalAuf(seit), 0.4, false],
     ['beim Schließen ohne Griff wieder herein', (seit: number) => STAENDE.regalZu(null, seit), 0.4, true],
     ['nach dem Einräumen herein', (seit: number) => STAENDE.eingeraeumt(seit), 0.4, true],
-    ['nach den Blüten herein', (seit: number) => STAENDE.ablageHerein(seit), 0.6, true],
   ])('gleitet %s, allein nach der Zeit im Stand', (_, stand, dauer, herein) => {
     const [anfang, mitte, ende] = [0, dauer / 2, dauer].map((seit) => tuer(stand(seit))!.ort[0]);
     expect(herein ? draussen(anfang!) : draussen(ende!)).toBe(true);
     expect(herein ? ende : anfang).toBeCloseTo(ort[0]);
     expect(mitte).toBeGreaterThan(Math.min(anfang!, ende!));
     expect(mitte).toBeLessThan(Math.max(anfang!, ende!));
+  });
+
+  test('nach dem fertigen Sushi gleiten Tür und Zutatenreihe in Bildzeit herein', () => {
+    const bei = (da: number, name: string) =>
+      aufstellung(STAENDE.bereit(), inhalte, null, undefined, { rechts: da, reihe: da, gekippt: 1 }).find((eintrag) => eintrag.name === name)!.ort[0];
+    expect(draussen(bei(0, 'tuer'))).toBe(true);
+    expect(bei(1, 'tuer')).toBeCloseTo(ort[0]);
+    expect(bei(0.5, 'tuer')).toBeGreaterThan(ort[0]);
+    // Die Reihe kommt von links.
+    expect(bei(0, 'platz-0')).toBeLessThan(-50);
+    expect(bei(1, 'platz-0')).toBeCloseTo(zutatenreihe.plaetze[0]!.ort[0]);
   });
 
   test('kommt nicht, wenn etwas geholt wurde', () => {
@@ -191,6 +201,12 @@ describe('die geholte Zutat', () => {
     expect(stueck(STAENDE.geholt('lachs', 7), 'unterlage', gezogen)!.ort).toEqual([11, 0]);
   });
 
+  test('über dem Müll ist sie klein genug, um hineinzupassen, und ihre Unterlage gleitet danach hinaus', () => {
+    const gezogen = inDenMuell({ was: 'geholtes', ort: [-6, -40], ziel: null });
+    expect(geholtes(STAENDE.geholt('lachs', 7), gezogen)).toMatchObject({ ort: [-6, -40], hoechstens: 14, schwebt: true });
+    expect(stueck(STAENDE.geholt('lachs', 7), 'unterlage', gezogen)!.hinaus).toBeDefined();
+  });
+
   test('eingeräumt gleitet sie klein in ihre Schüssel, dann ist sie nur noch deren Inhalt, und die Unterlage geht', () => {
     expect(geholtes(STAENDE.eingeraeumt(0))).toMatchObject({ ort: zutatenreihe.plaetze[0]!.ort, auf: 'platz-0', hoechstens: 12 });
     expect(geholtes(STAENDE.eingeraeumt(0.2))).toBeUndefined();
@@ -219,8 +235,8 @@ describe('der angefangene Schnitt', () => {
 });
 
 test('aus jedem Stand, mit allem am Finger und zu jeder Zeit im Ablauf kommt etwas Endliches', () => {
-  const fertiges: Gezogen = { was: 'fertiges', ort: [3, 3], stuecke: 8, ziel: null };
-  const griffe = [null, amFinger([1, 2]), ausPlatz(0, [1, 2]), ausPlatz(1, [1, 2]), ausPlatz(7, [1, 2]), geholtesBei([1, 2]), fertiges];
+  const fertiges: Extract<Gezogen, { was: 'fertiges' }> = { was: 'fertiges', ort: [3, 3], stuecke: 8, ziel: null };
+  const griffe = [null, amFinger([1, 2]), ausPlatz(0, [1, 2]), ausPlatz(1, [1, 2]), ausPlatz(7, [1, 2]), geholtesBei([1, 2]), fertiges, inDenMuell(fertiges), inDenMuell({ was: 'zutat', platz: 1, ort: [1, 2], ziel: null })];
   for (const [lage, stand] of ALLE_STAENDE) {
     for (const seit of stand.ablauf ? [0, 0.01, 1e6] : [null]) {
       const jetzt = seit === null ? stand : { ...stand, ablauf: { ...stand.ablauf!, seit } };

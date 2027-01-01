@@ -33,13 +33,6 @@ function baue() {
   return { ...buehne, zeige, schnitt };
 }
 
-/** Der Durchgang beim Anrichten, mit dieser Note beim Reisformen. */
-const mitFassung = (note: 'sauber' | 'ordentlich' | 'eigenwillig') => {
-  const { durchgang } = STAENDE.anrichten();
-  const [reis, ...rest] = durchgang!.handgriffe;
-  return { ...durchgang!, handgriffe: [{ ...reis!, note }, ...rest] };
-};
-
 const bild = (gruppe: Group) => gruppe.children[0] as Mesh<Mesh['geometry'], MeshBasicMaterial>;
 
 /** Wie weit das Bild eines Hinweises in %B reicht, und in welcher Höhe es liegt. */
@@ -98,24 +91,15 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
     const { kamera, zeige } = baue();
     const orte = (stand: Spielstand) => zeige(stand).map((gruppe) => misst(gruppe, kamera));
     const beide = orte(STAENDE.andruecken([2, 0]));
-    liegtBei(beide[0]!, 'markierung', [-10, 0], 14, 9, 11);
-    liegtBei(beide[1]!, 'markierung', [10, 0], 14, 9, 11);
+    liegtBei(beide[0]!, 'markierung', [-10, 10], 14, 9, 11);
+    liegtBei(beide[1]!, 'markierung', [10, 10], 14, 9, 11);
     expect(beide).toHaveLength(2);
     const links = orte(STAENDE.andruecken([2, 0], [null, 3]));
     expect(links).toHaveLength(1);
-    liegtBei(links[0]!, 'markierung', [-10, 0], 14, 9, 11);
+    liegtBei(links[0]!, 'markierung', [-10, 10], 14, 9, 11);
     const rechts = orte(STAENDE.andruecken([2, 0], [3, null]));
     expect(rechts).toHaveLength(1);
-    liegtBei(rechts[0]!, 'markierung', [10, 0], 14, 9, 11);
-  });
-
-  test('N5: der Umriss des Nigiri auf dem Teller', () => {
-    const { kamera, zeige } = baue();
-    for (const stand of [STAENDE.anrichten(), STAENDE.anrichten([-30, -10])]) {
-      const hinweise = zeige(stand);
-      expect(hinweise).toHaveLength(1);
-      liegtBei(misst(hinweise[0]!, kamera), 'zielumriss', [0, 16], 16, 37, 19);
-    }
+    liegtBei(rechts[0]!, 'markierung', [10, 10], 14, 9, 11);
   });
 
   test('wenn der Spieler nichts tun kann, liegt kein Hinweis da', () => {
@@ -123,10 +107,7 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
     const ohne = {
       frei: STAENDE.frei(),
       uebergang: uebergang(STAENDE.auflegen(), 0.1),
-      blueten: STAENDE.blueten(),
-      ablageHerein: STAENDE.ablageHerein(0.1),
       bereit: STAENDE.bereit(),
-      tellerHinaus: STAENDE.tellerHinaus(),
       regalAuf: STAENDE.regalAuf(0.1),
       regal: STAENDE.regal(),
       regalZu: STAENDE.regalZu('lachs', 0.1),
@@ -145,17 +126,16 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
     const anzahl = () => erzeuger.map((funktion) => funktion.mock.calls.length);
     erzeuger.forEach((funktion) => funktion.mockClear());
     const { zeige } = baue();
-    // Die Ellipse und die fünf Striche zum Schneiden, der Umriss der Scheibe, je Fassung des Ballens einer für das
-    // Nigiri und einer für den Platz auf der Ablage, dazu zwei Markierungen.
-    // Beim Maki: die Ellipse um die 8 Stücke, die fünf Striche durch die Lachsscheibe, die Umrisse von Blatt, Reisfeld
-    // und den beiden Streifen und je Maki-Platz einer. Den Umriss der Scheibe gibt es schon vom Nigiri.
-    const vorhanden = [12, 17, 2];
+    // Die fünf Striche zum Schneiden und die Ellipse zum Formen, der Umriss der Scheibe, je Fassung des Ballens einer
+    // für den Platz auf der Ablage, je Hocker einer für den Teller, dazu zwei Markierungen.
+    // Beim Maki: die fünf Striche durch die Lachsscheibe, die Umrisse von Blatt, Reisfeld und den beiden Streifen und
+    // je Maki-Platz einer. Den Umriss der Scheibe gibt es schon vom Nigiri.
+    const vorhanden = [11, 16, 2];
     expect(anzahl()).toEqual(vorhanden);
     for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
       zeige(STAENDE.formen(300));
       zeige(STAENDE.auflegen(undefined, note));
       zeige(STAENDE.andruecken());
-      expect(zeige({ ...STAENDE.anrichten(), durchgang: mitFassung(note) })).toHaveLength(1);
       zeige(STAENDE.geholt('lachs', 2, { von: 0, bis: 0.4, abstandssumme: 0 }));
       zeige(STAENDE.geholt('lachs', 7));
       for (const [, stand] of MAKI_STAENDE) zeige(stand);
@@ -166,7 +146,7 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
   test('jedes Bild wird nur einmal erzeugt, liegt nie unter den Werkstücken und ist deckend zu sehen', () => {
     const { zeige, szene } = baue();
     const schneiden = [STAENDE.geholt('lachs'), STAENDE.geholt('lachs', 7)];
-    const stufen = [STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken(), STAENDE.anrichten(), ...schneiden];
+    const stufen = [STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken(), ...schneiden];
     const runde = () => stufen.flatMap((stand) => zeige(stand).map(bild));
     const erste = runde();
     expect(runde()).toEqual(erste);
