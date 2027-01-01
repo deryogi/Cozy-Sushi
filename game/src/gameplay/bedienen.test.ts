@@ -21,25 +21,33 @@ import {
   bisErSitzt,
   fahre,
   geladen,
+  inDenMuell,
+  macheNigiri,
   MAKI,
   mitGaesten,
   NIGIRI,
+  raeumeTellerAb,
+  stelleTeller,
   tippe,
   tippeGast,
-  vomTellerZu,
+  vomChefZu,
   vonDerAblageZu,
   vorrat,
   zug,
 } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
-const { gaeste, geld, teller, ablage, gesten } = inhalte.balancing;
+const { gaeste, geld, ablage, gesten } = inhalte.balancing;
 const { essen, freuen, hinuebergleiten, falsches, winken, hinausgehen, eingangAbstand } = gaeste;
 
 const KATZE = 0;
 const FROSCH = 1;
 const AM_NIGIRI: Ort = ablage.plaetze.find((p) => p.sushi === 'nigiri')!.stuecke[0]!;
 const AM_MAKI: Ort = ablage.plaetze.find((p) => p.sushi === 'maki')!.stuecke[0]!;
+/** Wo das erste Stück vor dem Chef liegt. */
+const VOR_DEM_CHEF = (rezept: string): Ort => inhalte.rezepte.find((r) => r.id === rezept)!.fertig.orte[0]!;
+const NIGIRI_VORN = VOR_DEM_CHEF(NIGIRI);
+const MAKI_VORN = VOR_DEM_CHEF(MAKI);
 
 type Sitzt = Extract<Platz, { zustand: 'sitzt' }>;
 type Sorte = typeof NIGIRI | typeof MAKI;
@@ -53,14 +61,15 @@ const bestellung = (nigiri: number, maki: number): Bestellung => [
 const sitzt = (nigiri: number, maki: number, mehr: Partial<Sitzt> = {}): Sitzt => ({
   zustand: 'sitzt',
   gast: 'gast-katze',
+  teller: 'frisch',
   bestellung: bestellung(nigiri, maki),
   stuecke: [],
   isst: null,
   pause: null,
   ...mehr,
 });
-const leer: Platz = { zustand: 'leer', gastIn: null };
-const zahlt = (preis = 80, trinkgeld = 12): Platz => ({ zustand: 'zahlt', gast: 'gast-katze', preis, trinkgeld });
+const leer: Platz = { zustand: 'leer', teller: null, gastIn: null };
+const zahlt = (preis = 80, trinkgeld = 12): Platz => ({ zustand: 'zahlt', gast: 'gast-katze', teller: 'frisch', preis, trinkgeld });
 /** Ein Stück, das der Gast schon hat. */
 const hat = (rezept: Sorte, mehr: Partial<Sitzt['stuecke'][number]> = {}) => ({
   ...stueck(rezept),
@@ -70,30 +79,30 @@ const hat = (rezept: Sorte, mehr: Partial<Sitzt['stuecke'][number]> = {}) => ({
   ...mehr,
 });
 
-function aufDemTeller(rezept: Sorte, stuecke: number, daten: Inhalte = inhalte) {
+function vorDemChef(rezept: Sorte, stuecke: number, daten: Inhalte = inhalte) {
   const eines = daten.rezepte.find((r) => r.id === rezept)!;
   const handgriffe = eines.handgriffe.map(() => ({ von: 'spieler' as const, note: 'sauber' as const, versatz: [0, 0] as Ort }));
-  return { ...fertiges(eines, handgriffe, daten.balancing), stuecke };
+  return { ...fertiges(eines, handgriffe, daten.balancing).vorDemChef, stuecke };
 }
 
 type Aufbau = {
   katze?: Platz;
   frosch?: Platz;
-  teller?: [Sorte, number];
+  chef?: [Sorte, number];
   ablage?: Spielstand['ablage'];
   daten?: Inhalte;
   zufall?: number;
 };
 
 /** Ein Spiel mitten am Abend: wer wo sitzt und was wo liegt. */
-function spielMit({ katze = leer, frosch = leer, teller, ablage = [], daten = inhalte, zufall = 1 }: Aufbau): Spiel {
+function spielMit({ katze = leer, frosch = leer, chef, ablage = [], daten = inhalte, zufall = 1 }: Aufbau): Spiel {
   const stand = Spielstand.parse({
     ...vorrat(daten),
     zufall,
     plaetze: [katze, frosch],
     bisherBestellt: 2,
     letzteBestellung: bestellung(0, 2),
-    vorDemChef: teller ? aufDemTeller(...teller, daten) : null,
+    vorDemChef: chef ? vorDemChef(...chef, daten) : null,
     ablage,
     kenntServieren: true,
   });
@@ -130,8 +139,9 @@ describe('kommen und bestellen', () => {
   test('eine Sekunde nach dem allerersten angekommenen Stück tritt der Frosch ein und bekommt die zweite feste Bestellung', () => {
     const spiel = mitGaesten(inhalte);
     bisErSitzt(inhalte, spiel);
-    const mitTeller = erzeugeSpiel(inhalte, { ...spiel.stand, vorDemChef: aufDemTeller(NIGIRI, 1) }, 1);
-    vomTellerZu(inhalte, mitTeller, KATZE);
+    stelleTeller(inhalte, spiel, KATZE);
+    const mitTeller = erzeugeSpiel(inhalte, { ...spiel.stand, vorDemChef: vorDemChef(NIGIRI, 1) }, 1);
+    vomChefZu(inhalte, mitTeller, KATZE);
     expect(mitTeller.stand.kenntServieren).toBe(false);
     expect(arten(mitTeller.vergehen(hinuebergleiten))).toEqual(['serviert']);
     expect(mitTeller.stand.kenntServieren).toBe(true);
@@ -145,7 +155,7 @@ describe('kommen und bestellen', () => {
     const bestellt: string[] = [];
     for (let besuch = 0; besuch < 200; besuch++) {
       // Derselbe Abend geht weiter: Zufall und letzte Bestellung bleiben, auf den Hocker kommt der nächste.
-      const spiel = erzeugeSpiel(inhalte, { ...stand, plaetze: [{ zustand: 'leer', gastIn: 1 }, leer], eingangFreiIn: 0 }, 1);
+      const spiel = erzeugeSpiel(inhalte, { ...stand, plaetze: [{ zustand: 'leer', teller: null, gastIn: 1 }, leer], eingangFreiIn: 0 }, 1);
       for (const e of spiel.vergehen(40)) if (e.art === 'bestellt') bestellt.push(JSON.stringify(e.bestellung));
       stand = geladen(spiel);
     }
@@ -162,16 +172,16 @@ describe('kommen und bestellen', () => {
   });
 });
 
-describe('ein Schub vom Teller oder von der Ablage', () => {
-  test('alle fehlenden Maki gehen hinüber, der Rest bleibt auf dem Teller', () => {
-    const spiel = spielMit({ frosch: sitzt(0, 4), teller: [MAKI, 8] });
-    fahre(spiel, [teller.ort, [teller.ort[0], teller.ort[1] + gesten.servierenWeg - 0.1]]);
+describe('ein Schub vom Platz vor dem Chef oder von der Ablage', () => {
+  test('alle fehlenden Maki gehen hinüber, der Rest bleibt vor dem Chef', () => {
+    const spiel = spielMit({ frosch: sitzt(0, 4), chef: [MAKI, 8] });
+    fahre(spiel, [MAKI_VORN, [MAKI_VORN[0], MAKI_VORN[1] + gesten.servierenWeg - 0.1]]);
     expect(schwebend(spiel)).toBe(8);
     spiel.eingabe({ art: 'ziehen', ort: beimGast(inhalte, FROSCH) });
     expect(schwebend(spiel)).toBe(4);
     expect(ziel(spiel)).toEqual({ art: 'gast', platz: FROSCH, falsch: false });
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([
-      { art: 'gegeben', platz: FROSCH, rezept: MAKI, stuecke: 4, von: 'teller', falsch: false },
+      { art: 'gegeben', platz: FROSCH, rezept: MAKI, stuecke: 4, von: 'vorDemChef', falsch: false },
     ]);
     expect(spiel.stand.vorDemChef?.stuecke).toBe(4);
     expect(gast(spiel, FROSCH).stuecke).toEqual(Array(4).fill(hat(MAKI, { ankunftIn: hinuebergleiten })));
@@ -179,10 +189,11 @@ describe('ein Schub vom Teller oder von der Ablage', () => {
     expect(geladen(spiel)).toEqual(spiel.stand);
   });
 
-  test('war es das letzte, gleitet der leere Teller hinaus', () => {
-    const spiel = spielMit({ katze: sitzt(2, 0), teller: [NIGIRI, 1] });
-    vomTellerZu(inhalte, spiel, KATZE);
-    expect(spiel.stand).toMatchObject({ vorDemChef: null, ablauf: { art: 'tellerHinaus', seit: 0 } });
+  test('war es das letzte, ist der Platz vor dem Chef sofort frei', () => {
+    const spiel = spielMit({ katze: sitzt(2, 0), chef: [NIGIRI, 1] });
+    vomChefZu(inhalte, spiel, KATZE);
+    expect(spiel.stand).toMatchObject({ vorDemChef: null, ablauf: null });
+    expect(lage(spiel.stand)).toBe('frei');
   });
 
   test('von der Ablage schweben nur die fehlenden, und die ältesten gehen zuerst, auch in Teilen', () => {
@@ -204,8 +215,8 @@ describe('ein Schub vom Teller oder von der Ablage', () => {
   });
 
   test('Teillieferung: Er isst, was da ist, und wartet dann auf den Rest', () => {
-    const spiel = spielMit({ katze: sitzt(2, 0), teller: [NIGIRI, 1] });
-    vomTellerZu(inhalte, spiel, KATZE);
+    const spiel = spielMit({ katze: sitzt(2, 0), chef: [NIGIRI, 1] });
+    vomChefZu(inhalte, spiel, KATZE);
     expect(arten(spiel.vergehen(hinuebergleiten))).toEqual(['serviert']);
     expect(gastlage(platz(spiel))).toBe('isst');
     expect(spiel.vergehen(essen)).toEqual([{ art: 'aufgegessen', platz: KATZE, rezept: NIGIRI, falsch: false }]);
@@ -214,39 +225,41 @@ describe('ein Schub vom Teller oder von der Ablage', () => {
   });
 
   test('zu kurz geschoben geschieht nichts', () => {
-    const spiel = spielMit({ katze: sitzt(2, 0), teller: [NIGIRI, 1] });
+    const spiel = spielMit({ katze: sitzt(2, 0), chef: [NIGIRI, 1] });
     const vorher = geladen(spiel);
-    expect(zug(spiel, teller.ort, [-20, teller.ort[1] + gesten.servierenWeg - 0.1])).toEqual([]);
+    expect(zug(spiel, NIGIRI_VORN, [-20, NIGIRI_VORN[1] + gesten.servierenWeg - 0.1])).toEqual([]);
     expect(spiel.stand).toEqual(vorher);
   });
 
-  test('ist niemand hungrig, wippt das Liegende auf der Ablage, und vom Teller schweben alle ohne Ziel', () => {
-    const spiel = spielMit({ katze: zahlt(), teller: [MAKI, 8], ablage: [stueck(NIGIRI)] });
-    expect(tippe(spiel, AM_NIGIRI)).toEqual([{ art: 'ablageWippt', sushi: 'nigiri' }]);
-    fahre(spiel, [teller.ort, beimGast(inhalte, FROSCH)]);
+  test('ist niemand hungrig, hebt sich von der Ablage ein Stück, und vor dem Chef schweben alle ohne Ziel', () => {
+    const spiel = spielMit({ katze: zahlt(), chef: [MAKI, 8], ablage: viele(2, NIGIRI) });
+    const vorher = geladen(spiel);
+    fahre(spiel, [AM_NIGIRI, beimGast(inhalte, FROSCH)]);
+    expect(spiel.gezogen).toMatchObject({ was: 'vorrat', stuecke: 1, ziel: null });
+    expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
+    fahre(spiel, [MAKI_VORN, beimGast(inhalte, FROSCH)]);
     expect(spiel.gezogen).toMatchObject({ was: 'fertiges', stuecke: 8, ziel: null });
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
+    expect(spiel.stand).toEqual(vorher);
   });
 
   test('über der Ablage gilt das Ablegen, auch wenn weit nach oben geschoben ist', () => {
-    const spiel = spielMit({ katze: sitzt(2, 0), teller: [NIGIRI, 1] });
-    const unten: Ort = [teller.ort[0], -6];
-    const ueberDerAblage: Ort = [ablage.ort[0], ablage.ort[1] + ablage.fangbereich - gesten.ablegenSchwebehoehe - 1];
-    fahre(spiel, [unten, ueberDerAblage]);
-    expect(ueberDerAblage[1] - unten[1]).toBeLessThan(gesten.servierenWeg);
+    // Die Ablage liegt hier höher, damit der Weg zu ihr auch als Schub zu den Gästen zählte.
+    const daten = mit((b) => (b.ablage.ort = [30, 20]));
+    const { ort, fangbereich } = daten.balancing.ablage;
+    const spiel = spielMit({ katze: sitzt(2, 0), frosch: sitzt(2, 0), chef: [NIGIRI, 1], daten });
+    const ueberDerAblage: Ort = [ort[0], ort[1] + fangbereich - gesten.ablegenSchwebehoehe - 1];
+    fahre(spiel, [NIGIRI_VORN, ueberDerAblage]);
+    expect(ueberDerAblage[1] - NIGIRI_VORN[1]).toBeGreaterThanOrEqual(gesten.servierenWeg);
     expect(ziel(spiel)).toEqual({ art: 'ablage', stuecke: 1 });
-    const daten = mit((b) => (b.gesten.servierenWeg = 2));
-    const weit = spielMit({ katze: sitzt(2, 0), teller: [NIGIRI, 1], daten });
-    fahre(weit, [unten, ueberDerAblage]);
-    expect(ziel(weit)).toEqual({ art: 'ablage', stuecke: 1 });
-    expect(arten(weit.eingabe({ art: 'absetzen' }))).toEqual(['abgelegt']);
+    expect(arten(spiel.eingabe({ art: 'absetzen' }))).toEqual(['abgelegt']);
   });
 });
 
 describe('wer es bekommt', () => {
   const beide = (katze: Platz, frosch: Platz, daten = inhalte) => {
-    const spiel = spielMit({ katze, frosch, teller: [NIGIRI, 1], daten });
-    spiel.eingabe({ art: 'aufsetzen', ort: teller.ort });
+    const spiel = spielMit({ katze, frosch, chef: [NIGIRI, 1], daten });
+    spiel.eingabe({ art: 'aufsetzen', ort: NIGIRI_VORN });
     return spiel;
   };
   const bei = (spiel: Spiel, x: number) => {
@@ -278,7 +291,7 @@ describe('wer es bekommt', () => {
     expect(bei(beide(leer, sitzt(0, 2)), -30)).toBeNull();
   });
 
-  test('nimmt der Gewählte nichts an oder ist auf seinem Brett kein Platz, geht es nicht ersatzweise an den anderen', () => {
+  test('nimmt der Gewählte nichts an oder ist auf seinem Teller kein Platz, geht es nicht ersatzweise an den anderen', () => {
     const blockiert = sitzt(2, 0, { stuecke: [hat(MAKI, { anteil: 20, gegessen: true })], pause: { art: 'blockiert', seit: 0 } });
     expect(bei(beide(blockiert, sitzt(2, 0)), -30)).toBeNull();
     const voll = sitzt(2, 2, { stuecke: [hat(NIGIRI), hat(NIGIRI)], isst: { stueck: 0, seit: 0 } });
@@ -297,7 +310,7 @@ describe('wer es bekommt', () => {
 describe('essen und freuen', () => {
   test('erst das angefangene, dann gleich das falsche, erst danach der Rest', () => {
     const katze = sitzt(1, 2, { stuecke: [hat(MAKI), hat(MAKI)], isst: { stueck: 0, seit: essen - 1 } });
-    const spiel = spielMit({ katze, teller: [NIGIRI, 1], ablage: [stueck(MAKI)] });
+    const spiel = spielMit({ katze, chef: [NIGIRI, 1], ablage: [stueck(MAKI)] });
     vonDerAblageZu(inhalte, spiel, AM_MAKI, KATZE);
     // Ein zweites Maki fehlte nicht mehr: Es ist das falsche.
     expect(gast(spiel).stuecke.map((s) => s.anteil === null)).toEqual([true, true, false]);
@@ -336,8 +349,8 @@ describe('essen und freuen', () => {
   });
 
   test('auch in zwei Schritten bedient: Mehrere Stücke kommen im selben Moment als einmal serviert an', () => {
-    const spiel = spielMit({ frosch: sitzt(0, 3), teller: [MAKI, 8] });
-    vomTellerZu(inhalte, spiel, FROSCH);
+    const spiel = spielMit({ frosch: sitzt(0, 3), chef: [MAKI, 8] });
+    vomChefZu(inhalte, spiel, FROSCH);
     expect(spiel.vergehen(hinuebergleiten)).toEqual([
       { art: 'serviert', platz: FROSCH },
       { art: 'bedient', platz: FROSCH, blueten: 3 },
@@ -346,13 +359,13 @@ describe('essen und freuen', () => {
 });
 
 describe('falsches Essen', () => {
-  const beimNigiri = (aufbau: Aufbau = {}) => spielMit({ katze: sitzt(0, 2), teller: [NIGIRI, 1], ...aufbau });
+  const beimNigiri = (aufbau: Aufbau = {}) => spielMit({ katze: sitzt(0, 2), chef: [NIGIRI, 1], ...aufbau });
 
   test('er nimmt es, zahlt einen gezogenen Anteil, ist nach dem Essen blockiert, und die Bestellung bleibt offen', () => {
     const spiel = beimNigiri();
     const zufall = spiel.stand.zufall;
-    expect(vomTellerZu(inhalte, spiel, KATZE)).toEqual([
-      { art: 'gegeben', platz: KATZE, rezept: NIGIRI, stuecke: 1, von: 'teller', falsch: true },
+    expect(vomChefZu(inhalte, spiel, KATZE)).toEqual([
+      { art: 'gegeben', platz: KATZE, rezept: NIGIRI, stuecke: 1, von: 'vorDemChef', falsch: true },
     ]);
     const { anteil } = gast(spiel).stuecke[0]!;
     expect(anteil).toBeGreaterThanOrEqual(falsches.anteil.von);
@@ -374,7 +387,7 @@ describe('falsches Essen', () => {
     const anteile = new Set<number>();
     for (let zufall = 0; zufall < 400; zufall++) {
       const spiel = beimNigiri({ zufall });
-      vomTellerZu(inhalte, spiel, KATZE);
+      vomChefZu(inhalte, spiel, KATZE);
       anteile.add(gast(spiel).stuecke[0]!.anteil!);
     }
     const { von, bis } = falsches.anteil;
@@ -383,7 +396,7 @@ describe('falsches Essen', () => {
 
   test('vom Loslassen bis zum Ende der Blockade nimmt er nichts an, auch nichts Bestelltes', () => {
     const spiel = beimNigiri({ ablage: viele(4, MAKI) });
-    vomTellerZu(inhalte, spiel, KATZE);
+    vomChefZu(inhalte, spiel, KATZE);
     for (const sekunden of [0, hinuebergleiten, essen, falsches.blockade - 0.01]) {
       spiel.vergehen(sekunden);
       expect(vonDerAblageZu(inhalte, spiel, AM_MAKI, KATZE)).toEqual([]);
@@ -399,32 +412,30 @@ describe('falsches Essen', () => {
   test('nach zwei falschen Stücken winkt er ab, der Stand bleibt, und Bestelltes nimmt er weiter', () => {
     const spiel = beimNigiri({ katze: zweiFalsche, ablage: viele(2, MAKI) });
     const vorher = geladen(spiel);
-    expect(vomTellerZu(inhalte, spiel, KATZE)).toEqual([{ art: 'winktAb', platz: KATZE }]);
+    expect(vomChefZu(inhalte, spiel, KATZE)).toEqual([{ art: 'winktAb', platz: KATZE }]);
     expect(spiel.stand).toEqual(vorher);
     expect(arten(vonDerAblageZu(inhalte, spiel, AM_MAKI, KATZE))).toEqual(['gegeben']);
   });
 
   test('wie viele er nimmt, steht in den Daten', () => {
     const daten = mit((b) => (b.gaeste.falsches.hoechstens = 3));
-    expect(arten(vomTellerZu(daten, beimNigiri({ katze: zweiFalsche, daten }), KATZE))).toEqual(['gegeben']);
+    expect(arten(vomChefZu(daten, beimNigiri({ katze: zweiFalsche, daten }), KATZE))).toEqual(['gegeben']);
   });
 
-  test('säße der Spieler sonst fest, winkt er nicht ab', () => {
-    const spiel = beimNigiri({ katze: zweiFalsche, ablage: viele(1, NIGIRI) });
-    expect(arten(vomTellerZu(inhalte, spiel, KATZE))).toEqual(['gegeben']);
-    expect(spiel.stand.vorDemChef).toBeNull();
-  });
-
-  test('der längste Fall: 8 Maki auf dem Teller, 8 auf der Ablage, beide wünschen nur Nigiri, und doch wird der Platz frei', () => {
-    const spiel = spielMit({ katze: sitzt(2, 0), frosch: sitzt(2, 0), teller: [MAKI, 8], ablage: viele(8, MAKI) });
-    let sekunden = 0;
-    for (; spiel.stand.vorDemChef && sekunden < 100; sekunden++) {
-      vomTellerZu(inhalte, spiel, KATZE);
-      vomTellerZu(inhalte, spiel, FROSCH);
-      spiel.vergehen(1);
+  test('die Sackgasse aus E-070: Beide winken ab, und ein Zug in den Müll macht Platz für ein Nigiri', () => {
+    const satt = sitzt(2, 0, {
+      stuecke: [hat(MAKI, { anteil: 10, gegessen: true }), hat(MAKI, { anteil: 30, gegessen: true })],
+    });
+    const spiel = spielMit({ katze: satt, frosch: satt, chef: [MAKI, 8], ablage: viele(8, MAKI) });
+    for (const platz of [KATZE, FROSCH]) {
+      expect(vomChefZu(inhalte, spiel, platz)).toEqual([{ art: 'winktAb', platz }]);
+      expect(vonDerAblageZu(inhalte, spiel, AM_MAKI, platz)).toEqual([{ art: 'winktAb', platz }]);
     }
-    expect(spiel.stand.vorDemChef).toBeNull();
-    expect(sekunden).toBeLessThan(60);
+    expect(inDenMuell(inhalte, spiel, MAKI_VORN)).toEqual([{ art: 'weggeworfen', was: 'fertiges' }]);
+    expect(lage(spiel.stand)).toBe('frei');
+    expect(spiel.stand.ablage).toHaveLength(8);
+    macheNigiri(inhalte, spiel);
+    expect(arten(vomChefZu(inhalte, spiel, KATZE))).toEqual(['gegeben']);
   });
 });
 
@@ -481,7 +492,7 @@ describe('abkassieren, gehen, nachkommen', () => {
     const spiel = spielMit({ katze: zahlt(80, 12) });
     expect(tippeGast(inhalte, spiel, KATZE)).toEqual([{ art: 'abkassiert', platz: KATZE, preis: 80, trinkgeld: 12 }]);
     expect(spiel.stand).toMatchObject({ geld: 92, kenntAbkassieren: true });
-    expect(platz(spiel)).toEqual({ zustand: 'geht', gast: 'gast-katze', seit: 0, aufstehenNach: winken });
+    expect(platz(spiel)).toEqual({ zustand: 'geht', gast: 'gast-katze', teller: 'benutzt', seit: 0, aufstehenNach: winken });
     expect(tippeGast(inhalte, spiel, KATZE)).toEqual([]);
     expect(spiel.stand.geld).toBe(92);
   });
@@ -523,6 +534,7 @@ describe('abkassieren, gehen, nachkommen', () => {
   test('er winkt, geht, der Platz ist frei, und nach 5 bis 15 Sekunden kommt ein neuer', () => {
     const spiel = spielMit({ katze: zahlt() });
     tippeGast(inhalte, spiel, KATZE);
+    raeumeTellerAb(inhalte, spiel, KATZE);
     expect(spiel.vergehen(winken + hinausgehen)).toEqual([]);
     const dort = platz(spiel);
     if (dort.zustand !== 'leer') throw new Error('er ist noch da');
@@ -543,14 +555,14 @@ describe('abkassieren, gehen, nachkommen', () => {
   });
 
   test('wer eintreten will, während gleich jemand durch den Eingang geht, wartet den Abstand ab', () => {
-    const geht: Platz = { zustand: 'geht', gast: 'gast-frosch', seit: winken + hinausgehen - 0.5, aufstehenNach: winken };
-    const spiel = spielMit({ katze: { zustand: 'leer', gastIn: 0 }, frosch: geht });
+    const geht: Platz = { zustand: 'geht', gast: 'gast-frosch', teller: 'benutzt', seit: winken + hinausgehen - 0.5, aufstehenNach: winken };
+    const spiel = spielMit({ katze: { ...leer, gastIn: 0 } as Platz, frosch: geht });
     expect(spiel.vergehen(0.5 + eingangAbstand - 0.01)).toEqual([]);
     expect(spiel.vergehen(0.01)).toEqual([{ art: 'gastKommt', platz: KATZE }]);
   });
 
   test('beide Plätze kommen zugleich: zuerst der linke, der rechte eine Sekunde später', () => {
-    const spiel = spielMit({ katze: { zustand: 'leer', gastIn: 1 }, frosch: { zustand: 'leer', gastIn: 1 } });
+    const spiel = spielMit({ katze: { ...leer, gastIn: 1 } as Platz, frosch: { ...leer, gastIn: 1 } as Platz });
     expect(spiel.vergehen(1)).toEqual([{ art: 'gastKommt', platz: KATZE }]);
     expect(spiel.vergehen(eingangAbstand)).toEqual([{ art: 'gastKommt', platz: FROSCH }]);
   });
@@ -558,10 +570,10 @@ describe('abkassieren, gehen, nachkommen', () => {
 
 describe('abbrechen', () => {
   test.each([
-    ['über dem Gast vom Teller', teller.ort],
+    ['über dem Gast von vor dem Chef', NIGIRI_VORN],
     ['über dem Gast von der Ablage', AM_NIGIRI],
   ])('%s gleitet alles zurück', (_, von) => {
-    const spiel = spielMit({ katze: sitzt(2, 0), teller: [NIGIRI, 1], ablage: [stueck(NIGIRI)] });
+    const spiel = spielMit({ katze: sitzt(2, 0), chef: [NIGIRI, 1], ablage: [stueck(NIGIRI)] });
     const vorher = geladen(spiel);
     fahre(spiel, [von, beimGast(inhalte, KATZE)]);
     expect(ziel(spiel)).toMatchObject({ art: 'gast' });
@@ -584,14 +596,19 @@ describe('Zeit und Zufall', () => {
   /** Auf sechs Stellen: Viele kleine Schritte summieren sich anders als ein großer. */
   const gerundet = (wert: unknown) => JSON.parse(JSON.stringify(wert, (_, v) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
 
-  /** Zehn Runden: 20 Sekunden vergehen, dann wird allen hingeschoben und kassiert. */
+  /** Zehn Runden: 20 Sekunden vergehen, dann werden Teller gestellt und geräumt, allen wird hingeschoben und kassiert. */
   function abend(start: number, schritt: number) {
     const spiel = erzeugeSpiel(inhalte, { ...neuerSpielstand(inhalte, start), ablage: viele(8, MAKI) }, start);
     const ereignisse: Ereignis[] = [];
     for (let runde = 0; runde < 10; runde++) {
       for (let i = 0; i < Math.round(20 / schritt); i++) ereignisse.push(...spiel.vergehen(schritt));
       for (const nummer of [KATZE, FROSCH]) {
-        ereignisse.push(...vonDerAblageZu(inhalte, spiel, AM_MAKI, nummer), ...tippeGast(inhalte, spiel, nummer));
+        ereignisse.push(
+          ...raeumeTellerAb(inhalte, spiel, nummer),
+          ...stelleTeller(inhalte, spiel, nummer),
+          ...vonDerAblageZu(inhalte, spiel, AM_MAKI, nummer),
+          ...tippeGast(inhalte, spiel, nummer),
+        );
       }
     }
     return { stand: geladen(spiel), ereignisse };
@@ -600,7 +617,9 @@ describe('Zeit und Zufall', () => {
   test('ein großer Schritt ergibt dasselbe wie viele kleine, auch mit Servieren dazwischen', () => {
     const gross = abend(3, 20);
     const klein = abend(3, 0.1);
-    expect(arten(gross.ereignisse)).toEqual(expect.arrayContaining(['serviert', 'aufgegessen', 'moechteZahlen', 'abkassiert', 'gastKommt']));
+    expect(arten(gross.ereignisse)).toEqual(expect.arrayContaining(
+      ['tellerHingestellt', 'serviert', 'aufgegessen', 'moechteZahlen', 'abkassiert', 'tellerAbgeraeumt', 'gastKommt'],
+    ));
     expect(gerundet(klein)).toEqual(gerundet(gross));
   });
 
@@ -642,8 +661,8 @@ describe('Zeit und Zufall', () => {
       b.gaeste.falsches.blockade = 20;
       b.gaeste.hinuebergleiten = 2;
     });
-    const freudig = spielMit({ katze: sitzt(1, 0), teller: [NIGIRI, 1], daten });
-    vomTellerZu(daten, freudig, KATZE);
+    const freudig = spielMit({ katze: sitzt(1, 0), chef: [NIGIRI, 1], daten });
+    vomChefZu(daten, freudig, KATZE);
     expect(freudig.vergehen(1.9)).toEqual([]);
     expect(arten(freudig.vergehen(0.1))).toEqual(['serviert', 'bedient']);
     freudig.vergehen(3.9);
@@ -651,8 +670,8 @@ describe('Zeit und Zufall', () => {
     freudig.vergehen(0.1);
     expect(gastlage(platz(freudig))).toBe('isst');
 
-    const satt = spielMit({ katze: sitzt(0, 2), teller: [NIGIRI, 1], daten });
-    vomTellerZu(daten, satt, KATZE);
+    const satt = spielMit({ katze: sitzt(0, 2), chef: [NIGIRI, 1], daten });
+    vomChefZu(daten, satt, KATZE);
     satt.vergehen(2 + essen + 19.9);
     expect(gastlage(platz(satt))).toBe('blockiert');
     satt.vergehen(0.1);
