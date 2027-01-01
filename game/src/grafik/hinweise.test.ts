@@ -21,8 +21,11 @@ const anrichten = rezept.handgriffe.at(-1) as Extract<Handgriff, { geste: 'ableg
 const { ablage } = inhalte.balancing;
 const ablageOrt = ablage.plaetze.find((platz) => platz.rezept === rezept.id)!.stuecke[0]!;
 
-/** Arbeitshöhen aus der Architektur, Tabelle „Arbeitshöhen und Orte für N2 bis N5". */
-const H = { reis: 10, nigiri: 14, aufDemTeller: 16, aufDerAblage: 8.8 };
+/**
+ * Arbeitshöhen aus der Architektur, Tabelle „Arbeitshöhen und Orte für N2 bis N5". Der Umriss auf der Ablage ist die
+ * Ausnahme: Er liegt auf dem Boden der Mulde, mit den 0,2 darüber also bei 2,2.
+ */
+const H = { reis: 10, nigiri: 14, aufDemTeller: 16, muldenboden: 2 };
 
 const srgb = (farbname: string) => new Color(palette.farben[farbname]!.farbe).toArray().map((wert) => wert.toFixed(3));
 const HELL = String(srgb('porzellan-rand'));
@@ -102,6 +105,25 @@ describe('Bausteine', () => {
     expect(new Set(materialien).size).toBe(materialien.length);
   });
 
+  test('sind schnell gebaut, damit das Spiel beim Erzeugen nicht stockt', () => {
+    const bauten = {
+      ellipse: () => erzeugeFuehrungsellipse(kreisen.breite, kreisen.hoehe),
+      'Zielumriss Nigiri': () => erzeugeZielumriss([ladeModell('lachs-nigiri')]),
+      'Zielumriss Teller': () => erzeugeZielumriss([ladeModell('teller')]),
+      markierung: erzeugeMarkierung,
+      hand: erzeugeHilfeHand,
+    };
+    for (const [name, baue] of Object.entries(bauten)) {
+      const dauern = [0, 1, 2].map(() => {
+        const start = performance.now();
+        baue();
+        return performance.now() - start;
+      });
+      // In Node wenige ms, die Ellipse brauchte vorher über 300. Die weite Grenze verträgt eine ausgelastete Maschine.
+      expect(Math.min(...dauern), name).toBeLessThan(150);
+    }
+  });
+
   test('Ellipse: gestrichelt rundum, die Mitte des Strichs liegt auf der Ellipse aus dem Rezept', () => {
     expect([kreisen.breite, kreisen.hoehe]).toEqual([44, 34]);
     for (const [breite, hoehe] of [[kreisen.breite, kreisen.hoehe], [60, 20]] as const) {
@@ -152,6 +174,24 @@ describe('Bausteine', () => {
     }
   });
 
+  test('Zielumriss: seitenrichtig, links bleibt links und vorn bleibt vorn', () => {
+    // Ein L, in beiden Richtungen unsymmetrisch: ein Balken links und einer vorn, also in den letzten Zeilen.
+    const winkel: Modell = { ...quader(10, 8), schichten: [[...Array<string>(6).fill('aa........'), 'aaaaaaaaaa', 'aaaaaaaaaa']] };
+    const abstand = (x: number, z: number) =>
+      Math.min(
+        Math.hypot(Math.max(0, -5 - x, x + 3), Math.max(0, -4 - z, z - 4)),
+        Math.hypot(Math.max(0, -5 - x, x - 5), Math.max(0, 2 - z, z - 4)),
+      );
+    const hell = zellen(erzeugeZielumriss([winkel]), 'strich');
+    for (const [x, z] of hell) {
+      expect(abstand(x, z), `${x}, ${z}`).toBeGreaterThan(0);
+      expect(abstand(x, z), `${x}, ${z}`).toBeLessThan(1);
+    }
+    // Er folgt dem L auch innen: rechts neben dem linken Balken und hinter dem vorderen.
+    expect(hell).toContainEqual([-2.75, -1.75]);
+    expect(hell).toContainEqual([1.75, 1.75]);
+  });
+
   test('Zielumriss: mit `breite` um das verkleinerte Stück, der Strich bleibt gleich dick', () => {
     const { breite } = rezept.ergibt;
     expect(breite).toBe(14);
@@ -190,9 +230,12 @@ const marken: Ding[] = markierungen.map((ort) => ({ art: 'markierung', ort, h: H
 const nigiri: Ding = { art: 'stueck', modell: 'lachs-nigiri', ort: [0, 0], fuss: 0, h: H.nigiri };
 const teller: Ding = { art: 'stueck', modell: 'teller', ort: anrichten.ziel, fuss: 0, h: 3 };
 const zielAufDemTeller: Ding = { art: 'umriss', modelle: ['lachs-nigiri'], ort: anrichten.ziel, h: H.aufDemTeller };
-/** Das Brettchen gibt es erst mit B-011. Das Schneidebrett hat dasselbe helle Holz. */
-const brett: Ding = { art: 'stueck', modell: 'schneidebrett', ort: ablage.ort, fuss: 0, h: 4 };
-const zielAufDerAblage: Ding = { art: 'umriss', modelle: [rezept.ergibt.modell], breite: rezept.ergibt.breite, ort: ablageOrt, h: H.aufDerAblage };
+/**
+ * Das Brettchen gibt es in diesem Stand noch nicht. Das Schneidebrett hat dasselbe helle Holz und ist 4 hoch, so weit
+ * eingesenkt, dass seine Oberseite auf der Höhe des Muldenbodens liegt.
+ */
+const brett: Ding = { art: 'stueck', modell: 'schneidebrett', ort: ablage.ort, fuss: H.muldenboden - 4, h: H.muldenboden };
+const zielAufDerAblage: Ding = { art: 'umriss', modelle: [rezept.ergibt.modell], breite: rezept.ergibt.breite, ort: ablageOrt, h: H.muldenboden };
 const hand = (ort: Ort, h: number): Ding => ({ art: 'hand', ort, h });
 
 let browser: Browser;

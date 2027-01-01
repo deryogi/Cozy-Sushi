@@ -30,6 +30,21 @@ const HAND = 'hilfe-hand';
 type Art = 'strich' | 'saum';
 /** Was an der Stelle (x, z) liegt, in %B. z wächst zum Spieler. */
 type Bild = (x: number, z: number) => Art | null;
+/** Gilt etwas an der Stelle (x, z)? Gefragt wird nur an Mitten von Quadraten. */
+type Frage = (x: number, z: number) => boolean;
+
+/** Eine Zahl je Quadratmitte, eindeutig für jedes Maß, das in %B vorkommt. */
+const stelle = (x: number, z: number) => x * 1e6 + z;
+
+/** Merkt sich je Quadrat die Antwort, damit jedes nur einmal rechnet. */
+function gemerkt(frage: Frage): Frage {
+  const antworten = new Map<number, boolean>();
+  return (x, z) => {
+    let antwort = antworten.get(stelle(x, z));
+    if (antwort === undefined) antworten.set(stelle(x, z), (antwort = frage(x, z)));
+    return antwort;
+  };
+}
 
 /**
  * Macht aus einem Bild im Rechteck ±halbeBreite × ±halbeTiefe ein flaches Netz. Gleiche Quadrate einer Zeile
@@ -53,11 +68,11 @@ function netz(
   const spalten = Math.ceil(halbeBreite / FEIN);
   const zeilen = Math.ceil(halbeTiefe / FEIN);
   for (let zeile = -zeilen; zeile < zeilen; zeile++) {
-    const bei = (spalte: number) => (spalte < spalten ? bild((spalte + 0.5) * FEIN, (zeile + 0.5) * FEIN) : null);
+    const reihe = Array.from({ length: 2 * spalten }, (_, n) => bild((n - spalten + 0.5) * FEIN, (zeile + 0.5) * FEIN));
     for (let spalte = -spalten; spalte < spalten; ) {
-      const art = bei(spalte);
+      const art = reihe[spalte + spalten];
       let ende = spalte + 1;
-      while (ende < spalten && bei(ende) === art) ende++;
+      while (ende < spalten && reihe[ende + spalten] === art) ende++;
       if (art) {
         const start = orte.length / 3;
         const [links, rechts, hinten, vorn] = [spalte * FEIN, ende * FEIN, zeile * FEIN, (zeile + 1) * FEIN];
@@ -81,7 +96,8 @@ function netz(
 }
 
 /** Legt um die hellen Stellen den dunklen Saum. So heben sie sich auch von Reis, Lachs und hellem Holz ab. */
-function gesaeumt(hell: (x: number, z: number) => boolean): Bild {
+function gesaeumt(frage: Frage): Bild {
+  const hell = gemerkt(frage);
   const nachbarn = [-FEIN, 0, FEIN];
   return (x, z) => {
     if (hell(x, z)) return 'strich';
@@ -110,6 +126,26 @@ function aufEllipse(a: number, b: number): { x: number; z: number; weg: number }
 }
 
 /**
+ * Wo die Mitte eines Quadrats höchstens `radius` von einem der Punkte entfernt ist. Jeder Punkt trägt die Quadrate
+ * um sich ein, so muss nicht jedes Quadrat alle Punkte absuchen.
+ */
+function umPunkte(punkte: readonly { x: number; z: number }[], radius: number): Frage {
+  const nah = new Set<number>();
+  // Die Mitten im Bereich wert ± radius, je eine mehr auf beiden Seiten. Es entscheidet der Abstand.
+  const mitten = (wert: number) => {
+    const erste = Math.floor((wert - radius) / FEIN) - 1;
+    const letzte = Math.ceil((wert + radius) / FEIN);
+    return Array.from({ length: letzte - erste + 1 }, (_, n) => (erste + n + 0.5) * FEIN);
+  };
+  for (const p of punkte) {
+    for (const x of mitten(p.x)) {
+      for (const z of mitten(p.z)) if (Math.hypot(x - p.x, z - p.z) <= radius) nah.add(stelle(x, z));
+    }
+  }
+  return (x, z) => nah.has(stelle(x, z));
+}
+
+/**
  * Gestrichelte Bahn zum Kreisen, Mitte im Ursprung. `breite` und `hoehe` in %B gelten für die Mitte des Strichs,
  * also für die Linie, an der die Regeln messen.
  */
@@ -120,7 +156,7 @@ export function erzeugeFuehrungsellipse(breite: number, hoehe: number): Hinweis 
     const imStrich = ((weg / laenge) * STRICHE + STRICHANTEIL / 2) % 1;
     return imStrich < STRICHANTEIL;
   });
-  const hell = (x: number, z: number) => striche.some((p) => Math.hypot(x - p.x, z - p.z) <= BAHN / 2);
+  const hell = umPunkte(striche, BAHN / 2);
   return netz('fuehrungsellipse', gesaeumt(hell), breite / 2 + BAHN, hoehe / 2 + BAHN, DECKUNG, REIHENFOLGE.fuehrung);
 }
 
@@ -176,7 +212,8 @@ export function erzeugeZielumriss(modelle: readonly Modell[], breite?: number): 
   const masse = modelle.map(ausmass);
   const eigen = Math.max(...masse.map((m) => m.rechts)) - Math.min(...masse.map((m) => m.links));
   const faktor = breite === undefined ? 1 : breite / eigen;
-  const belegt = (x: number, z: number) => flaechen.some((flaeche) => flaeche(x / faktor, z / faktor));
+  // Auch die versetzten Stellen sind Mitten von Quadraten, jede wird von vielen Nachbarn gefragt.
+  const belegt = gemerkt((x, z) => flaechen.some((flaeche) => flaeche(x / faktor, z / faktor)));
   // Außerhalb der Fläche und höchstens einen Strich von ihr entfernt.
   const schritte = Array.from({ length: (2 * UMRISS) / FEIN + 1 }, (_, n) => n * FEIN - UMRISS);
   const hell = (x: number, z: number) =>
