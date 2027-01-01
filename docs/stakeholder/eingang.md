@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-081**.
+Die nächste freie Nummer ist **E-082**.
 
 ## Einträge
+
+### E-081 · 2027-01-01 · Feedback
+Nach E-080, zu Probierstand 0.5.0-probe.2.
+
+> Sonst war alles gut! Test und Etappe abgenommen!
+>
+> Wäre schön mehr Tiere mit mehr Vorlieben zu haben. Aber erstmal mehr Sushis, upgrades, Inventarisierung etc. Es sollten auch zufällige Tiere kommen nicht immer gleich links und rechts
+
+- Status: offen
+- Daraus wurde: (offen; der product-owner sortiert zu Beginn der nächsten Sitzung ein)
+- Anmerkung: (1) Etappe 2 von Sprint 5 ist bis auf die Punkte aus E-077 bis E-080 abgenommen; keine höhere Teststufe. B-171 bis B-177 können auf erledigt. (2) Wunsch für später: mehr Tiere mit mehr Vorlieben. (3) Seine Reihenfolge davor: mehr Sushi-Sorten, Upgrades, Inventar. (4) Wunsch: Welches Tier auf welchem Hocker sitzt, soll zufällig sein, nicht immer Katze links und Frosch rechts (heute fest je Hocker, Design 2.7 „Welches Tier sich setzt", E-005); klein, passt in die nächste Etappe.
 
 ### E-080 · 2027-01-01 · Feedback
 Nach dem Anspielen von Probierstand 0.5.0-probe.2 (ohne Teller, Gästeteller, Müll, Reis direkt).
