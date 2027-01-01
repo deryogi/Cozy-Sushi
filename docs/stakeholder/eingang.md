@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-053**.
+Die nächste freie Nummer ist **E-054**.
 
 ## Einträge
+
+### E-053 · 2027-01-01 · Antwort
+Auf die drei Geschmacksfragen zu Etappe 1 (1: Soll schön geschnittener Lachs das Sushi besser machen? Vorschlag: nein, der Schnitt glänzt nur und wird nicht bewertet. 2: Lager als hereingleitendes Regal oder eigener Raum? Vorschlag: Regal. 3: Sieben Striche je Lachs? Vorschlag: im Probierstand ausprobieren, sonst fünf Striche für 6 Scheiben.)
+
+> Deine Vorschläge passen
+
+- Status: eingeplant
+- Daraus wurde: gilt für B-145 bis B-147 (Schnitt ohne Note, Lager als Regal, sieben Striche bis zum Urteil am Probierstand).
+- Anmerkung:
 
 ### E-052 · 2027-01-01 · Feedback
 > Prima! Sprint 3 war total erfolgreich! Das Ergebnis ist toll, hat aber lange gedauert. Jetzt Etappe 1 Sprint 4!
