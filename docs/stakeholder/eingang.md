@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-074**.
+Die nächste freie Nummer ist **E-075**.
 
 ## Einträge
+
+### E-074 · 2027-01-01 · Feedback
+Frage beim Ansehen des Lagers, im Zusammenhang mit dem Inventar (E-072).
+
+> Dann sehe ich links und rechts vom Reis irgendwas im Lager, was ist das?
+
+- Status: offen
+- Daraus wurde: (offen; geht mit E-072 ins Design 2.9 und an den technical-artist)
+- Anmerkung: Es sind zwei Reissäcke (weiß mit roter Banderole) als Schmuck neben dem Zuber (`regal-reis`); sie sind nicht als Reis zu erkennen. Ihm so beantwortet. Vorschlag des Leads: Mit dem Inventar zeigt das Regal den echten Bestand (Filets, Nori-Packungen, Reis), und die Säcke werden klar als Reis lesbar oder entfallen.
 
 ### E-073 · 2027-01-01 · Antwort
 Ergänzung zu E-072 (Inventar).
