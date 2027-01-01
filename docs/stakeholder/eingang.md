@@ -15,9 +15,26 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-080**.
+Die nächste freie Nummer ist **E-081**.
 
 ## Einträge
+
+### E-080 · 2027-01-01 · Feedback
+Nach dem Anspielen von Probierstand 0.5.0-probe.2 (ohne Teller, Gästeteller, Müll, Reis direkt).
+
+> Also das mit dem Reis muss zurück, fand das vorher doch intuitiver. Reis von links rüber holen, weißt schon was ich meine
+>
+> Die dreckigen Teller müssen irgendwo hin
+>
+> Zum Bezahlen sollte alles klickbar sein, der Kunde und sein Teller
+>
+> Die sollen außerdem Feedback geben zb ein süßes Smiley emoji überm Kopf in einer Sprechblase
+>
+> Nimm das Feedback bitte in die nächste Etappe auf wir starten heute nichts mehr
+
+- Status: offen
+- Daraus wurde: (offen; nächste Etappe, der product-owner sortiert zu Beginn der nächsten Sitzung ein)
+- Anmerkung: Vier Punkte. (1) Reis beim Maki zurück wie vorher: Reis aus der Schüssel links herüberholen und ablegen, dann verstreichen; nimmt E-068 zurück (Design 2.5, Rezept `lachs-maki.json`, Regeln, Ansicht; der Verbrauch von 3 Portionen aus E-072 bleibt). (2) Benutzte Teller brauchen einen eigenen Ort statt zurück auf den sauberen Stapel; wohin, ist mit ihm zu klären (passt zum späteren Spülen, B-185, und zum Geschirr-Inventar, B-186). (3) Abkassieren: Tipp auf den Gast **und** auf seinen Teller zählt (heute zählt der Teller auf niedrigen Bildschirmen nicht sicher). (4) Gäste geben Rückmeldung, z. B. ein süßes Smiley in einer Sprechblase über dem Kopf (wann und wofür, legt der game-designer vor: etwa nach dem Essen je nach Qualität und erfüllten Wünschen). Heute wird auf seinen Wunsch nichts mehr gestartet.
 
 ### E-079 · 2027-01-01 · Antwort
 Zum Vorschlag des Leads, den Probierstand heute noch mit Mülleimer zu veröffentlichen und den Umbau (Eimer weg, Wegwischen nach unten über den Rand hinaus; kräftigeres Leuchten mit Funken) als Erstes in der nächsten Sitzung zu machen.
