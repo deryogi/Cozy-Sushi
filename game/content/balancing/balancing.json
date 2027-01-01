@@ -7,7 +7,6 @@
   "grenzwerte": {
     "ablegen": { "sauber": 4, "ordentlich": 9 },
     "schnitt": { "sauber": 4, "ordentlich": 9 },
-    "legen": { "sauber": 5, "ordentlich": 10 },
     "tippen": { "sauber": 5, "ordentlich": 9 },
     "kreisen": { "sauber": 5, "ordentlich": 10 },
     "ausstreichen": { "sauber": 10, "ordentlich": 25 },
@@ -44,7 +43,8 @@
     "regalZu": 0.4,
     "nachruecken": 0.2,
     "faechern": 0.4,
-    "eingeraeumt": 0.4
+    "eingeraeumt": 0.4,
+    "umlegen": 0.4
   },
   "bewegung": {
     "aufnehmen": 0.1,
@@ -62,7 +62,8 @@
     "plaetze": [
       { "modell": "schuessel", "ort": [-35, 7] },
       { "modell": "schuessel", "ort": [-35, -13] },
-      { "modell": "schuessel", "ort": [-35, -33] }
+      { "modell": "schuessel", "ort": [-35, -33] },
+      { "modell": "nori-platz", "ort": [-35, 28], "nur": "nori" }
     ]
   },
   "lager": {

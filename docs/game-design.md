@@ -347,7 +347,7 @@ Bei M1 bis M3 liegt alles um 11 %B nach rechts versetzt, damit die Zutatenreihe 
 - Sofort: Reis breitet sich unter dem Finger aus.
 - Erledigt bei 57 bedeckten Kästchen. Die restlichen drei füllen sich von selbst.
 - Messung: Anteil des Fingerwegs, der mehr als 3 %B außerhalb des Reisfelds liegt.
-- Noten: Sauber bis 10 Prozent, Ordentlich bis 25 Prozent, sonst Eigenwillig. Je nach Note ist der Reisrand glatt, leicht wellig oder ausgefranst.
+- Noten: Sauber bis 10 Prozent, Ordentlich bis 25 Prozent, sonst Eigenwillig. Der Reisrand ist bei jeder Note glatt.
 
 **M3 Lachs einlegen** (Ablegen)
 - Aufbau: wie nach M2. Ziel: (11, −6), der Umriss ist 56 breit, 8 hoch.
@@ -361,36 +361,40 @@ Bei M1 bis M3 liegt alles um 11 %B nach rechts versetzt, damit die Zutatenreihe 
 - Messung: einmal über den ganzen Rollweg. Die seitliche Bewegung während des gezählten Wegs wird addiert, links negativ, rechts positiv, über alle Züge hinweg. Schräge = Winkel, dessen Tangens der Betrag dieser Summe geteilt durch 48 ist. Ein Bogen, der wieder zur Mitte zurückführt, gleicht sich also aus.
 - Noten: Sauber bis 15 Grad (rund 13 %B seitlich), Ordentlich bis 25 Grad (rund 22 %B seitlich), sonst Eigenwillig.
 - Sofort: Die Matte rollt sich im selben Maß mit dem Finger auf. Nach je 16 %B Rollweg, also dreimal, knistert das Noriblatt. Das ist nur Klang und wird nicht bewertet.
-- Erledigt bei 48 %B: Die Rolle schließt sich mit einem Ruck, die Matte klappt weg. Je nach Note ist die Rolle gerade, leicht konisch oder deutlich konisch.
+- Erledigt bei 48 %B: Die Rolle schließt sich mit einem Ruck, die Matte klappt weg. Die Rolle ist bei jeder Note gerade, 60 breit und 11 dick.
 
 **M5 Schneiden** (Linie folgen, dreimal halbieren)
 
 Die Rolle wird halbiert, die Teile werden wieder halbiert, bis es 8 Stücke sind (E-035). Das sind genau drei Schnitte (E-037): einer durch die ganze Rolle, einer durch beide Hälften, einer durch alle vier Viertel. Dafür legen sich die Teile zwischen den Schnitten von selbst hintereinander, sodass jeder Wisch alle zugleich trifft.
 
-- Aufbau: Im Übergang gleitet das Schneidebrett von rechts unter die Rolle, und die Sicht rückt auf das 1,2-Fache heran. So erscheint die Rolle, die so breit ist wie das Noriblatt (60), 72 breit und 14 hoch, bei (0, 0). Das Brett erscheint rund 86 breit und 58 hoch.
-- **Lage des Bretts (V):** Mitte (0, −7), bei allen drei Schnitten. Rolle, Teile, Linien und Messstrecken bleiben um (0, 0), wie in der Tabelle. Grund: Die Teile sind hoch, und die Kamera schaut schräg. Läge das Brett auch bei (0, 0), ragte das vorderste Viertel rund 5,6 Einheiten über die vordere Brettkante (Rechnung zu [Entscheidung 0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md)).
+- Aufbau: Im Übergang gleitet das Schneidebrett, 72 breit und 48 hoch, von rechts unter die Rolle. Die Rolle liegt bei (0, 0), 60 breit wie das Noriblatt und 11 dick wie ein fertiges Stück. Die Sicht bleibt im ersten Probierstand, wie sie ist, sie rückt nicht heran.
+- **Lage des Bretts (V):** Mitte (0, −6), bei allen drei Schnitten. Rolle, Teile, Linien und Messstrecken bleiben um (0, 0), wie in der Tabelle. Grund: Die Teile sind hoch, und die Kamera schaut schräg. Läge das Brett auch bei (0, 0), ragte das vorderste Viertel über die vordere Brettkante ([Entscheidung 0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md)).
 
 | Schnitt | Was daliegt | Mitten der Teile | Linie (senkrecht, x = 0) | Messstrecke | Danach |
 |---|---|---|---|---|---|
-| 1 | die ganze Rolle, 72 breit, 14 hoch | (0, 0) | von y = 17 bis −17 | y = 7 bis −7 | 2 Hälften |
-| 2 | zwei Hälften, je 36 breit, 14 hoch | (0, 7) und (0, −7) | von y = 24 bis −24 | y = 14 bis −14 | 4 Viertel |
-| 3 | vier Viertel, je 18 breit, 14 hoch | (0, 21), (0, 7), (0, −7) und (0, −21) | von y = 38 bis −38 | y = 28 bis −28 | 8 Stücke, je 9 breit |
+| 1 | die ganze Rolle, 60 breit, 11 hoch | (0, 0) | von y = 16 bis −16 | y = 5,5 bis −5,5 | 2 Hälften |
+| 2 | zwei Hälften, je 30 breit, 11 hoch | (0, 5,5) und (0, −5,5) | von y = 21 bis −21 | y = 11 bis −11 | 4 Viertel |
+| 3 | vier Viertel, je 15 breit, 11 hoch | (0, 16,5), (0, 5,5), (0, −5,5) und (0, −16,5) | von y = 32 bis −32 | y = 22 bis −22 | 8 Stücke, je 7,5 breit |
+
+*Das Spiel liest diese Werte aus `schnitte` in `game/content/rezepte/lachs-maki.json`.*
 
 - Geste: je Schnitt einmal senkrecht über alles wischen, was daliegt. Die Linie liegt immer in der Mitte, sie wird nur länger. So bleibt die Bewegung jedes Mal dieselbe. Absetzen und Weitermachen ist wie bei jeder Linie erlaubt (2.3).
-- Die Teile liegen dicht an dicht, ohne Lücke. Alle vier Viertel zusammen sind 56 hoch und stehen vorn und hinten mit mindestens 1 %B Rand auf dem Brett, weil es 7 %B tiefer liegt (V). Die Oberseite des hintersten Viertels erscheint im Bild trotzdem über der hinteren Brettkante, denn das Teil ist hoch. Das ist kein Fehler.
+- Die Teile liegen dicht an dicht, ohne Lücke. Alle vier Viertel zusammen sind 44 hoch und stehen vorn und hinten mit rund 3 %B Rand auf dem Brett, weil es 6 %B tiefer liegt (V). Die Oberseite des hintersten Viertels erscheint im Bild trotzdem über der hinteren Brettkante, denn das Teil ist hoch. Das ist kein Fehler.
 - Sofort: Das Messer folgt dem Finger, die Teile rücken nach jedem Schnitt 1 %B auseinander, je zur Hälfte nach links und rechts.
 - **Zwischen zwei Schnitten** liegen 0,4 Sekunden, für sie gilt Regel 5 aus 2.2. In dieser Zeit ordnen sich die Teile von selbst, der Spieler muss nichts umlegen:
   - Immer erst nach hinten oder vorn (0,2 Sekunden), dann zur Mitte (0,2 Sekunden). So schiebt sich kein Teil durch ein anderes.
-  - Nach Schnitt 1: die rechte Hälfte nach hinten, die linke nach vorn, dann beide zur Mitte auf (0, 7) und (0, −7).
-  - Nach Schnitt 2: das hintere rechte Viertel ganz nach hinten, das vordere rechte ganz nach vorn, die beiden linken warten. Dann alle zur Mitte, die rechten auf (0, 21) und (0, −21), die linken auf (0, 7) und (0, −7).
+  - Nach Schnitt 1: die rechte Hälfte nach hinten, die linke nach vorn, dann beide zur Mitte auf (0, 5,5) und (0, −5,5).
+  - Nach Schnitt 2: das hintere rechte Viertel ganz nach hinten, das vordere rechte ganz nach vorn, die beiden linken warten. Dann alle zur Mitte, die rechten auf (0, 16,5) und (0, −16,5), die linken auf (0, 5,5) und (0, −5,5).
 - Erledigt nach dem dritten Schnitt. Eine einzige Note für den ganzen Handgriff, aus dem einfachen Mittel der drei Schnittwerte. Jeder Schnitt zählt gleich viel, auch wenn die Strecken verschieden lang sind. Die Grenzwerte bleiben die für Schnitte.
 - Es werden immer genau 8 Stücke, auch bei krummen Schnitten. Kein Stück geht verloren.
-- Übergang zu M6: Die Stücke gleiten vom Brett auf den Lack, das Brett gleitet leer nach rechts aus dem Bild, die Sicht rückt zurück.
+- Übergang zu M6: Die Stücke gleiten vom Brett auf den Lack, das Brett gleitet leer nach rechts aus dem Bild.
 
 **M6 Anrichten** (Ablegen)
 - Aufbau: Die acht Stücke kippen im Übergang auf die Schnittfläche und bilden eine Gruppe wie eine Blüte: eins in der Mitte, sieben ringsum, jedes 11 im Durchmesser, zusammen 36 breit und 36 hoch, bei (0, −26) (V). Teller, Durchmesser 44, bei (0, 16). Ziel: (0, 16).
 - Der Spieler zieht die ganze Gruppe auf einmal.
 - Erledigt wie N5. Alle 8 Stücke bleiben auf dem Teller vor dem Spieler liegen (2.7).
+
+**Später:** Fassungen je Note, bei M2 ein glatter, leicht welliger oder ausgefranster Reisrand, bei M4 eine gerade, leicht konische oder deutlich konische Rolle.
 
 ### 2.6 Qualität
 
@@ -424,7 +428,7 @@ Rechenbeispiele:
 
 Das Schneiden des Lachses (N1) zählt nicht zur Qualität (E-053, 2.9).
 
-**Anzeige:** Nach dem letzten Handgriff erscheinen die Blüten nacheinander über dem Teller, alle 0,3 Sekunden eine, darunter der Name der Stufe.
+**Anzeige:** Nach dem letzten Handgriff erscheinen die Blüten nacheinander über dem Teller, alle 0,3 Sekunden eine. Der Name der Stufe steht unter dem Teller. So bleibt das Sushi dazwischen frei.
 Die erste Blüte kommt 0,3 Sekunden nach dem Loslassen, der Name mit ihr. In den ersten 0,1 oder 0,2 Sekunden davon sinkt das Sushi auf den Teller (2.3), es liegt also schon, wenn sie erscheint.
 Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken gezeigt. 1 Sekunde nach der letzten Blüte verblassen Blüten und Name in 0,6 Sekunden. Später erscheinen sie nicht wieder, weder vor dem Spieler noch auf der Ablage (V).
 
@@ -479,7 +483,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 **Alles belegt (E-046):** Liegt vor dem Chef etwas und passt es nicht auf die Ablage, geht nichts Neues, bis ein Gast etwas abnimmt. Der Stakeholder: „Wenn's Brett voll ist, ist's voll". Eine Regel zum Leeren gibt es nicht.
 - Der Spieler sieht ein ruhiges Bild: sein Sushi vor sich, sein Sushi auf der Ablage. Nichts blinkt, nichts mahnt, kein Text erscheint.
-- **Ohne Bestellungen** nimmt niemand etwas ab. Dann ist hier Schluss. Nach oben geschobenes Sushi gleitet zurück auf den Teller. Berührt der Spieler die Ablage, wippt das vorderste Stück einmal.
+- **Ohne Bestellungen** nimmt niemand etwas ab. Dann ist hier Schluss. Nach oben geschobenes Sushi gleitet zurück auf den Teller. Berührt der Spieler die Ablage, wippt einmal die Art (Nigiri oder Maki), deren Stück dem Finger am nächsten liegt. Eine feste Grenze zwischen den Plätzen gibt es nicht.
 
 **Noch zu lösen, bevor Gäste bestellen:** Mit zwei Sorten kann der Spieler sich festsetzen. Beispiel: Vor ihm und auf der Ablage liegt je ein Nigiri, und beide Gäste warten nur noch auf Maki. Gäste warten unbegrenzt, also nimmt niemand etwas ab, und Maki kann er nicht machen. Die Lösung soll über die Gäste gehen, nicht über ein Leeren (E-046).
 
@@ -519,7 +523,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 3. Die Stücke gleiten in 0,6 Sekunden auf das Servierbrett des Gasts. Mit der Ankunft gelten sie als serviert.
 
 **Wie viele schweben (V):**
-- **Von der Ablage** heben sich gleich nur so viele, wie dem Gast fehlen. Zuerst gehen die, die am längsten liegen. Die Stelle des Fingers bestimmt die Sorte: über y = −22 Nigiri, sonst Maki. Ist dieser Platz leer, gilt der andere.
+- **Von der Ablage** heben sich gleich nur so viele, wie dem Gast fehlen. Zuerst gehen die, die am längsten liegen. Die Sorte bestimmt das Stück, das dem Finger am nächsten liegt.
 - **Vom Teller** heben sich zuerst alle, denn der Spieler könnte sie auch auf die Ablage legen wollen. Ist der Finger 12 %B nach oben gekommen und die Gruppe nicht über der Ablage, schweben nur noch die fehlenden weiter. Der Rest gleitet in 0,1 Sekunden auf den Teller zurück. Fehlt die Sorte niemandem, schweben weiter alle.
 
 **Ablage oder Gast? (V)** Das entscheidet sich nur bei Stücken vom Teller, erst beim Loslassen: Ist die Gruppe über der Ablage (höchstens 20 %B neben deren Mitte), gilt das Ablegen, sonst bei mindestens 12 %B nach oben das Servieren. Vorher sieht der Spieler, was geschehen wird: Entweder leuchtet der Umriss auf der Ablage oder die Sprechblase des Gasts.
@@ -527,7 +531,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 - **Wer bekommt sie?** Fehlt die Sorte nur einem Gast, bekommt er sie immer, egal wohin der Spieler schiebt. Fehlt sie beiden, entscheidet die Seite, auf der der Finger gerade ist: x unter 0 links, x über 0 rechts, bei genau 0 bleibt es beim bisherigen. Die Sprechblase des Gasts leuchtet, solange die Stücke zu ihm unterwegs sind. Wechselt der Finger die Seite, passt sich die Zahl der schwebenden Stücke in 0,1 Sekunden an.
 - **Falsches Servieren ist nicht möglich.** Niemand bekommt mehr oder etwas anderes, als er bestellt hat.
 - **Zu kurz geschoben:** Die Stücke gleiten in 0,2 Sekunden dorthin zurück, wo sie lagen.
-- **Sorte gerade nicht gefragt:** Auf der Ablage wippt das vorderste Stück einmal, sonst passiert nichts. Stücke vom Teller gleiten zurück. Auf die Ablage legen lassen sie sich trotzdem.
+- **Sorte gerade nicht gefragt:** Auf der Ablage wippt einmal die Art, deren Stück dem Finger am nächsten liegt, sonst passiert nichts. Stücke vom Teller gleiten zurück. Auf die Ablage legen lassen sie sich trotzdem.
 - **Servieren in Teilen (E-037):** Liegt weniger da, als der Gast möchte, bekommt er, was da ist, und fängt gleich an zu essen. Die Sprechblase zeigt, was noch fehlt, und er freut sich in Ruhe auf den Rest. Der Spieler muss nichts zurückhalten.
 - Ab dem Loslassen zählen die Stücke für diesen Gast. Ein schneller zweiter Schub gibt ihm also nichts doppelt.
 - **Bedient** ist eine Bestellung, wenn das letzte bestellte Stück angekommen ist. Dann verschwindet die Sprechblase, und der Gästezähler steigt um 1. Geld und Erfahrung gibt es in dieser Version nicht.
@@ -694,7 +698,7 @@ Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 **Ablauf:** Lagergriff antippen → Zutat im Regal antippen, sie liegt vor dem Chef → Lachs schneiden (Reis und Nori sind fertig) → nach links in eine Schüssel ziehen, Nori auf seinen Platz → erste Zutat vor sich hinziehen, das Sushi beginnt.
 Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf die mit E-Nummer.
 **Bestätigt (E-053):** Das Lager ist ein Regal, und der Schnitt (N1) zählt nicht zur Qualität. Sieben Schnitte gelten, bis der Stakeholder sie am Probierstand beurteilt hat.
-**Nori kommt erst mit dem Lachs-Maki** (Sprint 4, Etappe 2). Bis dahin gibt es weder den Nori-Platz noch Nori im Regal, und alles, was hier zu Nori und Maki steht, entfällt.
+**Nori** ist seit Sprint 4, Etappe 2 dabei, zusammen mit dem Lachs-Maki.
 
 #### Holen
 
@@ -714,10 +718,10 @@ Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf d
 
 #### Einräumen
 
-- Der Spieler zieht die Zutat in eine Schüssel: Geste „Ablegen" (2.3) ohne Note. Greifen darf er sie überall. Passende Schüsseln leuchten.
+- Der Spieler zieht die Zutat in eine Schüssel: Geste „Ablegen" (2.3) ohne Note. Greifen darf er sie überall. Passende Schüsseln, bei Nori sein Platz, leuchten, sobald die Zutat fertig vor dem Chef liegt, beim Lachs also gleich nach dem letzten Schnitt und nicht erst beim Ziehen.
 - Losgelassen höchstens 20 %B neben der Mitte einer passenden Schüssel, gleitet die Zutat in 0,2 Sekunden hinein. Passen mehrere, gilt die nächste. Sonst gleitet sie zurück. Danach gehen Brett oder Zuber nach rechts hinaus, Ablage und Griff kommen wieder (0,4 Sekunden).
 - **Welche passt?** Der Spieler wählt frei unter den leeren Schüsseln (E-050). Liegt von der Zutat schon etwas in einer Schüssel, passt nur diese. So blockiert nie eine Zutat zwei Schüsseln.
-- Nori kommt ungeschnitten auf seinen quadratischen Platz (E-050). Platz und Nori im Regal gehören zum Lachs-Maki.
+- Nori kommt ungeschnitten auf seinen quadratischen Platz (E-050), nie in eine Schüssel. Dort liegt auch nie etwas anderes.
 
 #### Mengen
 
@@ -1018,6 +1022,7 @@ Kaufbare Ausrüstung und Einrichtung kommen später. Mit weiteren Sorten braucht
 - Manche Gäste wünschen sich nur „Maki" und geben einen Bonus, wenn sie verschiedene Sorten bekommen.
 - Ingwer, Wasabi und Sojasauce lassen sich dazu hinüberreichen.
 - Vor der vierten Zutat zu klären: wie eine belegte Schüssel frei wird, ohne dass etwas verloren geht. Vorschlag (V): zurück ins Lager schieben.
+- **Offen:** Mit drei Schüsseln passt neben Reis und Lachs nur eine weitere Füllung. Ab der zweiten (Avocado, Paprika) braucht es eine Regel oder mehr Plätze.
 
 **Lagerorte der Zutaten (E-007) [Später, Phase 2].** Gekühltes kommt ins Kühlhaus, alles andere in die Vorräte. Bis dahin gibt es ein Regal für alles (2.9).
 Die Zuordnung ist eine Annahme des Teams:
@@ -1082,7 +1087,7 @@ Beschreibt die erste spielbare Version [V1].
 
 | Element | Mitte | Größe | Reicht in x | Reicht in y | Zu sehen |
 |---|---|---|---|---|---|
-| Nori-Platz, quadratisch | (−35, 28) | 18 × 18 | −44 bis −26 | 19 bis 37 | erst mit dem Lachs-Maki (Sprint 4, Etappe 2), dann wie die Schüsseln |
+| Nori-Platz, quadratisch | (−35, 28) | 18 × 18 | −44 bis −26 | 19 bis 37 | wie die Schüsseln |
 | Schüssel oben | (−35, 7) | 18 im Durchmesser | −44 bis −26 | −2 bis 16 | immer, außer bei M4 bis M6 |
 | Schüssel Mitte | (−35, −13) | 18 im Durchmesser | −44 bis −26 | −22 bis −4 | ebenso |
 | Schüssel unten | (−35, −33) | 18 im Durchmesser | −44 bis −26 | −42 bis −24 | ebenso |
@@ -1092,8 +1097,8 @@ Beschreibt die erste spielbare Version [V1].
 | darauf der Nigiri-Platz, hinten | (30, −16) | 1 Nigiri, 14 breit, 7 hoch | 23 bis 37 | −19,5 bis −12,5 | wie die Ablage |
 | darauf der Maki-Platz, vorn | (30, −30) | 8 Maki, 4 nebeneinander und 2 hintereinander, zusammen 27 breit, 13 hoch | 16,5 bis 43,5 | −36,5 bis −23,5 | wie die Ablage |
 | Regal, offen | (13, 0) | 74 breit, 76 hoch | −24 bis 50 | −38 bis 38 | nach Tipp auf den Griff |
-| darin drei Bretter: Nori, Reis, Lachs | (13, 25), (13, 0), (13, −25) | je 70 breit, 23 hoch, ganz antippbar | −22 bis 48 | | wie das Regal. Das Nori-Brett bleibt bis zum Lachs-Maki leer, ein Tipp darauf bewirkt nichts |
-| geholter Reis im Holzzuber, geholter Nori-Stapel | (0, 0) | Zuber 30 im Durchmesser, Stapel 16 × 16 | | | bis sie eingeräumt sind, Nori erst mit dem Lachs-Maki |
+| darin drei Bretter: Nori, Reis, Lachs | (13, 25), (13, 0), (13, −25) | je 70 breit, 23 hoch, ganz antippbar | −22 bis 48 | | wie das Regal |
+| geholter Reis im Holzzuber, geholter Nori-Stapel | (0, 0) | Zuber 30 im Durchmesser, Stapel 16 × 16 auf einem Brettchen wie sein Platz links | | | bis sie eingeräumt sind |
 
 *Das Spiel liest die Orte aus `balancing.json`.*
 
@@ -1126,8 +1131,8 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 | Schneidebrett | Wert |
 |---|---|
 | Maße | 72 breit, 48 tief (auf dem Bildschirm die Höhe), 4 dick |
-| Lage | flach auf dem Lack, nicht gedreht. Mitte bei M5 (0, −7) (V, siehe 2.5), bei N1 (11, 0) (V) |
-| Sichtbarer Lack bei M5 (Sicht 1,2-fach) | links und rechts je rund 7 %B, oben rund 22 %B, unten rund 8 %B (V) |
+| Lage | flach auf dem Lack, nicht gedreht. Mitte bei M5 (0, −6) (V, siehe 2.5), bei N1 (11, 0) (V) |
+| Sichtbarer Lack bei M5 (V) | links und rechts je 14 %B, oben 26 %B, unten 14 %B |
 | Sichtbarer Lack bei N1 (V) | rechts 3 %B, oben und unten je 20 %B, zu den Schüsseln 1 %B |
 | Farbe | helles Holz nach Stilvorgabe |
 
@@ -1142,12 +1147,12 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
   Der Spieler muss sie zum Spielen nicht lesen: Was zu tun ist, zeigt die Hilfe-Hand, und die Note zeigt sich sofort am Werkstück.
 - **Ablage, Teller und Schüsseln [V1, E-044, E-050]:** siehe Tabelle oben. Der Inhalt liegt sichtbar da, eine Zahl gibt es nicht (V).
 - **Sprechblasen [V1, E-032, E-034]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen je Sorte eine Zeile mit der Zahl der noch fehlenden Stücke und dem Bild, sonst keinen Text. Höchstens sind das zwei Zeilen.
-  Sie bleiben unter der oberen Leiste und überdecken weder ein Gesicht noch eine Laterne. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch. Rückt die Sicht bei M5 heran, darf die obere Leiste eine Blase überdecken.
-- **Qualität:** 1 bis 3 Blüten über dem Teller am Ende eines Durchgangs, siehe 2.6.
+  Sie bleiben unter der oberen Leiste und überdecken weder ein Gesicht noch eine Laterne. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch.
+- **Qualität:** 1 bis 3 Blüten über dem Teller am Ende eines Durchgangs, der Name der Stufe darunter, siehe 2.6.
 - **Gästezähler (V):** rechts in der oberen Leiste, ab x = 32, höchstens 16 breit. Er ersetzt den bisherigen Tellerzähler: ein Symbol und die Zahl der Gäste, die ihre ganze Bestellung bekommen haben. Kein Ziel, kein Höchstwert.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Geld, Erfahrungsleiste, Menü, Einstellungen.
 
-**Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht. Nur bei M5 rückt sie auf das 1,2-Fache heran.
+**Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht, und sie rückt auch beim Schneiden nicht heran (2.5).
 Die Sicht schräg von oben kommt später.
 
 **Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab. Beim allerersten Start sind beide Hocker, die Ablage, die Zutatenreihe und der Platz vor dem Chef leer, die Hilfe-Hand tippt auf den Lagergriff, und die Katze hoppelt herein (E-033, 2.7). Solange es noch keine Bestellungen gibt, hoppeln bei jedem Öffnen beide herein (E-036, 2.7 „Vorstufe").
@@ -1206,7 +1211,8 @@ Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als s
 | M2 Reis verteilen | Maki | Sucht der Spieler am Ende die letzten Lücken? | Erledigt schon ab 50 statt 57 Kästchen |
 | N1 und M5 Schneiden | Zutaten | Verdeckt der Finger die Linie so, dass „Sauber" Glück ist? | „Sauber" bis 5 oder 6 statt 4 %B |
 | M5 Schneiden | Maki | Fühlen sich die Pausen zwischen den Schnitten wie Stocken an? | 0,3 statt 0,4 Sekunden, beide Wege je 0,15 |
-| M5 Schneiden | Maki | Ist der dritte Schnitt über alle vier Viertel (56 %B) zu lang für einen ruhigen Wisch? | Messstrecke nur y = 21 bis −21, der Rest schneidet sich von selbst |
+| M5 Schneiden | Maki | Ist der dritte Schnitt über alle vier Viertel (44 %B) zu lang für einen ruhigen Wisch? | Messstrecke nur y = 16,5 bis −16,5, der Rest schneidet sich von selbst |
+| M5 Schneiden | Maki | Wirkt die Rolle beim Schneiden zu klein? Das beurteilt der Stakeholder am Probierstand | Die Sicht rückt auf das 1,2-Fache heran |
 | Bestellungen | Maki | Macht der Spieler zu oft dasselbe hintereinander, vor allem Nigiri? | 2+2, 2+3 und 2+4 aus der Liste streichen |
 
 ## 7. Ideen (nicht Teil der Spezifikation)
