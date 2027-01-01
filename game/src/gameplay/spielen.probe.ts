@@ -1,12 +1,27 @@
 /** Hilfen für die Tests der Regeln: sie spielen wie ein Finger. Nicht Teil des Spiels. */
-import { type Ereignis, type Inhalte, lage, type Ort, schnitteOffen, type Spiel, Spielstand, type Zutat } from '../schema/index.ts';
+import {
+  type Ereignis,
+  type Handgriff,
+  type Inhalte,
+  kaestchen,
+  lage,
+  type Note,
+  type Ort,
+  schnitteOffen,
+  type Spiel,
+  Spielstand,
+  type Zutat,
+} from '../schema/index.ts';
 import { erzeugeSpiel, neuerSpielstand } from './index.ts';
 
 export const NIGIRI = 'lachs-nigiri';
+export const MAKI = 'lachs-maki';
 
 /** Die Schüsseln, in die die Tests einräumen. */
 export const REIS_PLATZ = 0;
 export const LACHS_PLATZ = 1;
+/** Der Platz, der in den Daten nur Nori gehört. */
+export const NORI_PLATZ = 3;
 
 export const schuessel = (inhalte: Inhalte, platz: number): Ort => inhalte.balancing.zutatenreihe.plaetze[platz]!.ort;
 export const zutatVon = (inhalte: Inhalte, id: string): Zutat => inhalte.zutaten.zutaten.find((zutat) => zutat.id === id)!;
@@ -149,4 +164,122 @@ export function raeumeEin(inhalte: Inhalte, spiel: Spiel, platz: number): Ereign
 /** Wie beim Laden: Der Stand geht durch JSON und muss das Schema bestehen. Wirft sonst. */
 export function geladen(spiel: Spiel): Spielstand {
   return Spielstand.parse(JSON.parse(JSON.stringify(spiel.stand)));
+}
+
+/** Reis, Lachs und Nori liegen da. */
+export function makiVorrat(inhalte: Inhalte): Spielstand {
+  const stand = vorrat(inhalte);
+  stand.zutatenreihe[NORI_PLATZ] = { zutat: 'nori', menge: zutatVon(inhalte, 'nori').holen };
+  stand.bekannteZutaten.push('nori');
+  return stand;
+}
+
+export function mitMakiVorrat(inhalte: Inhalte): Spiel {
+  return erzeugeSpiel(inhalte, makiVorrat(inhalte), 1);
+}
+
+/** Der Handgriff des Maki mit dieser Geste, beim Ablegen auch mit diesem Namen. */
+export function makiHandgriff<G extends Handgriff['geste']>(inhalte: Inhalte, geste: G, id?: string): Extract<Handgriff, { geste: G }> {
+  const { handgriffe } = inhalte.rezepte.find((rezept) => rezept.id === MAKI)!;
+  return handgriffe.find((h): h is Extract<Handgriff, { geste: G }> => h.geste === geste && (id === undefined || h.id === id))!;
+}
+
+export function feldmitte(inhalte: Inhalte): Ort {
+  const { feldVon, feldBis } = makiHandgriff(inhalte, 'ausstreichen');
+  return [(feldVon[0] + feldBis[0]) / 2, (feldVon[1] + feldBis[1]) / 2];
+}
+
+export function absetzen(spiel: Spiel): Ereignis[] {
+  return spiel.eingabe({ art: 'absetzen' });
+}
+
+/** Zieht das Noriblatt vor den Chef, `daneben` rechts neben das Ziel. */
+export function legeNori(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const [x, y] = makiHandgriff(inhalte, 'ablegen', 'noriblatt-legen').ziel;
+  return legeAb(inhalte, spiel, schuessel(inhalte, NORI_PLATZ), [x + daneben, y]);
+}
+
+export function legeHaufen(inhalte: Inhalte, spiel: Spiel): Ereignis[] {
+  return legeAb(inhalte, spiel, schuessel(inhalte, REIS_PLATZ), feldmitte(inhalte));
+}
+
+/** Ein Fingerweg in Schlangenlinien über alle Reihen der Kästchen. */
+export function schlange(inhalte: Inhalte): Ort[] {
+  const handgriff = makiHandgriff(inhalte, 'ausstreichen');
+  const mitten = kaestchen(handgriff);
+  return Array.from({ length: handgriff.zeilen }, (_, zeile) => {
+    const reihe = mitten.slice(zeile * handgriff.spalten, (zeile + 1) * handgriff.spalten);
+    const enden = [reihe[0]!, reihe.at(-1)!];
+    return zeile % 2 ? enden.reverse() : enden;
+  }).flat();
+}
+
+/** Legt vorher `daneben` %B Weg weit unter dem Feld zurück, dann verteilt er den Reis ganz. */
+export function verstreiche(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const ereignisse = daneben ? [...fahre(spiel, [[-40, -40], [-40 + daneben / 2, -40], [-40, -40]]), ...absetzen(spiel)] : [];
+  return [...ereignisse, ...fahre(spiel, schlange(inhalte)), ...absetzen(spiel)];
+}
+
+export function legeLachs(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const [x, y] = makiHandgriff(inhalte, 'ablegen', 'lachs-einlegen').ziel;
+  return legeAb(inhalte, spiel, schuessel(inhalte, LACHS_PLATZ), [x + daneben, y]);
+}
+
+/** Ein Zug über den ganzen Rollweg, dabei um `grad` schräg nach rechts. */
+export function rolle(inhalte: Inhalte, spiel: Spiel, grad = 0): Ereignis[] {
+  const { weg } = makiHandgriff(inhalte, 'rollen');
+  return [...zug(spiel, [0, -30], [weg * Math.tan((grad * Math.PI) / 180), -30 + weg]), ...absetzen(spiel)];
+}
+
+/** Der laufende Schnitt der Rolle, `daneben` nach rechts verschoben, samt Umlegen danach. */
+export function halbiere(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const bisher = spiel.stand.durchgang?.zwischenstand;
+  const nummer = bisher?.geste === 'linie' ? bisher.abstaende.length : 0;
+  const { messVon, messBis } = makiHandgriff(inhalte, 'linie').schnitte[nummer]!.linie;
+  const ereignisse = zug(spiel, [messVon[0] + daneben, messVon[1]], [messBis[0] + daneben, messBis[1]]);
+  if (lage(spiel.stand) === 'umlegen') spiel.vergehen(inhalte.balancing.ablauf.umlegen);
+  return ereignisse;
+}
+
+export function richteAn(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const anrichten = makiHandgriff(inhalte, 'ablegen', 'anrichten');
+  const [x, y] = anrichten.ziel;
+  return legeAb(inhalte, spiel, anrichten.start as Ort, [x + daneben, y]);
+}
+
+/** Womit jeder der sechs Handgriffe die Note trifft, mit den Grenzwerten aus den Daten. */
+const MAKI_HANDGRIFFE: ((inhalte: Inhalte, spiel: Spiel, note: Note) => Ereignis[])[] = [
+  (i, s, note) => legeNori(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
+  (i, s, note) => {
+    legeHaufen(i, s);
+    return verstreiche(i, s, { sauber: 0, ordentlich: 60, eigenwillig: 240 }[note]);
+  },
+  (i, s, note) => legeLachs(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
+  (i, s, note) => rolle(i, s, { sauber: 0, ordentlich: 20, eigenwillig: 35 }[note]),
+  (i, s, note) => {
+    const daneben = { sauber: 0, ordentlich: 7, eigenwillig: 12 }[note];
+    return makiHandgriff(i, 'linie', 'schneiden').schnitte.flatMap(() => halbiere(i, s, daneben));
+  },
+  (i, s, note) => richteAn(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
+];
+
+/** Aus `frei` mit Vorrat die ersten `anzahl` Handgriffe eines Maki, jeder sauber oder mit der genannten Note. */
+export function macheMakiBis(inhalte: Inhalte, spiel: Spiel, anzahl: number, noten: Note[] = []): Ereignis[] {
+  return MAKI_HANDGRIFFE.slice(0, anzahl).flatMap((mache, nummer) => {
+    const ereignisse = mache(inhalte, spiel, noten[nummer] ?? 'sauber');
+    // Mehr als ein Übergang dauert. Nach dem letzten laufen Blüten und Gleiten durch.
+    spiel.vergehen(nummer === MAKI_HANDGRIFFE.length - 1 ? 1000 : inhalte.balancing.ablauf.uebergang);
+    return ereignisse;
+  });
+}
+
+/** Ein Spiel, in dem der Handgriff mit der Nummer `nummer` (ab 0) des Maki offen ist. */
+export function beimMaki(inhalte: Inhalte, nummer: number): Spiel {
+  const spiel = mitMakiVorrat(inhalte);
+  macheMakiBis(inhalte, spiel, nummer);
+  return spiel;
+}
+
+export function macheMaki(inhalte: Inhalte, spiel: Spiel, noten: Note[] = []): Ereignis[] {
+  return macheMakiBis(inhalte, spiel, MAKI_HANDGRIFFE.length, noten);
 }

@@ -6,16 +6,25 @@ import {
   bogen,
   fahre,
   geladen,
+  halbiere,
   hole,
   LACHS_PLATZ,
   legeAb,
+  legeHaufen,
+  legeLachs,
+  legeNori,
+  MAKI,
+  NORI_PLATZ,
   NIGIRI,
   nimmReis,
   raeumeEin,
   REIS_PLATZ,
+  richteAn,
+  rolle,
   schneideFertig,
   schuessel,
   tippe,
+  verstreiche,
   zug,
 } from './spielen.probe.ts';
 
@@ -38,7 +47,7 @@ describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
     merke(schneideFertig(inhalte, spiel));
     merke(raeumeEin(inhalte, spiel, LACHS_PLATZ));
     expect(lage(spiel.stand)).toBe('frei');
-    expect(spiel.stand.zutatenreihe).toEqual([{ zutat: 'reis', menge: 20 }, { zutat: 'lachs', menge: 8 }, null]);
+    expect(spiel.stand.zutatenreihe).toEqual([{ zutat: 'reis', menge: 20 }, { zutat: 'lachs', menge: 8 }, null, null]);
     expect(spiel.stand.bekannteZutaten).toEqual(['reis', 'lachs']);
 
     merke(nimmReis(inhalte, spiel));
@@ -76,9 +85,78 @@ describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
     ]);
     expect(lage(spiel.stand)).toBe('frei');
     expect(spiel.stand).toMatchObject({
-      zutatenreihe: [{ zutat: 'reis', menge: 19 }, { zutat: 'lachs', menge: 7 }, null],
+      zutatenreihe: [{ zutat: 'reis', menge: 19 }, { zutat: 'lachs', menge: 7 }, null, null],
       ablage: [{ rezept: NIGIRI, qualitaet: 100 }],
       geholt: null,
+      durchgang: null,
+      vorDemChef: null,
+    });
+  });
+});
+
+// Design 2.5, M1 bis M6: vom leeren Spiel bis zu den 8 Maki auf der Ablage.
+describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
+  test('Nori holen, hinlegen, Reis verteilen, Lachs einlegen, rollen, dreimal halbieren, ablegen', () => {
+    const spiel: Spiel = erzeugeSpiel(inhalte, null, 1);
+    const ereignisse: Ereignis['art'][] = [];
+    const merke = (neue: Ereignis[]) => {
+      ereignisse.push(...neue.map((e) => e.art));
+      expect(geladen(spiel)).toEqual(spiel.stand);
+    };
+    const weiter = () => spiel.vergehen(ablauf.uebergang);
+
+    hole(inhalte, spiel, 'reis');
+    raeumeEin(inhalte, spiel, REIS_PLATZ);
+    hole(inhalte, spiel, 'lachs');
+    schneideFertig(inhalte, spiel);
+    raeumeEin(inhalte, spiel, LACHS_PLATZ);
+    merke(hole(inhalte, spiel, 'nori'));
+    merke(raeumeEin(inhalte, spiel, NORI_PLATZ));
+    expect(spiel.stand.zutatenreihe[NORI_PLATZ]).toEqual({ zutat: 'nori', menge: 10 });
+
+    merke(legeNori(inhalte, spiel));
+    weiter();
+    merke(legeHaufen(inhalte, spiel));
+    merke(verstreiche(inhalte, spiel));
+    weiter();
+    merke(legeLachs(inhalte, spiel));
+    weiter();
+    merke(rolle(inhalte, spiel));
+    weiter();
+    merke(halbiere(inhalte, spiel));
+    merke(halbiere(inhalte, spiel));
+    merke(halbiere(inhalte, spiel));
+    weiter();
+    merke(richteAn(inhalte, spiel));
+    spiel.vergehen(100);
+    expect(spiel.stand.vorDemChef).toMatchObject({ rezept: MAKI, stuecke: 8, qualitaet: 100 });
+    merke(zug(spiel, teller.ort, [ablage.ort[0], ablage.ort[1] - inhalte.balancing.gesten.ablegenSchwebehoehe]));
+    spiel.vergehen(ablauf.tellerHinaus);
+
+    expect(ereignisse).toEqual([
+      'regalGeoeffnet',
+      'geholt',
+      'eingeraeumt',
+      'durchgangBegonnen',
+      'handgriffFertig',
+      'handgriffFertig',
+      'handgriffFertig',
+      'teilschritt',
+      'teilschritt',
+      'teilschritt',
+      'handgriffFertig',
+      'teilschritt',
+      'teilschritt',
+      'teilschritt',
+      'handgriffFertig',
+      'handgriffFertig',
+      'durchgangFertig',
+      'abgelegt',
+    ]);
+    expect(lage(spiel.stand)).toBe('frei');
+    expect(spiel.stand).toMatchObject({
+      zutatenreihe: [{ zutat: 'reis', menge: 16 }, { zutat: 'lachs', menge: 6 }, null, { zutat: 'nori', menge: 9 }],
+      ablage: Array(8).fill({ rezept: MAKI, qualitaet: 100 }),
       durchgang: null,
       vorDemChef: null,
     });
