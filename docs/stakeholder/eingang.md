@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-079**.
+Die nächste freie Nummer ist **E-080**.
 
 ## Einträge
+
+### E-079 · 2027-01-01 · Antwort
+Zum Vorschlag des Leads, den Probierstand heute noch mit Mülleimer zu veröffentlichen und den Umbau (Eimer weg, Wegwischen nach unten über den Rand hinaus; kräftigeres Leuchten mit Funken) als Erstes in der nächsten Sitzung zu machen.
+
+> Wegen Test läuft schon: okay, wir nehmen es in die nächste Etappe - heute soll machen wir das nicht mehr
+
+- Status: eingeplant
+- Daraus wurde: nächste Etappe (Sprint 5, Etappe 3), zu Beginn: Müll ohne Eimer durch Wegwischen nach unten (E-077, E-078), Prachtstück kräftiger mit Funken (E-077); der product-owner vergibt die IDs beim Einsortieren
+- Anmerkung: Der Probierstand 0.5.0-probe.2 erscheint mit Eimer.
 
 ### E-078 · 2027-01-01 · Feedback
 Direkt nach E-077, zum Mülleimer im Bild „Ohne Teller Schritt fuer Schritt".
