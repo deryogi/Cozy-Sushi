@@ -28,16 +28,16 @@ function aufDemBoden(x: number, z: number, b: number, t: number): boolean {
 /** Wo der Platz eines Stücks auf dem Brett liegt: In %B wächst y nach hinten, im Modell z nach vorn. */
 const aufDemBrett = ([x, y]: [number, number]) => [x - ort[0], ort[1] - y] as const;
 
-const platz = (rezept: string) => plaetze.find((eintrag) => eintrag.rezept === rezept)!;
+const platz = (sushi: string) => plaetze.find((eintrag) => eintrag.sushi === sushi)!;
 
 /** Design 5: die beiden Mulden, je um die Mitte ihres Platzes. */
 const mulden = [
-  { rezept: 'lachs-nigiri', breite: 16, tiefe: 10 },
-  { rezept: 'gurken-maki', breite: 28, tiefe: 14 },
-].map(({ rezept, ...maße }) => {
-  const orte = platz(rezept).stuecke.map(aufDemBrett);
+  { sushi: 'nigiri', breite: 16, tiefe: 10 },
+  { sushi: 'maki', breite: 28, tiefe: 14 },
+].map(({ sushi, ...maße }) => {
+  const orte = platz(sushi).stuecke.map(aufDemBrett);
   const mitte = (achse: 0 | 1) => (Math.min(...orte.map((o) => o[achse])) + Math.max(...orte.map((o) => o[achse]))) / 2;
-  return { rezept, ...maße, x: mitte(0), z: mitte(1) };
+  return { sushi, ...maße, x: mitte(0), z: mitte(1) };
 });
 
 describe('Ablage', () => {
@@ -54,7 +54,7 @@ describe('Ablage', () => {
     expect(mulden.map(({ x, z }) => [x, z])).toEqual([[0, -8], [0, 6]]);
   });
 
-  test.each(mulden)('Mulde für $rezept: $breite x $tiefe, 1 tief, an den Ecken um einen Würfel gebrochen', (mulde) => {
+  test.each(mulden)('Mulde für $sushi: $breite x $tiefe, 1 tief, an den Ecken um einen Würfel gebrochen', (mulde) => {
     const { x, z, breite: b, tiefe: t } = mulde;
     expect(aufDemBoden(x, z, b - 2, t)).toBe(true);
     expect(aufDemBoden(x, z, b, t - 2)).toBe(true);
@@ -90,11 +90,11 @@ describe('Ablage', () => {
     const faktor = rezept.ergibt.breite / (ganz.max.x - ganz.min.x);
     const masse = (stellen: number[]) => (Math.max(...stellen) - Math.min(...stellen) + 1) * faktor;
 
-    for (const stueck of platz('lachs-nigiri').stuecke) {
+    for (const stueck of platz('nigiri').stuecke) {
       expect(aufDemBoden(...aufDemBrett(stueck), Math.floor(masse(inSpalten)), Math.floor(masse(inZeilen)))).toBe(true);
     }
     // Ein Maki ist rund und hat 6 im Durchmesser (Design 2.7).
-    for (const stueck of platz('gurken-maki').stuecke) {
+    for (const stueck of platz('maki').stuecke) {
       const [x, z] = aufDemBrett(stueck);
       for (let dx = -3; dx <= 3; dx += 0.5) {
         for (let dz = -3; dz <= 3; dz += 0.5) {

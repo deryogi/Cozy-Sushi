@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import type { z } from 'zod';
-import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, Szene, Texte, Zutaten } from '../src/schema/index.ts';
+import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, rezeptDesDurchgangs, Szene, Texte, Zutaten } from '../src/schema/index.ts';
 
 const wurzel = join(import.meta.dirname, '..');
 
@@ -45,8 +46,8 @@ export function leseDatenbestand(): Datenbestand {
   };
 }
 
-/** Jedes Modell, das Rezepte und Balancing nennen, mit allen Fundstellen (`<Datei>: <Stelle darin>`). */
-function genannteModelle({ rezepte, balancing }: Inhalte): Map<string, Set<string>> {
+/** Jedes Modell, das Rezepte, Zutaten und Balancing nennen, mit allen Fundstellen (`<Datei>: <Stelle darin>`). */
+function genannteModelle({ rezepte, zutaten, balancing }: Inhalte): Map<string, Set<string>> {
   const genannt = new Map<string, Set<string>>();
   const merke = (modell: string, stelle: string) => genannt.set(modell, (genannt.get(modell) ?? new Set()).add(stelle));
 
@@ -68,10 +69,30 @@ function genannteModelle({ rezepte, balancing }: Inhalte): Map<string, Set<strin
       if (handgriff.geste === 'kreisen') for (const { modell } of handgriff.stufen) merke(modell, `${stelle}.stufen`);
     }
   }
-  merke(balancing.vorDemChef.teller.modell, 'balancing: vorDemChef.teller.modell');
+  for (const { id, regal, unterlage, modell, schneiden, fuellstaende } of zutaten.zutaten) {
+    const stelle = `zutaten: ${id}`;
+    merke(regal.modell, `${stelle}.regal`);
+    merke(unterlage.modell, `${stelle}.unterlage`);
+    if (modell) merke(modell, `${stelle}.modell`);
+    if (schneiden) {
+      merke(schneiden.block.modell, `${stelle}.schneiden.block`);
+      merke(schneiden.faecher.modell, `${stelle}.schneiden.faecher`);
+    }
+    for (const stufe of fuellstaende) merke(stufe.modell, `${stelle}.fuellstaende`);
+  }
+  merke(balancing.teller.modell, 'balancing: teller.modell');
+  for (const { modell } of balancing.zutatenreihe.plaetze) merke(modell, 'balancing: zutatenreihe.plaetze');
+  merke(balancing.lager.tuer.modell, 'balancing: lager.tuer.modell');
+  merke(balancing.lager.regal.modell, 'balancing: lager.regal.modell');
   merke(balancing.ablage.modell, 'balancing: ablage.modell');
   for (const art of balancing.gaeste.arten) merke(art, 'balancing: gaeste.arten');
   return genannt;
+}
+
+/** Erste Zutat und Handgriffe bis vor den Belag: Solange die Sorte offen ist, gelten die der ersten Sorte dieser Art. */
+function vorDemBelag({ zutaten, handgriffe }: Rezept) {
+  const belag = handgriffe.findIndex((h) => h.geste === 'ablegen' && 'zutat' in h.start);
+  return [zutaten[0], handgriffe.slice(0, belag < 0 ? undefined : belag)];
 }
 
 /** `fehlendeModelle` nennt je Modell auch, wo es gebraucht wird. Das ist ein Hinweis, kein Fehler. */
@@ -89,8 +110,7 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
   const verlange = (bedingung: boolean, meldung: string) => {
     if (!bedingung) fehler.push(meldung);
   };
-  const zutatenIds = new Set(zutaten.zutaten.map((z) => z.id));
-  const rezeptIds = new Set(rezepte.map((r) => r.id));
+  const fassung = new Map(zutaten.zutaten.map(({ id, fasst }) => [id, fasst]));
   const modellIds = new Set(modelle.map((m) => m.id));
 
   for (const modell of modelle) {
@@ -107,16 +127,29 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
   for (const stufe of balancing.qualitaetsstufen) {
     verlange(`stufe.${stufe.id}` in texte, `Text "stufe.${stufe.id}" fehlt`);
   }
-  for (const { rezept } of balancing.vorDemChef.knoepfe) {
-    verlange(rezeptIds.has(rezept), `balancing: vorDemChef.knoepfe: Rezept "${rezept}" fehlt`);
-    verlange(`knopf.${rezept}` in texte, `Text "knopf.${rezept}" fehlt`);
-  }
-  for (const { rezept } of balancing.ablage.plaetze) {
-    verlange(rezeptIds.has(rezept), `balancing: ablage.plaetze: Rezept "${rezept}" fehlt`);
-  }
   for (const rezept of rezepte) {
     verlange(`rezept.${rezept.id}` in texte, `Text "rezept.${rezept.id}" fehlt`);
-    for (const id of rezept.zutaten) verlange(zutatenIds.has(id), `Rezept ${rezept.id}: Zutat "${id}" fehlt`);
+    for (const { zutat, menge } of rezept.zutaten) {
+      const fasst = fassung.get(zutat);
+      verlange(fasst !== undefined, `Rezept ${rezept.id}: Zutat "${zutat}" fehlt`);
+      verlange(menge <= (fasst ?? menge), `Rezept ${rezept.id}: braucht ${menge} "${zutat}", eine Schüssel fasst nur ${fasst}`);
+    }
+    // Die erste Zutat landet in der Mitte des ersten Handgriffs, und nur Kreisen hat eine.
+    verlange(rezept.handgriffe[0]!.geste === 'kreisen', `Rezept ${rezept.id}: lässt sich nicht beginnen, der erste Handgriff muss kreisen sein`);
+    verlange(
+      balancing.ablage.plaetze.some(({ sushi }) => sushi === rezept.sushi),
+      `Rezept ${rezept.id}: balancing: ablage.plaetze hat keinen Platz für "${rezept.sushi}"`,
+    );
+    const letzter = rezept.handgriffe.at(-1)!;
+    verlange(
+      letzter.geste === 'ablegen' && isDeepStrictEqual(letzter.ziel, balancing.teller.ort),
+      `Rezept ${rezept.id}, ${letzter.id}: ziel ist nicht teller.ort aus balancing`,
+    );
+    const erstes = rezeptDesDurchgangs({ sushi: rezept.sushi, rezept: null }, rezepte);
+    verlange(
+      isDeepStrictEqual(vorDemBelag(rezept), vorDemBelag(erstes)),
+      `Rezept ${rezept.id}: Erste Zutat und Handgriffe bis zum Belag müssen dieselben sein wie bei ${erstes.id}`,
+    );
     for (const handgriff of rezept.handgriffe) {
       verlange(`handgriff.${handgriff.id}` in texte, `Text "handgriff.${handgriff.id}" fehlt`);
       if (handgriff.geste === 'ausstreichen') {
@@ -129,7 +162,7 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
   }
 
   return {
-    anzahl: `${rezepte.length} Rezepte, ${modelle.length} Modelle, ${szenen.length} Szenen, ${Object.keys(texte).length} Texte`,
+    anzahl: `${rezepte.length} Rezepte, ${zutaten.zutaten.length} Zutaten, ${modelle.length} Modelle, ${szenen.length} Szenen, ${Object.keys(texte).length} Texte`,
     fehler,
     fehlendeModelle: [...genannteModelle(daten)]
       .filter(([modell]) => !modellIds.has(modell))

@@ -19,7 +19,7 @@ const spiel = erzeugeSpiel(inhalte, null, Date.now());
 const wartend: Ereignis[] = [];
 const melde: MeldeEingabe = (eingabe) => void wartend.push(...spiel.eingabe(eingabe));
 leseFinger(canvas, melde);
-const anzeigen = [erzeugeArbeitsplatz(buehne), erzeugeOberflaeche(oberflaeche, melde)];
+const anzeigen = [erzeugeArbeitsplatz(buehne), erzeugeOberflaeche(oberflaeche)];
 
 /**
  * Bildzeit seit dem ersten Bild. Jeder Schritt ist gedeckelt, nach einem App-Wechsel gehen Auftritt und Spiel darum
