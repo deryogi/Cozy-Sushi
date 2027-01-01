@@ -14,9 +14,17 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-007**.
+Die nächste freie Nummer ist **FA-008**.
 
 ## Einträge
+
+### FA-007 · 2027-01-01 · für alle
+- Was: Der Ablauf wird schlanker, in acht Punkten. (1) Ein Paket je Rolle und Sprintziel statt vieler kleiner Einträge. (2) Prüfen nach Risiko in vier Stufen: gründlich (Regeln, Spielstand, Verträge, Eingabe, schwer Umkehrbares), normal (übriger Code), leicht (Modelle, Aussehen, Texte: Tests und Blick des Leads aufs Bild, kein code-reviewer), ohne (Dokumente). (3) Der volle Testlauf einmal durch den Entwickler vor der Übergabe und einmal durch den Lead nach dem Zusammenführen; wer prüft, führt nur betroffene Tests aus. (4) Zuerst der durchgehende Faden: Am Sprintanfang werden die Teile dünn verbunden, sodass das Neue im laufenden Spiel zu sehen ist. (5) Berichte höchstens etwa 25 Zeilen; die Architektur wird einmal am Sprintende nachgezogen (Verträge sofort); Stände stehen nur im Backlog. (6) Meldungen an den Stakeholder nur bei Sichtbarem, bei Entscheidungen und am Sprintende. (7) Dokumente klein halten: Aufträge nennen Abschnitte statt ganzer Dokumente, erledigte Backlog-Einträge wandern nach `docs/backlog-erledigt.md`, Dokumente über etwa 400 Zeilen werden nach Bereichen geteilt. (8) Während der Arbeit laufen nur die betroffenen Tests.
+- Anlass: Sprint 3. Der Stakeholder fragte: „Auch wenn vermutlich die Qualität stimmt - können wir den Prozess schlanker gestalten nach allem was wir bisher wissen?" Befund: Jedes Paket wurde dreimal voll getestet (Entwickler, Reviewer, Lead) und staute sich an der Sperre für Browserläufe; die Reviews kosteten grob ein Viertel des Verbrauchs, eines von drei fand nichts; das Sprintziel war in rund 20 Einträge geschnitten, jeder mit Auftrag, Bericht und Prüfung; zu sehen war im Spiel erst am Ende etwas; jede Rolle las vor jeder Aufgabe Architektur (834 Zeilen), Design (1253) und Backlog (1664). Der Stakeholder hat die acht Punkte bestätigt („Ja wende die Änderungen an").
+- Auf Probe: Der Stakeholder: „Wir schauen und wenn das geil ist ziehen wir es hoch ins template, wenn nicht, machen wir es wieder rückgängig." Die Änderung steht in einem einzigen Commit und lässt sich mit `git revert` zurücknehmen. Ab sofort gelten 2, 3, 6 und 8; 1, 4, 5 und 7 greifen ab Sprint 4 (das Auslagern und Teilen der Dokumente zum Abschluss von Sprint 3).
+- Worauf wir schauen: Verbrauch und Dauer von Sprint 4 gegen Sprint 3; wie viele Fehler erst im Gesamttest oder beim Stakeholder auffallen, die ein volles Review gefunden hätte.
+- Dateien: docs/team/arbeitsregeln.md, .claude/skills/sprint/SKILL.md, CLAUDE.md, .claude/agents/code-reviewer.md
+- Zurückgemeldet: nein (erst nach Bewährung in Sprint 4)
 
 ### FA-006 · 2027-01-01 · für alle
 - Was: Neue Regel unter „Code": „Nichts zum Wegwerfen." Es wird nichts gebaut, was absehbar wieder ausgebaut werden muss, auch nicht als Übergang für eine Zwischenversion. Fehlt einer Version noch ein Teil, zeigt sie weniger, nicht etwas anderes.

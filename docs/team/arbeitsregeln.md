@@ -9,13 +9,33 @@ Ein Backlog-Eintrag ist erst erledigt, wenn alles davon zutrifft:
 - [ ] Jedes Akzeptanzkriterium ist erfüllt und im laufenden Spiel oder per Test belegt.
 - [ ] Es gibt Tests, die fehlschlagen würden, wenn die Funktion kaputtgeht.
 - [ ] Alle bestehenden Tests sind grün.
-- [ ] Der code-reviewer hat freigegeben.
+- [ ] Die Prüfung, die zu seinem Risiko passt, ist bestanden (siehe „Prüfen nach Risiko").
 - [ ] Zahlenwerte und Texte liegen in den Datendateien.
-- [ ] Betroffene Dokumente (Design, Architektur) stimmen mit dem Gebauten überein.
+- [ ] Das Design-Dokument stimmt mit dem Gebauten überein. Die Architektur wird spätestens am Sprintende nachgezogen.
 - [ ] Die Änderung ist committet, mit der Backlog-ID in der Commit-Nachricht.
 
 Kann ein Kriterium nur der Stakeholder an seinem eigenen Gerät belegen (etwa: Bild erscheint auf seinem Handy, gefällt ihm), bleibt der Eintrag nach der Veröffentlichung offen, mit dem Vermerk „gebaut, wartet auf den Stakeholder" und der genauen Frage an ihn.
 Ein solcher Eintrag hält den nächsten Sprint nicht auf. Im `CHANGELOG.md` steht er getrennt von den erledigten Einträgen.
+
+## Prüfen nach Risiko
+
+Nicht jede Änderung braucht dieselbe Prüfung. Der Lead ordnet jedes Paket einer Stufe zu und nennt sie im Auftrag.
+
+| Stufe | Was | Prüfung |
+|---|---|---|
+| Gründlich | Spielregeln, Spielstand, Schemata und Verträge zwischen Modulen, Speichern und Laden, Eingabe, alles, was später schwer umkehrbar ist | Review durch den code-reviewer mit eigenen Gegenproben (Fehler einbauen, Test muss rot werden) |
+| Normal | übriger Code: Ansicht, Oberfläche, Werkzeuge | ein Review je Paket: Code lesen, betroffene Tests ausführen, Gegenproben nur an heiklen Stellen |
+| Leicht | Modelle, Farben, Effekte, Texte, Daten ohne Wirkung auf Regeln | Tests grün, und der Lead sieht sich das gerenderte Bild an. Kein code-reviewer |
+| Ohne | reine Dokumente | keine Prüfung, der Lead führt zusammen |
+
+Im Zweifel gilt die höhere Stufe. Was die leichte Stufe übersieht, fängt der Gesamttest am Sprintende oder der Stakeholder beim Anspielen; das ist der bewusste Preis.
+
+## Aufträge und Berichte
+
+- **Ein Paket je Rolle und Sprintziel.** Was eine Rolle für ein Sprintziel baut, ist ein Auftrag mit einem Bericht und einer Prüfung, nicht viele kleine. Geteilt wird nur, wenn ein anderer auf ein Teilstück wartet.
+- **Zuerst der durchgehende Faden.** Am Anfang eines Sprints werden die Teile dünn miteinander verbunden, sodass das Neue im laufenden Spiel zu sehen ist, auch wenn es noch wenig kann. Danach wird es gefüllt. So fallen Fehler im Zusammenspiel früh auf, und der Stakeholder sieht früh etwas.
+- **Nur lesen, was die Aufgabe braucht.** Der Auftrag nennt die Abschnitte der Dokumente, nicht die ganzen Dokumente.
+- **Kurze Berichte.** Ein Bericht hat höchstens etwa 25 Zeilen: Ergebnis, Belege, Abweichungen vom Auftrag, Offenes für andere Rollen. Einzelheiten stehen im Commit und in den Tests.
 
 ## Code
 
@@ -31,6 +51,7 @@ Ein solcher Eintrag hält den nächsten Sprint nicht auf. Im `CHANGELOG.md` steh
 - Jede Mechanik hat Tests für ihre Regeln. Jeder behobene Fehler bekommt einen Test, der ihn künftig erkennt.
 - Tests laufen per Kommandozeile ohne Bildschirm. Der Befehl steht in `docs/architektur.md`.
 - Ein Test wird nie gelockert oder abgeschaltet, damit etwas durchgeht. Ist der Test falsch, wird das im Review begründet.
+- Während der Arbeit laufen nur die Tests, die die Änderung betrifft. Den vollen Lauf macht der Entwickler einmal vor der Übergabe und der Lead einmal nach dem Zusammenführen. Wer prüft, führt nur die betroffenen Tests aus.
 - Testläufe, die einen Browser starten, laufen nie gleichzeitig: Mehrere Rollen arbeiten zwar parallel, aber auf derselben Maschine. Der Lead gibt in jedem Auftrag den Befehl mit, der von selbst wartet, bis kein anderer Testlauf mehr läuft. In diesem Projekt: `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen`.
 - Scheitert ein Test an einer Zeitüberschreitung, wird er zuerst allein wiederholt, bevor jemand daraus einen Fehler ableitet. Beides wird gemeldet.
 
@@ -46,6 +67,9 @@ Ein solcher Eintrag hält den nächsten Sprint nicht auf. Im `CHANGELOG.md` steh
 - Das Repo ist das Gedächtnis. Wissen, das nur in einer Sitzung existiert, ist verloren.
 - Entscheidungen mit Langzeitfolgen stehen in `docs/entscheidungen/`, mit Begründung und verworfenen Alternativen.
 - Dokumente beschreiben den Ist-Zustand. Pläne und Ideen stehen im Backlog oder sind klar als solche markiert.
+- Der Stand einer Arbeit („in Arbeit", „in Prüfung", „noch offen bei …") steht nur im Backlog, nicht in Architektur oder Design. Sonst muss jedes Dokument nach jedem Schritt nachgezogen werden.
+- Die Architektur wird einmal am Sprintende an das Gebaute angeglichen, außer ein Vertrag zwischen Modulen ändert sich: Der wird sofort festgehalten.
+- Dokumente bleiben klein genug, dass eine Rolle nur ihren Teil lesen muss. Erledigte Backlog-Einträge wandern am Sprintende nach `docs/backlog-erledigt.md`. Wächst ein Dokument über etwa 400 Zeilen, wird es nach Bereichen geteilt.
 
 ## Ehrlichkeit
 

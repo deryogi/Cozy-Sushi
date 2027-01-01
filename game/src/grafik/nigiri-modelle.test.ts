@@ -108,6 +108,12 @@ describe('Modelle für das Lachs-Nigiri', () => {
     const tiefen = stufen.map((id) => kasten(id).max.z * 2);
     for (let i = 1; i < tiefen.length; i++) expect(tiefen[i]).toBeLessThan(tiefen[i - 1]!);
     for (const id of stufen) expect(kasten(id).max.x * 2).toBeLessThanOrEqual(Math.min(34, kreisen.hoehe));
+    // Gedreht zählt die fernste Würfelecke, nicht die Breite. Ein 34 breites Modell kommt mindestens auf 17,03,
+    // `reis-halb-geformt` hat 17,12: Dafür die Toleranz.
+    for (const id of reis) {
+      const ecken = wuerfel(id).map(({ x, z }) => Math.hypot(Math.abs(x) + 0.5, Math.abs(z) + 0.5));
+      expect(Math.max(...ecken), id).toBeLessThanOrEqual(kreisen.hoehe / 2 + 0.15);
+    }
   });
 
   test('derselbe Reis: nur die Körnung des fertigen Nigiri', () => {

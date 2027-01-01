@@ -2,7 +2,7 @@
 
 > **Gültig seit dem Kickoff, geprüft gegen die Richtung aus E-006 bis E-018 am 2026-12-31.** Gepflegt vom architekt.
 > Dieses Dokument legt fest, wo was liegt, wer wo schreibt und wie gebaut und getestet wird. Alle Rollen richten sich danach.
-> Was vereinbart, aber noch nicht gebaut ist, ist so gekennzeichnet. Der Auftritt der Gäste und die Szene `theke` sind auf dem Stand von Version 0.2.0 beschrieben (Sprint 2).
+> Was vereinbart, aber noch nicht gebaut ist, ist so gekennzeichnet. „In Prüfung" heißt: gebaut, aber noch nicht im Hauptzweig (Stand 2027-01-01, Sprint 3). Der Auftritt der Gäste und die Szene `theke` sind auf dem Stand von Version 0.2.0 beschrieben (Sprint 2).
 
 ## Technik
 
@@ -103,7 +103,7 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
   Ändern sich Licht, Material, Spiegelung oder das Modell `lachs-nigiri`, sehen sie beim nächsten Lauf anders aus. Ausgeliefert werden die Kopien in `game/public/`, die build-release einträgt.
 - **Ein neues Paket** braucht erst eine Entscheidung des architekt, dann trägt build-release es ein.
 - Der Test der Modulgrenzen erzwingt die letzte Spalte für die Module unter `game/src/`, dazu welche Pakete ein Modul benutzt und dass nur `engine` Datendateien lädt, auch über `import.meta.glob`. Ausgenommen sind `main.ts` und Testdateien (`*.test.ts`). Ändert sich die Tabelle, ändert sich der Test mit.
-- **Testdateien** dürfen zusätzlich zwei Werkzeuge benutzen: `game/tools/browser.ts`, um in Chrome zu prüfen, was nur dort sichtbar ist, und `leseInhalte()` aus `game/tools/inhalte-lesen.ts`, um mit den echten Daten zu prüfen.
+- **Testdateien** dürfen zusätzlich zwei Werkzeuge benutzen: `game/tools/browser.ts`, um in Chrome zu prüfen, was nur dort sichtbar ist, und `game/tools/inhalte-lesen.ts`: `leseInhalte()`, um mit den echten Daten zu prüfen, `leseDatenbestand()` und `pruefeVerweise()`, um „Inhalte prüfen" selbst zu prüfen (`game/src/engine/inhalte-pruefen.test.ts`).
 - **Tests in `game/src/grafik/`:** `voxelmaterial.test.ts` vergleicht das Material in Chrome mit dem gewöhnlichen von three.js, das Probebild dafür baut `voxelmaterial.probe.ts` (nicht Teil des Spiels).
   `buehne.test.ts` öffnet das Spiel in Chrome, entzieht den Grafikkontext, gibt ihn wieder und vergleicht das Bild vorher und nachher.
   `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel, auch die Ausnahme für Gäste. Dafür ruft `spiegelflaeche.probe.ts` (nicht Teil des Spiels) die Spiegelfläche ohne Grafikkarte so auf wie der Zeichner; `theke.test.ts` benutzt sie ebenfalls.
@@ -133,8 +133,11 @@ Fachbegriffe heißen im Code wie im Design-Dokument, deutsch und ohne Umlaute (`
 | engine | `zuFlaeche(px, py, bildschirm)`, `zuBildschirm(ort, bildschirm)` | Umrechnung zwischen Pixeln und %B der Arbeitsfläche |
 | grafik | `erzeugeBuehne(canvas, hintergrund)`, `erzeugeSpiegelflaeche(breite, tiefe, staerke)` | Zeichenfläche mit Licht, Schatten und Glow, dazu die Spiegelung |
 | grafik | `erzeugeVoxelmaterial()` | Das eine Material für alle Modelle. Welche Werte es aus den Eckpunkten liest, steht unter „Ein Netz je Modell" |
-| gameplay | `neuerSpielstand(inhalte, zufall)` | Der Stand eines neuen Spiels (B-116). Die Regeln selbst fehlen noch |
+| gameplay | `neuerSpielstand(inhalte, zufall)` | Der Stand eines neuen Spiels (B-116) |
+| gameplay | `erzeugeSpiel(inhalte, geladen, zufallsstart)` | Die Regeln: Lachs-Nigiri in vier Handgriffen, Qualität, Stufe und Blüten (B-010, B-013). Das Fertige aufnehmen und ablegen, dazu das Wippen der Ablage, kommt mit B-118 (in Prüfung). Die Handgriffe des Maki fehlen |
+| grafik (in Prüfung, B-135) | `erzeugeFuehrungsellipse(breite, hoehe)`, `erzeugeZielumriss(modelle, breite?)`, `erzeugeMarkierung()`, `erzeugeHilfeHand()`, Typ `Hinweis` | Flache Bilder über der Arbeitsfläche, siehe „Hinweise aufstellen" |
 | ansicht | `stelleSzeneAuf(canvas, id)` | Baut eine Szenendatei fertig auf, samt sitzenden Gästen. Ergibt die `Buehne`, ergänzt um `zeigeAuftritt(sekunden)` |
+| ansicht (in Prüfung, B-008, B-012) | `erzeugeArbeitsplatz(buehne, holeModell?): Anzeige` | Hängt den Arbeitsplatz in die Szene der Bühne ein und stellt ihn bei jedem `aktualisiere` nach dem Spielstand auf. Braucht von der Bühne nur `szene` und `kamera`. Die Kamera muss schon gestellt sein, also die Bühne aus `stelleSzeneAuf`. Zeichnet nicht selbst. `holeModell` ist ohne Angabe `ladeModell`, Tests geben eigene Modelle hinein |
 | ansicht | `kommen`, `auftritt`, `Haltung` | Bewegung der Gäste, siehe „Auftritt der Gäste" |
 | ui | `zeigeVersion(ziel, version)` | Versionsangabe unten rechts |
 
@@ -158,11 +161,12 @@ Gründe und Messwerte stehen in [0007](entscheidungen/0007-ein-netz-je-modell.md
 - **Vertrag über den Namen:** `baueModell` nennt das Netz wie die `id` des Modells. Modelle von Gästen heißen `gast-…`, und nur daran erkennt die Spiegelfläche einen Gast (`GAST` in `spiegelflaeche.ts`, siehe „Tiefer Spiegel").
   Die Abmachung bindet Daten (`gaeste.arten`), `engine`, `ansicht` und `grafik`. Wer ein Gastmodell anders nennt oder dem Netz einen anderen Namen gibt, bekommt keinen Fehler im Spiel, nur ein rutschendes Spiegelbild.
   Gesichert ist sie durch Tests: `grafik/theke.test.ts` (Namen in `gaeste.arten`, gleiches Anheben über den ganzen Auftritt), `ansicht/gaeste.test.ts` (Name des Netzes) und `game/tests/theke-gaeste.test.ts` (Namen auf der echten Bühne, in Chrome). „Inhalte prüfen" kennt sie nicht.
-- **Zweiter Name mit Bedeutung, in Prüfung (B-126, noch nicht übernommen):** Das Netz `tuer` ist die Tür. Daran erkennt sie das Material (`TUER` in `voxelmaterial.ts`) und macht es in ihrer Öffnung hinten dunkel.
+- **Zweiter Name mit Bedeutung (B-126):** Das Netz `tuer` ist die Tür. Daran erkennt sie das Material (`TUER` in `voxelmaterial.ts`) und macht es in ihrer Öffnung hinten dunkel.
   - **Wirkung:** Was dort weit hinten steht, ist unsichtbar, taucht weiter vorn als einfarbiger Umriss auf und bekommt dann seine Farben. Es zählt der Ort des ganzen Netzes, nicht der einzelne Bildpunkt. Betroffen ist jedes Netz mit diesem Material, nicht nur Gäste.
+  - **Ausgenommen ist nur die Tür selbst:** Als Tür gilt, was genau wie das Netz `tuer` steht, also am selben Ort, gleich gedreht und gleich groß.
   - **Bedingungen:** höchstens eine Tür je Szene, ungedreht, in `groesse` 1, mit Blick nach +z. Ihre Maße stehen in `OEFFNUNG`, `tuer.test.ts` vergleicht sie mit dem Modell und mit `eingang` und `absprung` in `theke`.
   - **Modulgrenzen:** passt. `grafik` darf `engine` benutzen und liest darüber die Palettenfarben `nacht` und `holz-hell`. Fehlt eine davon, bricht das Spiel beim Aufbau ab.
-  - **Folge für später:** Hinter der Tür ist nichts zu sehen. Ein Gehweg dort (Design-Dokument 4, ohne Phase) braucht eine andere Lösung.
+  - **Bekannte Grenzen:** Blendet die Sicht von oben (B-034) die Tür nur aus, bleibt ein Gast an ihrer Stelle dunkel. Ein Gehweg hinter der Tür (Design-Dokument 4, ohne Phase) würde ebenfalls verdunkelt und braucht eine andere Lösung.
 - **Bekannte Folge:** An verschmolzenen Flächen gibt es schwache Risse, am häufigsten bei `teller` und `gurken-maki`. Bei fester Kamera sind sie unsichtbar, auf einem Handy ist es nicht geprüft.
 
 #### Tiefer Spiegel (bekannte Übergangslösung)
@@ -229,17 +233,17 @@ Später ersetzen die Regeln nur die Quelle der Zeit (B-103, B-106); Bewegung, We
 - Beim Neuladen beginnt sie von vorn.
 - Ein Signal „Auftritt fertig" gibt es nicht. Die Schleife zeichnet auch danach weiter.
 
-### Vereinbart für Phase 1, noch nicht gebaut
+### Vereinbart für Phase 1
 
-Die Typen stehen im Code, die Umsetzung fehlt. Entwickler können sofort gegeneinander arbeiten.
+Die Typen stehen im Code. Entwickler können gegen sie arbeiten, auch wo die Umsetzung noch fehlt.
 
-| Typ | Ort | Umsetzung durch |
-|---|---|---|
-| `Spiel`, `ErzeugeSpiel`, `Eingabe`, `Ereignis`, `Gezogen` | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeSpiel` in `gameplay` |
-| `Anzeige` in 3D | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeArbeitsplatz(buehne): Anzeige` in `ansicht` (B-008) |
-| `Anzeige` als Oberfläche, `ErzeugeOberflaeche` | `game/src/schema/spiel.ts` | ui-entwickler: `erzeugeOberflaeche(ziel, melde)` in `ui` (B-014, B-120) |
-| `Speicher` | `game/src/engine/speicher.ts` | engine-entwickler |
-| `SpieleKlang` | `game/src/klang/index.ts` | technical-artist |
+| Typ | Ort | Umsetzung durch | Stand |
+|---|---|---|---|
+| `Spiel`, `ErzeugeSpiel`, `Eingabe`, `Ereignis`, `Gezogen` | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeSpiel` in `gameplay` | gebaut (B-010, B-013), Ablegen auf die Ablage in Prüfung (B-118) |
+| `Anzeige` in 3D | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeArbeitsplatz` in `ansicht` | Gerüst in Prüfung (B-008), Handgriffe in Arbeit (B-012), Ablage offen (B-119) |
+| `Anzeige` als Oberfläche, `ErzeugeOberflaeche` | `game/src/schema/spiel.ts` | ui-entwickler: `erzeugeOberflaeche(ziel, melde)` in `ui` | Knopf in Prüfung (B-120), Blüten in Arbeit (B-014) |
+| `Speicher` | `game/src/engine/speicher.ts` | engine-entwickler | offen (B-028) |
+| `SpieleKlang` | `game/src/klang/index.ts` | technical-artist | offen |
 
 So greift es ineinander:
 
@@ -309,7 +313,8 @@ Maßgeblich ist `game/src/schema/spielstand.ts`. Drei Felder beschreiben zusamme
 Dazu gilt:
 
 - **Unberührt heißt `zwischenstand: null`,** nie ein Zwischenstand aus lauter Nullen. Wer beim Kreisen nur aufsetzt, hat den Handgriff nicht berührt.
-- **Beim Laden (B-028)** prüft `gameplay` Rezepte und Platzzahl zusätzlich zum Schema, denn die Daten können sich seit dem Speichern geändert haben.
+- **Beim Laden (B-028)** prüft `gameplay` zusätzlich zum Schema, denn die Daten können sich seit dem Speichern geändert haben. Abgewiesen wird ein Stand mit unbekanntem Rezept, mit zu vielen Stücken auf der Ablage oder mit einem `durchgang`, dessen Handgriffe alle fertig sind.
+  Heute prüft `erzeugeSpiel` das nicht: Ein solcher Durchgang stürzt beim ersten Aufsetzen ab. Das schadet nicht, solange nichts geladen wird.
 - **`uebergang` mit Zwischenstand** kommt beim Nigiri nicht vor, ist aber nicht verboten: Zwischen den Schnitten bei M5 könnte er nötig werden.
 
 #### Vom Finger zu den Regeln
@@ -319,14 +324,13 @@ Dazu gilt:
 - **Es zählt ein Finger:** der erste, der in der Arbeitsfläche aufsetzt, Rand eingeschlossen, bis er abhebt, auch wenn er sie unterwegs verlässt (Design-Dokument 2.2).
   Wer außerhalb aufsetzt, zählt nie und sperrt niemanden, auch wenn er später hineinrutscht. Hebt der zählende ab, zählt erst der nächste, der neu aufsetzt.
 - **Ausgewählt wird allein in `leseFinger`,** mit `inArbeitsflaeche` aus dem Schema. Die Regeln könnten es nicht nachholen, denn vom zweiten Finger erfahren sie nie. Sie prüfen ein `aufsetzen` darum nicht noch einmal.
-  **Noch offen beim engine-entwickler:** Bis dahin meldet `leseFinger` auch einen Finger, der außerhalb aufsetzt, und der sperrt alle anderen.
 - **%B richten sich nach der Zeichenfläche.** Wer umgekehrt `zuBildschirm` aufruft, übergibt ebenfalls deren Größe.
 - **Beim `ziehen` können Orte außerhalb der Arbeitsfläche liegen,** jenseits von ±50 und ±44. Die Regeln grenzen dort selbst ab: Beim Kreisen zählt draußen nichts, Abgelegtes gleitet an den nächsten Rand.
 - **Hebt der Finger woanders ab als zuletzt gemeldet,** kommt vor `absetzen` noch ein `ziehen`. Beim Absetzen gilt also der zuletzt gemeldete Ort.
 - **`abbrechen`** kommt statt `absetzen` bei Anruf, App-Wechsel, neuer Bildgröße und verlorenem Grafikkontext. Gezogenes liegt danach dort, wo es aufgenommen wurde, egal wie weit der Weg war, und wird nicht bewertet. Ein Kreis behält seinen Fortschritt. Von dieser Berührung kommt danach nichts mehr, das nächste `aufsetzen` kann sofort folgen.
 - **Eingaben und Zeit:** `eingabe` lässt keine Zeit vergehen. Ein Ablauf, den eine Eingabe auslöst, beginnt bei 0 und zählt ab dem nächsten `vergehen`. Der Fehler ist höchstens ein Bild lang.
 - **Je Bild** können mehrere `ziehen` kommen, direkt vor `absetzen` noch eines. Ein Tipp kann ganz ohne `ziehen` sein. Alle Eingaben kommen vor dem `vergehen` desselben Bilds an.
-- **Abmelden** (die Funktion, die `leseFinger` zurückgibt) mitten in einer Geste meldet kein Ende.
+- **Abmelden** (die Funktion, die `leseFinger` zurückgibt) mitten in einer Geste meldet kein Ende. Wer abmeldet, gibt danach selbst `{ art: 'abbrechen' }` an das Spiel (B-009), sonst bleibt Gezogenes am Finger hängen.
 - **Neu aufsetzen:** `ziehen` und `absetzen` wirken nur, wenn das `aufsetzen` davor etwas ergriffen hat und der Handgriff noch derselbe ist. Endet das Kreisen bei 720 Grad unter dem Finger, bewirkt dieser bis zum nächsten Aufsetzen nichts mehr. `Spiel.finger` nennt seinen Ort trotzdem weiter.
 
 Was die Regeln beim `aufsetzen` ergreifen:
@@ -394,9 +398,19 @@ Die Ansicht rechnet keine Regel nach. Je Bild stellt sie alles nach `stand`, `fi
   Gibt es kein Bild davor, etwa nach dem Laden, steht alles gleich am neuen Ort.
 - **Loslassen:** Im Spielstand ist es sofort geschehen, die Ansicht gleitet in Bildzeit nach (`bewegung`). Ein neuer Übergang beginnt dort, wo das Teil gerade zu sehen ist.
 - **Größe auf der Ablage:** Dort und am Finger liegt das Modell `ergibt.modell`, verkleinert auf `ergibt.breite`. Siehe „Kleine Stücke".
-- **Fehlt ein Modell,** steht ein Platzhalter da, 20 × 10 × 20. Ausnahme: Fehlt eine spätere Stufe beim Kreisen, bleibt die vorige stehen.
+- **Fehlt ein Modell,** steht ein Platzhalter da, 20 × 10 × 20, beim Teller in seinem Durchmesser aus den Daten. Ausnahme: Fehlt eine spätere Stufe beim Kreisen, bleibt die vorige stehen.
 - **Hilfe-Hand:** Sie zählt selbst in Bildzeit, wie lange `finger` null ist (`hilfeNach`). Sofort erscheint sie, wenn das Rezept nicht in `bekannteRezepte` steht. In der Lage `frei` zeigt sie auf den ersten Knopf, solange `bekannteRezepte` leer ist. In der Lage `bereit` zeigt sie das Ablegen, wenn auf der Ablage Platz ist, sofort bei `kenntAblage: false`.
   Nach dem Laden eines Spielstands erscheint sie ebenfalls sofort (Design-Dokument 2.8). Woran die Ansicht das erkennt, legt B-028 fest, bis dahin wird nichts geladen.
+
+#### Hinweise aufstellen (in Prüfung, B-135)
+
+`grafik` baut Führung, Zielumriss, Markierung und Hilfe-Hand als flache Netze in der Ebene y = 0, Maße in %B. Wohin sie kommen, bestimmt `ansicht`:
+
+- **Je Netz eine eigene `Group`** auf der Arbeitshöhe h + 0,2, Ort nach Regel 1 und Streckung nach Regel 2 für diese Höhe (siehe „Vom Bildschirm in die Welt"). Ausnahme ist der Umriss auf der Ablage, siehe Regel 3.
+- **Nicht über `lege()` und nicht in die Liste der Unterlagen.** Sonst sucht der Hinweis selbst eine Auflage, oder ein Werkstück stellt sich auf ihn.
+- **Der Umriss bei N3** gehört nicht in die `Group` des Ballens. Sie hat eine andere Arbeitshöhe.
+- **Ein- und ausblenden** über `material.opacity`, jedes Netz hat sein eigenes Material.
+- **Die Hilfe-Hand** hat ihren Ursprung in der Fingerkuppe: Wo sie steht, tippt sie.
 
 #### Was die Oberfläche zeigt und meldet
 
@@ -416,10 +430,10 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 | **Wer hat den Handgriff gemacht:** `durchgang.handgriffe` und `vorDemChef.handgriffe` haben je fertigem Handgriff einen Eintrag `{ von: 'spieler', note, versatz }`. In Phase 2 kommt `{ von: 'chef', punkte }` dazu. | `spielstand.ts` | gebaut (B-062, B-114), der Chef fehlt |
 | **Beliebig viele Hocker:** `plaetze` ist eine Liste ohne feste Länge. Die Länge der Liste im Spielstand sagt, wie viele Hocker es gibt. Kein Modul nimmt eine feste Zahl an. | `spielstand.ts` | gebaut (B-062) |
 | **Welches Tier sitzt da:** `wartet` und `bedient` nennen unter `gast` das Modell des Gasts, etwa `gast-katze`, damit nach dem Öffnen derselbe Gast dasitzt. | `spielstand.ts` | gebaut (B-062) |
-| **Qualität an einer Stelle:** `gameplay` rechnet Qualität, Stufe und Blüten in einer Funktion aus, mit Punkten, nicht mit Noten. Alle drei stehen in `vorDemChef` und `durchgangFertig`. Niemand leitet die Blüten selbst aus der Zahl ab, denn ein Durchgang ganz vom Chef trägt nie eine Blüte. | `gameplay` | Felder gebaut (B-114), Rechnung offen (B-013) |
-| **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | offen (B-010, mit Gästen B-015) |
-| **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | offen (B-008, B-012, B-014, B-016, B-018, B-119, B-120) |
-| **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Das Ablegen auf die Ablage benutzt sie schon so, Einräumen und Vorbereiten später. | `gameplay` | offen (B-007, B-010, B-118) |
+| **Qualität an einer Stelle:** `gameplay` rechnet Qualität, Stufe und Blüten in einer Funktion aus, mit Punkten, nicht mit Noten. Alle drei stehen in `vorDemChef` und `durchgangFertig`. Niemand leitet die Blüten selbst aus der Zahl ab, denn ein Durchgang ganz vom Chef trägt nie eine Blüte. | `gameplay` | gebaut (B-114, B-013) |
+| **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | gebaut (B-010), mit Gästen offen (B-015) |
+| **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | in Prüfung oder Arbeit (B-008, B-012, B-014, B-120), offen (B-016, B-018, B-119) |
+| **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Das Ablegen auf die Ablage benutzt sie schon so, Einräumen und Vorbereiten später. | `gameplay` | Tippen gebaut (B-010), Ablegen in Prüfung (B-118: `greift`, `losgelassen`), Linie folgen offen |
 | **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | gebaut (B-060, B-005, B-110) |
 
 **Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert den `ablauf`, dann Gäste, später Chef und Personal.
@@ -438,7 +452,7 @@ Derselbe Maßstab gilt später für den ganzen Raum ([0008](entscheidungen/0008-
 
 ### Vom Bildschirm in die Welt
 
-Vereinbart für B-008, B-012, B-119 und B-075, später B-022 und B-076, noch nicht gebaut. Gründe und verworfene Wege stehen in [0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md).
+Gilt für B-008, B-012, B-119 und B-075, später B-022 und B-076. Regel 1 und 2 stehen in `game/src/ansicht/umrechnung.ts`, das Auflegen in `werkstueck.ts` (B-008, in Prüfung). Gründe und verworfene Wege stehen in [0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md).
 
 Die Kamera schaut schräg. Das hat zwei Folgen, und beide gleicht allein `ansicht` aus:
 
@@ -502,17 +516,21 @@ Streckung = (e, 1, e · 1,163) Breite, Höhe, Tiefe
 - **Der Zielumriss** hat die Arbeitshöhe, die der Gegenstand nach dem Absinken hat.
 - **Was der Spieler zieht,** hat die Höhe, auf der seine Oberseite gerade schwebt. So bleibt es genau über dem Finger. Sein Fuß schwebt 2 über dem Höchsten, was sonst auf der Arbeitsfläche liegt.
 - **Teile eines Werkstücks** teilen sich eine `Group` mit einem Ort, so passen sie lückenlos aneinander. Die vier Viertel bei M5 schöben sich sonst um 0,5 ineinander. In der `Group` liegen ihre Mitten höchstens 0,7 %B neben dem Design-Dokument.
-- **Stücke auf der Ablage** stehen in der `Group` der Ablage, als wären sie Teile von ihr. Ein Ort (x, y) aus `ablage.plaetze` liegt dort um x − `ablage.ort[0]` nach rechts und y − `ablage.ort[1]` nach hinten, beim Nigiri also 0 und 8. Der Fuß steht auf dem Boden der Mulde.
+- **Stücke auf der Ablage** stehen in der `Group` der Ablage, als wären sie Teile von ihr. Ein Ort (x, y) aus `ablage.plaetze[].stuecke` liegt dort bei x − `ablage.ort[0]` nach rechts und y − `ablage.ort[1]` nach hinten (−z), beim Nigiri also 0 und 8. Das ist die Mitte seiner Mulde. Der Fuß steht auf dem Boden der Mulde, y = 2.
   Regel 1 und die Streckung aus Regel 2 gelten nur für die Ablage selbst, das Stück bekommt dazu bloß seinen Faktor aus „Kleine Stücke". So gleitet es auch von selbst mit ihr herein und hinaus.
-  Grund: Legte man die Oberseite nach Regel 1 auf (30, −4), stünde das Nigiri rund 1,5 Einheiten über den vorderen Rand der Mulde hinaus. So hat es ringsum Luft, und seine Oberseite erscheint knapp 3 %B höher, bei (29,8, −1,3). Daten, Regeln und `fangbereich` ändert das nicht.
-- **Der leuchtende Umriss auf der Ablage** liegt in derselben `Group` am selben Ort auf dem Boden der Mulde, höchstens 0,2 darüber. Das ist die Ausnahme von der Regel zum Zielumriss.
+  Ort und Streckung der Ablage kommen immer aus dem **leeren** Brettchen, h = 3. Wer die Höhe an der gefüllten `Group` misst, erhält 7,8, und das ganze Brettchen verrutscht, sobald etwas darauf liegt.
+  Grund: Legte man die Oberseite nach Regel 1 auf (30, −4), stünde das Nigiri rund 1 Einheit über den vorderen Rand der Mulde hinaus. So hat es ringsum Luft, und seine Oberseite erscheint knapp 3 %B höher, bei (29,8, −1,3). Das ist gewollt.
+  Die 8 Maki stehen nach derselben Regel ganz in ihrer Mulde, mit 0,5 Luft zum Rand und 1 untereinander.
+- **Die Orte in `ablage.plaetze`** sagen damit, wo ein Stück auf dem Brettchen steht, nicht wo seine Oberseite im Bild erscheint. Die Regeln benutzen nur ihre Zahl, `fangbereich` misst zu `ablage.ort`. Dass unter jedem Ort Muldenboden liegt, prüft `game/src/grafik/ablage.test.ts` (B-121, in Prüfung).
+- **Der leuchtende Umriss auf der Ablage** liegt in derselben `Group` am selben Ort, 0,2 über dem Boden der Mulde, also bei y = 2,2. Das ist die Ausnahme von der Regel zum Zielumriss.
+  `erzeugeZielumriss(modelle, breite)` bekommt `ergibt.breite` und ist dann schon klein, der Faktor aus „Kleine Stücke" kommt nicht noch einmal dazu. So rahmt er genau die Stelle, auf der das Stück aufsetzt. Im Probebild ist er für 1 Nigiri und 8 Maki gut zu erkennen, bei den Maki verdeckt die Wand der Mulde nur den äußeren Saum.
 - **Restblock und Scheibe (B-076)** werden im vollen Raster des Lachsblocks gebaut, 60 × 11 × 30, der fehlende Teil bleibt leer. Beide haben so denselben Ursprung wie der ganze Block, passen ohne Versatz aneinander und glänzen gleich.
 - **Wird etwas Teil eines Werkstücks,** gleitet es beim Absinken auf die Mitte des unteren Teils, plus `versatz`. Die Scheibe rückt bei N3 dadurch im Bild um 2,2 %B nach oben. In der `Group` ist ein Versatz von (x, y) %B die Strecke x nach rechts und y nach hinten.
 - **Wird es nur daraufgestellt,** bleibt es nach Regel 1 dort, wo der Spieler es losgelassen hat: das Nigiri bei N5 auf dem Teller. In der Welt steht es dann 8,6 vor der Tellermitte, im Bild liegt seine Oberseite mitten über dem Teller. Auf die Tellermitte geschoben, spränge es beim Loslassen um 7 %B nach oben. Beides ist an Probebildern verglichen.
 
 #### Arbeitshöhen und Orte für N2 bis N5, Ruheplatz und Ablage
 
-Für Reis, Scheibe, Ballen und Ablage gibt es noch keine Modelle (B-011, B-121). Angenommen sind die Maße aus dem Design-Dokument: 10 für den Reis in allen Stufen, 4 für die Scheibe, 3 für die Ablage. Ihre Mulden sind 1 tief, der Boden liegt also bei 2. Der Teller ist 3 hoch, das Modell `lachs-nigiri` 14.
+Höhen der Modelle (Reis, Scheibe, Ballen und Ablage aus B-011 und B-121, in Prüfung): Reis in allen Stufen und Ballen 10, Scheibe 4, Ablage 3 mit Muldenboden bei 2, Teller 3, `lachs-nigiri` 14.
 Gerechnet mit Regel 1, für Tests auf 0,5 genau. Werden die Modelle anders, ändern sich nur h und damit Welt x und z:
 
 | Was | Ort in %B | Fuß | Arbeitshöhe h | Welt x | Welt z |
@@ -692,12 +710,12 @@ Die Hocker zu Beginn zählen von links nach rechts. Spätere kommen ans Ende der
 | Stelle | Sagt | Form |
 |---|---|---|
 | `gaeste.hocker` in `balancing.json` | Wie viele Hocker ein neues Spiel hat, und wo ihre Bestellkarten liegen (in %B) | `[{ "karte": [-20, -10] }, { "karte": [20, -10] }]` |
-| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0). Dazu `absprung`, siehe unten | `[{ "ort": [-22, -8, -72], "drehung": 8, "absprung": [-22, -40, -106] }]` |
+| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0). Dazu `absprung`, siehe unten | `[{ "ort": [-22, -8, -73], "drehung": 8, "absprung": [-22, -40, -106] }]` |
 | `plaetze` im Spielstand | Wie viele Hocker es jetzt gibt, und wer dort sitzt | siehe `game/src/schema/spielstand.ts` |
 
 - Kein Schema begrenzt die Zahl nach oben, weder `Balancing` noch `Szene` noch `Spielstand`.
 - Eine Szene darf mehr Plätze nennen, als das Spiel gerade Hocker hat, aber nicht weniger.
-- Für `theke` prüft das `game/src/grafik/theke.test.ts`. „Inhalte prüfen" prüft weder diese Regel noch die Modelle in `gaeste.arten`.
+- Für `theke` prüft das `game/src/grafik/theke.test.ts`. „Inhalte prüfen" kennt diese Regel nicht. Fehlt ein Modell aus `gaeste.arten`, nennt es das als Hinweis.
 
 **Der Weg zum Platz** steht ebenfalls in der Szene, als zwei Punkte in Welteinheiten. Beide meinen die Mitte der Unterseite des Gasts, und beide liegen auf dem Boden:
 
@@ -731,12 +749,12 @@ Weitere Felder, deren Name allein nicht reicht:
 Der letzte Handgriff ist immer `ablegen`, denn er bringt das Fertige auf den Teller. Das und die Verweise zwischen den Handgriffen prüft das Schema, auch dass `wird` im nächsten Handgriff vorkommt, im `aufbau` oder als `gegenstand`.
 
 `aufbau` und `gegenstand` nennen Werkstücke oder Modelle. „Inhalte prüfen" listet auf, welche Modelle noch fehlen. Das ist ein Hinweis, kein Fehler.
-Es kennt `werkstuecke`, `stufen`, `ergibt`, Teller und Ablage noch nicht (offen, engine-entwickler): `nigiri` und `reisballen` meldet es zu Unrecht als fehlend, und dass Knöpfe und Plätze vorhandene Rezepte nennen und jeder Knopf einen Text hat, prüft noch niemand.
+Berücksichtigt sind auch `werkstuecke` mit ihren Fassungen, `stufen`, `ergibt`, Teller, Ablage und Gäste. Ein Fehler ist es, wenn ein Knopf oder ein Platz der Ablage ein unbekanntes Rezept nennt oder einem Knopf der Text fehlt.
 Das Schema sieht immer nur eine Datei. Was zwei Dateien verbindet, gehört in dieses Werkzeug.
-Solange ein Modell fehlt, soll `ansicht` einen einfachen Platzhalter zeigen (offen, B-008). `ladeModell` bricht bei einem fehlenden Modell mit einem Fehler ab.
+Solange ein Modell fehlt, zeigt `ansicht` einen einfachen Platzhalter (B-008, in Prüfung). `ladeModell` bricht bei einem fehlenden Modell mit einem Fehler ab.
 
 `aufbau` kennt nur x und y in %B, keine Höhe. Überdecken sich zwei Einträge, liegt der spätere auf dem früheren: der Lachsblock auf dem 4 dicken Schneidebrett, das Noriblatt auf der Bambusmatte.
-Das Anheben übernimmt `ansicht` (offen, B-008). Positionen und Messungen auf dem Bildschirm verschiebt es nicht, siehe „Vom Bildschirm in die Welt".
+Das Anheben übernimmt `ansicht` (B-008, in Prüfung). Positionen und Messungen auf dem Bildschirm verschiebt es nicht, siehe „Vom Bildschirm in die Welt".
 
 ### Balancing
 
@@ -754,7 +772,7 @@ Felder, deren Name allein nicht reicht:
 | `ablauf` | Spielzeit, siehe „Der Spielstand". `bluetenAbstand` liegt auch vor der ersten Blüte |
 | `bewegung` | Bildzeit, nur für `ansicht` |
 | `vorDemChef.knoepfe` | Was der Spieler machen kann. Ein Rezept ohne Knopf lässt sich nicht beginnen, so ist das Maki bis zu seinem Sprint nur als leerer Platz zu sehen |
-| `ablage.plaetze[].stuecke` | Ein Ort je Stück, in der Reihenfolge des Hinlegens: von hinten links nach vorn rechts. Ihre Zahl ist zugleich, wie viele hinpassen |
+| `ablage.plaetze[].stuecke` | Ein Ort je Stück, in der Reihenfolge des Hinlegens: von hinten links nach vorn rechts. Ihre Zahl ist zugleich, wie viele hinpassen. Gemeint ist die Stelle auf dem Brettchen, siehe „Regel 3" |
 | `grenzwerte.rollen` | Eine Schräge in Grad über den ganzen Rollweg, nicht je Abschnitt |
 | `gaeste.ersterGastNach` | Vom ersten Bild, bis der erste Gast im Eingang steht |
 | `gaeste.eingangAbstand` | So viel Zeit liegt mindestens zwischen zwei Gästen im Eingang. Im Auftritt aus Sprint 2 ist es genau der Abstand zwischen Katze und Frosch. |

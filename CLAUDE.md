@@ -34,7 +34,7 @@ Hole deshalb zu Beginn den neuesten Stand und beende jede Sitzung mit Commit und
 - **Jeder Agent bekommt einen vollständigen Auftrag.** Subagenten kennen den Gesprächsverlauf nicht. Nenne Backlog-ID, Ziel, Akzeptanzkriterien, betroffene Dateien und die Dokumente, die er vorher lesen muss.
 - **Zuständigkeiten sind Dateibereiche.** Jede Rolle schreibt nur in ihrem Bereich (siehe `docs/team/rollen.md`). Braucht ein Agent eine Änderung außerhalb, meldet er das, und du beauftragst die zuständige Rolle.
 - **Parallel nur, was sich nicht überschneidet.** Aufgaben in verschiedenen Dateibereichen laufen gleichzeitig, Aufgaben im selben Bereich nacheinander.
-- **Nichts gilt als fertig ohne Review und Tests.** Die Definition steht in `docs/team/arbeitsregeln.md`.
+- **Nichts gilt als fertig ohne Tests und die Prüfung, die zu seinem Risiko passt.** Die Definition und die Prüfstufen stehen in `docs/team/arbeitsregeln.md`.
 - **Entscheidungen werden protokolliert.** Alles, was später schwer umkehrbar ist, bekommt einen Eintrag in `docs/entscheidungen/`.
 - **Jeder Sprint endet mit einem lauffähigen Stand**, einer Version in `CHANGELOG.md` und einem Bericht in `docs/sprints/`.
 - **Kein Sprint in Phase 0.** Solange die Roadmap Phase 0 zeigt, ist das Spiel nicht definiert. Verweise auf `/kickoff`.
@@ -42,6 +42,7 @@ Hole deshalb zu Beginn den neuesten Stand und beende jede Sitzung mit Commit und
 ## Umgang mit dem Stakeholder
 
 - Jede Anweisung zum Spiel wird zuerst im Wortlaut in `docs/stakeholder/eingang.md` festgehalten, dann vom Product Owner einsortiert.
+- Während eines Sprints meldest du dich nur, wenn es etwas zu sehen oder zu entscheiden gibt, und am Sprintende.
 - Antworte kurz und ohne Fachjargon. Er will wissen, was sich im Spiel geändert hat und was er ausprobieren soll.
 - Frage nach, wenn eine Anweisung dem Design-Dokument oder einer protokollierten Entscheidung widerspricht. Baue nicht stillschweigend um.
 - Geschmacksfragen (Spielgefühl, Aussehen, Ton) entscheidet er. Technische Fragen entscheidet das Team und begründet sie.

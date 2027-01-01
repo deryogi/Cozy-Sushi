@@ -116,17 +116,15 @@ baue('lachsscheibe', 1, 34, 4, 16, (x, y, z) => {
 
 // Stufe 1: loses Häufchen, 34 x 30. Klumpig, mit Lücken, ringsum einzelne Körner.
 {
-  // [x, z, längs x (sonst längs z)] der losen Körner, je zwei Würfel.
+  // Mitten [x, z] der losen Körner, je 2 x 2 Würfel und eine Lage hoch. Keine Ecke liegt weiter als 17 von der
+  // Mitte: Das Häufchen dreht sich beim Kreisen mit und darf nicht in die wartende Scheibe ragen. Nur die beiden
+  // Körner, die die Breite 34 aufspannen, sitzen auf der Querachse und kommen auf 17,03; näher geht es nicht.
   const koerner = [
-    [-16, -3, false], [16, 4, false], [-14, 8, true], [13, -11, true], [-3, 14, true], [6, -14, true],
-    [-12, -11, false], [12, 11, false], [-8, 12, false], [16, -5, false],
+    [-16, 0], [16, 0], [-13, 8], [14, 6], [-11, -10], [15, -4], [8, 13], [-8, 12], [-3, 14], [-5, -14], [6, -14],
   ];
   const luecken = [[-6, -3], [5, 4], [4, -7], [-3, 6]];
   baue('reishaeufchen', 1, 34, 10, 30, (x, y, z) => {
-    const imKorn = koerner.some(([kx, kz, laengs]) => {
-      const [dx, dz] = [x - kx, z - kz];
-      return laengs ? Math.abs(dx) <= 1 && Math.abs(dz) <= 0.5 : Math.abs(dx) <= 0.5 && Math.abs(dz) <= 1;
-    });
+    const imKorn = koerner.some(([kx, kz]) => Math.abs(x - kx) < 1 && Math.abs(z - kz) < 1);
     if (y === 0 && imKorn) return reiskorn(x, y, z);
     const winkel = Math.atan2(z, x);
     const r = Math.hypot(x / 14, z / 12.4) * (1 + 0.1 * Math.sin(3 * winkel + 1) + 0.07 * Math.sin(5 * winkel + 2));
