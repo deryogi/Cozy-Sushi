@@ -216,6 +216,18 @@ test('drinnen aufgesetzt zählt der Finger bis zum Abheben, auch außerhalb der 
   expect(orte()).toEqual([[0, 0], [0, 60], [0, 70]]);
 });
 
+test('unter der Arbeitsfläche, am Müll, kommt der Zug mit seinem wahren Ort an, aber kein Aufsetzen', () => {
+  const muell: [number, number] = [176, 760]; // (-6, -50)
+  zeiger('pointerdown', ...muell);
+  zeiger('pointerup', ...muell);
+  expect(gemeldet).toEqual([]);
+  zeiger('pointerdown', 200, 560);
+  zeiger('pointermove', ...muell);
+  zeiger('pointerup', ...muell);
+  expect(arten()).toEqual(['aufsetzen', 'ziehen', 'absetzen']);
+  expect(orte()).toEqual([[0, 0], [-6, -50]]);
+});
+
 describe('eine eigene Frage, welcher Ort zählt', () => {
   /** Wie in `main.ts`: über der Arbeitsfläche nur, solange dort ein Gast zahlen möchte. */
   let moechteZahlen: boolean;

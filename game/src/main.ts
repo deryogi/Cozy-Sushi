@@ -1,7 +1,7 @@
 import { erzeugeArbeitsplatz, stelleSzeneAuf } from './ansicht/index.ts';
 import { inhalte, leseFinger, starteBildschleife } from './engine/index.ts';
 import { erzeugeSpiel } from './gameplay/index.ts';
-import { type Ereignis, inArbeitsflaeche, kassierplatz, type MeldeEingabe, type Ort } from './schema/index.ts';
+import { type Ereignis, griffAmTresen, inArbeitsflaeche, type MeldeEingabe, type Ort } from './schema/index.ts';
 import { erzeugeOberflaeche, zeigeVersion } from './ui/index.ts';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#bild')!;
@@ -18,8 +18,8 @@ const spiel = erzeugeSpiel(inhalte, null, Date.now());
 /** Was seit dem letzten Bild passiert ist. Eingaben wirken sofort, zu sehen sind sie mit dem nächsten Bild. */
 const wartend: Ereignis[] = [];
 const melde: MeldeEingabe = (eingabe) => void wartend.push(...spiel.eingabe(eingabe));
-/** Über der Arbeitsfläche zählt ein Finger nur auf einem Gast, der jetzt zahlen möchte. */
-const zaehlt = (ort: Ort) => inArbeitsflaeche(ort) || kassierplatz(spiel.stand, inhalte.balancing, ort) !== null;
+/** Über der Arbeitsfläche zählt ein Finger nur, wenn er dort kassiert, abräumt oder einen Teller vom Stapel nimmt. */
+const zaehlt = (ort: Ort) => inArbeitsflaeche(ort) || griffAmTresen(spiel.stand, inhalte.balancing, ort) !== null;
 leseFinger(canvas, melde, zaehlt);
 const anzeigen = [erzeugeArbeitsplatz(buehne), erzeugeOberflaeche(oberflaeche)];
 

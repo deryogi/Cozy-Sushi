@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { z } from 'zod';
-import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, rezeptDesDurchgangs, sortenhandgriff, type Sushi, Szene, Texte, Zutaten } from '../src/schema/index.ts';
+import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, rezeptDesDurchgangs, sortenhandgriff, Szene, tellerorte, Texte, Zutaten } from '../src/schema/index.ts';
 
 const wurzel = join(import.meta.dirname, '..');
 
@@ -65,8 +65,8 @@ function genannteModelle({ rezepte, zutaten, balancing }: Inhalte) {
     merke(modell, stelle);
   };
 
-  for (const { id, ergibt, werkstuecke, handgriffe } of rezepte) {
-    /** Ein Name aus `aufbau` oder `gegenstand` meint zuerst ein Werkstück, und nur ohne ein solches ein Modell. */
+  for (const { id, ergibt, werkstuecke, handgriffe, fertig } of rezepte) {
+    /** Ein Name aus `aufbau`, `gegenstand` oder `fertig` meint zuerst ein Werkstück, und nur ohne ein solches ein Modell. */
     const merkeName = (name: string, stelle: string) => {
       const teile = werkstuecke[name];
       if (!teile) merke(name, stelle);
@@ -82,11 +82,12 @@ function genannteModelle({ rezepte, zutaten, balancing }: Inhalte) {
       for (const { modell } of handgriff.aufbau) merkeName(modell, `${stelle}.aufbau`);
       if (handgriff.geste === 'ablegen') merkeName(handgriff.gegenstand, `${stelle}.gegenstand`);
       if (handgriff.geste === 'kreisen') for (const { modell } of handgriff.stufen) merke(modell, `${stelle}.stufen`);
-      if (handgriff.geste === 'ausstreichen') merke(handgriff.haufen, `${stelle}.haufen`);
+      if (handgriff.geste === 'ausstreichen') merke(handgriff.klumpen.modell, `${stelle}.klumpen`);
       if (handgriff.geste === 'rollen') merke(handgriff.rolle, `${stelle}.rolle`);
       if (handgriff.geste === 'linie') for (const { modell } of handgriff.schnitte) merkeName(modell, `${stelle}.schnitte`);
       if ('wird' in handgriff) merkeName(handgriff.wird, `${stelle}.wird`);
     }
+    merkeName(fertig.stueck, `rezepte/${id}: fertig.stueck`);
   }
   for (const { id, regal, unterlage, modell, schneiden, fuellstaende } of zutaten.zutaten) {
     const stelle = `zutaten: ${id}`;
@@ -99,18 +100,21 @@ function genannteModelle({ rezepte, zutaten, balancing }: Inhalte) {
     }
     for (const stufe of fuellstaende) merke(stufe.modell, `${stelle}.fuellstaende`);
   }
-  merke(balancing.teller.modell, 'balancing: teller.modell');
   for (const { modell } of balancing.zutatenreihe.plaetze) merke(modell, 'balancing: zutatenreihe.plaetze');
   merke(balancing.lager.tuer.modell, 'balancing: lager.tuer.modell');
   merke(balancing.lager.regal.modell, 'balancing: lager.regal.modell');
   merke(balancing.ablage.modell, 'balancing: ablage.modell');
-  const { arten, servierbrett } = balancing.gaeste;
+  const { arten, teller, stapel } = balancing.gaeste;
   for (const art of arten) {
     verlange(art, 'balancing: gaeste.arten');
     for (const haltung of HALTUNGEN) merke(`${art}-${haltung}`, 'balancing: gaeste.arten, andere Haltung');
   }
-  verlange(servierbrett.modell, 'balancing: gaeste.servierbrett.modell');
-  verlange(servierbrett.schale.modell, 'balancing: gaeste.servierbrett.schale');
+  verlange(teller.modell, 'balancing: gaeste.teller.modell');
+  verlange(teller.benutzt, 'balancing: gaeste.teller.benutzt');
+  verlange(teller.schale.modell, 'balancing: gaeste.teller.schale');
+  verlange(stapel.modell, 'balancing: gaeste.stapel.modell');
+  verlange(balancing.muell.modell, 'balancing: muell.modell');
+  verlange(balancing.muell.offen, 'balancing: muell.offen');
   for (const bild of FESTE_BILDER) verlange(bild, 'festes Bild');
   return { genannt, noetig };
 }
@@ -155,21 +159,20 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
   for (const { nur } of balancing.zutatenreihe.plaetze) {
     verlange(nur === undefined || fassung.has(nur), `balancing: zutatenreihe.plaetze: Zutat "${nur}" fehlt`);
   }
-  const { hocker, servierbrett, ersteBestellungen, bestellungen } = balancing.gaeste;
+  const { hocker, ersteBestellungen, bestellungen } = balancing.gaeste;
   const sitze = szenen.find(({ id }) => id === 'theke')?.plaetze.length ?? 0;
   verlange(sitze >= hocker.length, `Szene theke: ${sitze} plaetze für ${hocker.length} Hocker aus balancing: gaeste.hocker`);
   for (const [liste, eintraege] of Object.entries({ ersteBestellungen, bestellungen })) {
     eintraege.forEach((bestellung, nummer) => {
       const stelle = `balancing: gaeste.${liste}.${nummer}`;
-      const jeArt = new Map<Sushi, number>();
-      for (const { rezept: id, stuecke } of bestellung) {
-        const art = rezepte.find((rezept) => rezept.id === id)?.sushi;
-        if (art) jeArt.set(art, (jeArt.get(art) ?? 0) + stuecke);
-        else fehler.push(`${stelle}: Rezept "${id}" fehlt`);
-      }
-      for (const [art, stuecke] of jeArt) {
-        const passen = servierbrett.plaetze.find(({ sushi }) => sushi === art)?.stuecke.length ?? 0;
-        verlange(stuecke <= passen, `${stelle}: ${stuecke} Stück ${art}, auf das Servierbrett passen ${passen}`);
+      const unbekannt = bestellung.filter(({ rezept: id }) => !rezepte.some((rezept) => rezept.id === id));
+      for (const { rezept: id } of unbekannt) fehler.push(`${stelle}: Rezept "${id}" fehlt`);
+      if (unbekannt.length > 0) return;
+      // Der Spieler serviert die Zeilen, in welcher Reihenfolge er mag, und jede belegt den Teller anders.
+      for (const zeilen of bestellung.length > 1 ? [bestellung, bestellung.toReversed()] : [bestellung]) {
+        const orte = tellerorte(zeilen.flatMap(({ rezept, stuecke }) => Array<string>(stuecke).fill(rezept)), daten);
+        const folge = zeilen.map(({ rezept, stuecke }) => `${stuecke} ${rezept}`).join(', dann ');
+        verlange(!orte.includes(null), `${stelle}: ${folge} passt nicht auf den Teller`);
       }
     });
   }
@@ -183,11 +186,6 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
     verlange(
       balancing.ablage.plaetze.some(({ sushi }) => sushi === rezept.sushi),
       `Rezept ${rezept.id}: balancing: ablage.plaetze hat keinen Platz für "${rezept.sushi}"`,
-    );
-    const letzter = rezept.handgriffe.at(-1)!;
-    verlange(
-      letzter.geste === 'ablegen' && isDeepStrictEqual(letzter.ziel, balancing.teller.ort),
-      `Rezept ${rezept.id}, ${letzter.id}: ziel ist nicht teller.ort aus balancing`,
     );
     const erstes = rezeptDesDurchgangs({ sushi: rezept.sushi, rezept: null }, rezepte);
     verlange(
