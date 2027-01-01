@@ -29,13 +29,17 @@ Nachtrag kurz darauf, als eigene Nachricht:
 
 > Also man macht das Sushi, legt es nach rechts auf die Ablage (Brett) oder lässt es vor sich liegen und verteilt es von da.
 
+Zweiter Nachtrag, wieder als eigene Nachricht:
+
+> Man kann es auch nach rechts zur Ablage packen und das nächste Sushi herstellen wenn man es nicht direkt an den Gast geben möchte
+
 - Status: offen
 - Daraus wurde: (noch nichts; Rückfrage gestellt, danach ziehen game-designer und product-owner nach)
 - Anmerkung: Widerspricht dem Design 2.7 (Platz für 6 Nigiri und 16 Maki als Startwert nach E-037, Bretter links, das fertige Stück gleitet von selbst in den Vorrat) und dem eben vorgestellten Zuschnitt (Brett mit sechs Plätzen in Sprint 3). Gebaut ist davon noch nichts. Sprint 3 ist weiter **nicht gestartet**. So liest es der Lead:
   1. **Er spielt über das App-Symbol,** nicht im Browser. Die Korrektur fürs kurze Browser-Format (B-075) eilt damit nicht.
   2. **Kleine Ablage rechts,** zum Beispiel ein Brettchen, für fertiges Sushi. Am Anfang ist dort Platz für 1 Maki und 1 Nigiri; später lässt sich das aufwerten. Das ersetzt die Startwerte 6 und 16.
   3. **Auch der Platz vor dem Sushi-Chef darf belegt sein.** Solange dort etwas liegt, kann nichts Neues hergestellt werden.
-  4. **Ablauf:** Sushi machen; es selbst nach rechts auf die Ablage legen oder vor sich liegen lassen; von beiden Orten aus an die Gäste verteilen.
+  4. **Ablauf:** Sushi machen; es selbst nach rechts auf die Ablage legen oder vor sich liegen lassen; von beiden Orten aus an die Gäste verteilen. Wer das fertige Stück nicht gleich einem Gast geben will, packt es auf die Ablage und kann das nächste herstellen (zweiter Nachtrag).
   5. **Nicht klar, deshalb zurückgefragt:** (a) Ob „1 Maki" eine ganze Rolle (8 Stücke) oder ein einzelnes Stück meint. (b) Sein „ja" liest der Lead als Ja zum Brettchen, nicht als Antwort auf die Frage, ob ein volles Brett per Tipp geleert werden darf. Mit der kleinen Ablage geht in Sprint 3 nach zwei Nigiri nichts mehr (eines auf der Ablage, eines vor dem Chef), solange noch kein Gast etwas abnimmt.
   6. **Für später, nicht hineinlesen:** Wie das Aufwerten der Ablage zu E-039 passt (im ersten Restaurant nur dritter Hocker und Deko), hat er nicht gesagt.
 
