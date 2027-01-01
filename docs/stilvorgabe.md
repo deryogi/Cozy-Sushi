@@ -283,9 +283,9 @@ Design-Dokument 2.7 und 5. Körper mit `voxel` 1 (Breite × Höhe × Tiefe):
 | `servierbrett` | 30 × 2 × 16 | `holz-hell` mit Rand `holz-hinoki`, darunter eingerückt `holz-dunkel`. Stücke und Schale stehen bei Höhe 2 |
 | `zahlschale` | 12 × 3 × 8 | Tablett `lack-rot`, große Münze mit Zeichen (5 × 6) und ein kleiner Stapel. Flach, damit das Gesicht darüber frei bleibt |
 
-**Flache Bilder** sind Modelle mit genau einer Lage, die Zeilen von oben nach unten: `bild-pfoetchen` (8 × 11), `bild-herz` (7 × 6), `bild-lachs-nigiri` (9 × 6, von der Seite, breit), `bild-lachs-maki` (7 × 6, von oben, rund). Eine neue Sorte bringt ihr Bild mit und muss sich am Umriss unterscheiden.
+**Flache Bilder** sind Modelle mit genau einer Lage, die Zeilen von oben nach unten: `bild-pfoetchen` (9 × 13), `bild-herz` (7 × 6), `bild-lachs-nigiri` (9 × 6, von der Seite, breit), `bild-lachs-maki` (7 × 6, von oben, rund). Eine neue Sorte bringt ihr Bild mit und muss sich am Umriss unterscheiden.
 
-**Das Zeichen der Währung Pfötchen** (Wunsch des Stakeholders): ein P mit doppeltem senkrechtem Strich, der wie beim Dollarzeichen oben und unten übersteht. Der Querstrich unten ist der Fuß des P. Es ist eine Zeichnung, keine Schrift, und einfarbig: `nacht` auf hellem Grund, `porzellan-rand` auf dunklem. Nicht kleiner als 20 Pixel hoch.
+**Das Zeichen der Währung Pfotentaler** (Wunsch des Stakeholders, E-062): ein normales P mit einem Stamm (2 breit) und einem Bogen, dazu ein dünner senkrechter Strich (1 breit) von oben nach unten mitten durch den Bogen, der wie beim Dollarzeichen 2 Zeilen über und unter das P hinausragt. Es ist eine Zeichnung, keine Schrift, und einfarbig: `nacht` auf hellem Grund, `porzellan-rand` auf dunklem. Nicht kleiner als 20 Pixel hoch. Auf der Zahlschale steht es verkürzt auf 5 × 6 mit dünnem Stamm. Der interne Name des Modells bleibt `bild-pfoetchen`.
 
 **Sprechblase, fliegende Münze, Herz** baut `game/src/grafik/bedienen.ts`. Sie sind wie die Hinweise flach, unbeleuchtet, ohne Schatten und ohne Spiegelbild, stehen aber zur Kamera und liegen über der Szene.
 
