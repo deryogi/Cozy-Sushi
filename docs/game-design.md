@@ -650,7 +650,7 @@ Grundpreis: **Nigiri 40, ein Maki 10 Pfötchen.**
 |---|---|---|---|
 | 1+2. Nigiri mit 94, 2 Maki mit 88 | 39,76 + 19,76 = 59,52, also 60 | 10 + 10 + 5 = 25 Prozent von 60 = 15 | 75 |
 | 1+2. Alles mit 50 | 38 + 19 = 57 | 10 + 0 + 3 = 13 Prozent von 60 = 7,8, also 8 | 65 |
-| 0+3. 3 Maki mit 88, dazu ein falsches Nigiri mit 94 zu 20 Prozent | 29,64, also 30. Dazu 39,76 × 20 Prozent = 7,95, also 8. Zusammen 38 | 10 + 10 + 5 = 25 Prozent von 30 = 7,5, also 8 | 46 |
+| 0+3. 3 Maki mit 88, dazu ein falsches Nigiri mit 94 zu 20 Prozent | 29,64, also 30. Dazu 39,76 × 20 Prozent = 7,95, also 8. Zusammen 38 | 10 + 5 + 10 = 25 Prozent von 30 = 7,5, also 8 | 46 |
 
 - **Falsch lohnt sich nie mehr als richtig:** Ein falsches Nigiri bringt höchstens 12 Pfötchen, ein bestelltes mit Trinkgeld mindestens 42. Bei einem Maki sind es höchstens 3 gegen gut 10. Das Nigiri aus dem Beispiel hätte bestellt bei 25 Prozent Trinkgeld rund 50 gebracht statt 8.
 
