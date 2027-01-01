@@ -6,8 +6,10 @@ const stand = (art: 'blueten' | 'ablageHerein', seit: number): Spielstand =>
   Spielstand.parse({
     version: 1,
     zufall: 1,
-    tellerzaehler: 0,
-    zuletztServiert: null,
+    geld: 0,
+    eingangFreiIn: 0,
+    bisherBestellt: 0,
+    letzteBestellung: null,
     plaetze: [],
     zutatenreihe: [null, null, null],
     regalOffen: false,
@@ -26,6 +28,8 @@ const stand = (art: 'blueten' | 'ablageHerein', seit: number): Spielstand =>
     bekannteRezepte: [],
     bekannteZutaten: [],
     kenntAblage: false,
+    kenntServieren: false,
+    kenntAbkassieren: false,
   });
 
 test('die Zahl der Blüten folgt der Zeit im Stand, auch mit Rundungsfehlern', () => {

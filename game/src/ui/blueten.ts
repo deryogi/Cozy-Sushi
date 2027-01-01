@@ -100,7 +100,6 @@ export function erzeugeBlueten(ziel: HTMLElement) {
     name.style.marginTop = `${Math.max(0, luecke)}px`;
     anzeige.style.left = `${unterDemTeller.links}px`;
     anzeige.style.top = `${oben}px`;
-    anzeige.style.setProperty('--pb', `${pb}px`);
     anzeige.style.opacity = String(bild.deckkraft);
     // Wer noch nicht dran ist, hält seinen Platz schon frei: So rückt keine Blüte zur Seite.
     blueten.forEach((bluete, nummer) => {

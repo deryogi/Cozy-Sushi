@@ -66,6 +66,34 @@ body {
   white-space: nowrap;
 }
 
+/* In der oberen Leiste, gleich unter dem freien Rand und der Aussparung, 2 %B vom rechten Rand. */
+.geld {
+  position: absolute;
+  top: max(var(--freier-rand), calc(env(safe-area-inset-top) + 8px));
+  right: calc(env(safe-area-inset-right) + 2 * var(--pb));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: calc(16 * var(--pb));
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: var(--farbe-nacht);
+  color: var(--farbe-porzellan-rand);
+  font: 700 16px/32px ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.geld svg {
+  height: 22px;
+}
+
+.geld.lang {
+  font-size: 14px;
+}
+
 .version {
   position: absolute;
   right: 12px;

@@ -2,7 +2,7 @@ import { type Bildschirm, zuBildschirm } from '../engine/index.ts';
 import type { Ort } from '../schema/index.ts';
 
 /** Freier Rand oben für Kamera und Statusleiste, Anteil der Höhe (Design-Dokument 5). */
-const FREIER_RAND_OBEN = 0.06;
+export const FREIER_RAND_OBEN = 0.06;
 
 /**
  * Wohin ein Element gehört, in CSS-Pixeln. `mitte` und `oben` stehen in %B der Arbeitsfläche. Nichts rückt in den freien
