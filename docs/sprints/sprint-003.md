@@ -13,23 +13,40 @@ Das Nigiri hat vier Handgriffe und kein Schneiden: Reis formen, Lachs auflegen, 
 
 ## Plan
 
-Vom Stakeholder gestartet am 2027-01-01 („Ja starte sprint 3!"). Grundlage: `docs/sprints/sprint-003-vorbereitung.md` und der Zuschnitt des product-owner im Backlog unter „Als Nächstes". Der Zuschnitt stammt von vor E-044 bis E-046 (Brett mit sechs Plätzen); game-designer und product-owner ziehen ihn gerade nach. Die Tabelle wird danach vervollständigt.
+Vom Stakeholder gestartet am 2027-01-01 („Ja starte sprint 3!"). Grundlage: `docs/sprints/sprint-003-vorbereitung.md`; Zuschnitt des product-owner nach E-042 bis E-046, im Backlog unter „In Arbeit".
 
 | Eintrag | Rolle | Läuft parallel zu | Ergebnis |
 |---|---|---|---|
-| B-134 Vorarbeit Design (Versatz, Reisstufen, Start eines Durchgangs), dazu E-044 bis E-046 im Design | game-designer | B-006, B-126 | |
-| B-006 Das Spiel spürt den Finger | engine-entwickler | B-134, B-126 | |
-| B-126 Die Gäste treten aus dem Dunkel der Tür, Zugabe B-127 | technical-artist | B-134, B-006 | |
-| B-114 Schnittstellen und Schema | architekt | folgt auf B-134 | |
-| B-115 Rezept ohne „Fisch schneiden" | game-designer | B-116 | |
-| B-116 Spielstand auf Durchgang und Ablage | gameplay-entwickler | B-115 | |
-| weitere Einträge | | nach dem Nachziehen des product-owner | |
+| B-134 Vorarbeit Design (Versatz, Reisstufen, Start über den Knopf), dazu E-044 bis E-046 im Design | game-designer | B-006, B-126 | |
+| B-006 Das Spiel spürt den Finger | engine-entwickler | B-114, B-126 | |
+| B-126 Die Gäste treten aus dem Dunkel der Tür, mit B-127 (Fleck, Bauch) als Zugabe | technical-artist | B-006, B-114 | |
+| B-114 Schema: Durchgang, Ablaufzeit, Platz vor dem Chef, Ablage | architekt | B-006, B-126 | |
+| B-011 Modelle fürs Lachs-Nigiri | technical-artist | nach B-126 | |
+| B-121 Kleines Brettchen als Ablage | technical-artist | nach B-011 | |
+| B-135 Führungen und Hilfe-Hand | technical-artist | nach B-126 | |
+| B-115 Datendateien: Nigiri ohne Schneiden, Ablage | game-designer | B-116 (nach B-114) | |
+| B-116 Spielstand auf Durchgang und Ablage | gameplay-entwickler (Regeln) | B-115 | |
+| B-010 Regeln: vier Handgriffe | gameplay-entwickler (Regeln) | B-008, B-120 | |
+| B-013 Qualität berechnen | gameplay-entwickler (Regeln) | nach B-010, parallel zur Ansicht | |
+| B-008 Nahansicht, Grundgerüst | gameplay-entwickler (Ansicht) | B-010 | |
+| B-012 Ansicht: Reis formen bis Anrichten | gameplay-entwickler (Ansicht) | nach B-008, B-010, B-011, B-135 | |
+| B-014 Blüten und Stufenname | ui-entwickler | nach B-013 | |
+| B-120 Knopf „Nigiri machen" | ui-entwickler | nach B-116 | |
+| B-024 Rückmeldung und Hilfe-Hand | gameplay-entwickler (Ansicht) | nach B-012 | |
+| B-118 Regeln: Platz vor dem Chef und Ablage | gameplay-entwickler (Regeln) | nach B-013 | |
+| B-119 Ansicht: Teller am Ruheplatz, Ablegen | gameplay-entwickler (Ansicht) | nach B-024, B-118, B-121 | |
+| B-009 Nigiri machen ist am Handy spielbar | engine-entwickler | zum Schluss | |
+| B-128 Dunkle statt weiße Fläche bei Kontextverlust (Zugabe) | technical-artist | nur wenn Luft ist | |
 
 So wird gearbeitet:
 
 - **Eigene Arbeitskopien:** wie in Sprint 2, vom Lead von Hand angelegt (`git worktree add -b <zweig> /home/claude/wt/<zweig> main`), zusammengeführt wird mit `--no-ff` erst nach der Freigabe des code-reviewer.
 - **Tests mit Browser nur nacheinander:** `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen` (FA-005).
 - **Nichts bauen, was später zurückgebaut werden muss** (E-046). Das gilt auch für Zwischenstände.
+- **Zusammen übernommen werden:** B-114, B-115 und B-116 (das neue Schema, die Daten und der Spielstand passen nur zusammen).
+- **Zwei Bauschritte, eine Auslieferung:** Erst die vier Handgriffe mit Knopf und Blüten, dann der Platz vor dem Chef mit dem Ablegen aufs Brettchen (B-118, B-121, B-119). Beides geht zusammen an den Stakeholder; allein geht der erste Schritt nur hinaus, wenn der zweite hängt.
+- **Regeln und Ansicht bauen zwei gameplay-entwickler gleichzeitig,** in getrennten Ordnern; die Ansicht arbeitet gegen von Hand geschriebene Spielstände.
+- **Wird es eng,** fällt in dieser Reihenfolge weg: (1) B-128, (2) die Zwischenstufen beim Reis, (3) der zweite Bauschritt als Ganzes, er rückt an den Anfang von Sprint 4. Nicht gestrichen: Knopf, Hilfe-Hand, Blüten, B-126. B-075 ist nicht mehr im Sprint (er spielt über das App-Symbol, E-044).
 
 ## Laufende Notizen des Leads
 
