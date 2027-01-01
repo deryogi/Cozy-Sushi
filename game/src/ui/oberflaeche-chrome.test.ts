@@ -6,21 +6,22 @@ import { build, preview, type PreviewServer } from 'vite';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { starteBrowser } from '../../tools/browser.ts';
 import type { Fingereingabe } from '../engine/index.ts';
-import { Spielstand } from '../schema/index.ts';
+import { type Ereignis, Spielstand } from '../schema/index.ts';
 
 /**
  * Die Oberfläche in echtem Chrome: was zu sehen ist, und dass sie keinen Finger abfängt. Die Seite ist `index.html`
  * samt Stilen, nur steht statt `main.ts` ein Aufbau darin, der die Oberfläche mit von Hand geschriebenen Ständen
  * füttert und mitschreibt, was beim Bild darunter ankommt.
  */
-type Fenster = { amBild: Fingereingabe[]; zeige(stand: Spielstand): void };
+type Fenster = { amBild: Fingereingabe[]; zeige(stand: Spielstand, ereignisse?: Ereignis[], sekunden?: number): void };
 const AUFBAU = `
   import { leseFinger } from '/src/engine/index.ts';
   import { erzeugeOberflaeche } from '/src/ui/index.ts';
   window.amBild = [];
   leseFinger(document.querySelector('#bild'), (eingabe) => window.amBild.push(eingabe));
   const oberflaeche = erzeugeOberflaeche(document.querySelector('#oberflaeche'));
-  window.zeige = (stand) => oberflaeche.aktualisiere({ stand, finger: null, gezogen: null }, [], 1 / 60);
+  window.zeige = (stand, ereignisse = [], sekunden = 1 / 60) =>
+    oberflaeche.aktualisiere({ stand, finger: null, gezogen: null }, ereignisse, sekunden);
 `;
 const START = '<script type="module" src="./src/main.ts"></script>';
 
@@ -28,8 +29,10 @@ const stand = (teil: Partial<Spielstand> = {}): Spielstand =>
   Spielstand.parse({
     version: 1,
     zufall: 1,
-    tellerzaehler: 0,
-    zuletztServiert: null,
+    geld: 0,
+    eingangFreiIn: 0,
+    bisherBestellt: 0,
+    letzteBestellung: null,
     plaetze: [],
     zutatenreihe: [null, null, null],
     regalOffen: false,
@@ -41,6 +44,8 @@ const stand = (teil: Partial<Spielstand> = {}): Spielstand =>
     bekannteRezepte: [],
     bekannteZutaten: [],
     kenntAblage: false,
+    kenntServieren: false,
+    kenntAbkassieren: false,
     ...teil,
   });
 const durchgang = { sushi: 'nigiri' as const, rezept: 'lachs-nigiri', handgriffe: [], zwischenstand: null, seit: 0 };
@@ -111,7 +116,8 @@ beforeEach(async () => {
 });
 afterEach(() => expect(fehler.splice(0)).toEqual([]));
 
-const zeige = (s: Spielstand) => seite.evaluate((s) => (window as unknown as Fenster).zeige(s), s);
+const zeige = (s: Spielstand, ereignisse: Ereignis[] = [], sekunden = 1 / 60) =>
+  seite.evaluate(([s, e, t]) => (window as unknown as Fenster).zeige(s, e, t), [s, ereignisse, sekunden] as const);
 
 /** Was seit dem letzten Aufruf beim Bild ankam. */
 const amBild = () => seite.evaluate(() => (window as unknown as Fenster).amBild.splice(0).map((eingabe) => eingabe.art));
@@ -240,4 +246,35 @@ test('im Querformat bleiben Blüten und Name im Bild', async () => {
   expect(y + height).toBeLessThanOrEqual(390);
   expect(x).toBeGreaterThanOrEqual(0);
   expect(x + width).toBeLessThanOrEqual(844);
+});
+
+const geldText = () => seite.locator('.geld').textContent();
+
+test('Geld: am Anfang 0, nach dem Abkassieren erst nach dem Flug die neue Summe', async () => {
+  expect(await geldText()).toBe('0');
+  await zeige(stand({ geld: 75 }), [{ art: 'abkassiert', platz: 0, preis: 60, trinkgeld: 15 }]);
+  expect(await geldText()).toBe('0');
+  await zeige(stand({ geld: 75 }), [], 5);
+  expect(await geldText()).toBe('75');
+});
+
+test.each<[number, number]>([
+  [360, 640],
+  [390, 844],
+  [412, 915],
+])('%i x %i: Geld oben rechts, bis fünf Stellen in seiner Ecke, und lässt den Finger durch', async (breite, hoehe) => {
+  await setzeFormat(breite, hoehe);
+  const pb = breite / 100;
+  for (const geld of [0, 9999, 99999]) {
+    await zeige(stand({ geld }));
+    const kasten = (await seite.locator('.geld').boundingBox())!;
+    expect(kasten.x + kasten.width).toBeCloseTo(98 * pb, 0);
+    expect(kasten.y).toBeCloseTo(0.06 * hoehe, 0);
+    expect(kasten.y + kasten.height).toBeLessThanOrEqual(0.06 * hoehe + 14 * pb);
+    // Design 5: rechts von der Handgriffleiste, die bis x = 30 reicht. Erst fünf Stellen dürfen weiter nach links.
+    expect(kasten.x).toBeGreaterThanOrEqual((geld < 10000 ? 80 : 75) * pb);
+    expect(await seite.locator('.geld').evaluate((n) => n.scrollWidth <= n.clientWidth)).toBe(true);
+    const [x, y] = [kasten.x + kasten.width / 2, kasten.y + kasten.height / 2];
+    expect(await seite.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.id, [x, y])).toBe('bild');
+  }
 });

@@ -26,9 +26,13 @@ export const NORI_PLATZ = 3;
 export const schuessel = (inhalte: Inhalte, platz: number): Ort => inhalte.balancing.zutatenreihe.plaetze[platz]!.ort;
 export const zutatVon = (inhalte: Inhalte, id: string): Zutat => inhalte.zutaten.zutaten.find((zutat) => zutat.id === id)!;
 
-/** Reis und Lachs je einmal geholt und schon in den Schüsseln. */
+/**
+ * Reis und Lachs je einmal geholt und schon in den Schüsseln. An die Hocker kommt niemand: Wer nur die Küche prüft,
+ * braucht keine Gäste. Mit Gästen spielt `mitGaesten`.
+ */
 export function vorrat(inhalte: Inhalte): Spielstand {
   const stand = neuerSpielstand(inhalte, 1);
+  stand.plaetze = stand.plaetze.map(() => ({ zustand: 'leer', gastIn: null }));
   stand.zutatenreihe[REIS_PLATZ] = { zutat: 'reis', menge: zutatVon(inhalte, 'reis').holen };
   stand.zutatenreihe[LACHS_PLATZ] = { zutat: 'lachs', menge: zutatVon(inhalte, 'lachs').holen };
   stand.bekannteZutaten = ['reis', 'lachs'];
@@ -302,7 +306,8 @@ export function macheMaki(inhalte: Inhalte, spiel: Spiel, noten: Note[] = []): E
 
 /** Ein neues Spiel mit Vorrat, in dem auch Gäste kommen. */
 export function mitGaesten(inhalte: Inhalte, zufall = 1): Spiel {
-  const stand = { ...vorrat(inhalte), zufall };
+  const { plaetze } = neuerSpielstand(inhalte, zufall);
+  const stand = { ...vorrat(inhalte), zufall, plaetze };
   return erzeugeSpiel(inhalte, stand, zufall);
 }
 
