@@ -130,6 +130,52 @@ describe('Szene theke: am Tresen', () => {
   });
 });
 
+describe('Szene theke: Weg der Gäste', () => {
+  const eingang = szene.eingang!;
+  const boden = kasten(teile('boden')[0]!);
+
+  test('Eingang und Absprungpunkte liegen auf dem Boden, auf dem auch die Hocker stehen', () => {
+    for (const punkt of [eingang, ...szene.plaetze.map((platz) => platz.absprung!)]) {
+      expect(punkt[1]).toBe(boden.max.y);
+      expect(boden.containsPoint(new Vector3(...punkt))).toBe(true);
+    }
+    for (const hocker of teile('hocker')) expect(hocker.position.y).toBe(boden.max.y);
+  });
+
+  test('am Eingang verdeckt die Tür jeden Gast ganz, auch leicht gedreht', () => {
+    for (const art of arten) {
+      for (const drehung of [-20, 0, 20]) {
+        const netz = stelle(art, eingang, drehung);
+        const vorn = kasten(netz).max.z;
+        const ecken = netz.geometry.getAttribute('position');
+        const sichtbar = [];
+        for (let i = 0; i < ecken.count; i++) {
+          const punkt = new Vector3().fromBufferAttribute(ecken, i).applyMatrix4(netz.matrixWorld);
+          const treffer = davor(punkt);
+          // Verdeckt heißt: Die Tür liegt im Weg, und zwar vor dem ganzen Gast, nicht in ihm.
+          if (treffer?.object.name !== 'tuer' || treffer.point.z <= vorn) sichtbar.push(punkt.toArray());
+        }
+        expect(sichtbar).toEqual([]);
+      }
+    }
+  });
+
+  test('die Türöffnung ist deutlich breiter als jeder Gast', () => {
+    const { schichten, voxel } = ladeModell('tuer');
+    const oeffnung = [...schichten[0]!.at(-1)!].filter((zeichen) => zeichen === '.').length * voxel;
+    for (const art of arten) expect(oeffnung).toBeGreaterThanOrEqual(masse(art).x + 8);
+  });
+
+  test('der Absprung liegt hinter dem Hocker: Niemand läuft zwischen Theke und Gast hindurch', () => {
+    for (const [nummer, { absprung }] of szene.plaetze.entries()) {
+      const hinten = kasten(teile('hocker')[nummer]!).min.z;
+      for (const art of arten) expect(kasten(stelle(art, absprung!)).max.z).toBeLessThan(hinten);
+      // Der Eingang liegt noch weiter hinten, der gerade Weg dorthin also auch.
+      expect(eingang[2]).toBeLessThan(absprung![2]);
+    }
+  });
+});
+
 describe('Modelle für den Lachsschnitt', () => {
   test('Schneidebrett: 72 breit, 4 dick, 48 tief', () => {
     expect(masse('schneidebrett').toArray()).toEqual([72, 4, 48]);

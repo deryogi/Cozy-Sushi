@@ -14,9 +14,10 @@
     { "modell": "gast-frosch", "ort": [22, -8, -72], "drehung": -10 },
     { "modell": "arbeitstheke", "ort": [0, -40, 10] }
   ],
+  "eingang": [0, -40, -184],
   "plaetze": [
-    { "ort": [-22, -8, -72], "drehung": 8 },
-    { "ort": [22, -8, -72], "drehung": -10 }
+    { "ort": [-22, -8, -72], "drehung": 8, "absprung": [-22, -40, -106] },
+    { "ort": [22, -8, -72], "drehung": -10, "absprung": [22, -40, -106] }
   ],
   "spiegelflaechen": [{ "ort": [0, -42, 8], "breite": 128, "tiefe": 130, "staerke": 0.9 }]
 }
