@@ -30,6 +30,8 @@ Ein solcher Eintrag hält den nächsten Sprint nicht auf. Im `CHANGELOG.md` steh
 - Jede Mechanik hat Tests für ihre Regeln. Jeder behobene Fehler bekommt einen Test, der ihn künftig erkennt.
 - Tests laufen per Kommandozeile ohne Bildschirm. Der Befehl steht in `docs/architektur.md`.
 - Ein Test wird nie gelockert oder abgeschaltet, damit etwas durchgeht. Ist der Test falsch, wird das im Review begründet.
+- Testläufe, die einen Browser starten, laufen nie gleichzeitig: Mehrere Rollen arbeiten zwar parallel, aber auf derselben Maschine. Der Lead gibt in jedem Auftrag den Befehl mit, der von selbst wartet, bis kein anderer Testlauf mehr läuft. In diesem Projekt: `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen`.
+- Scheitert ein Test an einer Zeitüberschreitung, wird er zuerst allein wiederholt, bevor jemand daraus einen Fehler ableitet. Beides wird gemeldet.
 
 ## Versionsverwaltung
 

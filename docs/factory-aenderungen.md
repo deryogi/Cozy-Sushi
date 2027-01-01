@@ -14,9 +14,16 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-005**.
+Die nächste freie Nummer ist **FA-006**.
 
 ## Einträge
+
+### FA-005 · 2027-01-01 · für alle
+- Was: Zwei neue Regeln unter „Tests": Testläufe, die einen Browser starten, laufen nie gleichzeitig; der Lead gibt in jedem Auftrag den Befehl mit, der auf eine gemeinsame Sperre wartet (hier `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen`). Ein Test, der an einer Zeitüberschreitung scheitert, wird zuerst allein wiederholt.
+- Anlass: Sprint 2. Fünf Rollen arbeiteten gleichzeitig in eigenen Arbeitskopien und ließen jeweils alle Tests laufen. Die Umgebung hat 2 Kerne: Die Last stieg auf über 40, Browsertests scheiterten reihenweise an Wartezeiten (bis zu 9 von 12), und das System beendete wegen Speichermangel einen Chrome-Prozess. Kein einziger dieser Fehlschläge lag an einer Änderung. Der Stakeholder hat gefragt, ob das an die Factory zurückgemeldet werden soll.
+- Für die Vorlage (Vorschlag, dort zu besprechen): Die Regel gehört allgemein gefasst in `docs/team/arbeitsregeln.md` der Vorlage, der konkrete Befehl in den Kickoff (der architekt nennt ihn zusammen mit den Testbefehlen in der Architektur), und der Ablauf `sprint` sollte im Schritt „Bauen" daran erinnern, dass parallele Rollen dieselbe Maschine teilen.
+- Dateien: docs/team/arbeitsregeln.md
+- Zurückgemeldet: nein
 
 ### FA-004 · 2026-12-31 · für alle
 - Was: Neue Regel unter „Fertig heißt": Kann ein Kriterium nur der Stakeholder an seinem eigenen Gerät belegen, bleibt der Eintrag nach der Veröffentlichung offen mit dem Vermerk „gebaut, wartet auf den Stakeholder" und hält den nächsten Sprint nicht auf. build-release führt solche Einträge im `CHANGELOG.md` in einer eigenen Zeile statt unter den erledigten.
