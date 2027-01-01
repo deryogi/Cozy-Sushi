@@ -112,6 +112,22 @@ describe('Szene theke: am Tresen', () => {
     }
   });
 
+  // B-127: Sonst liegen helle Bildpunkte auf der Oberkante der Leiste. Höher oben darf der Kopf darüber ragen.
+  test('kein Bauch ragt in die Holzleiste', () => {
+    const theke = kasten(teile('arbeitstheke')[0]!);
+    for (const [nummer, { ort, drehung }] of szene.plaetze.entries()) {
+      const netz = stelle(arten[nummer % arten.length]!, ort, drehung);
+      const ecken = netz.geometry.getAttribute('position');
+      let vorn = -Infinity;
+      for (let i = 0; i < ecken.count; i++) {
+        const punkt = new Vector3().fromBufferAttribute(ecken, i).applyMatrix4(netz.matrixWorld);
+        // Bis eine halbe Gästestufe über der Leiste, so hoch reicht die vorderste Bauchlage.
+        if (punkt.y <= theke.max.y + 2) vorn = Math.max(vorn, punkt.z);
+      }
+      expect(vorn).toBeLessThan(theke.min.z);
+    }
+  });
+
   test('weder Theke noch Laternen noch Vorhang verdecken Gesicht und Halstuch', () => {
     const farben = ['nacht', 'wange', 'lack-rot', 'stoff-indigo'];
     for (const [nummer, { ort, drehung }] of szene.plaetze.entries()) {
