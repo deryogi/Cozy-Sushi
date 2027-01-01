@@ -27,6 +27,70 @@ body {
   color: #f4efe6;
 }
 
+.knopf {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--farbe-holz-dunkel);
+  color: var(--farbe-porzellan-rand);
+  font: 700 20px ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.knopf[hidden] {
+  display: none;
+}
+
+.knopf:focus-visible {
+  outline: 3px solid var(--farbe-laterne);
+  outline-offset: 2px;
+}
+
+.blueten {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  transform: translateX(-50%);
+}
+
+.blueten[hidden] {
+  display: none;
+}
+
+.blueten-reihe {
+  display: flex;
+  gap: 8px;
+}
+
+.bluete {
+  width: calc(8 * var(--pb));
+  height: calc(8 * var(--pb));
+  fill: var(--farbe-laterne);
+  filter: drop-shadow(0 2px 0 var(--farbe-nacht));
+}
+
+.bluete .mitte {
+  fill: var(--farbe-laterne-rippe);
+}
+
+.stufenname {
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--farbe-nacht);
+  color: var(--farbe-porzellan-rand);
+  font: 700 20px/32px ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, Roboto, sans-serif;
+  white-space: nowrap;
+}
+
 .version {
   position: absolute;
   right: 12px;
