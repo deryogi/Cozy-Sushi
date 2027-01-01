@@ -3,6 +3,26 @@
 Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 Änderungen an der Factory stehen in `docs/factory-aenderungen.md`.
 
+## 0.4.0-probe.1 · 2027-01-01 · Probierstand: Zutaten aus dem Lager
+
+Ein Probierstand zum Anspielen. Die Version 0.4.0 folgt erst nach dem Gesamttest, der noch aussteht.
+
+- „Nigiri machen" ist weg. Ein Tipp auf die Holztür „Lager" rechts lässt ein Regal hereingleiten. Ein Tipp auf Reis oder Lachs legt die Zutat vor dich.
+- Den Lachs schneidest du mit sieben Strichen in 8 Scheiben.
+- Du ziehst die Zutaten in die drei Schüsseln links. Reis reicht für 20 Nigiri, die Lachsschüssel fasst 16 Scheiben.
+- Reis aus der Schüssel vor dir ziehen startet das Nigiri. Den Lachs ziehst du danach aus seiner Schüssel darauf.
+- Der Teller bleibt in der Mitte stehen, das Brettchen gleitet herein. Der Name der Stufe steht jetzt unter dem Teller.
+- Die Hilfe-Hand zeigt beim ersten Mal jeden Schritt.
+
+Enthält: B-144, B-145, B-146, B-147, B-148, B-149, B-150
+
+Bekannt:
+- Nach zwei Nigiri geht nichts mehr, bis du die App neu öffnest. Das ist so gewollt, bis Gäste bestellen.
+- Das oberste Regalfach ist leer. Nori kommt mit dem Maki.
+- Der leuchtende Teller beim Prachtstück wirkt ausgeblichen.
+- Die Schüsseln stehen nah am linken Rand. Ob dort die Zurück-Geste von Android stört, zeigt erst das Handy.
+- Vibration und Klang fehlen.
+
 ## 0.3.0 · 2027-01-01 · Nigiri selbst machen
 
 Du machst deine Nigiri jetzt Schritt für Schritt selbst, vom Reis bis zum Teller.
