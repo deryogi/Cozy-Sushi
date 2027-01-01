@@ -138,15 +138,16 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
     const anzahl = () => erzeuger.map((funktion) => funktion.mock.calls.length);
     erzeuger.forEach((funktion) => funktion.mockClear());
     const { zeige } = baue();
-    // Die Ellipse, der Umriss der Scheibe und je Fassung des Ballens einer für das Nigiri, zwei Markierungen.
-    expect(anzahl()).toEqual([1, 4, 2]);
+    // Die Ellipse, der Umriss der Scheibe, je Fassung des Ballens einer für das Nigiri und einer für den Platz auf
+    // der Ablage, dazu zwei Markierungen.
+    expect(anzahl()).toEqual([1, 5, 2]);
     for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
       zeige(STAENDE.formen(300));
       zeige(STAENDE.auflegen(undefined, note));
       zeige(STAENDE.andruecken());
       expect(zeige({ ...STAENDE.anrichten(), durchgang: mitFassung(note) })).toHaveLength(1);
     }
-    expect(anzahl()).toEqual([1, 4, 2]);
+    expect(anzahl()).toEqual([1, 5, 2]);
   });
 
   test('jedes Bild wird nur einmal erzeugt, liegt nie unter den Werkstücken und ist deckend zu sehen', () => {

@@ -1,10 +1,10 @@
-import { Group, type Mesh, MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three';
+import { BufferGeometry, Group, Mesh, MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { baueModell, inhalte, ladeModell, palette } from '../engine/index.ts';
-import type { Modell, Ort, Spielstand } from '../schema/index.ts';
+import { type Ereignis, type Gezogen, type Modell, Note, type Ort, type Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { auftritt } from './auftritt.ts';
-import { aufDemBild, designModell, kameraFuer, kasten, mitteImBild, oberseite, quader, STAENDE, szene } from './proben.probe.ts';
+import { aufDemBild, designModell, kameraFuer, kasten, mitteImBild, oberseite, quader, STAENDE, szene, uebergang } from './proben.probe.ts';
 import { lege, staple } from './werkstueck.ts';
 
 const FORMATE = [
@@ -23,7 +23,7 @@ function baue(holeModell?: (id: string) => Modell, breite = 390, hoehe = 844) {
     tisch.updateMatrixWorld(true);
     return tisch.children as Group[];
   };
-  return { ...buehne, zeige };
+  return { ...buehne, arbeitsplatz, zeige };
 }
 
 const netze = (werkstuecke: Group[]) => werkstuecke.flatMap((gruppe) => gruppe.children as Mesh[]);
@@ -32,6 +32,20 @@ const nah = (ist: Ort, soll: Ort, toleranz = 0.5) => {
   expect(Math.abs(ist[0] - soll[0]), `x: ${ist} statt ${soll}`).toBeLessThan(toleranz);
   expect(Math.abs(ist[1] - soll[1]), `y: ${ist} statt ${soll}`).toBeLessThan(toleranz);
 };
+
+/** Alles, was beim Lachs-Nigiri auf der Theke vorkommen kann (B-119: dazu die Ablage und das fertige Modell). */
+const NIGIRI_MODELLE = [
+  'ablage',
+  'lachs-nigiri',
+  'lachsscheibe',
+  'reis-fast-fertig',
+  'reis-halb-geformt',
+  'reisballen-eigenwillig',
+  'reisballen-ordentlich',
+  'reisballen-sauber',
+  'reishaeufchen',
+  'teller',
+];
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -173,11 +187,12 @@ describe('Maße auf dem Bildschirm (Design 2.4, Oberseite)', () => {
 });
 
 describe('Verkleinern (Architektur, „Kleine Stücke")', () => {
-  test('ein Stück auf Breite 14 steht mit dem Faktor in allen drei Richtungen auf seinem Platz', () => {
+  test('ein Stück auf Breite 14 steht mit dem Faktor in allen drei Richtungen auf seiner Unterlage', () => {
     const kamera = kameraFuer();
     const material = new MeshBasicMaterial();
     const stueck = (modell: Modell) => baueModell(modell, palette, material);
-    const mulde = new Scene().add(stueck(quader('unterlage', 16, 3, 10)));
+    // Der Boden der Mulde liegt 2 über dem Lack.
+    const mulde = new Scene().add(stueck(quader('unterlage', 16, 2, 10)));
     mulde.children[0]!.position.set(29, 0, 10);
     mulde.updateMatrixWorld(true);
     const nigiri = new Scene().add(stueck(ladeModell('lachs-nigiri')));
@@ -186,10 +201,8 @@ describe('Verkleinern (Architektur, „Kleine Stücke")', () => {
 
     // 34 gefärbte Voxel breit, 14 hoch.
     expect(nigiri.scale.y).toBeCloseTo(14 / 34, 6);
-    expect(nigiri.position.y).toBe(3);
-    expect(Math.abs(kasten(nigiri).max.y - 8.8)).toBeLessThan(0.1);
-    expect(Math.abs(nigiri.position.x - 29)).toBeLessThan(0.5);
-    expect(Math.abs(nigiri.position.z - 9.9)).toBeLessThan(0.5);
+    expect(nigiri.position.y).toBe(2);
+    expect(Math.abs(kasten(nigiri).max.y - 7.8)).toBeLessThan(0.1);
     nah(mitteImBild(nigiri, kamera), [30, -4]);
     // Design 2.7: 14 breit und 7 hoch auf dem Bildschirm, gemessen auf der Arbeitshöhe.
     const { min, max } = kasten(nigiri);
@@ -226,8 +239,8 @@ describe('fehlende Modelle', () => {
     expect(netze([teller!, nigiri!]).map((netz) => netz.name)).toEqual(['teller', 'reisballen-sauber', 'lachsscheibe']);
     expect(nigiri!.position.y).toBeCloseTo(10, 6);
     nah(mitteImBild(nigiri!, kamera), [-14, -14]);
-    // Für die Umrisse sind beim Aufbau schon Scheibe und alle Fassungen des Ballens gefragt.
-    const alle = ['lachsscheibe', 'reisballen-eigenwillig', 'reisballen-ordentlich', 'reisballen-sauber', 'teller'];
+    // Beim Aufbau ist schon alles gefragt, was beim Nigiri vorkommt.
+    const alle = NIGIRI_MODELLE;
     expect(gemeldet()).toEqual(alle);
     zeige(STAENDE.bereit());
     zeige(STAENDE.andruecken());
@@ -270,14 +283,53 @@ describe('Aufbau der Werkstücke', () => {
     zeige(STAENDE.frei());
     expect(geometrien()).toEqual(vorher);
     geometrien().forEach((geometrie, i) => expect(geometrie).toBe(vorher[i]));
-    // Auch die Fassungen für die Umrisse: jedes Modell genau einmal.
-    expect(holeModell.mock.calls.map(([id]) => id).sort()).toEqual([
-      'lachsscheibe',
-      'reisballen-eigenwillig',
-      'reisballen-ordentlich',
-      'reisballen-sauber',
-      'teller',
-    ]);
+    // Auch die Stufen, die Fassungen und die Ablage: jedes Modell genau einmal.
+    expect(holeModell.mock.calls.map(([id]) => id).sort()).toEqual(NIGIRI_MODELLE);
+  });
+
+  test('nach dem Aufbau entsteht beim Spielen kein Netz, keine Geometrie und kein Material mehr', () => {
+    const { arbeitsplatz, szene: buehne } = baue();
+    // Alles, was später entsteht, trägt eine höhere Nummer als diese.
+    const [netz, geometrie, material] = [new Mesh().id, new BufferGeometry().id, new MeshBasicMaterial().id];
+    const neu = new Set<string>();
+    const zeige = (stand: Spielstand, gezogen: Gezogen | null = null, ereignisse: Ereignis[] = []) => {
+      for (const sekunden of [0, 0.05, 0.25, 5]) {
+        arbeitsplatz.aktualisiere({ stand, finger: null, gezogen }, sekunden === 0 ? ereignisse : [], sekunden);
+        buehne.traverse((ding) => {
+          if ((ding as Mesh).isMesh && ding.id > netz) neu.add(ding.name);
+        });
+      }
+    };
+    const fertig = (handgriff: string, note: Note): Ereignis => ({ art: 'handgriffFertig', handgriff, note, abweichung: 0, dauer: 1 });
+    const blueten = STAENDE.blueten();
+    const prachtstueck: Spielstand = {
+      ...blueten,
+      vorDemChef: { ...blueten.vorDemChef!, qualitaet: 94, stufe: 'prachtstueck', blueten: 3 },
+      ablauf: { art: 'blueten', seit: 1.5 },
+    };
+    const abgelegt: Spielstand['ablage'] = [{ rezept: 'lachs-nigiri', qualitaet: 88 }];
+
+    zeige(STAENDE.frei());
+    for (const note of Note.options) {
+      for (const seit of [0, 0.2, 0.4]) zeige(uebergang(STAENDE.formen(), seit));
+      for (let winkel = 0; winkel <= 900; winkel += 90) zeige(STAENDE.formen(winkel));
+      zeige(uebergang(STAENDE.auflegen(undefined, note), 0), null, [fertig('formen', note)]);
+      zeige(STAENDE.auflegen([10, -10], note), { was: 'gegenstand', ort: [5, 5] });
+      zeige(STAENDE.andruecken([4, 2], [null, null, null], note), null, [fertig('auflegen', note)]);
+      zeige(STAENDE.andruecken([4, 2], [1, null, null], note), null, [{ art: 'teilschritt', nummer: 0 }]);
+      zeige(STAENDE.anrichten(), { was: 'gegenstand', ort: [0, 0] }, [fertig('andruecken', note)]);
+      zeige(STAENDE.blueten(), null, [fertig('anrichten', note)]);
+      zeige(prachtstueck);
+      zeige(STAENDE.zumRuheplatz());
+      zeige(STAENDE.bereit());
+      zeige(STAENDE.bereit(), { was: 'fertiges', ort: [20, -5], ziel: { art: 'ablage', stuecke: 1 } });
+      zeige({ ...STAENDE.tellerHinaus(), ablage: abgelegt }, null, [{ art: 'abgelegt', rezept: 'lachs-nigiri', stuecke: 1 }]);
+      zeige({ ...STAENDE.frei(), ablage: abgelegt }, null, [{ art: 'ablageWippt', rezept: 'lachs-nigiri' }]);
+    }
+
+    expect([...neu]).toEqual([]);
+    // Auch nichts, das nie in der Szene lag: Die Zähler stehen noch, wo sie nach dem Aufbau standen.
+    expect([new BufferGeometry().id, new MeshBasicMaterial().id]).toEqual([geometrie + 1, material + 1]);
   });
 
   test('derselbe Spielstand sieht auch nach einem anderen genau gleich aus', () => {
@@ -359,6 +411,15 @@ describe('die Gäste bleiben zu sehen (E-032)', () => {
   test('Gegenprobe: Etwas weit über der Arbeitsfläche würde auffallen', () => {
     const { kamera, zeige } = baue(designModell);
     expect(verdeckt(zeige(STAENDE.auflegen([-21, 62])), kamera.position)).toBeGreaterThan(0);
+  });
+
+  test.each(FORMATE)('bei %i × %i verdeckt auch die Ablage mit ihrem Stück niemanden', (breite, hoehe) => {
+    const { kamera, zeige, szene: buehne } = baue(designModell, breite, hoehe);
+    zeige({ ...STAENDE.bereit(), ablage: [{ rezept: 'lachs-nigiri', qualitaet: 88 }] });
+    const brett = buehne.getObjectByName('ablage') as Group;
+    brett.updateMatrixWorld(true);
+    expect(brett.children).toHaveLength(2);
+    expect(verdeckt([brett], kamera.position)).toBe(0);
   });
 
   test('auch nichts, was am hinteren Rand der Arbeitsfläche liegen bleibt', () => {

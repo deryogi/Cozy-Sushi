@@ -103,9 +103,7 @@ describe('am Finger', () => {
     expect([teller!.schwebt, nigiri!.name, nigiri!.ort, nigiri!.schwebt]).toEqual([undefined, 'nigiri', [7, -3], true]);
   });
 
-  test('Gezogenes vom Teller und ein Finger bei anderen Gesten ändern nichts', () => {
-    const fertiges = { was: 'fertiges', ort: [9, 9] as Ort, ziel: null } as const;
-    expect(aufstellung(STAENDE.bereit(), inhalte, fertiges)).toEqual(aufstellung(STAENDE.bereit(), inhalte));
+  test('ein Finger bei anderen Gesten ändert nichts', () => {
     expect(aufstellung(STAENDE.andruecken(), inhalte, amFinger([9, 9]))).toEqual(aufstellung(STAENDE.andruecken(), inhalte));
   });
 });

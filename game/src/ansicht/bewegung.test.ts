@@ -427,12 +427,12 @@ describe('Nichts bleibt hängen', () => {
     }
   }, 60_000);
 
-  test('ein ganzer Durchgang: Am Ende liegen genau Teller und Nigiri da', () => {
+  test('ein ganzer Durchgang: Am Ende liegen genau Teller, Nigiri und die Ablage da', () => {
     const { zeige, szene } = baue();
     for (const [, stand, bild] of BILDER.slice(0, -1)) zeige(stand, { ...bild, sekunden: 0.016 });
     const namen = alles(szene).map((ding) => ding.split(' ')[0]);
-    expect(namen).toEqual(['lachsscheibe', 'reisballen-sauber', 'teller']);
+    expect(namen).toEqual(['ablage', 'lachsscheibe', 'reisballen-sauber', 'teller']);
     expect(szene.getObjectByName('hinweise')!.children).toHaveLength(0);
-    expect(szene.children).toHaveLength(2);
+    expect(szene.children.map((ding) => ding.name)).toEqual(['arbeitsplatz', 'ablage', 'hinweise']);
   });
 });

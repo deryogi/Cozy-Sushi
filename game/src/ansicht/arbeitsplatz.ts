@@ -2,7 +2,8 @@
 import { Box3, Group, type Mesh } from 'three';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import { type Buehne, erzeugeVoxelmaterial } from '../grafik/index.ts';
-import type { Anzeige, Modell } from '../schema/index.ts';
+import { type Anzeige, type Inhalte, type Modell, Note } from '../schema/index.ts';
+import { erzeugeAblage } from './ablage.ts';
 import { aufstellung } from './aufstellung.ts';
 import { erzeugeBewegung } from './bewegung.ts';
 import { erzeugeFuehrungen, fuehrung } from './fuehrungen.ts';
@@ -13,6 +14,36 @@ import { lege, staple } from './werkstueck.ts';
 const SCHWEBT_UEBER = 2;
 
 const oberkante = (ding: Group): number => new Box3().setFromObject(ding).max.y;
+
+/** Je Modell so viele Netze, wie beim Machen dessen, was einen Knopf hat, höchstens zugleich daliegen. */
+function bedarf({ rezepte, balancing }: Inhalte): Map<string, number> {
+  const { knoepfe, teller } = balancing.vorDemChef;
+  const anzahl = new Map<string, number>();
+  /** `teile`: was zugleich daliegt, je Teil die Modelle, die es sein kann. */
+  const merke = (teile: readonly string[][]) => {
+    const zugleich = new Map<string, number>();
+    for (const modell of teile.flat()) zugleich.set(modell, (zugleich.get(modell) ?? 0) + 1);
+    for (const [modell, n] of zugleich) anzahl.set(modell, Math.max(n, anzahl.get(modell) ?? 0));
+  };
+  for (const { rezept: id } of knoepfe) {
+    const rezept = rezepte.find((eintrag) => eintrag.id === id)!;
+    const teileVon = (name: string): string[][] =>
+      rezept.werkstuecke[name]?.map(({ modell, fassungNach }) =>
+        fassungNach ? Note.options.map((note) => `${modell}-${note}`) : [modell],
+      ) ?? [[name]];
+    for (const handgriff of rezept.handgriffe) {
+      merke([
+        ...handgriff.aufbau.flatMap(({ modell }) => teileVon(modell)),
+        ...(handgriff.geste === 'kreisen' ? [handgriff.stufen.map(({ modell }) => modell)] : []),
+        ...(handgriff.geste === 'ablegen' ? teileVon(handgriff.gegenstand) : []),
+      ]);
+      // Fertig liegt das zuletzt Abgelegte auf dem Teller.
+      if (handgriff.geste === 'ablegen') merke([[teller.modell], ...teileVon(handgriff.gegenstand)]);
+    }
+    merke([[teller.modell], [rezept.ergibt.modell]]);
+  }
+  return anzahl;
+}
 
 /**
  * Hängt den Arbeitsplatz in die Bühne ein. Die Kamera der Bühne muss gestellt sein, also die Bühne aus
@@ -29,9 +60,15 @@ export function erzeugeArbeitsplatz(
   const netze = erzeugeNetze(holeModell, erzeugeVoxelmaterial(), {
     [teller.modell]: { breite: teller.durchmesser, tiefe: teller.durchmesser },
   });
+  // Alle Netze schon jetzt bauen: Das dauert spürbar und darf nicht mitten im Spiel passieren.
+  const vorrat = new Map(
+    [...bedarf(inhalte)].map(([modell, anzahl]) => [modell, Array.from({ length: anzahl }, () => netze.netz(modell))]),
+  );
+  const ablage = erzeugeAblage(buehne.szene, buehne.kamera, inhalte, netze);
   const zeigeFuehrungen = erzeugeFuehrungen(buehne.szene, buehne.kamera, inhalte, netze.bauplan);
   const bewegung = erzeugeBewegung(inhalte);
-  let stehen = new Map<string, Group>();
+  /** Die Gruppen der Werkstücke, je Stelle in der Aufstellung eine. */
+  const werkstuecke: Group[] = [];
 
   return {
     aktualisiere({ stand, gezogen }, ereignisse, sekunden) {
@@ -39,37 +76,42 @@ export function erzeugeArbeitsplatz(
       bewegung.bereiteVor(liegt, sekunden);
       const hinweise = fuehrung(stand, inhalte, liegt);
       let arbeitshoehe = 0;
+      const abgelegtes = ablage.stelle(stand, gezogen);
 
-      const naechste = new Map<string, Group>();
+      const vergeben = new Map<string, number>();
+      /** Das nächste freie Netz eines Modells. Neu entsteht eines nur für einen Stand, den kein Spiel erreicht. */
+      const nimm = (modell: string): Mesh => {
+        const nummer = vergeben.get(modell) ?? 0;
+        vergeben.set(modell, nummer + 1);
+        let netzeDavon = vorrat.get(modell);
+        if (!netzeDavon) vorrat.set(modell, (netzeDavon = []));
+        return (netzeDavon[nummer] ??= netze.netz(modell));
+      };
       tisch.clear();
-      const gruppen = liegt.map(({ name, ort, teile, schwebt }, nummer) => {
-        // Nur was sich in Reihenfolge, Name oder Modellen ändert, wird neu gebaut.
-        const kennung = [nummer, name, ...teile.map((teil) => teil.modell)].join(' ');
-        let werkstueck = stehen.get(kennung);
-        if (!werkstueck) {
-          werkstueck = new Group().add(...teile.map((teil) => netze.netz(teil.modell)));
-          werkstueck.name = name;
-        }
+      const gruppen = liegt.map(({ name, ort, teile, schwebt, breite }, nummer) => {
+        const werkstueck = (werkstuecke[nummer] ??= new Group()).clear();
+        werkstueck.name = name;
+        werkstueck.add(...teile.map((teil) => nimm(teil.modell)));
         // Vom letzten Bild kann das Netz noch gestaucht oder gedreht sein. Hingelegt wird es ungedreht: Der Kasten um
         // schräg gedrehten Reis reicht bis über die Scheibe daneben, und er läge plötzlich auf ihr.
         for (const netz of werkstueck.children as Mesh[]) {
           netz.scale.set(1, 1, 1);
-          netz.rotation.y = 0;
+          netz.rotation.set(0, 0, 0);
         }
         staple(werkstueck, teile.map((teil) => teil.versatz));
         if (hinweise?.stueck === nummer) {
           lege(werkstueck, buehne.kamera, tisch.children, { ort: hinweise.dort });
           arbeitshoehe = oberkante(werkstueck);
         }
-        const fuss = schwebt ? Math.max(0, ...(tisch.children as Group[]).map(oberkante)) + SCHWEBT_UEBER : undefined;
-        lege(werkstueck, buehne.kamera, tisch.children, { ort, fuss });
+        const daliegt = [ablage.gruppe, ...(tisch.children as Group[])];
+        const fuss = schwebt ? Math.max(0, ...daliegt.map(oberkante)) + SCHWEBT_UEBER : undefined;
+        lege(werkstueck, buehne.kamera, tisch.children, { ort, fuss, ...(breite !== undefined && { breite }) });
         tisch.add(werkstueck);
-        naechste.set(kennung, werkstueck);
         return werkstueck;
       });
-      stehen = naechste;
 
-      bewegung.bewege(stand, gezogen, ereignisse, liegt, gruppen, buehne.kamera);
+      bewegung.bewege(stand, gezogen, ereignisse, liegt, gruppen, abgelegtes, buehne.kamera);
+      ablage.wippe(ereignisse, sekunden, abgelegtes);
       zeigeFuehrungen(hinweise?.bilder ?? [], arbeitshoehe);
     },
   };

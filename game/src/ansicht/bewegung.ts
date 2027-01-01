@@ -6,13 +6,13 @@
  */
 import { Box3, type Group, MathUtils, type Mesh, type PerspectiveCamera, Vector3 } from 'three';
 import { type Ereignis, type Gezogen, type Inhalte, lage, type Ort, type Spielstand } from '../schema/index.ts';
+import type { Abgelegtes } from './ablage.ts';
 import { angetippt, offen, type Stueck } from './aufstellung.ts';
 import { inDieWelt } from './umrechnung.ts';
+import { hinterDemRand, weich } from './weg.ts';
 
 /** Kurzes Stauchen, Stilvorgabe „Animation": höchstens so viel. */
 const STAUCHUNG = 0.1;
-/** So weit hinter dem Bildrand beginnt, was vom Rand kommt, als Anteil seiner Breite. */
-const HINTER_DEM_RAND = 0.6;
 
 /** Wie ein Teil in der Welt steht: sein Fuß, seine Streckung und seine Drehung in Grad. */
 type Pose = { ort: Vector3; groesse: Vector3; drehung: number };
@@ -27,13 +27,11 @@ type Stauchung = { seit: number; dauer: number };
 /** Was vom letzten Bild gebraucht wird, um zu erkennen, dass etwas geschehen ist. */
 type Merkmale = { schritt: number | 'fertig' | null; gezogen: boolean };
 
-/** 0 bis 1, weich an- und auslaufend. */
-const weich = (x: number): number => x * x * (3 - 2 * x);
 /** Einmal hin und zurück: 0, in der Mitte der Dauer 1, wieder 0. */
 const schwung = ({ seit, dauer }: Stauchung): number => (seit > 0 && seit < dauer ? Math.sin((Math.PI * seit) / dauer) : 0);
 
 const zwischenPose = (von: Pose, nach: Pose, anteil: number): Pose => {
-  const t = weich(MathUtils.clamp(anteil, 0, 1));
+  const t = weich(anteil);
   return {
     ort: von.ort.clone().lerp(nach.ort, t),
     groesse: von.groesse.clone().lerp(nach.groesse, t),
@@ -49,6 +47,8 @@ export function erzeugeBewegung(inhalte: Inhalte) {
   const stauchungen = new Map<string, Stauchung>();
   /** Wo und wie jedes Teil im letzten Bild zu sehen war. */
   let gezeigt = new Map<string, Pose>();
+  /** Wie herum jedes Teil zuletzt lag, auch wenn es gerade nicht zu sehen ist: Zurückgelegtes dreht sich nicht um. */
+  const gedreht = new Map<string, number>();
   let vorher: Merkmale | null = null;
   /** Das Geknetete im letzten Bild, und sein laufender Stufenwechsel. */
   let geknetet: { id: string; modell: string } | null = null;
@@ -81,7 +81,7 @@ export function erzeugeBewegung(inhalte: Inhalte) {
 
       for (const teil of teile) {
         if (teil.id === wechsel?.id && wechsel.seit < wechsel.dauer / 2) teil.modell = wechsel.alt;
-        teil.drehung ??= Math.round((gezeigt.get(teil.id)?.drehung ?? 0) / 180) * 180;
+        teil.drehung ??= Math.round((gedreht.get(teil.id) ?? 0) / 180) * 180;
       }
     },
 
@@ -92,36 +92,58 @@ export function erzeugeBewegung(inhalte: Inhalte) {
       ereignisse: readonly Ereignis[],
       stuecke: readonly Stueck[],
       gruppen: readonly Group[],
+      abgelegtes: readonly Abgelegtes[],
       kamera: PerspectiveCamera,
     ): void {
       const wo = lage(stand);
       const nun: Merkmale = {
         schritt: stand.durchgang?.handgriffe.length ?? (stand.vorDemChef ? 'fertig' : null),
-        gezogen: gezogen?.was === 'gegenstand',
+        gezogen: gezogen !== null,
       };
+      /** Wohin ein Netz nach Aufstellung und Ablage gehört. */
+      const poseVon = (netz: Mesh, gruppe: Group, drehung: number): Pose => ({
+        ort: netz.position.clone().multiply(gruppe.scale).add(gruppe.position),
+        groesse: netz.scale.clone().multiply(gruppe.scale),
+        drehung,
+      });
       const ziele = stuecke.map((stueck, nummer) => {
         const gruppe = gruppen[nummer]!;
-        return stueck.teile.map((teil, k) => {
+        const teile = stueck.teile.map((teil, k) => {
           const netz = gruppe.children[k] as Mesh;
-          const pose: Pose = {
-            ort: netz.position.clone().multiply(gruppe.scale).add(gruppe.position),
-            groesse: gruppe.scale.clone(),
-            drehung: teil.drehung!,
-          };
-          return { id: teil.id, netz, gruppe, pose };
+          return { id: teil.id, aus: teil.aus, netz, gruppe, pose: poseVon(netz, gruppe, teil.drehung!) };
         });
+        // `unten` ist die Stelle des untersten Teils, von ihr aus sitzen die übrigen versetzt.
+        return teile.map((teil) => ({ ...teil, unten: teile[0]!.pose.ort, nachUhr: stueck.nachUhr }));
       });
-      const alle = ziele.flat();
+      const aufDerAblage = abgelegtes.map(({ id, aus, netz, gruppe }) => {
+        const pose = poseVon(netz, gruppe, 0);
+        return { id, aus, netz, gruppe, pose, unten: pose.ort, nachUhr: false };
+      });
+      const alle = [...ziele.flat(), ...aufDerAblage];
+
+      /**
+       * Von wo ein Teil kommt: von dort, wo es zu sehen war. Neu entstandenes kommt aus dem, woraus es wurde, in
+       * dessen Größe, die Teile eines Werkstücks dabei so eng beisammen, wie diese Größe verlangt.
+       */
+      const herkunft = ({ id, aus, pose, unten }: (typeof alle)[number]): Pose | undefined => {
+        const selbst = gezeigt.get(id);
+        if (selbst) return selbst;
+        const quelle = aus === undefined ? undefined : gezeigt.get(aus);
+        if (!quelle) return undefined;
+        const daneben = pose.ort.clone().sub(unten).multiply(quelle.groesse).divide(pose.groesse);
+        return { ort: quelle.ort.clone().add(daneben), groesse: quelle.groesse, drehung: pose.drehung };
+      };
 
       const tipp = ereignisse.some(({ art }) => art === 'teilschritt' || art === 'federt');
       const getippt = tipp ? angetippt(stand, inhalte) : null;
       if (getippt) stauchungen.set(getippt, { seit: 0, dauer: zeiten.federn });
 
-      /** Von dort, wo es zu sehen war, in `dauer` Bildzeit an den neuen Ort. */
+      /** Von dort, wo es zu sehen war, in `dauer` Bildzeit an den neuen Ort. Was nach der Uhr läuft, ist schon dort. */
       const gleite = (dauer: number) => {
-        for (const { id } of alle) {
-          const von = gezeigt.get(id);
-          if (von) fahrten.set(id, { art: 'bild', von, dauer, seit: 0 });
+        for (const ziel of alle) {
+          const von = ziel.nachUhr ? undefined : herkunft(ziel);
+          if (von) fahrten.set(ziel.id, { art: 'bild', von, dauer, seit: 0 });
+          else fahrten.delete(ziel.id);
         }
       };
 
@@ -138,7 +160,7 @@ export function erzeugeBewegung(inhalte: Inhalte) {
             const gruppe = gruppen[nummer]!;
             const kasten = new Box3().setFromObject(gruppe);
             const seite = ort[0] <= 0 ? -1 : 1;
-            const rand: Ort = herein ?? [seite * (50 + HINTER_DEM_RAND * (kasten.max.x - kasten.min.x)), ort[1]];
+            const rand: Ort = herein ?? [hinterDemRand(seite, kasten.max.x - kasten.min.x), ort[1]];
             const vomRand = inDieWelt(kamera, rand, kasten.max.y).sub(inDieWelt(kamera, ort, kasten.max.y));
             const von = teile.map(({ id, pose }) => gezeigt.get(id) ?? verschoben(pose, vomRand));
             // Beim Absinken bleibt das Unterste, wo es lag, und das Abgelegte legt sich darauf.
@@ -186,6 +208,7 @@ export function erzeugeBewegung(inhalte: Inhalte) {
         }
         netz.rotation.y = MathUtils.degToRad(jetzt.drehung);
         jetztGezeigt.set(id, jetzt);
+        gedreht.set(id, jetzt.drehung);
 
         const federt = stauchungen.get(id);
         const gibtNach = federt ? STAUCHUNG * schwung(federt) : 0;

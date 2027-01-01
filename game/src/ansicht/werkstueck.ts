@@ -2,7 +2,7 @@
  * Ein Werkstück auf der Theke ist eine `Group`, darin je Teil ein Netz. Ort, Fuß und Streckung stehen an der
  * Gruppe. Gedreht, gekippt und gestaucht wird nur das Netz in ihr, sonst dreht sich die Streckung mit.
  */
-import { Box3, type Object3D, type PerspectiveCamera, Raycaster, Vector3 } from 'three';
+import { Box3, MathUtils, type Mesh, type Object3D, type PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import type { Ort } from '../schema/index.ts';
 import { inDieWelt, streckung } from './umrechnung.ts';
 
@@ -10,6 +10,8 @@ const strahl = new Raycaster();
 const UNTEN = new Vector3(0, -1, 0);
 /** Höher als alles, was auf der Theke liegt. */
 const VON_OBEN = 1000;
+/** Wie weit etwas beim Wackeln und Wippen zu jeder Seite kippt, in Grad. */
+const KIPPEN = 9;
 
 /**
  * Auf welcher Höhe etwas mit dem Grundriss von `ding` aufliegt: auf dem obersten Voxel unter seiner Mitte.
@@ -33,6 +35,24 @@ function auflage(ding: Object3D, unterlagen: readonly Object3D[]): number {
     if (ueberdeckt) hoehe = Math.max(hoehe, max.y);
   }
   return hoehe;
+}
+
+/**
+ * Kippt die Netze eines Werkstücks gemeinsam um die Mitte der Unterseite des untersten, einmal hin und her, und
+ * hebt sie so weit, dass keine Ecke in der Unterlage verschwindet. `anteil` läuft von 0 bis 1.
+ */
+export function kippe(netze: readonly Mesh[], anteil: number): void {
+  const winkel = MathUtils.degToRad(KIPPEN) * Math.sin(2 * Math.PI * anteil);
+  const unten = netze[0]!;
+  const drehpunkt = unten.position.clone();
+  unten.geometry.computeBoundingBox();
+  const { min, max } = unten.geometry.boundingBox!;
+  const hub = ((max.x - min.x) / 2) * unten.scale.x * Math.abs(Math.sin(winkel));
+  for (const netz of netze) {
+    netz.position.sub(drehpunkt).applyAxisAngle(new Vector3(0, 0, 1), winkel).add(drehpunkt);
+    netz.position.y += hub;
+    netz.rotation.z = winkel;
+  }
 }
 
 /** Legt die Teile aufeinander, je Teil um seinen Versatz in %B neben die Mitte des untersten. */
