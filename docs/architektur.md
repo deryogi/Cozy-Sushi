@@ -30,7 +30,7 @@ Alle Befehle laufen per Kommandozeile ohne Bildschirm und werden im Wurzelordner
 |---|---|
 | Abhängigkeiten installieren | `npm --prefix game ci` |
 | **Alles prüfen** (Tests, Build, Browsertest) | `npm --prefix game run pruefen` |
-| Tests ausführen (einer davon braucht Chrome) | `npm --prefix game test` |
+| Tests ausführen (zwei davon brauchen Chrome: `voxelmaterial.test.ts` und `buehne.test.ts`) | `npm --prefix game test` |
 | Browsertest gegen den letzten Build | `npm --prefix game run test:browser` |
 | Nur Typen prüfen | `npm --prefix game run typen` |
 | Inhalte prüfen (Schemata und Verweise) | `npm --prefix game run inhalte` |
@@ -87,6 +87,7 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 - Der Test der Modulgrenzen erzwingt die letzte Spalte für die Module unter `game/src/`. Ausgenommen sind `main.ts` und Testdateien (`*.test.ts`). Ändert sich die Tabelle, ändert sich der Test mit.
 - **Testdateien** dürfen zusätzlich `game/tools/browser.ts` benutzen, um in Chrome zu prüfen, was nur dort sichtbar ist.
 - **Tests in `game/src/grafik/`:** `voxelmaterial.test.ts` vergleicht das Material in Chrome mit dem gewöhnlichen von three.js, das Probebild dafür baut `voxelmaterial.probe.ts` (nicht Teil des Spiels).
+  `buehne.test.ts` öffnet das Spiel in Chrome, entzieht den Grafikkontext, gibt ihn wieder und vergleicht das Bild vorher und nachher.
   `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel. `theke.test.ts` prüft die Szene `theke` (Plätze, Hocker, Bildausschnitt, Spiegelbild der Gäste) und die Maße von Schneidebrett, Lachsblock und Messer.
 
 ## Öffentliche Schnittstellen
