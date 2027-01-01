@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-077**.
+Die nächste freie Nummer ist **E-078**.
 
 ## Einträge
+
+### E-077 · 2027-01-01 · Antwort
+Zu zwei Geschmacksfragen des Leads aus der Ansicht von Etappe 2 (Bild „Ohne Teller Schritt fuer Schritt"): „1. Das Prachtstück leuchtet am Sushi selbst nur schwach. Soll es kräftiger leuchten? 2. Über dem Mülleimer verdeckt der Inhalt den Eimer fast ganz. Soll der Inhalt dort kleiner werden, damit man den Eimer sieht?"
+
+> Ja darf kräftig leuchten, vllt ein kleiner Partikeleffekt dazu? Oder ist das aufwending? Du entscheidest
+>
+> Vielleicht machen wir es ohne Mülleimer und stattdessen kann man es kräftig zur Seite wischen? Das schmeißt es wortwörtlich weg? Oder besser nach hinten also zum Betrachter? Muss man nur bisschen drauf aufpassen, dass es nicht aus Versehen trihgert weil man was durch die Gegend zieht
+
+- Status: Rückfrage
+- Daraus wurde: (offen)
+- Anmerkung: Leuchten: kräftiger, ja; Partikel entscheidet das Team (Lead: kleiner Funkeneffekt, als kleines Paket zu Beginn der nächsten Etappe, nicht mehr in den laufenden Spieltest). Müll: Idee, statt des Eimers wegzuwischen; gebaut und im Test ist der Eimer unten (also schon „zum Betrachter"). Vorschlag des Leads an ihn: Eimer am Probierstand ausprobieren, danach entscheiden; falls Wischen, dann nach unten aus dem Bild (einzige freie Richtung: oben Gäste, rechts Brettchen, links Schüsseln) und über „unten hinausgezogen" statt über Tempo, damit nichts versehentlich auslöst.
 
 ### E-076 · 2027-01-01 · Antwort
 Zu vier Fragen des Leads: „1. Prachtstück: Was leuchtet jetzt, wo der Teller weg ist? Vorschlag: das Sushi selbst, eine Sekunde lang warm. 2. Nachkaufen: Ein Tipp aufs Preisschild im Regal kauft nach. Nori kostet 8, ein Filet 24 und 50 Reis 25 Pfotentaler. Ist ein Fach leer und das Geld zu knapp, geht eine Einheit aufs Haus. Passt das? 3. Schüssel in den Müll: Ein Zug leert die ganze Schüssel. Passt das? 4. Angefangenes Sushi: Der Designer schlägt vor, dass nur Fertiges in den Müll darf. Ich würde auch Angefangenes erlauben, weil man sonst mitten im Sushi doch wieder festhängen kann. Was möchtest du?"
