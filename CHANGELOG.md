@@ -22,6 +22,7 @@ Katze und Frosch kommen jetzt zur Tür herein und setzen sich an den Tresen. Zu 
   - Auf einem echten Handy noch nicht geprüft: flüssige Bewegung, App-Wechsel und Safari.
 - Erledigte Einträge: B-108, B-109, B-074, B-100, B-077, B-101, B-105, B-110, B-111, B-112, B-113, B-102.
 - Gebaut, wartet auf Rückmeldung: B-099 (ob auf dem iPhone jetzt das Nigiri-Symbol statt des „C" erscheint, kann nur der Stakeholder am Gerät sehen), B-098 (Prüfliste fürs iPhone ist geliefert; was du oder die Playtesterin meldet, wird danach festgehalten).
+- Commit: b1cd2ba
 
 ## 0.1.0 · 2026-12-31
 
