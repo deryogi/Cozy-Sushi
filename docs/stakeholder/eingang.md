@@ -15,9 +15,24 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-060**.
+Die nächste freie Nummer ist **E-061**.
 
 ## Einträge
+
+### E-060 · 2027-01-01 · Antwort
+Zum Entwurf fürs Bedienen (Sprint 5), in mehreren Nachrichten; dazwischen Vorschläge des Leads (Probierhappen: halber Preis, keine Wartezeit, höchstens zwei je Gast; Währung „Pfötchen"; Avatar mit Level erst, wenn es Erfahrung gibt).
+
+> Der Gast darf auch essen nehmen was er nicht wollte. Also falls wir ihm was falsches geben. Was wäre dann eine gute Mechanik? Wir wollten ja keine Strafen. Vielleicht zahlt er ein ganz bisschen was, d.h. es bringt was, aber dafür ist er 20s blockiert und isst so lange nichts?
+
+> Lass ne Währung erfinden, ne süße dollar ähnliche Währung die Tiere verwenden würden
+
+> Oben rechts Geld, oben links level bzw. Der avatar - also der sushi chef, man selbst?
+
+> Finde Mischung aus deinem und meinem Vorschlag gut bei falschem essen: er zahlt etwas zwischen 10 und 30% und ist blockiert
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Entschieden: (1) Falsches Essen nimmt der Gast an, zahlt dafür 10 bis 30 % und ist danach eine Weile blockiert (isst nichts); Dauer noch offen (seine erste Zahl: 20 s; Vorschlag des Leads: mit 10 s beginnen, als Zahl in den Daten, Urteil am Probierstand); die Bestellung bleibt offen. (2) Erfundene, niedliche, dollarähnliche Tierwährung; Name offen (Vorschläge: Pfötchen, Tatzentaler, Muscheln, Schnurrlinge). (3) Geld oben rechts (bestätigt); oben links der Avatar (der Sushi-Chef, man selbst) mit Level: kommt, sobald es Erfahrung gibt; Aussehen des Chefs offen. Gilt für den Entwurf von Sprint 5 (game-designer zieht vor der Planung nach).
 
 ### E-059 · 2027-01-01 · Wunsch
 > Man sollte nicht mehr benötigte Zutaten ins Lager räumen können. Also die wirft man nicht weg, Deckel auf die schüssel und dann ab ins Lager schieben
