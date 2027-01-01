@@ -150,6 +150,24 @@ describe('Weg eines Gasts', () => {
     }
   });
 
+  test('die Zahl der Schritte folgt aus hereinkommen und schritt', () => {
+    const laenger = { ...zeiten, hereinkommen: 2.5, schritt: 0.5 };
+    const hoehe = (t: number) => kommen(eingang, links, laenger, t).ort[1];
+    for (const n of [0, 1, 2, 3, 4]) {
+      expect(hoehe(n * 0.5), `Boden vor Schritt ${n + 1}`).toBeCloseTo(-40, 6);
+      expect(hoehe(n * 0.5 + 0.25), `Scheitel von Schritt ${n + 1}`).toBeCloseTo(-36, 6);
+    }
+  });
+
+  test('jeder Schritt läuft weich an und aus', () => {
+    for (const n of [0, 1, 2, 3]) {
+      const beginn = n * 0.5;
+      const mitte = strecke(beginn + 0.2, beginn + 0.3);
+      expect(strecke(beginn, beginn + 0.05), `Anfang von Schritt ${n + 1}`).toBeLessThan(mitte / 4);
+      expect(strecke(beginn + 0.45, beginn + 0.5), `Ende von Schritt ${n + 1}`).toBeLessThan(mitte / 4);
+    }
+  });
+
   test('wird in der Luft 8 % länger und beim Aufsetzen 8 % kürzer', () => {
     for (const n of [0, 1, 2, 3]) {
       expect(weg(n * 0.5).streckung).toBeCloseTo(0.92, 6);
