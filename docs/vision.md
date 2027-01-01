@@ -1,6 +1,6 @@
 # Vision
 
-> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039 und E-042.**
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039, E-042, E-044 und E-045.**
 > Jede spätere Entscheidung wird an diesem Dokument gemessen.
 > *(A)* = Annahme des Teams. *(V)* = Vorschlag des Teams. *(vielleicht)* = Idee des Stakeholders, noch nicht fest.
 
@@ -12,7 +12,7 @@ Ganz in Ruhe machst du Sushi mit den eigenen Händen und arbeitest dich von eine
 
 Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt ohne die andere aus. Den Schwerpunkt setzt du selbst, der Wechsel ist jederzeit nahtlos.
 
-- **Sushi machen, in Nahansicht:** Reis formen, belegen, rollen, schneiden, per Wischen und Tippen. Meditativ, akkurat, gut funktionierend. Realistisch, aber nie hakelig oder kompliziert. Du machst auf Bestellung oder auf Vorrat und schiebst den Gästen ihre Stücke über die Theke.
+- **Sushi machen, in Nahansicht:** Reis formen, belegen, rollen, schneiden, per Wischen und Tippen. Meditativ, akkurat, gut funktionierend. Realistisch, aber nie hakelig oder kompliziert. Du machst auf Bestellung oder auf Vorrat. Was fertig ist, schiebst du gleich einem Gast über die Theke, oder du legst es auf die kleine Ablage rechts und machst das nächste. Die Ablage kannst du später aufwerten.
 - **Restaurant planen, schräg von oben, ein vollwertiger Teil:** einrichten, dekorieren, mehr Plätze schaffen, ins nächste Restaurant umziehen, dort Personal einstellen, dazu Speisekarte und Einnahmen-Überblick *(V)*.
 
 **Zur Auflockerung:** Einkaufszettel schreiben, einkaufen, ins Kühlhaus oder in die Vorräte einräumen.
@@ -25,7 +25,7 @@ Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt
 
 **Worum es dabei geht:** nicht darum, viel zu automatisieren. Du suchst dir die Ecke des Restaurants aus, in der du es gemütlich haben willst: dekorieren, Tische anbauen oder einfach Sushi machen. Lästiges gibst du ab, wenn du magst.
 
-- **Der Chef bist du**, als Avatar, der mit dir hochlevelt *(vielleicht)*. Verlässt du die Theke, macht er weiter und füllt auch den Vorrat, anfangs sehr langsam und schlecht. Geld und Erfahrung bringt sein Sushi nach derselben Regel wie deins, er braucht nur viel länger.
+- **Der Chef bist du**, als Avatar, der mit dir hochlevelt *(vielleicht)*. Verlässt du die Theke, macht er weiter und füllt auch die Ablage, anfangs sehr langsam und schlecht. Geld und Erfahrung bringt sein Sushi nach derselben Regel wie deins, er braucht nur viel länger.
 - **Personal** gibt es erst in größeren Restaurants. Es nimmt dir weitere Arbeiten ab, zum Beispiel Gurken schneiden, einkaufen oder einräumen. Alles geht auch selbst, und dann schneller. Es ist sehr teuer. Wen du zuerst holst, ist eine echte Entscheidung. Personal und Upgrades kaufst du einmal (endgültig im Balancing).
 - **Obergrenze:** Selbst der Drei-Sterne-Chef spät im Spiel ist höchstens halb so schnell und halb so gut wie du.
 
@@ -56,7 +56,7 @@ Nur Handy, per Touch. Hochformat, mit einer Hand spielbar, jederzeit unterbrechb
 
 Die Frage: **Macht das Sushi-Machen von Hand Spaß?**
 
-- Drin: Theke mit zwei Hockern, zuerst Lachs-Nigiri, danach Gurken-Maki, Vorrat, Bestellungen in Stückzahlen, eine Anzeige, wie schön das Sushi wurde. Die Zutaten liegen fertig bereit. Platzhaltergrafik, rund fünf Minuten.
+- Drin: Theke mit zwei Hockern, zuerst Lachs-Nigiri, danach Gurken-Maki, eine kleine Ablage für Fertiges, Bestellungen in Stückzahlen, eine Anzeige, wie schön das Sushi wurde. Die Zutaten liegen fertig bereit. Platzhaltergrafik, rund fünf Minuten.
 - Noch nicht drin: alles andere.
 - Gelungen, wenn du nach zehn Durchgängen, also zehn Nigiri oder Rollen, freiwillig weitermachst *(A)*.
 
