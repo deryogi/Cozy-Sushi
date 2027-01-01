@@ -7,11 +7,11 @@ Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 
 Katze und Frosch kommen jetzt zur Tür herein und setzen sich an den Tresen. Zu spielen gibt es noch nichts, du schaust zu.
 
-- Beim Öffnen ist die Theke leer. Dann hoppelt die Katze durch die Tür nach links und hüpft auf ihren Hocker. Der Frosch folgt kurz danach von rechts. Nach rund vier Sekunden sitzen beide direkt vor dir am Tresen und bleiben dort.
+- Beim Öffnen ist die Theke leer. Dann hoppelt die Katze durch die Tür nach links und hüpft auf ihren Hocker. Der Frosch folgt kurz danach durch dieselbe Tür und hoppelt nach rechts. Nach rund vier Sekunden sitzen beide direkt vor dir am Tresen und bleiben dort.
 - Die Theke ist neu: Die Tür liegt hinten in der Wand, die Laternen hängen tiefer, und unter den Hockern liegt ein Boden.
 - Das Spiegelbild im Lack liegt unter dem sitzenden Gast und erscheint, wenn er sich hinsetzt. Während des Hoppelns spiegelt sich nichts im Lack.
 - Kommt die App nach einem App-Wechsel zurück, ist das Bild wieder hell. Bisher blieb es dunkel, bis du neu geladen hast.
-- Für das iPhone ist ein eigenes Symbol eingetragen, damit dort nicht mehr ein „C" erscheint.
+- Für das iPhone ist ein eigenes Symbol eingetragen. Ob es dort das „C" ersetzt, zeigt erst das Gerät.
 - Bekannt:
   - Die Gäste erscheinen in der Tür für einen Augenblick (rund 0,05 Sekunden) in Teilen, bevor die ganze Figur da ist.
   - Rechts unter der Tür liegt ein dunkler Fleck auf dem Boden.
