@@ -152,7 +152,7 @@ Design-Dokument 2.5 und 2.9. Alle Modelle `voxel` 1, Breite × Höhe × Tiefe.
 | `noriblatt` | 60 × 1 × 48 | `nori` mit kurzen Strichen `nori-glanz` längs der Rolle |
 | `bambusmatte` | 72 × 2 × 60 | Stäbe längs der Rolle, 3 tief mit Fuge 1, zwei helle Fäden außerhalb des Blatts. Blatt liegt bei Höhe 2 |
 | `reisfeld` | 60 × 3 × 38 | unterste Lage dicht, darüber Rand und Körnerhäufchen. Körnung wie beim Nigiri |
-| `lachsstreifen` | 56 × 4 × 8 | Streifen wie auf dem Nigiri, in der Mitte eine flache Kerbe (zwei Scheiben) |
+| `lachsstreifen-vorn`, `-hinten` | Raster 34 × 4 × 8 | die `lachsscheibe` längs geteilt, Würfel für Würfel. Wegen des schrägen Umrisses füllen sie das Raster in der Breite nicht ganz: vorn x = −15 bis 17, hinten −17 bis 15. Mitte 4 vor oder hinter der Mitte der Scheibe. Versetzt um 11 nach rechts und links sind sie zusammen 56 breit |
 | `mattenrolle` | 72 × 14 × 14 | Walze aus Stäben mit den zwei Fäden, an den Enden 4 tief offen mit Nori, Reis und Lachs |
 | `lachs-maki-rolle`, `-haelfte`, `-viertel` | 60, 30, 15 × 11 × 11 | liegend. Das Muster wiederholt sich alle 15, zwei Hälften oder vier Viertel sind Würfel für Würfel die Rolle |
 | `lachs-maki` | 11 × 7 × 11 | das einzelne Stück, Schnittfläche oben |
@@ -160,7 +160,7 @@ Design-Dokument 2.5 und 2.9. Alle Modelle `voxel` 1, Breite × Höhe × Tiefe.
 - **Querschnitt:** rund, außen eine Lage `nori`, darin Reis, in der Mitte die Füllung 5 × 5 mit gebrochenen Ecken. Alle Teile einer Rolle haben denselben.
 - **Heller Streif:** Auf der Schulter der Rolle läuft ein Streif `nori-glanz`. Ohne ihn liest sich die dunkle Walze von oben als flaches Brett, und hintereinanderliegende Viertel verschmelzen.
 - **Enden:** Reis und Lachs an den Enden liegender Teile sieht man in der Theke kaum, die Kamera schaut mittig darauf. Die Farbe kommt mit den Stücken, die auf der Schnittfläche stehen.
-- **Neue Sorte:** ein weiterer Aufruf `maki(...)` im Erzeuger, mit der Füllung im Querschnitt und der Einlage.
+- **Neue Sorte:** ein weiterer Aufruf `maki(...)` im Erzeuger mit der Füllung im Querschnitt, dazu die Modelle der Einlage.
 
 ## Theke, Hocker und Sitzordnung
 

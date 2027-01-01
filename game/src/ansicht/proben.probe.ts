@@ -96,8 +96,16 @@ export const STAENDE = {
 
 type Zwischenstand = NonNullable<Spielstand['durchgang']>['zwischenstand'];
 
-/** Die fünf Handgriffe vor dem Anrichten eines Maki. */
-const MAKI_FERTIG = [handgriff('sauber'), handgriff('sauber'), handgriff('ordentlich', [2, 0]), handgriff('sauber'), handgriff('sauber')];
+/** Die sieben Handgriffe vor dem Anrichten eines Maki. Der fünfte, das Einlegen, liegt etwas daneben. */
+const MAKI_FERTIG = [
+  handgriff('sauber'),
+  handgriff('sauber'),
+  handgriff('sauber'),
+  handgriff('sauber'),
+  handgriff('ordentlich', [2, 0]),
+  handgriff('sauber'),
+  handgriff('sauber'),
+];
 
 /** Ein Maki vor seinem Handgriff Nummer `nummer`. Ab dem Lachs steht die Sorte fest. */
 const maki = (nummer: number, zwischenstand: Zwischenstand = null, ablauf: Spielstand['ablauf'] = null) =>
@@ -129,12 +137,17 @@ export const MAKI = {
   /** `bedeckt` null: Der Reis ist noch in der Schüssel. */
   verteilen: (bedeckt: number[] | null = null) =>
     maki(1, bedeckt === null ? null : { geste: 'ausstreichen', bedeckt, wegInnen: 1, wegAussen: 0 }),
-  einlegen: () => maki(2),
-  rollen: (weg?: number) => maki(3, weg === undefined ? null : { geste: 'rollen', weg, seitlich: 0 }),
+  hinlegen: () => maki(2),
+  /** Die Scheibe liegt vor der Matte. */
+  streifenSchneiden: (angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null) =>
+    maki(3, angeschnitten && linienstand([], angeschnitten)),
+  /** Die Streifen liegen vor der Matte, oder wo sie daneben losgelassen wurden. */
+  einlegen: (ort?: Ort) => maki(4, abgelegt(ort)),
+  rollen: (weg?: number) => maki(5, weg === undefined ? null : { geste: 'rollen', weg, seitlich: 0 }),
   schneiden: (fertig = 0, angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null) =>
-    maki(4, fertig === 0 && !angeschnitten ? null : linienstand(Array.from({ length: fertig }, () => 2), angeschnitten)),
-  umlegen: (fertig: number, seit: number) => maki(4, linienstand(Array.from({ length: fertig }, () => 2)), { art: 'umlegen', seit }),
-  anrichten: () => maki(5),
+    maki(6, fertig === 0 && !angeschnitten ? null : linienstand(Array.from({ length: fertig }, () => 2), angeschnitten)),
+  umlegen: (fertig: number, seit: number) => maki(6, linienstand(Array.from({ length: fertig }, () => 2)), { art: 'umlegen', seit }),
+  anrichten: () => maki(7),
   /** Der Übergang zu diesem Handgriff. */
   uebergang: (davor: Spielstand, seit: number) => uebergang(davor, seit),
   blueten: () => makiVorDemChef({ art: 'blueten', seit: 0.5 }),
@@ -149,7 +162,13 @@ export const MAKI_STAENDE: [string, Spielstand][] = [
   ['ohne Reis', MAKI.verteilen()],
   ['Reishaufen', MAKI.verteilen([])],
   ['halb verteilt', MAKI.verteilen(Array.from({ length: 30 }, (_, i) => i))],
+  ['hinlegen', MAKI.hinlegen()],
+  ['zum Lachsschnitt', uebergang(MAKI.streifenSchneiden(), 0.1)],
+  ['Scheibe liegt', MAKI.streifenSchneiden()],
+  ['mitten im Lachsschnitt', MAKI.streifenSchneiden({ von: 0, bis: 0.5, abstandssumme: 0 })],
+  ['zu den Streifen', uebergang(MAKI.einlegen(), 0.1)],
   ['einlegen', MAKI.einlegen()],
+  ['Streifen daneben', MAKI.einlegen([30, -10])],
   ['zum Rollen', uebergang(MAKI.rollen(), 0.2)],
   ['rollen', MAKI.rollen()],
   ['mitten im Rollen', MAKI.rollen(20)],

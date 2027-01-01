@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053 und E-058 bis E-060. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053 und E-057 bis E-060. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -54,12 +54,12 @@ Einkaufszettel, Einkauf und Einräumen lockern auf. Sie bleiben kürzer und einf
 ### Alle paar Sekunden: der Handgriff (2 bis 5 Sekunden) [V1]
 
 Nahansicht an der Theke. Ein Handgriff ist eine kurze Aufgabe aus Wisch- oder Tippgesten, auf die sofort eine sichtbare Reaktion folgt.
-Ein Durchgang hat vier Handgriffe beim Nigiri und sechs beim Maki.
+Ein Durchgang hat vier Handgriffe beim Nigiri und acht beim Maki.
 
 | Sorte | Handgriffe | Dauer pro Durchgang | Ertrag (E-035) |
 |---|---|---|---|
 | Lachs-Nigiri | Reis formen, Fisch auflegen, andrücken, anrichten (E-042) | 12 bis 20 Sekunden | 1 Stück |
-| Lachs-Maki | Noriblatt legen, Reis verteilen, Lachs einlegen, rollen, schneiden, anrichten | 20 bis 40 Sekunden | 8 Stücke |
+| Lachs-Maki | Noriblatt legen, Reis verteilen, Lachs hinlegen, Lachs schneiden, Lachs einlegen (E-057), rollen, schneiden, anrichten | 25 bis 40 Sekunden | 8 Stücke |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
 
@@ -199,9 +199,9 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7, bei den Zutaten in 2.9.
 
 ### 2.3 Drei wiederkehrende Gesten
 
-**Ablegen** (Fisch auflegen, Noriblatt legen, Lachs einlegen, anrichten)
+**Ablegen** (Fisch auflegen, Noriblatt legen, Lachs hinlegen und einlegen, anrichten)
 
-- Der Spieler setzt den Finger höchstens 20 %B neben der Mitte des Gegenstands auf und zieht ihn. Das deckt die ganze Maki-Gruppe bei M6 ab (bis 18 %B von ihrer Mitte), dazu 2 %B Spielraum. Für Zutaten aus der Zutatenreihe gilt ein eigener, kleinerer Wert (unten).
+- Der Spieler setzt den Finger höchstens 28 %B neben der Mitte des Gegenstands auf und zieht ihn. So lassen sich auch die Enden der Lachsstreifen bei M3c greifen (28 %B von ihrer Mitte). Beim Anrichten (N5, M6) greift der Finger damit auch ein Stück neben dem Sushi, das ist gewollt: Dort gibt es nichts anderes zu greifen. Für Zutaten aus der Zutatenreihe gilt ein eigener, kleinerer Wert (unten).
 - Der Gegenstand schwebt beim Ziehen mit seiner Mitte 10 %B über dem Finger, damit der Daumen ihn nicht verdeckt. Er gleitet beim Aufnehmen in 0,1 Sekunden dorthin.
 - Am Ziel liegt ein heller Umriss.
 - **Mindestweg (V):** Beim Loslassen zählt zuerst, wie weit der Finger von seinem Aufsetzpunkt entfernt ist, als gerade Strecke und nicht als zurückgelegter Weg. Sind es weniger als 5 %B, ist nichts geschehen: Der Gegenstand gleitet in 0,2 Sekunden dorthin zurück, wo er vor dem Aufnehmen lag. Es gibt keine Note, keinen Klang und keinen neuen Stand. Ab genau 5 %B gelten die nächsten beiden Punkte. Einzelheiten und Beispiele stehen unten.
@@ -209,7 +209,7 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7, bei den Zutaten in 2.9.
 - Bis 20 %B Abstand gilt der Handgriff als erledigt. Darüber bleibt der Gegenstand liegen, wo er losgelassen wurde, und kann neu aufgenommen werden. Außerhalb der Arbeitsfläche losgelassen, gleitet er an den nächsten Rand der Arbeitsfläche.
 - Bei „Sauber" rückt der Gegenstand in 0,1 Sekunden genau in die Zielmitte. Sonst bleibt er sichtbar versetzt liegen, aber nur ein wenig. Die Note richtet sich immer nach dem gemessenen Abstand, das Bild nach dieser Tabelle (V):
 
-| Note | Sichtbarer Versatz bei N3, M1 und M3 | Sichtbarer Versatz bei N5 und M6 |
+| Note | Sichtbarer Versatz bei N3, M1, M3a und M3c | Sichtbarer Versatz bei N5 und M6 |
 |---|---|---|
 | Sauber | 0 | 0 |
 | Ordentlich | 2 %B | 1 %B |
@@ -220,7 +220,7 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7, bei den Zutaten in 2.9.
 - Die Richtung des Versatzes ist die, in der die Mitte des Gegenstands beim Loslassen neben der Zielmitte lag. Dorthin gleitet er beim Absinken in 0,2 Sekunden. Der Versatz gehört mit Richtung zum Stand des Durchgangs, damit er nach einer Unterbrechung gleich aussieht.
 - Das Noriblatt rückt im Übergang zu M2 genau in die Mitte, damit Reisfeld und Linie passen. Was beim Nigiri vom Versatz bleibt, steht in 2.4.
 - Dieselbe Geste bringt fertiges Sushi auf die Ablage (2.7), dort ohne Note und mit drei Abweichungen: Der Finger darf überall auf dem Teller aufsetzen, das Sushi rückt immer genau auf seinen Platz, und daneben losgelassen gleitet es zurück auf den Teller. Der Mindestweg gilt auch dort.
-- **Zutaten aus der Zutatenreihe (V):** Sie lassen sich greifen, wenn der Finger höchstens 10 %B neben der Mitte ihrer Schüssel oder ihres Platzes aufsetzt. Zu weit vom Ziel losgelassen, gleiten sie in 0,2 Sekunden dorthin zurück, statt liegen zu bleiben. Das gilt auch bei N3, M1 und M3. So liegt nie etwas lose herum.
+- **Zutaten aus der Zutatenreihe (V):** Sie lassen sich greifen, wenn der Finger höchstens 10 %B neben der Mitte ihrer Schüssel oder ihres Platzes aufsetzt. Zu weit vom Ziel losgelassen, gleiten sie in 0,2 Sekunden dorthin zurück, statt liegen zu bleiben. Das gilt auch bei N3, M1 und M3a. So liegt nie etwas lose herum.
 
 **Zum Mindestweg beim Ablegen (V).** Zweck: Ein Tipp legt nie etwas ab, auch wenn der Gegenstand dabei schon 10 %B über dem Finger schwebt. Dass er sich beim Antippen sofort hebt, bleibt so: Der Spieler sieht daran, dass er ihn ziehen kann.
 
@@ -229,7 +229,7 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7, bei den Zutaten in 2.9.
 | Er tippt auf den Gegenstand, auch mehrmals | Er hebt sich und gleitet zurück. Er wandert nicht |
 | Er trägt ihn herum und lässt fast am Aufsetzpunkt wieder los | Er gleitet zurück. Der Spieler hat ihn zurückgelegt |
 | Er zieht kurz, aber mindestens 5 %B | Es zählt wie jeder andere Zug |
-| Er setzt weiter als 20 %B neben der Mitte des Gegenstands auf | Nichts hebt sich, auch wenn der Finger danach darüberfährt. Er setzt neu auf |
+| Er setzt weiter als 28 %B neben der Mitte des Gegenstands auf | Nichts hebt sich, auch wenn der Finger danach darüberfährt. Er setzt neu auf |
 | Er wird mitten im Zug unterbrochen | Der Gegenstand liegt wieder dort, wo er aufgenommen wurde, egal wie lang der Weg war (2.8) |
 
 Beispiele zum Nachrechnen. Bei N5 liegt das Nigiri bei (0, −26), das Ziel ist (0, 16):
@@ -242,11 +242,11 @@ Beispiele zum Nachrechnen. Bei N5 liegt das Nigiri bei (0, −26), das Ziel ist 
 | Kurzer Zug, noch zu weit weg | (0, −26) | (0, −18) | 8 | (0, −8) | 24 | bleibt bei (0, −8) liegen |
 | Danach ein Tipp darauf | (0, −8) | (0, −8) | 0 | (0, 2) | 14 | zurück nach (0, −8), N5 bleibt offen |
 
-Warum 5 %B: Das sind rund 20 Pixel bei 390 Pixeln Breite, mehr als ein Daumen beim Tippen üblicherweise verrutscht (Annahme, am Handy zu prüfen). Vom Ausgangsort braucht „Sauber" bei N5 und M6 mindestens 8 %B Weg. „Ordentlich" braucht mindestens 5 %B, wenn der Finger höchstens 18 %B neben der Mitte aufsetzt. Nur ganz außen, zwischen 18 und 20 %B oberhalb der Mitte, wären es 3 bis 5 %B: Dann gilt der Zug als Tipp, der Gegenstand gleitet zurück, und der Spieler zieht neu. Aus der Zutatenreihe ist der Weg immer länger. Der Mindestweg kostet also nie eine gute Note.
+Warum 5 %B: Das sind rund 20 Pixel bei 390 Pixeln Breite, mehr als ein Daumen beim Tippen üblicherweise verrutscht (Annahme, am Handy zu prüfen). Nur wer weit oberhalb der Mitte aufsetzt, bei N5 und M6 mehr als 18 %B, bei M3c mehr als 8 %B, kann schon nach weniger als 5 %B nah genug am Ziel sein. Dann gilt der Zug als Tipp, der Gegenstand gleitet zurück, und der Spieler zieht neu. Der Mindestweg kostet also nie eine gute Note.
 
 *Das Spiel liest den Wert aus `gesten.ablegenMindestweg` in `balancing.json`.*
 
-**Linie folgen** (Lachs schneiden, Maki schneiden)
+**Linie folgen** (Lachs schneiden bei N1 und M3b, Maki schneiden)
 
 - Eine gestrichelte Linie zeigt den Weg. Beide Richtungen sind erlaubt.
 - Der Spieler setzt höchstens 15 %B neben der Linie auf. Der Schnitt entsteht direkt unter dem Finger.
@@ -332,8 +332,9 @@ Ein Durchgang hat vier Handgriffe, N2 bis N5. N1 ist das Schneiden des Lachses. 
 
 ### 2.5 Lachs-Maki
 
-Ein Durchgang ergibt eine Rolle, und aus der Rolle werden immer 8 Maki (E-035). Er verbraucht ein Noriblatt, 4 Portionen Reis und 2 Scheiben Lachs (2.9).
-Bei M1 bis M3 liegt alles um 11 %B nach rechts versetzt, damit die Zutatenreihe links frei bleibt (V).
+Ein Durchgang ergibt eine Rolle, und aus der Rolle werden immer 8 Maki (E-035). Er verbraucht ein Noriblatt, 4 Portionen Reis und 1 Scheibe Lachs (2.9).
+Er hat acht Handgriffe: M1, M2, M3a bis M3c, M4, M5 und M6. Alle acht werden bewertet.
+Bei M1 bis M3c liegt alles um 11 %B nach rechts versetzt, damit die Zutatenreihe links frei bleibt (V).
 
 **M1 Noriblatt legen** (Ablegen) beginnt den Durchgang (E-050)
 - Aufbau: der freie Platz vor dem Chef. Ziel: (11, 6), der Umriss ist 60 breit, 48 hoch. Er erscheint, sobald der Spieler das Blatt anhebt.
@@ -350,10 +351,22 @@ Bei M1 bis M3 liegt alles um 11 %B nach rechts versetzt, damit die Zutatenreihe 
 - Messung: Anteil des Fingerwegs, der mehr als 3 %B außerhalb des Reisfelds liegt.
 - Noten: Sauber bis 10 Prozent, Ordentlich bis 25 Prozent, sonst Eigenwillig. Der Reisrand ist bei jeder Note glatt.
 
-**M3 Lachs einlegen** (Ablegen)
-- Aufbau: wie nach M2. Ziel: (11, −6), der Umriss ist 56 breit, 8 hoch.
-- Geste: einmal aus der Lachsschüssel ziehen. Zwei Scheiben heben sich zusammen und liegen beim Ziehen hintereinander als ein Streifen, 56 breit, 8 hoch.
-- Erledigt: Der Streifen drückt sich leicht in den Reis. Sein Versatz (2.3) verschwindet beim Rollen.
+**M3 Lachs in Streifen** (E-057): eine Scheibe wie beim Nigiri vor die Matte legen, einmal längs schneiden, beide Streifen zusammen auf den Reis schieben. Matte, Blatt und Reis liegen dabei wie nach M2.
+
+**M3a Lachs hinlegen** (Ablegen)
+- Ziel: (11, −34) auf dem Lack vor der Matte. Der Umriss ist 34 breit, 16 hoch.
+- Geste: eine Scheibe aus der Lachsschüssel ziehen. Sie wächst beim Aufnehmen in 0,2 Sekunden auf 34 breit, 16 hoch, 4 dick.
+- Erledigt: Die Scheibe ist verbraucht. Im Übergang rückt sie genau auf (11, −34), damit die Linie passt.
+
+**M3b Lachs schneiden** (Linie folgen)
+- Aufbau: die Scheibe bei (11, −34), direkt auf dem Lack, ohne Schneidebrett. Die Linie liegt waagerecht bei y = −34, von x = −14 bis 36, Messstrecke x = −6 bis 28.
+- Geste: einmal der Länge nach durch die Scheibe wischen.
+- Erledigt: Es werden immer zwei gleiche Streifen, je 34 breit und 8 hoch, auch bei krummem Schnitt. Im Übergang rücken sie auseinander und gleiten versetzt hin: der vordere um 11 nach rechts, der hintere um 11 nach links. Zusammen sind sie 56 breit und 16 hoch, so reicht der Lachs fast durch die ganze Rolle.
+
+**M3c Lachs einlegen** (Ablegen)
+- Aufbau: beide Streifen, gemeinsame Mitte (11, −34). Ziel: (11, −2) auf dem Reis, dort liegt ihr Umriss.
+- Geste: beide zusammen in einem Zug auf den Reis schieben. Greifen darf der Spieler sie auch an den Enden.
+- Erledigt: Die Streifen drücken sich leicht in den Reis. Ihr Versatz (2.3) verschwindet beim Rollen.
 
 **M4 Rollen** (nach oben schieben)
 - Aufbau: Im Übergang gleitet die Zutatenreihe nach links aus dem Bild und die Matte mit belegtem Noriblatt in die Mitte (0, 6). Unterkante des Blatts bei y = −18.
@@ -424,10 +437,10 @@ Rechenbeispiele:
 |---|---|---|---|
 | Nigiri | 3 Sauber, 1 Ordentlich | 375 / 4 = 93,75 | 94, Prachtstück |
 | Nigiri | 2 Sauber, 1 Ordentlich, 1 Eigenwillig | 325 / 4 = 81,25 | 81, Schöner Teller |
-| Maki | 3 Sauber, 3 Ordentlich | 525 / 6 = 87,5 | 88, Schöner Teller |
-| Maki | 6 Eigenwillig | 300 / 6 | 50, Hausgemacht |
+| Maki | 4 Sauber, 4 Ordentlich | 700 / 8 = 87,5 | 88, Schöner Teller |
+| Maki | 8 Eigenwillig | 400 / 8 | 50, Hausgemacht |
 
-Das Schneiden des Lachses (N1) zählt nicht zur Qualität (E-053, 2.9).
+Das Schneiden des Lachsblocks (N1) zählt nicht zur Qualität (E-053, 2.9). Der Schnitt in Streifen (M3b) zählt, denn er gehört zum Durchgang (V).
 
 **Anzeige:** Nach dem letzten Handgriff erscheinen die Blüten nacheinander über dem Teller, alle 0,3 Sekunden eine. Der Name der Stufe steht unter dem Teller. So bleibt das Sushi dazwischen frei.
 Die erste Blüte kommt 0,3 Sekunden nach dem Loslassen, der Name mit ihr. In den ersten 0,1 oder 0,2 Sekunden davon sinkt das Sushi auf den Teller (2.3), es liegt also schon, wenn sie erscheint.
@@ -691,7 +704,7 @@ Aus Sicht des Spielers muss gelten:
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
-- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten und sichtbarer Versatz des laufenden Durchgangs, was auf der Ablage und was vor dem Chef liegt, jeweils mit Qualität und Reihenfolge der Stücke, der Inhalt der Zutatenreihe, eine gerade geholte Zutat samt fertigen Schnitten (2.9), Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, offene Preise und Trinkgelder, das Geld. Bei Gästen gehört dazu, wer gerade kommt, isst, blockiert ist, zahlen möchte oder geht und wie weit er ist, dazu seine falschen Stücke und was er für sie zahlt.
+- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M3b und M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten und sichtbarer Versatz des laufenden Durchgangs, was auf der Ablage und was vor dem Chef liegt, jeweils mit Qualität und Reihenfolge der Stücke, der Inhalt der Zutatenreihe, eine gerade geholte Zutat samt fertigen Schnitten (2.9), Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, offene Preise und Trinkgelder, das Geld. Bei Gästen gehört dazu, wer gerade kommt, isst, blockiert ist, zahlen möchte oder geht und wie weit er ist, dazu seine falschen Stücke und was er für sie zahlt.
 - Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder dort, wo der Spieler ihn zuletzt aufgenommen hat. Hatte er ihn vorher schon einmal daneben losgelassen, ist das diese Stelle und nicht der Platz aus dem Aufbau. Stücke, die der Spieler gerade schiebt, liegen wieder dort, wo er sie aufgenommen hat, auf dem Teller vor ihm oder auf der Ablage. Stücke, die schon von selbst gleiten, gelten als angekommen.
 - Kommt die Unterbrechung während der Blüten oder kurz danach, hängt es davon ab, ob das Spiel offen geblieben ist:
   - **App gewechselt oder Anruf, ohne neu zu laden:** Blüten und Teller machen dort weiter, wo sie waren. So verpasst der Spieler seine Blüten nicht.
@@ -738,12 +751,12 @@ Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf d
 | Zutat | Einmal holen | Fasst höchstens | Ein Nigiri | Eine Rolle | Einmal holen reicht für |
 |---|---|---|---|---|---|
 | Reis | füllt auf 20 Portionen auf | 20 Portionen | 1 | 4 | 20 Nigiri oder 5 Rollen |
-| Lachs | 1 Block = 8 Scheiben | 16 Scheiben | 1 | 2 | 8 Nigiri oder 4 Rollen |
+| Lachs | 1 Block = 8 Scheiben | 16 Scheiben | 1 | 1 | 8 Nigiri oder 8 Rollen |
 | Nori | füllt auf 10 Blätter auf | 10 Blätter | – | 1 | 10 Rollen |
 
-- **Warum so:** Eine Portion Reis entspricht rund 20 Gramm, eine Scheibe Lachs rund 15, eine Rolle braucht rund 80 Gramm Reis und 30 Gramm Lachs. Das sind übliche Größenordnungen (Erfahrungswerte, nicht nachgeschlagen). Ein Block hält bei Nigiri rund zweieinhalb Minuten, das Schneiden dauert rund 15 Sekunden.
+- **Warum so:** Eine Portion Reis entspricht rund 20 Gramm, eine Scheibe Lachs rund 15, eine Rolle braucht rund 80 Gramm Reis. Das sind übliche Größenordnungen (Erfahrungswerte, nicht nachgeschlagen). In eine Rolle kämen eigentlich rund 30 Gramm Lachs. Hier genügt eine Scheibe, so wollte es der Stakeholder (E-057). Ein Block hält bei Nigiri rund zweieinhalb Minuten, das Schneiden dauert rund 15 Sekunden.
 - Lachs lässt sich nur holen, solange höchstens 8 Scheiben daliegen. Reis und Nori gehen, solange nicht alles voll ist.
-- **Die Schüssel zeigt ihren Füllstand** in vier Stufen und leer, ohne Zahl: Reis 1 bis 4, 5 bis 10, 11 bis 15, 16 bis 20 Portionen. Lachs 1 bis 2, 3 bis 5, 6 bis 8, 9 bis 16 Scheiben. In der untersten Stufe reicht es höchstens noch für eine Rolle. Der Nori-Stapel wird mit jedem Blatt niedriger.
+- **Die Schüssel zeigt ihren Füllstand** in vier Stufen und leer, ohne Zahl: Reis 1 bis 4, 5 bis 10, 11 bis 15, 16 bis 20 Portionen. Lachs 1 bis 2, 3 bis 5, 6 bis 8, 9 bis 16 Scheiben. In der untersten Stufe reicht der Reis höchstens noch für eine Rolle, der Lachs für zwei. Der Nori-Stapel wird mit jedem Blatt niedriger.
 - **Leer** heißt: Die Schüssel bleibt stehen und ist wieder für jede Zutat frei. Nichts verdirbt.
 
 #### Die erste Zutat bestimmt das Sushi (E-050)
@@ -751,13 +764,13 @@ Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf d
 | Der Spieler nimmt zuerst | Es beginnt | Was folgt |
 |---|---|---|
 | Reis | ein Nigiri | Der Belag, den er bei N3 nimmt, bestimmt die Sorte |
-| ein Noriblatt | ein Maki | Die Füllung, die er bei M3 nimmt, bestimmt die Sorte |
+| ein Noriblatt | ein Maki | Die Füllung, die er bei M3a nimmt, bestimmt die Sorte |
 | Lachs | nichts | Die Schüssel federt einmal, der Lachs bleibt liegen |
 
 - **Nehmen heißt:** Er zieht die Zutat vor sich hin und lässt sie los. Reis zählt, wenn seine Mitte höchstens 30 %B neben (0, 0) ist, Nori nach M1 (2.5). Erst mit dem Loslassen beginnt der Durchgang und wird die Zutat abgezogen. Davor gleitet sie einfach zurück.
 - **Beim Nigiri** gibt es für dieses Ziehen keine Note. Im Übergang wird der Reis bei (0, 0) zum lockeren Häufchen, Ablage und Griff gleiten nach rechts hinaus, und N2 beginnt.
 - **Es beginnt nur, was sich fertig machen lässt:** Es muss alles für mindestens eine Sorte daliegen, mit den Mengen aus der Tabelle. Sonst gleitet die Zutat zurück, und der Lagergriff wippt einmal, denn dort gibt es, was fehlt. Mitten im Sushi fehlt also nie etwas.
-- **Belag und Füllung:** Bei N3 und M3 leuchten nur Schüsseln, deren Inhalt mit dem Begonnenen ein Rezept ergibt und reicht. Alle anderen federn bei Berührung nur. Abgezogen wird, wenn der Handgriff erledigt ist.
+- **Belag und Füllung:** Bei N3 und M3a leuchten nur Schüsseln, deren Inhalt mit dem Begonnenen ein Rezept ergibt und reicht. Alle anderen federn bei Berührung nur. Abgezogen wird, wenn der Handgriff erledigt ist.
 - **Abbrechen gibt es nicht.** Ein begonnener Durchgang wartet unbegrenzt und wird immer ein Sushi, es geht also keine Zutat verloren.
 - Liegt fertiges Sushi vor dem Chef, geht weder Nehmen noch Holen (2.7).
 
@@ -898,8 +911,8 @@ Die Qualität ist die des Durchgangs, aus dem das Stück kommt (2.6). Der Sockel
 
 | Chef | Ertrag in gleicher Arbeitszeit, verglichen mit dem Maßstab „von Hand" |
 |---|---|
-| am Anfang | Nigiri rund 8 Prozent, Maki rund 10 Prozent |
-| als Drei-Sterne-Chef bestenfalls | Nigiri rund 34 Prozent, Maki rund 46 Prozent |
+| am Anfang | bei beiden Sorten rund 8 Prozent |
+| als Drei-Sterne-Chef bestenfalls | bei beiden Sorten rund 34 Prozent |
 
 - Servieren und Abkassieren machen den Chef noch etwas langsamer, und er bekommt weniger Trinkgeld. Beides ist hier nicht eingerechnet, die Werte sind also Obergrenzen.
 - Der Chef bleibt damit ohne Zusatzregel unter der Hälfte, solange für den Spieler immer eine Bestellung bereitliegt, also ab etwa fünf Hockern.
@@ -933,7 +946,7 @@ Empfehlung für den Zeitpunkt: Phase 2, zusammen mit der Sicht schräg von oben,
 |---|---|---|
 | Dauer je Handgriff und je Schub | 60 Sekunden | 14 Sekunden |
 | Ein Nigiri (4 Handgriffe) | 4 Minuten | 56 Sekunden |
-| Eine Rolle, 8 Maki (6 Handgriffe) | 6 Minuten | 84 Sekunden |
+| Eine Rolle, 8 Maki (8 Handgriffe) | 8 Minuten | 112 Sekunden |
 | Gütefaktor | 0,2 | 0,5 (feste Grenze) |
 
 Die Stufen dazwischen folgen, wenn die Phase ansteht.
@@ -948,7 +961,7 @@ Die Stufen dazwischen folgen, wenn die Phase ansteht.
 
 | Beispiel, neuer Chef ohne Ausrüstung | Rechnung | Qualität | Ertrag |
 |---|---|---|---|
-| Maki, je 3 Handgriffe: Spieler lauter „Sauber", dann Chef | (300 + 45) / 6 = 57,5 | 57, Hausgemacht | 95,7 Prozent |
+| Maki, je 4 Handgriffe: Spieler lauter „Sauber", dann Chef | (400 + 60) / 8 = 57,5 | 57, Hausgemacht | 95,7 Prozent |
 | Nigiri: Spieler 3 „Sauber", dann Chef 1 | (300 + 15) / 4 = 78,75 | 78, Schöner Teller | 97,8 Prozent |
 | Nigiri ganz vom Chef | 60 / 4 | 15, Schlichter Teller | 91,5 Prozent |
 
@@ -1186,7 +1199,7 @@ Die Ziele prüfen das Spiel, nicht den Spieler. Er sieht sie nie.
 | Nr. | Zielwert | Soll | So wird gemessen | Zuletzt gemessen |
 |---|---|---|---|---|
 | 1 | Zeit bis zum ersten fertigen Nigiri, neuer Spieler | höchstens 90 Sekunden (V) | vom ersten Bild bis zur letzten Blüte, mit Holen und Schneiden | |
-| 2 | Dauer pro Durchgang, Durchgang 4 bis 10 | Nigiri 12 bis 20 Sekunden, Maki 20 bis 40 Sekunden | Median, vom Hinlegen der ersten Zutat bis zur letzten Blüte | |
+| 2 | Dauer pro Durchgang, Durchgang 4 bis 10 | Nigiri 12 bis 20 Sekunden, Maki 25 bis 40 Sekunden | Median, vom Hinlegen der ersten Zutat bis zur letzten Blüte | |
 | 3 | Anteil „Sauber", neuer Spieler, Durchgang 1 bis 3 | 35 bis 55 Prozent | saubere Handgriffe geteilt durch alle | |
 | 4 | Anteil „Sauber", Durchgang 8 bis 10 | 60 bis 75 Prozent | wie Nr. 3, zeigt spürbares Besserwerden | |
 | 5 | Verteilung der Stufen | Durchgang 1 bis 3: höchstens 15 Prozent Hausgemacht. Durchgang 8 bis 10: 40 bis 60 Prozent Prachtstück | Anteil der Durchgänge | |
@@ -1230,7 +1243,9 @@ Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als s
 | Welcher Finger zählt | Nigiri | Reagiert das Spiel manchmal nicht, weil der Haltedaumen oder der Handballen in der Arbeitsfläche aufliegt? Oder geht bei N4 der zweite Tipp verloren, weil der erste Finger noch liegt? | Setzt ein neuer Finger auf, übernimmt er, solange der bisherige noch keine 5 %B von seinem Aufsetzpunkt entfernt war |
 | Hinüberschieben | Bedienen | Landen Stücke beim anderen Gast als gedacht? | Der Gast wechselt erst, wenn der Finger 8 %B über die Mitte hinaus ist |
 | M2 Reis verteilen | Maki | Sucht der Spieler am Ende die letzten Lücken? | Erledigt schon ab 50 statt 57 Kästchen |
-| N1 und M5 Schneiden | Zutaten | Verdeckt der Finger die Linie so, dass „Sauber" Glück ist? | „Sauber" bis 5 oder 6 statt 4 %B |
+| M3a Lachs hinlegen | Maki | Der Finger muss für „Sauber" bis nahe an den unteren Rand der Arbeitsfläche (y = −44). Lässt der Spieler die Scheibe deshalb oft zu hoch los? | Matte, Blatt, Reis und Scheibe rücken bei M1 bis M3c 2 %B nach oben |
+| M3c Lachs einlegen | Maki | Der Weg ist kurz (32 %B). Schiebt der Spieler die Streifen nur an, und sie liegen schon, mit „Eigenwillig"? Das geschieht, wenn er sie in der Mitte greift und 5 bis 12 %B nach oben schiebt | Ein eigener Mindestweg von 13 %B nur für diesen Handgriff. Dafür braucht das Rezept ein neues Feld |
+| N1, M3b und M5 Schneiden | Zutaten | Verdeckt der Finger die Linie so, dass „Sauber" Glück ist? | „Sauber" bis 5 oder 6 statt 4 %B |
 | M5 Schneiden | Maki | Fühlen sich die Pausen zwischen den Schnitten wie Stocken an? | 0,3 statt 0,4 Sekunden, beide Wege je 0,15 |
 | M5 Schneiden | Maki | Ist der dritte Schnitt über alle vier Viertel (44 %B) zu lang für einen ruhigen Wisch? | Messstrecke nur y = 16,5 bis −16,5, der Rest schneidet sich von selbst |
 | M5 Schneiden | Maki | Wirkt die Rolle beim Schneiden zu klein? Das beurteilt der Stakeholder am Probierstand | Die Sicht rückt auf das 1,2-Fache heran |

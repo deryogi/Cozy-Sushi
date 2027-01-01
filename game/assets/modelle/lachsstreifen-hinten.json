@@ -1,0 +1,47 @@
+{
+  "id": "lachsstreifen-hinten",
+  "voxel": 1,
+  "farben": {"a":"lachs","b":"lachs-fett","c":"lachs-hell"},
+  "schichten": [
+    [
+      "..abccaaaaabcaaaaabccaaaaabc......",
+      "..abcaaaaaabcaaaaabcaaaaaabc......",
+      "aaabcaaaaabbcaaaaabcaaaaabbcaa....",
+      ".aabcaaaaabcaaaaaabcaaaaabcaaaa...",
+      ".abcaaaaaabcaaaaabcaaaaaabcaaaa...",
+      ".abcaaaaabcaaaaaabcaaaaabcaaaaa...",
+      "..caaaaaabcaaaaabcaaaaaabcaaaaab..",
+      "..caaaaabcaaaaabccaaaaabcaaaaabc.."
+    ],
+    [
+      "..abccaaaaabcaaaaabccaaaaabc......",
+      "..abcaaaaaabcaaaaabcaaaaaabc......",
+      "aaabcaaaaabbcaaaaabcaaaaabbcaa....",
+      ".aabcaaaaabcaaaaaabcaaaaabcaaaa...",
+      ".abcaaaaaabcaaaaabcaaaaaabcaaaa...",
+      ".abcaaaaabcaaaaaabcaaaaabcaaaaa...",
+      "..caaaaaabcaaaaabcaaaaaabcaaaaab..",
+      "..caaaaabcaaaaabccaaaaabcaaaaabc.."
+    ],
+    [
+      "..abccaaaaabcaaaaabccaaaaabc......",
+      "..abcaaaaaabcaaaaabcaaaaaabc......",
+      "..abcaaaaabbcaaaaabcaaaaabbc......",
+      "...bcaaaaabcaaaaaabcaaaaabcaa.....",
+      "...caaaaaabcaaaaabcaaaaaabcaa.....",
+      "...caaaaabcaaaaaabcaaaaabcaaa.....",
+      "....aaaaabcaaaaabcaaaaaabcaaaa....",
+      "....aaaabcaaaaabccaaaaabcaaaaa...."
+    ],
+    [
+      "..................................",
+      "..................................",
+      "..................................",
+      "......aaaabcaaaaaabcaaaaabca......",
+      "......aaaabcaaaaabcaaaaaabca......",
+      "......aaabcaaaaaabcaaaaabcaa......",
+      "......aaabcaaaaabcaaaaaabcaa......",
+      "......aabcaaaaabccaaaaabcaaa......"
+    ]
+  ]
+}

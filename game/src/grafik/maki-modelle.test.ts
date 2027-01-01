@@ -33,7 +33,6 @@ const MASSE: [string, number, number, number][] = [
   ['noriblatt', 60, 1, 48],
   ['bambusmatte', 72, 2, 60],
   ['reisfeld', 60, 3, 38],
-  ['lachsstreifen', 56, 4, 8],
   ['mattenrolle', 72, 14, 14],
   ['lachs-maki-rolle', 60, 11, 11],
   ['lachs-maki-haelfte', 30, 11, 11],
@@ -63,6 +62,31 @@ describe('Modelle des Maki', () => {
     expect(als(zusammen)).toEqual(als(wuerfel('lachs-maki-rolle')));
   });
 
+  test('die zwei Lachsstreifen sind Würfel für Würfel die vordere und die hintere Hälfte der Scheibe', () => {
+    const als = (teile: ReturnType<typeof wuerfel>) => teile.map((w) => `${w.x} ${w.y} ${w.z} ${w.farbe}`).sort();
+    // Vorn ist +z, die Mitte jeder Hälfte liegt 4 neben der Mitte der Scheibe.
+    const zusammen = [
+      ...wuerfel('lachsstreifen-vorn').map((w) => ({ ...w, z: w.z + 4 })),
+      ...wuerfel('lachsstreifen-hinten').map((w) => ({ ...w, z: w.z - 4 })),
+    ];
+    expect(als(zusammen)).toEqual(als(wuerfel('lachsscheibe')));
+  });
+
+  // Die Ausnahme von den vollen Kästen oben: Der Umriss der Scheibe ist schräg, am Rand bleiben Spalten leer.
+  // Das Raster bleibt trotzdem 34 breit, sonst läge die Mitte woanders als bei der Scheibe.
+  test.each([
+    ['lachsstreifen-vorn', -15, 17],
+    ['lachsstreifen-hinten', -17, 15],
+  ])('%s: Raster 34 x 4 x 8, Würfel von x = %i bis %i, Ursprung Mitte der Unterseite des Rasters', (id, von, bis) => {
+    const ding = netz(id);
+    expect(ding.name).toBe(id);
+    const { min, max } = new Box3().setFromObject(ding);
+    expect(min.toArray()).toEqual([von, 0, -4]);
+    expect(max.toArray()).toEqual([bis, 4, 4]);
+    const { schichten, voxel } = lade(id);
+    expect([voxel, schichten[0]![0]!.length, schichten.length, schichten[0]!.length]).toEqual([1, 34, 4, 8]);
+  });
+
   test('an beiden Enden jedes Teils und oben auf dem Stück: außen Nori, darin Reis, in der Mitte Lachs', () => {
     const pruefe = (flaeche: { a: number; b: number; farbe: string }[]) => {
       const bei = (a: number, b: number) => flaeche.find((w) => w.a === a && w.b === b)?.farbe;
@@ -82,11 +106,11 @@ describe('Modelle des Maki', () => {
 
   test('Reis und Streifen liegen auf dem Blatt, das Blatt auf einem Stab der Matte', () => {
     const blatt = new Box3().setFromObject(netz('noriblatt'));
-    // [Modell, Abstand seiner Mitte nach vorn von der Mitte des Blatts], Orte aus Design 2.5.
-    for (const [id, z] of [['reisfeld', 5], ['lachsstreifen', 12]] as const) {
+    // [Modell, Abstand seiner Mitte von der Mitte des Blatts nach rechts und nach vorn], Orte aus dem Rezept.
+    for (const [id, x, z] of [['reisfeld', 0, 5], ['lachsstreifen-vorn', 11, 12], ['lachsstreifen-hinten', -11, 4]] as const) {
       const kasten = new Box3().setFromObject(netz(id));
-      expect(kasten.min.x).toBeGreaterThanOrEqual(blatt.min.x);
-      expect(kasten.max.x).toBeLessThanOrEqual(blatt.max.x);
+      expect(kasten.min.x + x).toBeGreaterThanOrEqual(blatt.min.x);
+      expect(kasten.max.x + x).toBeLessThanOrEqual(blatt.max.x);
       expect(kasten.max.z + z).toBeLessThanOrEqual(blatt.max.z);
     }
     const mitte = wuerfel('bambusmatte').filter((w) => w.x === 0.5 && w.z === 0.5);
