@@ -7,8 +7,9 @@ import { ausschnitt, HOCH, oeffneMitGestellterUhr, vergleiche } from './gebauter
  * Ein Spieler am Handy: Er spielt am fertigen Build mit echten Berührungen. Alle Orte und Zeiten kommen aus den Daten.
  * Er spielt genau, darum ist das Ergebnis immer die höchste Stufe.
  */
-const { ablauf, bewegung, gesten, lager, zutatenreihe, qualitaetsstufen } = inhalte.balancing;
+const { ablauf, bewegung, gaeste, gesten, lager, zutatenreihe, qualitaetsstufen } = inhalte.balancing;
 const { zutaten } = inhalte.zutaten;
+/** Nach dem Öffnen: Bis dahin sitzt der erste Gast und hat bestellt. */
 const AUFTRITT = 5;
 /** Was nach einem Handgriff von selbst läuft. Alles beginnt zugleich. */
 const DANACH = Math.max(ablauf.uebergang, ablauf.umlegen, bewegung.glanzstreifen) + 0.1;
@@ -59,15 +60,18 @@ function bahnen({ feldVon: [links, vorn], feldBis: [rechts, hinten] }: Von<'auss
   });
 }
 
-function kreise({ mitte, breite, hoehe, runden }: Von<'kreisen'>): Ort[] {
+export function kreise({ mitte, breite, hoehe, runden }: Von<'kreisen'>): Ort[] {
   return Array.from({ length: 24 * runden + 2 }, (_, i) => [
     mitte[0] + (breite / 2) * Math.cos((i * Math.PI) / 12),
     mitte[1] + (hoehe / 2) * Math.sin((i * Math.PI) / 12),
   ]);
 }
 
-/** Ein Spieler am Handy. Nach dem Öffnen sitzen die Gäste schon. Finger in `liegen` ruhen die ganze Zeit. */
-export async function setzeDichHin(browser: Browser, adresse: string, liegen: Finger[] = []) {
+/**
+ * Ein Spieler am Handy. Er fängt an, wenn `warten` Sekunden vergangen sind, ohne Angabe sitzt dann der erste Gast.
+ * Finger in `liegen` ruhen die ganze Zeit.
+ */
+export async function setzeDichHin(browser: Browser, adresse: string, { liegen = [], warten = AUFTRITT }: { liegen?: Finger[]; warten?: number } = {}) {
   const { seite, fehler, lassVergehen, last } = await oeffneMitGestellterUhr(browser, adresse, 1);
   const sitzung = await seite.context().newCDPSession(seite);
   await seite.evaluate(() => {
@@ -187,11 +191,22 @@ export async function setzeDichHin(browser: Browser, adresse: string, liegen: Fi
     return false;
   };
 
+  /** Schiebt, was bei `von` liegt, nach oben zum Gast auf diesem Hocker. */
+  const gib = (platz: number, von: Ort) => ziehe(...gerade(von, gaeste.hocker[platz]!.brett));
+  /** Tippt auf den Gast, auf seine Brust. */
+  const kassiere = (platz: number) => ziehe([gaeste.hocker[platz]!.brett[0], 62]);
+
   const schalte = (hidden: boolean) =>
     seite.evaluate((wert) => {
       Object.defineProperty(document, 'hidden', { value: wert, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     }, hidden);
+  /** Eine Minute in einer anderen App. */
+  const verlasseDieApp = async () => {
+    await schalte(true);
+    await seite.clock.fastForward(60_000);
+    await schalte(false);
+  };
   /**
    * Setzt bei `von` auf und verlässt bei `bis` die App. Danach geht der alte Finger noch nach `ziel` und hebt dort ab.
    * Ergibt das Bild kurz vor dem Verlassen und das danach.
@@ -203,9 +218,7 @@ export async function setzeDichHin(browser: Browser, adresse: string, liegen: Fi
     await seite.screenshot();
     await lassVergehen(0.3);
     const vorher = await seite.screenshot();
-    await schalte(true);
-    await seite.clock.fastForward(60_000);
-    await schalte(false);
+    await verlasseDieApp();
     await bewege(ziel);
     await hebeAb(ziel);
     await lassVergehen(0.3);
@@ -213,6 +226,6 @@ export async function setzeDichHin(browser: Browser, adresse: string, liegen: Fi
   };
 
   if (liegen.length > 0) await beruehre('touchStart', ...liegen);
-  await lassVergehen(AUFTRITT);
-  return { seite, fehler, geladen: () => geladen, last, lassVergehen, setzeAuf, hebeAb, lege, schneide, ziehe, holen, durchgang, ergebnis, warteBisBereit, handWinkt, unterbrich };
+  await lassVergehen(warten);
+  return { seite, fehler, geladen: () => geladen, last, lassVergehen, setzeAuf, hebeAb, lege, schneide, ziehe, holen, durchgang, ergebnis, warteBisBereit, handWinkt, gib, kassiere, verlasseDieApp, unterbrich };
 }
