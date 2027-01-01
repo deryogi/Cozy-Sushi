@@ -79,10 +79,10 @@ describe('Ein Sushi beginnen', () => {
     expect(passt([mit('reis', 20), mit('thunfisch', 2), null])).toEqual([0]);
   });
 
-  test('ein Noriblatt beginnt das Maki, wenn vier Reis und zwei Lachs daliegen', () => {
-    expect(passt([mit('reis', 4), mit('lachs', 2), null, mit('nori', 1)])).toEqual([0, 3]);
-    expect(passt([mit('reis', 3), mit('lachs', 2), null, mit('nori', 1)])).toEqual([0]);
-    expect(passt([mit('reis', 4), mit('lachs', 1), null, mit('nori', 1)])).toEqual([0]);
+  test('ein Noriblatt beginnt das Maki, wenn vier Reis und ein Lachs daliegen', () => {
+    expect(passt([mit('reis', 4), mit('lachs', 1), null, mit('nori', 1)])).toEqual([0, 3]);
+    expect(passt([mit('reis', 3), mit('lachs', 1), null, mit('nori', 1)])).toEqual([0]);
+    expect(passt([mit('reis', 4), null, null, mit('nori', 1)])).toEqual([]);
   });
 
   test('nicht, solange das Regal offen ist', () => {
@@ -111,7 +111,7 @@ describe('Im Durchgang', () => {
     expect(passt(reihe, maki(1))).toEqual([1]);
     expect(passt(reihe, maki(1, { geste: 'ausstreichen', bedeckt: [], wegInnen: 0, wegAussen: 0 }))).toEqual([]);
     expect(passt(reihe, maki(2))).toEqual([0]);
-    for (const handgriff of [3, 4, 5]) expect(passt(reihe, maki(handgriff)), `${handgriff}`).toEqual([]);
+    for (const handgriff of [3, 4, 5, 6, 7]) expect(passt(reihe, maki(handgriff)), `${handgriff}`).toEqual([]);
   });
 
   test('steht die Sorte fest, zählt nur ihr Belag', () => {

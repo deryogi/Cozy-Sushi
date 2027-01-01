@@ -24,7 +24,7 @@ import { palette } from '../engine/index.ts';
 import { type Ereignis, type Inhalte, type Note, type Spielstand } from '../schema/index.ts';
 import { offen, type Stueck } from './aufstellung.ts';
 import { platzName, TUER } from './lager.ts';
-import { stueckId } from './maki.ts';
+import { streifen, stueckId, teilId } from './maki.ts';
 import { kippe } from './werkstueck.ts';
 import { TOLERANZ } from './werte.ts';
 
@@ -52,9 +52,13 @@ function bearbeitet(stand: Readonly<Spielstand>, inhalte: Inhalte, id: string): 
   const handgriff = rezept?.handgriffe.find((eintrag) => eintrag.id === id);
   if (!rezept || !handgriff) return null;
   if (handgriff.geste === 'kreisen' || handgriff.geste === 'ausstreichen') return handgriff.wird;
-  // Rolle, Teile und fertige Stücke erkennt man am ersten Stück.
-  if (handgriff.geste === 'rollen' || handgriff.geste === 'linie') return stueckId(rezept, 0);
-  if (handgriff.geste === 'ablegen' && rezept.werkstuecke[handgriff.gegenstand]?.[0]!.neben) return stueckId(rezept, 0);
+  // Rolle, Teile und fertige Stücke erkennt man am ersten Stück, die Streifen am ersten Streifen.
+  if (handgriff.geste === 'rollen') return stueckId(rezept, 0);
+  if (handgriff.geste === 'linie') return streifen(rezept, handgriff)?.[0]!.modell ?? stueckId(rezept, 0);
+  if (handgriff.geste === 'ablegen') {
+    const erstes = rezept.werkstuecke[handgriff.gegenstand]?.[0];
+    if (erstes?.neben) return teilId(rezept, erstes.modell, 0);
+  }
   const name = handgriff.geste === 'ablegen' ? handgriff.gegenstand : handgriff.aufbau[0]!.modell;
   return rezept.werkstuecke[name]?.at(-1)!.modell ?? name;
 }

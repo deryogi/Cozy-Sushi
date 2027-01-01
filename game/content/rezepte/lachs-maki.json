@@ -1,9 +1,13 @@
 {
   "id": "lachs-maki",
   "sushi": "maki",
-  "zutaten": [{ "zutat": "nori", "menge": 1 }, { "zutat": "reis", "menge": 4 }, { "zutat": "lachs", "menge": 2 }],
+  "zutaten": [{ "zutat": "nori", "menge": 1 }, { "zutat": "reis", "menge": 4 }, { "zutat": "lachs", "menge": 1 }],
   "ergibt": { "stuecke": 8, "modell": "lachs-maki", "breite": 6 },
   "werkstuecke": {
+    "lachsstreifen-paar": [
+      { "modell": "lachsstreifen-vorn", "neben": [11, -4] },
+      { "modell": "lachsstreifen-hinten", "neben": [-11, 4] }
+    ],
     "maki-bluete": [
       { "modell": "lachs-maki", "neben": [0, 0] },
       { "modell": "lachs-maki", "neben": [9.9, -7.9] },
@@ -42,6 +46,35 @@
       "wird": "reisfeld"
     },
     {
+      "id": "lachs-hinlegen",
+      "geste": "ablegen",
+      "aufbau": [
+        { "modell": "bambusmatte", "ort": [11, 6], "von": [90, 6] },
+        { "modell": "noriblatt", "ort": [11, 6] },
+        { "modell": "reisfeld", "ort": [11, 1] }
+      ],
+      "gegenstand": "lachsscheibe",
+      "start": { "zutat": "lachs" },
+      "ziel": [11, -34],
+      "versatz": "auflegen"
+    },
+    {
+      "id": "lachs-schneiden",
+      "geste": "linie",
+      "aufbau": [
+        { "modell": "bambusmatte", "ort": [11, 6], "von": [90, 6] },
+        { "modell": "noriblatt", "ort": [11, 6] },
+        { "modell": "reisfeld", "ort": [11, 1] }
+      ],
+      "schnitte": [
+        {
+          "linie": { "von": [-14, -34], "bis": [36, -34], "messVon": [-6, -34], "messBis": [28, -34] },
+          "modell": "lachsscheibe",
+          "orte": [[11, -34]]
+        }
+      ]
+    },
+    {
       "id": "lachs-einlegen",
       "geste": "ablegen",
       "aufbau": [
@@ -49,9 +82,9 @@
         { "modell": "noriblatt", "ort": [11, 6] },
         { "modell": "reisfeld", "ort": [11, 1] }
       ],
-      "gegenstand": "lachsstreifen",
-      "start": { "zutat": "lachs" },
-      "ziel": [11, -6],
+      "gegenstand": "lachsstreifen-paar",
+      "start": [11, -34],
+      "ziel": [11, -2],
       "versatz": "auflegen"
     },
     {
@@ -62,7 +95,7 @@
         { "modell": "bambusmatte", "ort": [0, 6], "von": [90, 6] },
         { "modell": "noriblatt", "ort": [0, 6] },
         { "modell": "reisfeld", "ort": [0, 1] },
-        { "modell": "lachsstreifen", "ort": [0, -6] }
+        { "modell": "lachsstreifen-paar", "ort": [0, -2] }
       ],
       "weg": 48,
       "kante": [0, -18],

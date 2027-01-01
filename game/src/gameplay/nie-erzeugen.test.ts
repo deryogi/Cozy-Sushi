@@ -90,16 +90,19 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number): Aufnahm
   ];
   const makiZiele = [
     unter(makiHandgriff(daten, 'ablegen', 'noriblatt-legen').ziel),
-    unter(makiHandgriff(daten, 'ablegen', 'lachs-einlegen').ziel),
+    unter(makiHandgriff(daten, 'ablegen', 'lachs-hinlegen').ziel),
     unter([11, 1]),
   ];
   zuege.push([schuesseln, makiZiele]);
+  // Die Lachsstreifen von vor der Matte auf den Reis.
+  const streifen = makiHandgriff(daten, 'ablegen', 'lachs-einlegen');
+  zuege.push([[streifen.start as Ort], [unter(streifen.ziel)]]);
   const ziel = (): Ort =>
     nahe(wuerfel<Ort>([...schuesseln, ...bretter, ...unterlagen, teller.ort, lager.tuer.ort, [0, -26], [0, 0], [-10, 0], [10, 0], unter(ablage.ort), irgendwo()]));
 
   const linien = [
     ...daten.zutaten.zutaten.flatMap((z) => (z.schneiden ? [z.schneiden.linie] : [])),
-    ...makiHandgriff(daten, 'linie').schnitte.map((s) => s.linie),
+    ...['lachs-schneiden', 'schneiden'].flatMap((id) => makiHandgriff(daten, 'linie', id).schnitte.map((s) => s.linie)),
   ];
   const feld = kaestchen(makiHandgriff(daten, 'ausstreichen'));
 
@@ -175,7 +178,7 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number): Aufnahm
 }
 
 const spieleMit = (daten: Inhalte) =>
-  [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(daten, start, 16000).map((a) => ({ ...a, spiel: start * 100000 + a.spiel })));
+  [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(daten, start, 24000).map((a) => ({ ...a, spiel: start * 100000 + a.spiel })));
 const aufnahmen = spieleMit(inhalte);
 
 // Beim Nigiri ist es ein Stück auf einen Platz. Drei Stücke auf zwei Plätze kommen nur zum Teil hinüber.
@@ -253,7 +256,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
     const nummern = new Set(
       aufnahmen.flatMap(({ stand: { durchgang } }) => (durchgang?.zwischenstand ? [`${durchgang.sushi} ${durchgang.handgriffe.length}`] : [])),
     );
-    expect(nummern).toEqual(new Set(['nigiri 0', 'nigiri 2', 'nigiri 3', 'maki 1', 'maki 3', 'maki 4', 'maki 5']));
+    expect(nummern).toEqual(new Set(['nigiri 0', 'nigiri 2', 'nigiri 3', 'maki 1', 'maki 3', 'maki 4', 'maki 5', 'maki 6', 'maki 7']));
     for (const rezept of [NIGIRI, MAKI]) {
       expect(ereignisse.filter((e) => e.art === 'durchgangFertig' && e.rezept === rezept).length, rezept).toBeGreaterThan(5);
       const noten = new Set(aufnahmen.flatMap(({ stand }) => (fertige(stand)?.rezept === rezept ? fertige(stand)!.handgriffe.map((h) => h.note) : [])));
@@ -430,7 +433,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
             soll[erste.zutat]! -= erste.menge;
           }
           if (e.art === 'handgriffFertig' && e.handgriff === 'fisch-auflegen') soll.lachs! -= bedarf(NIGIRI, 'lachs');
-          if (e.art === 'handgriffFertig' && e.handgriff === 'lachs-einlegen') soll.lachs! -= bedarf(MAKI, 'lachs');
+          if (e.art === 'handgriffFertig' && e.handgriff === 'lachs-hinlegen') soll.lachs! -= bedarf(MAKI, 'lachs');
         }
         const haufenLiegt = aufnahme.stand.durchgang?.zwischenstand?.geste === 'ausstreichen';
         if (haufenLiegt && !haufenLag) soll.reis! -= bedarf(MAKI, 'reis');

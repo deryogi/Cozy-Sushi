@@ -11,8 +11,9 @@ import {
   LACHS_PLATZ,
   legeAb,
   legeHaufen,
-  legeLachs,
   legeNori,
+  legeScheibe,
+  legeStreifen,
   MAKI,
   NORI_PLATZ,
   NIGIRI,
@@ -22,6 +23,7 @@ import {
   richteAn,
   rolle,
   schneideFertig,
+  schneideLachs,
   schuessel,
   tippe,
   verstreiche,
@@ -96,7 +98,7 @@ describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
 
 // Design 2.5, M1 bis M6: vom leeren Spiel bis zu den 8 Maki auf der Ablage.
 describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
-  test('Nori holen, hinlegen, Reis verteilen, Lachs einlegen, rollen, dreimal halbieren, ablegen', () => {
+  test('Nori holen, hinlegen, Reis verteilen, Lachs hinlegen, schneiden, einlegen, rollen, dreimal halbieren, ablegen', () => {
     const spiel: Spiel = erzeugeSpiel(inhalte, null, 1);
     const ereignisse: Ereignis['art'][] = [];
     const merke = (neue: Ereignis[]) => {
@@ -119,7 +121,11 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
     merke(legeHaufen(inhalte, spiel));
     merke(verstreiche(inhalte, spiel));
     weiter();
-    merke(legeLachs(inhalte, spiel));
+    merke(legeScheibe(inhalte, spiel));
+    weiter();
+    merke(schneideLachs(inhalte, spiel));
+    weiter();
+    merke(legeStreifen(inhalte, spiel));
     weiter();
     merke(rolle(inhalte, spiel));
     weiter();
@@ -142,6 +148,9 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
       'handgriffFertig',
       'handgriffFertig',
       'teilschritt',
+      'handgriffFertig',
+      'handgriffFertig',
+      'teilschritt',
       'teilschritt',
       'teilschritt',
       'handgriffFertig',
@@ -155,7 +164,7 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
     ]);
     expect(lage(spiel.stand)).toBe('frei');
     expect(spiel.stand).toMatchObject({
-      zutatenreihe: [{ zutat: 'reis', menge: 16 }, { zutat: 'lachs', menge: 6 }, null, { zutat: 'nori', menge: 9 }],
+      zutatenreihe: [{ zutat: 'reis', menge: 16 }, { zutat: 'lachs', menge: 7 }, null, { zutat: 'nori', menge: 9 }],
       ablage: Array(8).fill({ rezept: MAKI, qualitaet: 100 }),
       durchgang: null,
       vorDemChef: null,

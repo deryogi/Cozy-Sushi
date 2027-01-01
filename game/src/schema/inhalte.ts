@@ -131,7 +131,8 @@ export const Handgriff = z.discriminatedUnion('geste', [
     /**
      * Die Schnitte nacheinander. Jeder halbiert alles, was daliegt: erst 1 Teil, dann 2, dann 4. `orte` sind die Mitten
      * der Teile, durch jede geht die Linie. Aus Teil n wird links der Linie Teil 2n des nächsten Schnitts und rechts
-     * Teil 2n + 1, gezählt ab 0. Nach dem letzten Schnitt zählen so die fertigen Stücke. `modell` wie in `aufbau`.
+     * Teil 2n + 1, gezählt ab 0, bei einer waagerechten Linie davor und dahinter. `modell` wie in `aufbau`. Was der
+     * letzte Schnitt ergibt, legt der nächste Handgriff ab: fertige Stücke oder Teile, mit denen es weitergeht.
      */
     schnitte: z.array(z.strictObject({ linie: Linie, modell: Kennung, orte: z.array(Ort) })).min(1),
   }),
@@ -222,7 +223,7 @@ const Teil = z.strictObject({
   fassungNach: Kennung.optional(),
   /** Das Teil liegt so weit neben der Mitte, wie `versatz` dieses Handgriffs im Spielstand sagt. */
   versatzNach: Kennung.optional(),
-  /** Das Teil ist ein fertiges Stück und liegt so weit neben der Mitte, auf gleicher Höhe wie die anderen. */
+  /** Das Teil ist ein fertiges Stück oder abgeschnitten und liegt so weit neben der Mitte, auf gleicher Höhe wie die anderen. */
   neben: Ort.optional(),
 });
 
@@ -317,8 +318,14 @@ export const Rezept = z
           if (orte.length !== 2 ** i) melde(pfad, `hier liegen ${2 ** i} Teile, jeder Schnitt halbiert alle`);
           if (!orte.every((ort) => aufDerMessstrecke(ort, linie))) melde(pfad, 'die Messstrecke muss durch die Mitte jedes Teils gehen');
         });
-        if (ergibt.stuecke !== 2 ** handgriff.schnitte.length) {
-          melde(['ergibt', 'stuecke'], `${handgriff.schnitte.length} Schnitte ergeben ${2 ** handgriff.schnitte.length} Stücke`);
+        const teile = 2 ** handgriff.schnitte.length;
+        if (danach === letzter) {
+          if (ergibt.stuecke !== teile) melde(['ergibt', 'stuecke'], `${handgriff.schnitte.length} Schnitte ergeben ${teile} Stücke`);
+        } else {
+          const abgelegt = danach?.geste === 'ablegen' ? werkstuecke[danach.gegenstand]?.filter(({ neben }) => neben).length : 0;
+          if (abgelegt !== teile) {
+            melde(['handgriffe', nummer, 'schnitte'], `ergeben ${teile} Teile, der nächste Handgriff muss sie ablegen, jedes mit neben`);
+          }
         }
       }
       if ('wird' in handgriff && danach && !liegtBei(danach).includes(handgriff.wird)) {
