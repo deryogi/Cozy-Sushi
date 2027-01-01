@@ -23,23 +23,13 @@ const auflegen = {
   gegenstand: 'lachsscheibe',
   start: { zutat: 'lachs' },
   ziel: [0, 10],
-  versatz: 'auflegen',
 };
 const andruecken = {
   id: 'andruecken',
   geste: 'tippen',
-  aufbau: [{ modell: 'nigiri', ort: [0, 0] }],
-  markierungen: [[-10, 0], [10, 0]],
+  aufbau: [{ modell: 'nigiri', ort: [0, 10] }],
+  markierungen: [[-10, 10], [10, 10]],
   rueckt: 'fisch-auflegen',
-};
-const anrichten = {
-  id: 'anrichten',
-  geste: 'ablegen',
-  aufbau: [{ modell: 'teller', ort: [0, 16] }],
-  gegenstand: 'nigiri',
-  start: [0, -26],
-  ziel: [0, 16],
-  versatz: 'anrichten',
 };
 const ballen = { modell: 'reisballen', fassungNach: 'reis-formen' };
 const scheibe = { modell: 'lachsscheibe', versatzNach: 'fisch-auflegen' };
@@ -49,7 +39,8 @@ export const NIGIRI = {
   zutaten: [{ zutat: 'reis', menge: 1 }, { zutat: 'lachs', menge: 1 }],
   ergibt: { stuecke: 1, modell: 'lachs-nigiri', breite: 14, bild: 'bild-lachs-nigiri', grundpreis: 40 },
   werkstuecke: { reisballen: [ballen], nigiri: [ballen, scheibe] },
-  handgriffe: [kreisen, auflegen, andruecken, anrichten] as const,
+  handgriffe: [kreisen, auflegen, andruecken] as const,
+  fertig: { stueck: 'nigiri', breite: 34, hoehe: 16, orte: [[0, 10]] },
 };
 
 const legen = {
@@ -59,14 +50,13 @@ const legen = {
   gegenstand: 'noriblatt',
   start: { zutat: 'nori' },
   ziel: [11, 6],
-  versatz: 'auflegen',
 };
 const verteilen = {
   id: 'reis-verteilen',
   geste: 'ausstreichen',
   aufbau: [{ modell: 'bambusmatte', ort: [11, 6], von: [90, 6] }, { modell: 'noriblatt', ort: [11, 6] }],
   start: { zutat: 'reis' },
-  haufen: 'reishaeufchen',
+  klumpen: { modell: 'reishaeufchen', breite: 12 },
   wird: 'reisfeld',
   feldVon: [-19, -18],
   feldBis: [41, 20],
@@ -87,7 +77,6 @@ const hinlegen = {
   gegenstand: 'lachsscheibe',
   start: { zutat: 'lachs' },
   ziel: [11, -34],
-  versatz: 'auflegen',
 };
 const zerteilen = {
   id: 'lachs-schneiden',
@@ -108,7 +97,6 @@ const einlegen = {
   gegenstand: 'lachsstreifen-paar',
   start: [11, -34],
   ziel: [11, -2],
-  versatz: 'auflegen',
 };
 const rollen = {
   id: 'rollen',
@@ -143,19 +131,18 @@ const schneiden = {
     schnitt('lachs-maki-viertel', 22, [[0, -5.5], [0, -16.5], [0, 5.5], [0, 16.5]]),
   ],
 };
-const gruppeAnrichten = { ...anrichten, reiheWeg: true, gegenstand: 'maki-bluete' };
-/** Eins in der Mitte, sieben ringsum. Linke Hälften landen links, rechte rechts, so kreuzt sich auf dem Weg nichts. */
-const RINGSUM = [[0, 0], [9.9, -7.9], [-9.9, -7.9], [0, -12.7], [-12.4, 2.8], [12.4, 2.8], [-5.5, 11.4], [5.5, 11.4]];
+/** Zwei Spalten, vier Reihen: Aus jedem Viertel wird ein Stück links und eines rechts, an Ort und Stelle. */
+const GEKIPPT = [-5.75, -17.25, 5.75, 17.25].flatMap((y) => [[-5.75, y], [5.75, y]]);
 export const MAKI = {
   id: 'lachs-maki',
   sushi: 'maki',
-  zutaten: [{ zutat: 'nori', menge: 1 }, { zutat: 'reis', menge: 4 }, { zutat: 'lachs', menge: 1 }],
+  zutaten: [{ zutat: 'nori', menge: 1 }, { zutat: 'reis', menge: 3 }, { zutat: 'lachs', menge: 1 }],
   ergibt: { stuecke: 8, modell: 'lachs-maki', breite: 6, bild: 'bild-lachs-maki', grundpreis: 10 },
   werkstuecke: {
     'lachsstreifen-paar': [{ modell: 'lachsstreifen-vorn', neben: [11, -4] }, { modell: 'lachsstreifen-hinten', neben: [-11, 4] }],
-    'maki-bluete': RINGSUM.map((neben) => ({ modell: 'lachs-maki', neben })),
   },
-  handgriffe: [legen, verteilen, hinlegen, zerteilen, einlegen, rollen, schneiden, gruppeAnrichten] as const,
+  handgriffe: [legen, verteilen, hinlegen, zerteilen, einlegen, rollen, schneiden] as const,
+  fertig: { stueck: 'lachs-maki', breite: 11, hoehe: 11, orte: GEKIPPT },
 };
 
 /** Drei Schüsseln und dahinter der Platz, der nur Nori nimmt. */
@@ -209,7 +196,7 @@ const mengen = (nigiri: number, maki: number) =>
 
 /** Werte aus dem Design-Dokument 2.7 und 5. */
 export const GAESTE = {
-  hocker: [-20, 20].map((x) => ({ brett: [x, 46] as [number, number] })),
+  hocker: [-20, 20].map((x) => ({ teller: [x, 45.5] as [number, number] })),
   arten: ['gast-katze', 'gast-frosch'],
   ersterGastNach: 0.5,
   eingangAbstand: 1,
@@ -218,6 +205,7 @@ export const GAESTE = {
   schritt: 0.5,
   ersterNachbarNach: 1,
   neuerGastNach: { von: 5, bis: 15 },
+  nachAbraeumen: 1,
   ersteBestellungen: [mengen(2, 0), mengen(0, 2)],
   bestellungen: [mengen(1, 2), mengen(1, 3), mengen(1, 4), mengen(2, 2), mengen(0, 2), mengen(0, 3), mengen(0, 4), mengen(2, 0)],
   hinuebergleiten: 0.6,
@@ -226,17 +214,19 @@ export const GAESTE = {
   falsches: { hoechstens: 2, anteil: { von: 10, bis: 30 }, blockade: 10 },
   winken: 0.5,
   hinausgehen: 2,
-  servierbrett: {
-    modell: 'servierbrett',
-    breite: 30,
-    hoehe: 16,
+  teller: {
+    modell: 'gaesteteller',
+    benutzt: 'gaesteteller-benutzt',
     plaetze: [
-      { sushi: 'nigiri', stuecke: [[-7, 4], [-7, -4]] },
-      { sushi: 'maki', stuecke: [[4, 3.5], [11, 3.5], [4, -3.5], [11, -3.5], [-3, 3.5], [-3, -3.5]] },
+      { sushi: 'nigiri', stuecke: [[-3, 3.6], [-3, -3.6]] },
+      { sushi: 'maki', stuecke: [[7, 3.5], [7, -3.5], [0.5, -3.5], [-6, -3.5], [0.5, 3.5], [-6, 3.5]] },
     ],
-    schale: { modell: 'zahlschale', ort: [0, 3] },
+    schale: { modell: 'zahlschale', ort: [0, 3.5] },
+    greifen: { breite: 28, von: 37, bis: 60 },
+    fangbereich: 20,
   },
-  abkassieren: { breite: 32, bis: 97, tippweg: 5 },
+  stapel: { modell: 'tellerstapel', ort: [0, 45.5], greifen: { breite: 16, von: 37, bis: 56 } },
+  abkassieren: { breite: 32, bis: 101, tippweg: 5 },
 };
 export const GELD = { sockel: 90, trinkgeld: { wuensche: 10, zufall: { von: 0, bis: 10 } } };
 export const STUFEN = [

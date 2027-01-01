@@ -33,8 +33,8 @@ const Zwischenstand = z.discriminatedUnion('geste', [
   /** Je Markierung der Abstand des Tipps, null solange sie offen ist. */
   z.strictObject({ geste: z.literal('tippen'), abstaende: z.array(Zahl.nullable()) }),
   /**
-   * Gibt es, sobald die Zutat auf dem Feld liegt, auch wenn noch nichts verteilt ist. `bedeckt` nennt Kästchen mit
-   * ihrer Nummer aus `kaestchen`. `wegAussen` ist der Fingerweg mehr als `ausstreichenRand` neben dem Feld.
+   * `bedeckt` nennt Kästchen mit ihrer Nummer aus `kaestchen`. `wegAussen` ist der Fingerweg mehr als `ausstreichenRand`
+   * neben dem Feld. Gemessen wird bei jedem Griff erst, wenn der Finger das Feld erreicht hat.
    */
   z.strictObject({ geste: z.literal('ausstreichen'), bedeckt: z.array(z.int()), wegInnen: Zahl, wegAussen: Zahl }),
   /** `seitlich` addiert die seitliche Bewegung während des gezählten Wegs, links negativ, rechts positiv. */
@@ -60,16 +60,13 @@ const Durchgang = z.strictObject({
   seit: Sekunden,
 });
 
-/** Fertiges Sushi auf dem Teller vor dem Spieler. Aus `handgriffe` liest die Ansicht Fassung und Versatz. */
+/** Fertiges Sushi vor dem Spieler, an den `orte` aus `fertig` im Rezept. Aus `handgriffe` liest die Ansicht Fassung und Versatz. */
 const VorDemChef = z.strictObject({
   rezept: Kennung,
   /** So viele Stücke liegen noch da. Mit dem letzten wird das ganze Feld null. */
   stuecke: z.int().positive(),
   handgriffe: z.array(FertigerHandgriff).min(1),
   qualitaet: z.int().min(0),
-  /** `id` aus `qualitaetsstufen` */
-  stufe: Kennung,
-  blueten: z.int().min(0),
 });
 
 /** Eine Zutat aus dem Lager, die vor dem Chef liegt, bis sie eingeräumt ist. */
@@ -83,19 +80,13 @@ const Geholt = z.strictObject({
 
 /**
  * Was gefüllt sein muss, solange etwas von selbst abläuft, null für nichts davon. Die Dauern stehen unter `ablauf` in
- * den Balancing-Daten. Der Finger zählt solange nicht, außer auf der Ablage bei `tellerHinaus`.
+ * den Balancing-Daten. Der Finger zählt solange nur bei den Gästen (`griffAmTresen`).
  */
 const GEHOERT_ZU = {
   /** Alles gleitet an seinen Ort für den nächsten Handgriff. */
   uebergang: ['durchgang'],
   /** Zwischen zwei Schnitten eines Handgriffs: Die Teile legen sich für den nächsten zurecht. */
   umlegen: ['durchgang'],
-  /** Die Blüten erscheinen und bleiben stehen. */
-  blueten: ['vorDemChef'],
-  /** Ablage und Lagertür gleiten herein. */
-  ablageHerein: ['vorDemChef'],
-  /** Der leere Teller gleitet hinaus. */
-  tellerHinaus: [null],
   /** Das Regal gleitet herein, Ablage und Lagertür hinaus. */
   regalAuf: ['regalOffen'],
   /** Das Regal gleitet hinaus. Herein kommt die geholte Zutat, oder Ablage und Lagertür, wenn nichts geholt wurde. */
@@ -127,10 +118,17 @@ const GegebenesStueck = Stueck.extend({
 /** Das Modell des Gasts, damit nach dem Laden derselbe dasitzt. */
 const gast = Kennung;
 
+/** Der Teller an diesem Platz, null wenn keiner dasteht. Hingestellt wird immer ein frischer, mit dem Abkassieren ist er benutzt. */
+const teller = z.enum(['frisch', 'benutzt']).nullable();
+/** Ein neuer Gast kommt erst, wenn der benutzte Teller des vorigen abgeräumt ist. */
+const nieBenutzt = z.literal('frisch').nullable();
+
 const Sitzt = z
   .strictObject({
     zustand: z.literal('sitzt'),
     gast,
+    /** Ohne Teller bestellt er schon, nimmt aber noch nichts an. */
+    teller: nieBenutzt,
     /** Ändert sich nie. Was davon noch fehlt, sagt `offeneWuensche`. */
     bestellung: Bestellung,
     /** Alles, was er bekommen hat, in der Reihenfolge des Loslassens. */
@@ -147,8 +145,9 @@ const Sitzt = z
       ])
       .nullable(),
   })
-  .superRefine(({ bestellung, stuecke, isst, pause }, ctx) => {
+  .superRefine(({ teller, bestellung, stuecke, isst, pause }, ctx) => {
     const melde = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+    if (!teller && stuecke.length) melde(['teller'], 'ohne Teller hat er noch nichts bekommen');
     const bestellt = stuecke.filter(({ anteil }) => anteil === null);
     for (const rezept of new Set(bestellt.map((stueck) => stueck.rezept))) {
       const gewuenscht = bestellung.find((wunsch) => wunsch.rezept === rezept)?.stuecke ?? 0;
@@ -178,20 +177,20 @@ const Sitzt = z
 /** Ein Hocker und wer dort ist. Die Dauern stehen unter `gaeste` in den Balancing-Daten. */
 const Platz = z.discriminatedUnion('zustand', [
   /**
-   * So lange noch, bis der nächste Gast eintritt. Bei 0 wartet er nur noch, bis der Eingang frei ist. null heißt: Hier
-   * kommt jemand, sobald der Spieler das allererste Stück serviert hat.
+   * So lange noch, bis der nächste Gast eintritt. Bei 0 wartet er nur noch, bis der Eingang frei und kein benutzter
+   * Teller mehr da ist. null heißt: Hier kommt jemand, sobald der Spieler das allererste Stück serviert hat.
    */
-  z.strictObject({ zustand: z.literal('leer'), gastIn: Sekunden.nullable() }),
+  z.strictObject({ zustand: z.literal('leer'), teller, gastIn: Sekunden.nullable() }),
   /** Vom Eingang bis auf den Hocker. */
-  z.strictObject({ zustand: z.literal('kommt'), gast, seit: Sekunden }),
+  z.strictObject({ zustand: z.literal('kommt'), gast, teller: nieBenutzt, seit: Sekunden }),
   Sitzt,
   /** Er hat aufgegessen und wartet auf den Tipp. Beide Beträge stehen fest, in ganzen Pfötchen. */
-  z.strictObject({ zustand: z.literal('zahlt'), gast, preis: z.int().min(0), trinkgeld: z.int().min(0) }),
+  z.strictObject({ zustand: z.literal('zahlt'), gast, teller: z.literal('frisch'), preis: z.int().min(0), trinkgeld: z.int().min(0) }),
   /**
-   * Seit dem Tipp, das Geld ist schon gutgeschrieben. `aufstehenNach` ist die Dauer des Winkens oder mehr, wenn sonst
+   * Seit dem Tipp, das Geld ist schon gutgeschrieben. Der Spieler darf schon abräumen. `aufstehenNach` ist die Dauer des Winkens oder mehr, wenn sonst
    * zwei Gäste zugleich im Eingang stünden. Es steht mit dem Tipp fest.
    */
-  z.strictObject({ zustand: z.literal('geht'), gast, seit: Sekunden, aufstehenNach: Sekunden }),
+  z.strictObject({ zustand: z.literal('geht'), gast, teller, seit: Sekunden, aufstehenNach: Sekunden }),
 ]);
 export type Platz = z.infer<typeof Platz>;
 
@@ -235,6 +234,10 @@ export const Spielstand = z
     kenntServieren: z.boolean(),
     /** Ebenso: Hat er schon einmal abkassiert? */
     kenntAbkassieren: z.boolean(),
+    /** Ebenso: Hat er schon einmal einem Gast einen Teller hingestellt? */
+    kenntHinstellen: z.boolean(),
+    /** Ebenso: Hat er schon einmal einen abgeräumt? */
+    kenntAbraeumen: z.boolean(),
   })
   .superRefine(({ zutatenreihe, ablauf, bisherBestellt, letzteBestellung, ...stand }, ctx) => {
     if (bisherBestellt > 0 !== (letzteBestellung !== null)) {
@@ -258,15 +261,23 @@ export type Spielstand = z.infer<typeof Spielstand>;
 
 /**
  * `frei`: Nichts liegt vor dem Chef. `regal`: Das Regal ist offen. `geholt`: Der Spieler schneidet die geholte Zutat oder
- * räumt sie ein. `handgriff`: Er macht Sushi. `bereit`: Fertiges liegt auf dem Teller. Sonst läuft etwas ab.
+ * räumt sie ein. `handgriff`: Er macht Sushi. `bereit`: Fertiges liegt da. Sonst läuft etwas ab.
  */
 export type Lage = 'frei' | 'regal' | 'geholt' | 'handgriff' | 'bereit' | NonNullable<Spielstand['ablauf']>['art'];
 
+/** Was die Lage bestimmt. */
+export type VorDemSpieler = Pick<Spielstand, 'regalOffen' | 'geholt' | 'durchgang' | 'vorDemChef' | 'ablauf'>;
+
 /** In welcher Lage das Spiel ist. Regeln, Ansicht und Oberfläche fragen alle hier, damit sie sich nie widersprechen. */
-export function lage(stand: Pick<Spielstand, 'regalOffen' | 'geholt' | 'durchgang' | 'vorDemChef' | 'ablauf'>): Lage {
+export function lage(stand: VorDemSpieler): Lage {
   if (stand.ablauf) return stand.ablauf.art;
   if (stand.regalOffen) return 'regal';
   if (stand.geholt) return 'geholt';
   if (stand.durchgang) return 'handgriff';
   return stand.vorDemChef ? 'bereit' : 'frei';
+}
+
+/** Ablage und Lagertür stehen da, und in der ganzen Arbeitsfläche darf der Spieler greifen, was er möchte. */
+export function zwischenDurchgaengen(stand: VorDemSpieler): boolean {
+  return ['frei', 'bereit'].includes(lage(stand));
 }

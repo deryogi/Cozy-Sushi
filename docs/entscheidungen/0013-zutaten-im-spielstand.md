@@ -1,7 +1,7 @@
 # 0013 Zutaten stehen als Reihe von Plätzen im Spielstand, ein Durchgang beginnt ohne Sorte
 
 - Datum: 2027-01-01
-- Status: gültig. Ersetzt in [0012](0012-durchgang-ablauf-und-ablage-im-spielstand.md) die Knöpfe, den Ruheplatz des Tellers und die Liste der Lagen. Alles andere dort gilt weiter.
+- Status: gültig. Ersetzt in [0012](0012-durchgang-ablauf-und-ablage-im-spielstand.md) die Knöpfe, den Ruheplatz des Tellers und die Liste der Lagen. Alles andere dort gilt weiter. Seit [0016](0016-fertig-ohne-teller-gaesteteller-und-muell.md) lässt sich jede Zutat greifen, nicht nur die erste eines Rezepts.
 - Entschieden von: architekt
 
 ## Kontext

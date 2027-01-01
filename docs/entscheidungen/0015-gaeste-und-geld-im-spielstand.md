@@ -1,7 +1,7 @@
 # 0015 Jeder Hocker ist ein Platz mit einem von fünf Zuständen, jeder Zufall kommt aus einer Zahl im Spielstand
 
 - Datum: 2027-01-01
-- Status: gültig. Ergänzt [0012](0012-durchgang-ablauf-und-ablage-im-spielstand.md), ersetzt dort die Felder `plaetze`, `tellerzaehler` und `zuletztServiert`.
+- Status: gültig. Ergänzt [0012](0012-durchgang-ablauf-und-ablage-im-spielstand.md), ersetzt dort die Felder `plaetze`, `tellerzaehler` und `zuletztServiert`. Servierbrett, `kassierplatz`, `sitztFest` und die Schüssel mit Deckel sind durch [0016](0016-fertig-ohne-teller-gaesteteller-und-muell.md) abgelöst.
 - Entschieden von: architekt
 
 ## Kontext
