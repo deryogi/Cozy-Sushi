@@ -95,11 +95,14 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
 
   // Das Brettchen ist voll: Das zweite bleibt vor ihm liegen, ohne Text, und er sieht beide.
   await legeAufsBrettchen();
-  await lassVergehen(ablauf.hilfeNach + 1);
+  await lassVergehen(0.5);
   await fotografiere('beide');
   const beide = await lachs();
   expect(beide.brettchen, 'das erste liegt auf dem Brettchen').toBeGreaterThan(0.15);
   expect(beide.teller, 'das zweite liegt auf dem Teller').toBeGreaterThan(0.1);
+  // Später zeigt die Hand wieder, dass die Katze es möchte. Gemessen wird davor, denn sie liegt über dem Teller.
+  await lassVergehen(ablauf.hilfeNach);
+  expect(await s.handWinkt(), 'Hand zur Katze').toBe(true);
   expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+(-[\w.]+)?\s+0$/);
 
   const browserTat = await seite.evaluate(() => ({
