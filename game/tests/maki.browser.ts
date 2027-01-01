@@ -67,23 +67,13 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
   const legeAufsBrettchen = async () => {
     await s.lege(teller.ort, ablage.ort);
     await lassVergehen(ablauf.tellerHinaus + 0.2);
+    await s.ohneHand();
   };
   /** Ein Maki ist ein Fleck Lachs im Reis. */
   const stuecke = async () => ({
     teller: (await lachsIn(seite, TELLER)).flecken,
     brettchen: (await lachsIn(seite, aufDemBrettchen(maki))).flecken,
   });
-  /**
-   * Ein Bild der Plätze links, ohne Hilfe-Hand: Vorn in der Mitte ruht solange ein Finger, dort liegt nichts.
-   */
-  const reihe = async () => {
-    const frei: Ort = [5, -40];
-    await s.setzeAuf(frei);
-    await lassVergehen(0.5);
-    const bild = await seite.screenshot();
-    await s.hebeAb(frei);
-    return bild;
-  };
   /** Bei welchen Zutaten sich zwischen zwei Bildern der Füllstand geändert hat. Es zählt die Mitte, denn der Rand gehört halb zum Nachbarn. */
   const geaendert = async (vorher: Buffer, nachher: Buffer) => {
     const anteile = await Promise.all(
@@ -95,13 +85,13 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
     return anteile.filter(({ anteil }) => anteil > 0.02).map(({ id }) => id);
   };
 
-  const ohneNori = await reihe();
+  const ohneNori = await s.ohneHand();
   await holeAlles(s);
-  const voll = await reihe();
+  const voll = await s.ohneHand();
   expect(await geaendert(ohneNori, voll), 'jede Zutat liegt auf ihrem Platz').toEqual(zutaten.map(({ id }) => id));
 
   // Beim ersten Mal macht die Hilfe-Hand alles vor, auch jeden einzelnen Schnitt. Nur vor dem Blatt zeigt sie noch das
-  // Nigiri (Design-Dokument 2.9), und `reihe` hat eben schon einen Finger aufgesetzt.
+  // Nigiri (Design-Dokument 2.9), und `ohneHand` hat eben schon einen Finger aufgesetzt.
   let vorher = await fotografiere('zutaten');
   for (const { name, tue } of s.durchgang(maki)) {
     if (name !== maki.handgriffe[0]!.id) expect(await s.handWinkt(), `Hand vor ${name}`).toBe(true);
@@ -122,15 +112,16 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
   expect(await stuecke()).toEqual({ teller: 0, brettchen: maki.ergibt.stuecke });
 
   // Was das Maki und danach das Nigiri verbraucht, zeigt der Füllstand, und nur dort, wo er laut Daten wechselt.
-  const nachMaki = await reihe();
+  const nachMaki = await s.ohneHand();
   expect(await geaendert(voll, nachMaki), 'nach dem Maki').toEqual(gewechselt({ makis: 0, nigiris: 0 }, { makis: 1, nigiris: 0 }));
 
   for (const { tue } of s.durchgang(nigiri)) await tue();
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
   await s.warteBisBereit();
+  const nachNigiri = await s.ohneHand();
   expect((await lachsIn(seite, TELLER)).anteil, 'das Nigiri liegt auf dem Teller').toBeGreaterThan(0.1);
   expect((await stuecke()).brettchen, 'die Maki liegen noch auf dem Brettchen').toBe(maki.ergibt.stuecke);
-  expect(await geaendert(nachMaki, await reihe()), 'nach dem Nigiri').toEqual(gewechselt({ makis: 1, nigiris: 0 }, { makis: 1, nigiris: 1 }));
+  expect(await geaendert(nachMaki, nachNigiri), 'nach dem Nigiri').toEqual(gewechselt({ makis: 1, nigiris: 0 }, { makis: 1, nigiris: 1 }));
   await legeAufsBrettchen();
   await fotografiere('beide');
   expect((await lachsIn(seite, aufDemBrettchen(nigiri))).anteil, 'das Nigiri liegt daneben').toBeGreaterThan(0.15);

@@ -71,8 +71,9 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
   // Danach beginnt nichts von selbst.
   await s.warteBisBereit();
   expect(await seite.locator('.blueten').isVisible()).toBe(false);
-  expect(await s.handWinkt(), 'Hand zum Brettchen').toBe(true);
+  expect(await s.handWinkt(), 'Hand zeigt, wohin damit').toBe(true);
   await fotografiere('bereit');
+  await s.ohneHand();
   const erstes = await lachs();
   expect(erstes.teller, 'das Nigiri liegt auf dem Teller').toBeGreaterThan(0.1);
   expect(erstes.brettchen, 'das Brettchen ist noch leer').toBeLessThan(0.01);
@@ -86,7 +87,7 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
 
   // Für das zweite reicht, was in den Schüsseln liegt. Er kennt alles: Die Hand käme erst, wenn er eine Weile nichts tut.
   for (const { name, tue } of s.durchgang(rezept)) {
-    // Nur vor dem ersten Zug zeigt sie auf die Tür: Der Platz fürs Nigiri ist belegt, und für ein Maki fehlt ihm das Nori.
+    // Nur vor dem ersten Zug zeigt sie, dass die Katze das Nigiri vom Brettchen möchte: Das hat er noch nie gemacht.
     expect(await s.handWinkt(), `Hand vor ${name}`).toBe(name === 'nehmen');
     await tue();
   }
@@ -95,13 +96,15 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
 
   // Das Brettchen ist voll: Das zweite bleibt vor ihm liegen, ohne Text, und er sieht beide.
   await legeAufsBrettchen();
-  await lassVergehen(ablauf.hilfeNach + 1);
+  await lassVergehen(0.5);
   await fotografiere('beide');
   const beide = await lachs();
   expect(beide.brettchen, 'das erste liegt auf dem Brettchen').toBeGreaterThan(0.15);
   expect(beide.teller, 'das zweite liegt auf dem Teller').toBeGreaterThan(0.1);
-  expect(await s.handWinkt(), 'keine Hand am Schluss').toBe(false);
-  expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+(-[\w.]+)?$/);
+  // Später zeigt die Hand wieder, dass die Katze es möchte. Gemessen wird davor, denn sie liegt über dem Teller.
+  await lassVergehen(ablauf.hilfeNach);
+  expect(await s.handWinkt(), 'Hand zur Katze').toBe(true);
+  expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+(-[\w.]+)?\s+0$/);
 
   const browserTat = await seite.evaluate(() => ({
     uebernommen: (window as unknown as { uebernommen: number }).uebernommen,
@@ -115,7 +118,7 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
 });
 
 test('ein Daumen, der die ganze Zeit am Rand ruht, stört nicht', GEDULD, async () => {
-  const s = await setzeDichHin(browser, build.adresse, [DAUMEN]);
+  const s = await setzeDichHin(browser, build.adresse, { liegen: [DAUMEN] });
   for (const { tue } of alles(s)) await tue();
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
   expect(s.fehler).toEqual([]);
