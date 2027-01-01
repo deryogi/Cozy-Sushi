@@ -27,6 +27,31 @@ body {
   color: #f4efe6;
 }
 
+.knopf {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--farbe-holz-dunkel);
+  color: var(--farbe-porzellan-rand);
+  font: 700 20px ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.knopf[hidden] {
+  display: none;
+}
+
+.knopf:focus-visible {
+  outline: 3px solid var(--farbe-laterne);
+  outline-offset: 2px;
+}
+
 .version {
   position: absolute;
   right: 12px;
