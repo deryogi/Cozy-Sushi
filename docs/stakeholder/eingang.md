@@ -15,9 +15,21 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-076**.
+Die nächste freie Nummer ist **E-077**.
 
 ## Einträge
+
+### E-076 · 2027-01-01 · Antwort
+Zu vier Fragen des Leads: „1. Prachtstück: Was leuchtet jetzt, wo der Teller weg ist? Vorschlag: das Sushi selbst, eine Sekunde lang warm. 2. Nachkaufen: Ein Tipp aufs Preisschild im Regal kauft nach. Nori kostet 8, ein Filet 24 und 50 Reis 25 Pfotentaler. Ist ein Fach leer und das Geld zu knapp, geht eine Einheit aufs Haus. Passt das? 3. Schüssel in den Müll: Ein Zug leert die ganze Schüssel. Passt das? 4. Angefangenes Sushi: Der Designer schlägt vor, dass nur Fertiges in den Müll darf. Ich würde auch Angefangenes erlauben, weil man sonst mitten im Sushi doch wieder festhängen kann. Was möchtest du?"
+
+> 1 ja
+> 2 ja
+> 3 ja
+> 4. Ja das Zeug was aufm Tisch liegt nicht wegräumen zu können wäre unnatürlich
+
+- Status: eingeplant
+- Daraus wurde: B-171 bis B-177 (Etappe 2: Prachtstück leuchtet am Sushi selbst; Müll leert die ganze Schüssel; auch angefangenes Sushi darf in den Müll), B-178 bis B-184 (Etappe 3: Nachkaufen per Tipp im Regal, ohne Geld eine Einheit aufs Haus)
+- Anmerkung: Damit ist die Rückfrage zu E-072 beantwortet. Offen bleibt nur, ob Gurke und Avocado in Sprint 6 wandern (Vorschlag des product-owner).
 
 ### E-075 · 2027-01-01 · Antwort
 Zu seinen Zahlen fürs Inventar (E-072, E-073).
