@@ -17,7 +17,7 @@ const leer: Spielstand = {
   tellerzaehler: 0,
   zuletztServiert: null,
   plaetze: [],
-  zutatenreihe: [null, null, null],
+  zutatenreihe: [null, null, null, null],
   regalOffen: false,
   geholt: null,
   durchgang: null,
@@ -32,10 +32,13 @@ const leer: Spielstand = {
 /** Durch das Schema geschickt: Ein Stand, den es im Spiel nicht geben kann, fällt sofort auf. */
 const stand = (teile: Partial<Spielstand>): Spielstand => Spielstand.parse({ ...leer, ...teile });
 
-/** Lachs oben, Reis in der Mitte, die untere Schüssel leer. */
-export const REIHE: Spielstand['zutatenreihe'] = [{ zutat: 'lachs', menge: 6 }, { zutat: 'reis', menge: 18 }, null];
+/** Lachs oben, Reis in der Mitte, die untere Schüssel leer, kein Nori: Es geht nur ein Nigiri. */
+export const REIHE: Spielstand['zutatenreihe'] = [{ zutat: 'lachs', menge: 6 }, { zutat: 'reis', menge: 18 }, null, null];
+/** Dasselbe mit Nori auf seinem Platz. */
+export const MAKI_REIHE: Spielstand['zutatenreihe'] = [...REIHE.slice(0, 3), { zutat: 'nori', menge: 9 }];
 export const LACHSPLATZ = 0;
 export const REISPLATZ = 1;
+export const NORIPLATZ = 3;
 
 /** Ab dem dritten Handgriff steht fest, welches Nigiri es wird. */
 const durchgang = (handgriffe: Fertig[], zwischenstand: NonNullable<Spielstand['durchgang']>['zwischenstand'] = null) =>
@@ -49,7 +52,7 @@ const geholt = (
   schnitte = 0,
   angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null,
   ablauf: Spielstand['ablauf'] = null,
-  zutatenreihe: Spielstand['zutatenreihe'] = [null, null, null],
+  zutatenreihe: Spielstand['zutatenreihe'] = [null, null, null, null],
 ) => stand({ zutatenreihe, geholt: { zutat, schnitte, angeschnitten }, ablauf });
 
 const abgelegt = (ort?: Ort) => (ort ? ({ geste: 'ablegen', ort } as const) : null);
@@ -79,7 +82,7 @@ export const STAENDE = {
   nachruecken: (schnitte: number, seit = 0) => geholt('lachs', schnitte, null, { art: 'nachruecken', seit }),
   faechern: (seit = 0) => geholt('lachs', 7, null, { art: 'faechern', seit }),
   /** Der Lachs zählt schon zur Schüssel. */
-  eingeraeumt: (seit = 0) => geholt('lachs', 7, null, { art: 'eingeraeumt', seit }, [{ zutat: 'lachs', menge: 8 }, null, null]),
+  eingeraeumt: (seit = 0) => geholt('lachs', 7, null, { art: 'eingeraeumt', seit }, [{ zutat: 'lachs', menge: 8 }, null, null, null]),
   formen: (winkel?: number, drehung = winkel) => durchgang([], winkel === undefined ? null : gekreist(winkel, drehung!)),
   auflegen: (ort?: Ort, note: Note = 'sauber') => durchgang([handgriff(note)], abgelegt(ort)),
   andruecken: (versatz: Ort = [0, 0], abstaende?: (number | null)[], note: Note = 'sauber') =>
@@ -90,6 +93,79 @@ export const STAENDE = {
   bereit: (versatz: Ort = [0, 0]) => vorDemChef(null, [...FERTIG.slice(0, 3), handgriff('ordentlich', versatz)]),
   tellerHinaus: (seit = 0) => stand({ zutatenreihe: REIHE, ablauf: { art: 'tellerHinaus', seit } }),
 };
+
+type Zwischenstand = NonNullable<Spielstand['durchgang']>['zwischenstand'];
+
+/** Die fünf Handgriffe vor dem Anrichten eines Maki. */
+const MAKI_FERTIG = [handgriff('sauber'), handgriff('sauber'), handgriff('ordentlich', [2, 0]), handgriff('sauber'), handgriff('sauber')];
+
+/** Ein Maki vor seinem Handgriff Nummer `nummer`. Ab dem Lachs steht die Sorte fest. */
+const maki = (nummer: number, zwischenstand: Zwischenstand = null, ablauf: Spielstand['ablauf'] = null) =>
+  stand({
+    zutatenreihe: MAKI_REIHE,
+    durchgang: { sushi: 'maki', rezept: nummer < 3 ? null : 'lachs-maki', handgriffe: MAKI_FERTIG.slice(0, nummer), zwischenstand, seit: 0 },
+    ablauf,
+  });
+
+const makiVorDemChef = (ablauf: Spielstand['ablauf'], stuecke = 8) =>
+  stand({
+    zutatenreihe: MAKI_REIHE,
+    vorDemChef: {
+      rezept: 'lachs-maki',
+      stuecke,
+      handgriffe: [...MAKI_FERTIG, handgriff('sauber')],
+      qualitaet: 88,
+      stufe: 'schoener-teller',
+      blueten: 2,
+    },
+    ablauf,
+  });
+
+const linienstand = (abstaende: number[], angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null) =>
+  ({ geste: 'linie', abstaende, angeschnitten }) as const;
+
+export const MAKI = {
+  frei: (zutatenreihe = MAKI_REIHE) => stand({ zutatenreihe }),
+  /** `bedeckt` null: Der Reis ist noch in der Schüssel. */
+  verteilen: (bedeckt: number[] | null = null) =>
+    maki(1, bedeckt === null ? null : { geste: 'ausstreichen', bedeckt, wegInnen: 1, wegAussen: 0 }),
+  einlegen: () => maki(2),
+  rollen: (weg?: number) => maki(3, weg === undefined ? null : { geste: 'rollen', weg, seitlich: 0 }),
+  schneiden: (fertig = 0, angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null) =>
+    maki(4, fertig === 0 && !angeschnitten ? null : linienstand(Array.from({ length: fertig }, () => 2), angeschnitten)),
+  umlegen: (fertig: number, seit: number) => maki(4, linienstand(Array.from({ length: fertig }, () => 2)), { art: 'umlegen', seit }),
+  anrichten: () => maki(5),
+  /** Der Übergang zu diesem Handgriff. */
+  uebergang: (davor: Spielstand, seit: number) => uebergang(davor, seit),
+  blueten: () => makiVorDemChef({ art: 'blueten', seit: 0.5 }),
+  ablageHerein: (seit = 0) => makiVorDemChef({ art: 'ablageHerein', seit }),
+  bereit: (stuecke = 8) => makiVorDemChef(null, stuecke),
+};
+
+/** Von jeder Lage beim Maki ein Stand, mit Namen. */
+export const MAKI_STAENDE: [string, Spielstand][] = [
+  ['Maki frei', MAKI.frei()],
+  ['Blatt liegt', uebergang(MAKI.verteilen(), 0.1)],
+  ['ohne Reis', MAKI.verteilen()],
+  ['Reishaufen', MAKI.verteilen([])],
+  ['halb verteilt', MAKI.verteilen(Array.from({ length: 30 }, (_, i) => i))],
+  ['einlegen', MAKI.einlegen()],
+  ['zum Rollen', uebergang(MAKI.rollen(), 0.2)],
+  ['rollen', MAKI.rollen()],
+  ['mitten im Rollen', MAKI.rollen(20)],
+  ['zum Schneiden', uebergang(MAKI.schneiden(), 0.1)],
+  ['schneiden', MAKI.schneiden()],
+  ['mitten im Maki-Schnitt', MAKI.schneiden(1, { von: 0, bis: 0.5, abstandssumme: 0 })],
+  ['umlegen 1', MAKI.umlegen(1, 0.1)],
+  ['umlegen 2', MAKI.umlegen(2, 0.3)],
+  ['vier Viertel', MAKI.schneiden(2)],
+  ['vom Brett', uebergang(MAKI.anrichten(), 0.2)],
+  ['Maki anrichten', MAKI.anrichten()],
+  ['Maki blueten', MAKI.blueten()],
+  ['Maki ablageHerein', MAKI.ablageHerein(0.3)],
+  ['Maki bereit', MAKI.bereit()],
+  ['Maki Rest', MAKI.bereit(3)],
+];
 
 /** Von jeder Lage ein Stand, mit Namen. */
 export const ALLE_STAENDE: [string, Spielstand][] = [

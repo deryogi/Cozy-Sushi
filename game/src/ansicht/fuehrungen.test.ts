@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { erzeugeFuehrungsellipse, erzeugeMarkierung, erzeugeZielumriss } from '../grafik/index.ts';
 import type { Gezogen, Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { aufDemBild, ausPlatz, designModell, kameraFuer, LACHSPLATZ, REIHE, STAENDE, uebergang } from './proben.probe.ts';
+import { aufDemBild, ausPlatz, designModell, kameraFuer, LACHSPLATZ, MAKI_STAENDE, REIHE, STAENDE, uebergang } from './proben.probe.ts';
 import { streckung } from './umrechnung.ts';
 
 // Mitzählen, wann `grafik` ein Bild erzeugt.
@@ -147,7 +147,9 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
     const { zeige } = baue();
     // Die Ellipse und die fünf Striche zum Schneiden, der Umriss der Scheibe, je Fassung des Ballens einer für das
     // Nigiri und einer für den Platz auf der Ablage, dazu zwei Markierungen.
-    expect(anzahl()).toEqual([6, 5, 2]);
+    // Beim Maki: die Ellipse um die 8 Stücke, die Umrisse von Blatt, Reisfeld und Lachsstreifen und je Maki-Platz einer.
+    const vorhanden = [7, 16, 2];
+    expect(anzahl()).toEqual(vorhanden);
     for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
       zeige(STAENDE.formen(300));
       zeige(STAENDE.auflegen(undefined, note));
@@ -155,8 +157,9 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
       expect(zeige({ ...STAENDE.anrichten(), durchgang: mitFassung(note) })).toHaveLength(1);
       zeige(STAENDE.geholt('lachs', 2, { von: 0, bis: 0.4, abstandssumme: 0 }));
       zeige(STAENDE.geholt('lachs', 7));
+      for (const [, stand] of MAKI_STAENDE) zeige(stand);
     }
-    expect(anzahl()).toEqual([6, 5, 2]);
+    expect(anzahl()).toEqual(vorhanden);
   });
 
   test('jedes Bild wird nur einmal erzeugt, liegt nie unter den Werkstücken und ist deckend zu sehen', () => {
