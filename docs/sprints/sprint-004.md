@@ -71,7 +71,7 @@ Sammelzweig `s4`; der Hauptzweig bleibt bei v0.3.0 lauffähig, bis ein Probierst
 
 ## Ergebnis
 
-**Erreicht:** Das Sprintziel in beiden Etappen. Der Knopf ist weg, die erste Zutat bestimmt das Sushi. Hinter der Holztür liegt das Lager: Reis, Lachs und Nori holen, den Lachs in Scheiben schneiden, in drei Schüsseln und einen Nori-Platz einräumen; die Vorräte reichen für mehrere Sushi. Das erste Lachs-Maki: Nori hinlegen, Reis verteilen, eine Lachsscheibe in zwei Streifen schneiden und einlegen, rollen, dreimal halbieren, acht Stücke anrichten. Erledigt: B-144 bis B-150, B-082, B-151 bis B-154, B-162. Beide Etappen hat der Stakeholder am Handy abgenommen (E-054, E-057); die Lachsstreifen hat er noch nicht gespielt.
+**Erreicht:** Das Sprintziel in beiden Etappen. Der Knopf ist weg, die erste Zutat bestimmt das Sushi. Hinter der Holztür liegt das Lager: Reis, Lachs und Nori holen, den Lachs in Scheiben schneiden, in drei Schüsseln und einen Nori-Platz einräumen; die Vorräte reichen für mehrere Sushi. Das erste Lachs-Maki: Nori hinlegen, Reis verteilen, eine Lachsscheibe in zwei Streifen schneiden und einlegen, rollen, dreimal halbieren, acht Stücke anrichten. Erledigt: B-144 bis B-150, B-082, B-151 bis B-154, B-162. Beide Etappen hat der Stakeholder am Handy abgenommen (E-054, E-057); die Lachsstreifen mit Version 0.4.0 ebenfalls (E-061: „Ist alles super, wir können den Sprint schließen").
 
 **Nicht erreicht, und warum:** nichts aus dem Plan. Bewusst verschoben: nähere Sicht beim Schneiden, Fassungen je Note (eine weniger sauber gerollte Rolle sieht noch nicht anders aus), Vibration und Klang.
 
@@ -85,7 +85,7 @@ Sammelzweig `s4`; der Hauptzweig bleibt bei v0.3.0 lauffähig, bis ein Probierst
 
 - **Neu im Spiel:** Lager, Lachs schneiden, Schüsseln; kein Knopf mehr; das erste Lachs-Maki mit Lachsstreifen.
 - **So startest du den Build:** über dein App-Symbol, Adresse `https://deryogi.github.io/Cozy-Sushi/`; unten rechts steht v0.4.0.
-- **Achte beim Anspielen auf:** die drei neuen Schritte mit dem Lachs (Scheibe vor die Matte, ein Schnitt, beide Streifen auf den Reis); ob die Scheibe zu dicht an der Matte liegt; ob die Streifen beim Schieben dort landen, wo du sie haben willst.
+- **Achte beim Anspielen auf:** erledigt, er hat Version 0.4.0 gespielt und abgenommen (E-061). Die beiden kleinen Befunde (Scheibe dicht an der Matte, Streifen am Ende greifen) stören ihn nicht.
 - **Offene Fragen an dich:** stehen im Backlog unter „Wartet auf den Stakeholder" (App-Symbol durchsichtig, Tür mit Schild, Fächer der Lachsscheiben, leuchtender Teller).
 
 ## Für das Team

@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-061**.
+Die nächste freie Nummer ist **E-062**.
 
 ## Einträge
+
+### E-061 · 2027-01-01 · Antwort
+Zu Version 0.4.0 (Lachsstreifen fürs Maki) und den drei Fragen des Leads (Scheibe dicht an der Matte; Streifen landen neben dem Ziel, wenn man sie am Ende greift; drei neue Schritte).
+
+> Ist alles super, wir können den Sprint schließen
+
+- Status: erledigt
+- Daraus wurde: B-162 abgenommen, Sprint 4 geschlossen (v0.4.0)
+- Anmerkung: Die beiden kleinen Befunde aus dem Spieltest (Scheibe dicht an der Matte, Streifen am Ende greifen) stören ihn nicht; sie bleiben als Notiz im Sprintbericht, kein eigener Eintrag.
 
 ### E-060 · 2027-01-01 · Antwort
 Zum Entwurf fürs Bedienen (Sprint 5), in mehreren Nachrichten; dazwischen Vorschläge des Leads (Probierhappen: halber Preis, keine Wartezeit, höchstens zwei je Gast; Währung „Pfötchen"; Avatar mit Level erst, wenn es Erfahrung gibt).
