@@ -505,7 +505,7 @@ describe('Nichts bleibt hängen', () => {
     const { zeige, szene } = baue();
     for (const [, stand, bild] of BILDER.slice(0, -1)) zeige(stand, { ...bild, sekunden: 0.016 });
     const namen = alles(szene).map((ding) => ding.split(' ')[0]);
-    const moebel = ['lagertuer', 'schuessel', 'schuessel', 'schuessel', 'schuessel-lachs-3', 'schuessel-reis-4'];
+    const moebel = ['lagertuer', 'nori-platz', 'schuessel', 'schuessel', 'schuessel', 'schuessel-lachs-3', 'schuessel-reis-4'];
     expect(namen).toEqual(['ablage', 'lachsscheibe', ...moebel, 'reisballen-sauber', 'teller'].sort());
     expect(szene.getObjectByName('schnitt')!.children).toHaveLength(0);
     expect(szene.getObjectByName('hinweise')!.children).toHaveLength(0);

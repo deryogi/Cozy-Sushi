@@ -9,6 +9,13 @@ const PLATZHALTER_FARBE = 'stoff-creme';
 
 export type Grundflaeche = { breite: number; tiefe: number };
 
+/** Breite, Höhe und Tiefe eines Modells in %B. */
+export const masseVon = ({ schichten, voxel }: Modell): [number, number, number] => [
+  schichten[0]![0]!.length * voxel,
+  schichten.length * voxel,
+  schichten[0]!.length * voxel,
+];
+
 /**
  * `netz` gibt je Aufruf ein neues Netz mit dem Namen des Modells. Gebaut wird jedes Modell nur einmal, alle Netze
  * davon teilen sich Geometrie und Material. `bekannt` nennt Maße, die schon in den Daten stehen.
@@ -48,6 +55,8 @@ export function erzeugeNetze(holeModell: (id: string) => Modell, material: Mater
   return {
     bauplan,
     vorhanden: (id: string): boolean => lade(id) !== null,
+    /** Alle späteren Netze dieses Modells sind wie `vorlage` und teilen sich deren Geometrie. */
+    ersetze: (id: string, vorlage: Mesh): void => void vorlagen.set(id, vorlage),
     netz(id: string): Mesh {
       let vorlage = vorlagen.get(id);
       if (!vorlage) vorlagen.set(id, (vorlage = baueModell(bauplan(id), palette, material)));

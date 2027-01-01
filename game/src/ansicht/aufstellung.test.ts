@@ -25,7 +25,7 @@ const nigiri = (ort: number[], fisch: number[], note = 'sauber') => [
 describe('was laut Spielstand auf der Arbeitsfläche liegt', () => {
   test('ohne Durchgang, Fertiges und Geholtes nur Schüsseln und Lagertür', () => {
     expect(liegt(STAENDE.frei())).toEqual([]);
-    expect(aufstellung(STAENDE.frei(), inhalte).map(({ name }) => name)).toEqual(['platz-0', 'platz-1', 'platz-2', 'tuer']);
+    expect(aufstellung(STAENDE.frei(), inhalte).map(({ name }) => name)).toEqual(['platz-0', 'platz-1', 'platz-2', 'platz-3', 'tuer']);
   });
 
   test('beim Reisformen nur das Häufchen, das schon so heißt wie der Ballen danach', () => {

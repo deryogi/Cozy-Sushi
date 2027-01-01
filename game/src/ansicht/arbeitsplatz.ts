@@ -9,7 +9,8 @@ import { erzeugeBewegung } from './bewegung.ts';
 import { erzeugeFuehrungen, fuehrung } from './fuehrungen.ts';
 import { erzeugeHilfe, vormachen } from './hilfe.ts';
 import { IN_DER_SCHUESSEL, platzName } from './lager.ts';
-import { erzeugeNetze } from './netze.ts';
+import { erzeugeStreufeld } from './feld.ts';
+import { erzeugeNetze, masseVon } from './netze.ts';
 import { erzeugeRueckmeldung } from './rueckmeldung.ts';
 import { erzeugeSchnitt } from './schnitt.ts';
 import { TOLERANZ } from './werte.ts';
@@ -35,25 +36,36 @@ function bedarf({ rezepte, zutaten, balancing }: Inhalte): Map<string, number> {
       rezept.werkstuecke[name]?.map(({ modell, fassungNach }) =>
         fassungNach ? Note.options.map((note) => `${modell}-${note}`) : [modell],
       ) ?? [[name]];
-    for (const handgriff of rezept.handgriffe) {
+    rezept.handgriffe.forEach((handgriff, nummer) => {
+      // Im Übergang liegt noch da, was gerade geht.
+      const geht = rezept.handgriffe[nummer - 1]?.aufbau.filter(
+        ({ modell, von }) => von && !handgriff.aufbau.some((eintrag) => eintrag.modell === modell),
+      );
+      const daliegt = [...(geht ?? []), ...handgriff.aufbau].flatMap(({ modell }) => teileVon(modell));
       merke([
-        ...handgriff.aufbau.flatMap(({ modell }) => teileVon(modell)),
+        ...daliegt,
         ...(handgriff.geste === 'kreisen' ? [handgriff.stufen.map(({ modell }) => modell)] : []),
         ...(handgriff.geste === 'ablegen' ? teileVon(handgriff.gegenstand) : []),
+        ...(handgriff.geste === 'ausstreichen' ? [[handgriff.haufen], [handgriff.wird]] : []),
+        ...(handgriff.geste === 'rollen' ? [[handgriff.rolle]] : []),
       ]);
+      if (handgriff.geste === 'linie') {
+        for (const { modell, orte } of handgriff.schnitte) merke([...daliegt, ...orte.map(() => [modell])]);
+      }
       // Fertig liegt das zuletzt Abgelegte auf dem Teller.
       if (handgriff.geste === 'ablegen') merke([[teller.modell], ...teileVon(handgriff.gegenstand)]);
-    }
-    merke([[teller.modell], [rezept.ergibt.modell]]);
+    });
+    merke([[teller.modell], ...Array.from({ length: rezept.ergibt.stuecke }, () => [rezept.ergibt.modell])]);
   }
-  merke(zutatenreihe.plaetze.map(({ modell }) => [modell]));
+  // Ein Platz und eine Unterlage können dasselbe Modell sein, und beide liegen zugleich da.
+  const plaetze = zutatenreihe.plaetze.map(({ modell }) => [modell]);
+  for (const { unterlage } of zutaten.zutaten) merke([...plaetze, [unterlage.modell]]);
   merke([[lager.tuer.modell]]);
   merke([[lager.regal.modell]]);
-  for (const { regal, unterlage, modell, schneiden, fuellstaende, holen } of zutaten.zutaten) {
+  for (const { regal, modell, schneiden, fuellstaende, holen } of zutaten.zutaten) {
     merke([[regal.modell]]);
-    merke([[unterlage.modell]]);
-    for (const stufe of fuellstaende) merke([[stufe.modell]]);
-    if (modell !== undefined) merke([[modell]]);
+    // Beim Einräumen gleitet die Zutat noch, während ihr Platz schon voll ist.
+    for (const stufe of fuellstaende) merke([[stufe.modell], ...(modell === undefined ? [] : [[modell]])]);
     if (schneiden) {
       merke(Array.from({ length: holen }, () => [schneiden.block.modell]));
       merke(Array.from({ length: holen }, () => [schneiden.faecher.modell]));
@@ -63,7 +75,7 @@ function bedarf({ rezepte, zutaten, balancing }: Inhalte): Map<string, number> {
 }
 
 /** Maße für Platzhalter, die schon in den Daten stehen. */
-function grundflaechen({ zutaten, balancing }: Inhalte): Record<string, { breite: number; tiefe: number }> {
+function grundflaechen({ rezepte, zutaten, balancing }: Inhalte): Record<string, { breite: number; tiefe: number }> {
   const { teller, zutatenreihe, lager } = balancing;
   const rund = (seite: number) => ({ breite: seite, tiefe: seite });
   return {
@@ -74,6 +86,15 @@ function grundflaechen({ zutaten, balancing }: Inhalte): Record<string, { breite
     ...Object.fromEntries(
       zutaten.zutaten.flatMap(({ schneiden, holen }) =>
         schneiden ? [[schneiden.block.modell, { breite: schneiden.block.breite / holen, tiefe: 30 }]] : [],
+      ),
+    ),
+    ...Object.fromEntries(
+      rezepte.flatMap(({ handgriffe }) =>
+        handgriffe.flatMap((handgriff) => {
+          if (handgriff.geste !== 'ausstreichen') return [];
+          const { wird, feldVon, feldBis } = handgriff;
+          return [[wird, { breite: feldBis[0] - feldVon[0], tiefe: feldBis[1] - feldVon[1] }]];
+        }),
       ),
     ),
   };
@@ -92,6 +113,15 @@ export function erzeugeArbeitsplatz(
   buehne.szene.add(tisch);
   const material = erzeugeVoxelmaterial();
   const netze = erzeugeNetze(holeModell, material, grundflaechen(inhalte));
+  // Das Reisfeld gibt es nur zum Teil, darum hat es ein eigenes Netz. Auch das entsteht vor dem Vorrat.
+  const felder = inhalte.rezepte.flatMap(({ handgriffe }) =>
+    handgriffe.flatMap((handgriff) => {
+      if (handgriff.geste !== 'ausstreichen') return [];
+      const feld = erzeugeStreufeld(netze.bauplan(handgriff.wird), handgriff, material);
+      netze.ersetze(handgriff.wird, feld.netz);
+      return [{ modell: handgriff.wird, ...feld }];
+    }),
+  );
   // Alle Netze schon jetzt bauen: Das dauert spürbar und darf nicht mitten im Spiel passieren. Jedes doppelt, denn
   // für die Höhe der Hinweise wird ein Werkstück ein zweites Mal zusammengesetzt.
   const vorrat = new Map(
@@ -139,7 +169,7 @@ export function erzeugeArbeitsplatz(
       const alles: Stueck[] = rueckweg ? [...liegt, { ...zurueck!, auf: platzName(rueckweg.platz), hoechstens: IN_DER_SCHUESSEL }] : liegt;
 
       bewegung.bereiteVor(alles, sekunden);
-      const hinweise = fuehrung(stand, inhalte, liegt);
+      const hinweise = fuehrung(stand, inhalte, liegt, gezogen);
       let arbeitshoehe = 0;
       const abgelegtes = ablage.stelle(stand, gezogen);
 
@@ -152,33 +182,59 @@ export function erzeugeArbeitsplatz(
         if (!netzeDavon) vorrat.set(modell, (netzeDavon = []));
         return (netzeDavon[nummer] ??= netze.netz(modell));
       };
+      // Vor dem Legen: Wie hoch etwas liegt, wird am Feld dieses Bildes gemessen.
+      const verteilt = stand.durchgang?.zwischenstand;
+      for (const { modell, zeige } of felder) {
+        const sichtbar = alles.some(({ teile }) => teile.some((teil) => teil.modell === modell));
+        zeige(verteilt?.geste === 'ausstreichen' ? verteilt.bedeckt : null, sichtbar, sekunden);
+      }
       tisch.clear();
       const gruppe = (name: string) => tisch.children.find((kind) => kind.name === name) as Group | undefined;
 
       /** Baut das Stück in `ziel` zusammen und legt es auf das, was von `darunter` darunterliegt. */
       const stelleAuf = (stueck: Stueck, ziel: Group, darunter = tisch.children as Group[]): Group => {
-        const { name, ort, teile, schwebt, breite, hoechstens, auf, flach } = stueck;
+        const { name, teile, schwebt, breite, hoechstens, auf, flach, ab, jeStueck, fussAuf } = stueck;
+        let { ort } = stueck;
         ziel.clear().name = name;
         ziel.add(...teile.map((teil) => nimm(teil.modell)));
         // Vom letzten Bild kann das Netz noch gestaucht oder gedreht sein. Hingelegt wird es ungedreht: Der Kasten um
         // schräg gedrehten Reis reicht bis über die Scheibe daneben, und er läge plötzlich auf ihr.
-        for (const netz of ziel.children as Mesh[]) {
-          netz.scale.set(1, 1, 1);
+        teile.forEach(({ masse = [1, 1, 1] }, i) => {
+          const netz = ziel.children[i] as Mesh;
+          netz.visible = true;
+          netz.scale.set(...masse);
           netz.rotation.set(0, 0, 0);
+        });
+        if (ab !== undefined) {
+          // Was von vorn schon aufgerollt ist, fehlt: Der Rest wird nach hinten gestaucht.
+          const [, , tiefe] = masseVon(netze.bauplan(teile[0]!.modell));
+          const [x, y] = ort;
+          const hinten = y + tiefe / 2;
+          const vorn = Math.min(hinten, Math.max(y - tiefe / 2, ab));
+          for (const netz of ziel.children) {
+            netz.visible = hinten - vorn > 0.5;
+            netz.scale.z *= Math.max(hinten - vorn, 0.5) / tiefe;
+          }
+          ort = [x, (vorn + hinten) / 2];
         }
         if (flach) {
           // Nach hinten ist im Raum −z.
-          teile.forEach(({ versatz: [x, y] }, i) => ziel.children[i]!.position.set(x, 0, -y));
+          teile.forEach(({ versatz: [x, y], rueckt }, i) => {
+            const quer = rueckt ? rueckt.mal * masseVon(netze.bauplan(rueckt.modell))[0] + rueckt.dazu : 0;
+            ziel.children[i]!.position.set(x + quer, 0, -y);
+          });
         } else {
           staple(ziel, teile.map((teil) => teil.versatz));
         }
-        const fuss = schwebt ? Math.max(0, ...[ablage.gruppe, ...darunter].map(oberkante)) + SCHWEBT_UEBER : undefined;
+        let fuss = schwebt ? Math.max(0, ...[ablage.gruppe, ...darunter].map(oberkante)) + SCHWEBT_UEBER : undefined;
+        if (fussAuf) fuss = fussAuf.modelle.reduce((summe, modell) => summe + masseVon(netze.bauplan(modell))[1], 0) * fussAuf.anteil;
         const traeger = auf === undefined ? darunter : darunter.filter((g) => g.name === auf);
         lege(ziel, buehne.kamera, traeger, {
           ort,
           fuss,
           ...(breite !== undefined && { breite }),
           ...(hoechstens !== undefined && { hoechstens }),
+          ...(jeStueck !== undefined && { faktor: jeStueck / masseVon(netze.bauplan(teile[0]!.modell))[0] }),
         });
         return ziel;
       };
@@ -196,10 +252,15 @@ export function erzeugeArbeitsplatz(
       }
       // Erst jetzt, damit eine kippende Scheibe weder ihr Werkstück noch ihre Nachbarn verschiebt.
       alles.forEach(({ teile }, nummer) =>
-        teile.forEach(({ kipp = 0, hub = 0 }, i) => {
+        teile.forEach(({ modell, kipp = 0, hub = 0, stuerzt }, i) => {
           const netz = gruppen[nummer]!.children[i] as Mesh;
           netz.position.y += hub;
           netz.rotation.z = MathUtils.degToRad(kipp);
+          if (!stuerzt) return;
+          // Gedreht wird um die Mitte der Unterseite. Die Mitte des Stücks soll bleiben und nichts darunter tauchen.
+          const [breite, hoehe] = masseVon(netze.bauplan(modell));
+          netz.position.x += (hoehe / 2) * Math.sin(netz.rotation.z);
+          netz.position.y += (breite / 2) * Math.abs(Math.sin(netz.rotation.z));
         }),
       );
 

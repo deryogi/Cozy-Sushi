@@ -112,6 +112,7 @@ describe('das Regal', () => {
       ['regal', [0, 0]],
       ['regal-reis', [0, 0]],
       ['regal-lachs', [0, -25]],
+      ['regal-nori', [0, 25]],
     ]);
   });
 
