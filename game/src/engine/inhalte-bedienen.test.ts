@@ -21,25 +21,20 @@ test.each<[string, () => void]>([
   ['balancing: gaeste.ersteBestellungen.1: Rezept "tippfehler" fehlt', () => (gaeste().ersteBestellungen[1]![0]!.rezept = 'tippfehler')],
   ['balancing: gaeste.bestellungen.0: Rezept "tippfehler" fehlt', () => (gaeste().bestellungen[0]![1]!.rezept = 'tippfehler')],
   [
-    'balancing: gaeste.ersteBestellungen.0: 3 Stück nigiri, auf das Servierbrett passen 2',
+    'balancing: gaeste.ersteBestellungen.0: 3 lachs-nigiri passt nicht auf den Teller',
     () => (gaeste().ersteBestellungen = [[{ rezept: 'lachs-nigiri', stuecke: 3 }]]),
-  ],
-  [
-    // Zwei Sorten derselben Art teilen sich die Orte.
-    'balancing: gaeste.ersteBestellungen.0: 7 Stück maki, auf das Servierbrett passen 6',
-    () => {
-      daten.rezepte.push({ ...structuredClone(rezept('lachs-maki')), id: 'gurken-maki' });
-      daten.texte['rezept.gurken-maki'] = 'Gurken-Maki';
-      gaeste().ersteBestellungen = [[{ rezept: 'lachs-maki', stuecke: 4 }, { rezept: 'gurken-maki', stuecke: 3 }]];
-    },
   ],
   [
     'Szene theke: 2 plaetze für 3 Hocker aus balancing: gaeste.hocker',
     () => gaeste().hocker.push(structuredClone(gaeste().hocker[0]!)),
   ],
   ['Modell fehlt: tippfehler (balancing: gaeste.arten)', () => gaeste().arten.push('tippfehler')],
-  ['Modell fehlt: tippfehler (balancing: gaeste.servierbrett.modell)', () => (gaeste().servierbrett.modell = 'tippfehler')],
-  ['Modell fehlt: tippfehler (balancing: gaeste.servierbrett.schale)', () => (gaeste().servierbrett.schale.modell = 'tippfehler')],
+  ['Modell fehlt: tippfehler (balancing: gaeste.teller.modell)', () => (gaeste().teller.modell = 'tippfehler')],
+  ['Modell fehlt: tippfehler (balancing: gaeste.teller.benutzt)', () => (gaeste().teller.benutzt = 'tippfehler')],
+  ['Modell fehlt: tippfehler (balancing: gaeste.teller.schale)', () => (gaeste().teller.schale.modell = 'tippfehler')],
+  ['Modell fehlt: tippfehler (balancing: gaeste.stapel.modell)', () => (gaeste().stapel.modell = 'tippfehler')],
+  ['Modell fehlt: tippfehler (balancing: muell.modell)', () => (daten.balancing.muell.modell = 'tippfehler')],
+  ['Modell fehlt: tippfehler (balancing: muell.offen)', () => (daten.balancing.muell.offen = 'tippfehler')],
   ['Modell fehlt: tippfehler (rezepte/lachs-nigiri: ergibt.bild)', () => (rezept('lachs-nigiri').ergibt.bild = 'tippfehler')],
 ])('ein Fehler, den das Schema allein nicht merkt: %s', (meldung, aendere) => {
   aendere();
@@ -48,8 +43,35 @@ test.each<[string, () => void]>([
   expect(neueFehler()).toEqual([meldung]);
 });
 
-test('eine Bestellung, die das Servierbrett genau füllt, und mehr Plätze als Hocker sind in Ordnung', () => {
-  gaeste().ersteBestellungen = [[{ rezept: 'lachs-nigiri', stuecke: 2 }, { rezept: 'lachs-maki', stuecke: 6 }]];
+test('zwei Sorten derselben Art teilen sich die Plätze auf dem Teller', () => {
+  daten.rezepte.push({ ...structuredClone(rezept('lachs-maki')), id: 'gurken-maki' });
+  daten.texte['rezept.gurken-maki'] = 'Gurken-Maki';
+  gaeste().ersteBestellungen = [[{ rezept: 'lachs-maki', stuecke: 4 }, { rezept: 'gurken-maki', stuecke: 3 }]];
+  expect(neueFehler()).toEqual([
+    'balancing: gaeste.ersteBestellungen.0: 4 lachs-maki, dann 3 gurken-maki passt nicht auf den Teller',
+    'balancing: gaeste.ersteBestellungen.0: 3 gurken-maki, dann 4 lachs-maki passt nicht auf den Teller',
+  ]);
+});
+
+test('eine Bestellung muss auf den Teller passen, egal welche Zeile der Spieler zuerst serviert', () => {
+  // Liegt das Maki zuerst in der Mitte, ist für das Nigiri kein Platz mehr. Andersherum weicht es aus.
+  gaeste().teller.plaetze = [
+    { sushi: 'nigiri', stuecke: [[0, 0]] },
+    { sushi: 'maki', stuecke: [[0, 0], [10, 0]] },
+  ];
+  gaeste().ersteBestellungen = [];
+  const [einNigiri, einMaki] = [{ rezept: 'lachs-nigiri', stuecke: 1 }, { rezept: 'lachs-maki', stuecke: 1 }];
+  gaeste().bestellungen = [[einNigiri, einMaki], [einMaki, einNigiri]];
+  expect(neueFehler()).toEqual([
+    'balancing: gaeste.bestellungen.0: 1 lachs-maki, dann 1 lachs-nigiri passt nicht auf den Teller',
+    'balancing: gaeste.bestellungen.1: 1 lachs-maki, dann 1 lachs-nigiri passt nicht auf den Teller',
+  ]);
+});
+
+test('eine Bestellung, die alle Plätze ihrer Art belegt, und mehr Sitze als Hocker sind in Ordnung', () => {
+  gaeste().ersteBestellungen = gaeste().teller.plaetze.map(({ sushi, stuecke }) => [
+    { rezept: daten.rezepte.find((eines) => eines.sushi === sushi)!.id, stuecke: stuecke.length },
+  ]);
   gaeste().hocker.pop();
   expect(neueFehler()).toEqual([]);
 });

@@ -18,13 +18,13 @@ import type { Fingereingabe } from './eingabe.ts';
 type Fenster = { gemeldet: Fingereingabe[]; plaetze: Platz[] };
 const MITSCHRIFT = `
   import { inhalte, leseFinger } from '/src/engine/index.ts';
-  import { inArbeitsflaeche, kassierplatz } from '/src/schema/index.ts';
+  import { griffAmTresen, inArbeitsflaeche } from '/src/schema/index.ts';
   window.gemeldet = [];
   window.plaetze = [];
   leseFinger(
     document.querySelector('#bild'),
     (eingabe) => window.gemeldet.push(eingabe),
-    (ort) => inArbeitsflaeche(ort) || kassierplatz(window, inhalte.balancing, ort) !== null,
+    (ort) => inArbeitsflaeche(ort) || griffAmTresen(window, inhalte.balancing, ort) !== null,
   );
 `;
 
@@ -170,8 +170,8 @@ test('ein Daumen außerhalb der Arbeitsfläche zählt nicht und stört den zweit
 });
 
 test('auf einem essenden Gast zählt kein Finger und sperrt niemanden, auf einem zahlenden zählt der Tipp', { timeout: 60_000 }, async () => {
-  const isst: Platz = { zustand: 'sitzt', gast: 'gast-katze', bestellung: [{ rezept: 'lachs-nigiri', stuecke: 2 }], stuecke: [], isst: null, pause: null };
-  const zahlt: Platz = { zustand: 'zahlt', gast: 'gast-frosch', preis: 80, trinkgeld: 8 };
+  const isst: Platz = { zustand: 'sitzt', gast: 'gast-katze', teller: 'frisch', bestellung: [{ rezept: 'lachs-nigiri', stuecke: 2 }], stuecke: [], isst: null, pause: null };
+  const zahlt: Platz = { zustand: 'zahlt', gast: 'gast-frosch', teller: 'frisch', preis: 80, trinkgeld: 8 };
   const katze: [number, number, number] = [117, 332, 0]; // (-20, 70)
   const frosch: [number, number, number] = [273, 332, 1]; // (20, 70)
   await setzeHin(isst, zahlt);
@@ -187,7 +187,7 @@ test('auf einem essenden Gast zählt kein Finger und sperrt niemanden, auf einem
 
 test('während ein Finger zieht, wird der Tipp auf einen zahlenden Gast überhört', { timeout: 60_000 }, async () => {
   const frosch: [number, number, number] = [273, 332, 1];
-  await setzeHin({ zustand: 'leer', gastIn: null }, { zustand: 'zahlt', gast: 'gast-frosch', preis: 80, trinkgeld: 8 });
+  await setzeHin({ zustand: 'leer', teller: null, gastIn: null }, { zustand: 'zahlt', gast: 'gast-frosch', teller: 'frisch', preis: 80, trinkgeld: 8 });
   await beruehre('touchStart', [195, 600, 0]);
   await beruehre('touchStart', [195, 600, 0], frosch);
   await beruehre('touchEnd', frosch);
