@@ -15,9 +15,26 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-042**.
+Die nächste freie Nummer ist **E-043**.
 
 ## Einträge
+
+### E-042 · 2027-01-01 · Richtungsänderung
+Antwort auf die Frage des Leads, ob Sprint 3 (Lachs schneiden mit dem Finger) starten soll. Wortlaut unverändert.
+
+> Wir sollten mit nigiri anfangen. Weil das nur ne Reiskugel und der geschnittene Lachs ist. Lass uns aber umdrehen: lieber erstmal Sushi machen und Bestellungen bedienen. Nigiris muss man auch nicht schneiden. Die Zutaten sind für die Version einfach schon da.
+> Dann Makis machen (das ist komplexer und mit schneiden).
+> Und später kommt erst Zutatenvorbereitung. Sushi machen ist doch der wichtigste und spaßigere geil
+>
+> Später machen wir auch Reiszubereitung : waschen, im Reiskocher kochen, würzen, abkühlen lassen.
+
+- Status: offen
+- Daraus wurde: (noch nichts; erst nach seiner Bestätigung bereiten game-designer, architekt und product-owner den neuen Zuschnitt vor)
+- Anmerkung: Widerspricht dem Design (2.4: Das Nigiri beginnt mit N1 „Fisch schneiden"), der Roadmap (M1 „Du schneidest mit dem Finger deinen ersten Lachs") und dem Vorschlag für Sprint 3. Sprint 3 ist deshalb **nicht gestartet**. So liest es der Lead, mit Rückfrage an ihn gestellt:
+  1. **Neue Reihenfolge:** zuerst Nigiri machen und Bestellungen bedienen; danach Maki (aufwendiger, mit Schneiden); später Zutaten vorbereiten; später auch Reis zubereiten (waschen, im Reiskocher kochen, würzen, abkühlen lassen).
+  2. **Nigiri ohne Schneiden:** Die Lachsscheibe liegt fertig bereit, die Zutaten sind in dieser Version einfach da. Das Nigiri besteht aus Reis formen und Lachs auflegen (im Design heute N2 bis N5: Reis formen, Fisch auflegen, andrücken, anrichten). N1 „Fisch schneiden" gehört nicht mehr zu jedem Nigiri, sondern später zur Zutatenvorbereitung.
+  3. **Folgen:** Das Schneiden mit dem Finger erlebt er zuerst beim Maki (M5), nicht beim Lachs. Lachsblock, Messer und Schneidebrett (Modelle aus Sprint 1) und die Vorarbeit fürs Schneiden (Entscheidung 0011, B-007 bis B-009, B-076) bleiben liegen, bis Maki oder die Zutatenvorbereitung dran sind; verloren geht nichts. M1 und der Zuschnitt von Sprint 3 müssen neu geschrieben werden; Gäste, Vorrat und Servieren (B-117 bis B-123, B-015, B-016) rücken vor.
+  4. **Neu für später:** die vier Schritte der Reiszubereitung. Das Design nennt bisher nur „Reis kochen" (Phase 2).
 
 ### E-041 · 2027-01-01 · Antwort
 Auf die Fragen zur Version 0.2.0 (Sprintbericht 2, „Offene Fragen an dich").
