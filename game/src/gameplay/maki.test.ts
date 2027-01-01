@@ -4,14 +4,14 @@ import { type Inhalte, kaestchen, lage, type Note, type Ort, type Spiel, Spielst
 import { erzeugeSpiel } from './index.ts';
 import {
   absetzen,
+  amFertigen,
+  aufDieAblage,
   beimMaki,
   fahre,
-  feldmitte,
   geladen,
   halbiere,
   LACHS_PLATZ,
   legeAb,
-  legeHaufen,
   legeNori,
   legeScheibe,
   legeStreifen,
@@ -25,7 +25,6 @@ import {
   NIGIRI,
   NORI_PLATZ,
   REIS_PLATZ,
-  richteAn,
   rolle,
   schneideLachs,
   schuessel,
@@ -35,7 +34,7 @@ import {
 } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
-const { ablauf, gesten, ablage, teller, versatz, noten, lager } = inhalte.balancing;
+const { ablauf, gesten, ablage, versatz, noten, lager } = inhalte.balancing;
 const NORI = makiHandgriff(inhalte, 'ablegen', 'noriblatt-legen');
 const REIS = makiHandgriff(inhalte, 'ausstreichen');
 const SCHEIBE = makiHandgriff(inhalte, 'ablegen', 'lachs-hinlegen');
@@ -65,12 +64,14 @@ function mit(aendere: (daten: Inhalte) => void): Inhalte {
   return daten;
 }
 
-/** Der Haufen liegt, noch nichts ist verteilt. */
-function mitHaufen(daten: Inhalte = inhalte): Spiel {
-  const spiel = beimMaki(daten, 1);
-  legeHaufen(daten, spiel);
-  return spiel;
-}
+/** Wo die Schüssel mit dem Reis steht. */
+const REISSCHUESSEL = schuessel(inhalte, REIS_PLATZ);
+/** Beim Reisverteilen: Das Noriblatt liegt, der Reis ist noch in der Schüssel. */
+const beimReis = (daten: Inhalte = inhalte) => beimMaki(daten, 1);
+/** Greift den Reis und fährt mit ihm über `orte`. Der Finger bleibt liegen. */
+const streiche = (spiel: Spiel, ...orte: Ort[]) => fahre(spiel, [REISSCHUESSEL, ...orte]);
+/** Ein Streifen quer übers Feld, auf dem Hinweg außen herum, damit er sonst nichts bedeckt. */
+const STREIFEN_AUF_DEM_FELD: Ort[] = [[-40, -40], [-40, -14], [41, -14]];
 
 describe('M1 Noriblatt legen', () => {
   test('das Blatt hängt am Finger, erst das Loslassen beginnt das Maki und erledigt den Handgriff', () => {
@@ -78,7 +79,7 @@ describe('M1 Noriblatt legen', () => {
     const von = schuessel(inhalte, NORI_PLATZ);
 
     spiel.eingabe({ art: 'aufsetzen', ort: von });
-    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: NORI_PLATZ, ort: [von[0], von[1] + gesten.ablegenSchwebehoehe] });
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: NORI_PLATZ, ort: [von[0], von[1] + gesten.ablegenSchwebehoehe], ziel: null });
     expect(spiel.stand).toEqual(makiVorrat(inhalte));
     absetzen(spiel);
 
@@ -97,7 +98,7 @@ describe('M1 Noriblatt legen', () => {
     const spiel = mitMakiVorrat(inhalte);
     legeNori(inhalte, spiel, 7);
 
-    expect(spiel.stand.durchgang?.handgriffe).toEqual([{ von: 'spieler', note: 'ordentlich', versatz: [versatz.auflegen.ordentlich, 0] }]);
+    expect(spiel.stand.durchgang?.handgriffe).toEqual([{ von: 'spieler', note: 'ordentlich', versatz: [versatz.ordentlich, 0] }]);
   });
 
   test('bis zum Zielradius beginnt es, weiter daneben gleitet das Blatt zurück', () => {
@@ -146,76 +147,98 @@ describe('M1 Noriblatt legen', () => {
 });
 
 describe('M2 Reis verteilen', () => {
-  test('vor dem Reis wippt alles andere, und Streichen über das Feld bewirkt nichts', () => {
-    const spiel = beimMaki(inhalte, 1);
+  test('aus den anderen Schüsseln geht nichts, und auf dem Blatt ohne Reis federt die Reisschüssel', () => {
+    const spiel = beimReis();
     const stand = geladen(spiel);
 
     for (const platz of [NORI_PLATZ, LACHS_PLATZ]) {
       expect(tippe(spiel, schuessel(inhalte, platz))).toEqual([{ art: 'platzWippt', platz }]);
     }
-    expect([...fahre(spiel, [[-10, 0], [30, 0]]), ...absetzen(spiel)]).toEqual([]);
+    expect([...fahre(spiel, [[-10, 0], [30, 0]]), ...absetzen(spiel)]).toEqual([{ art: 'platzWippt', platz: REIS_PLATZ }]);
+    expect(tippe(spiel, [45, -30])).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
   });
 
-  test('der Haufen liegt ohne Note und ohne Übergang, die Sorte bleibt offen', () => {
-    const spiel = beimMaki(inhalte, 1);
-    spiel.eingabe({ art: 'aufsetzen', ort: schuessel(inhalte, REIS_PLATZ) });
-    expect(spiel.gezogen).toMatchObject({ was: 'zutat', platz: REIS_PLATZ });
-    absetzen(spiel);
+  test('der Reis sitzt unter dem Finger und wirkt schon beim Ziehen, abgezogen wird er erst beim vollen Feld', () => {
+    const spiel = beimReis();
 
-    expect(legeHaufen(inhalte, spiel)).toEqual([]);
+    expect(spiel.eingabe({ art: 'aufsetzen', ort: REISSCHUESSEL })).toEqual([]);
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: REIS_PLATZ, ort: REISSCHUESSEL, ziel: null });
+    expect(zwischenstand(spiel)).toBeNull();
+    spiel.eingabe({ art: 'ziehen', ort: [0, 0] });
 
-    expect(zwischenstand(spiel)).toEqual({ geste: 'ausstreichen', bedeckt: [], wegInnen: 0, wegAussen: 0 });
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: REIS_PLATZ, ort: [0, 0], ziel: null });
+    const stand = zwischenstand(spiel);
+    expect(stand?.geste === 'ausstreichen' && stand.bedeckt.length).toBeGreaterThan(0);
+    expect(mengen(spiel)).toEqual([9, 20, 8]);
+    expect(absetzen(spiel)).toEqual([]);
+    expect(spiel.gezogen).toBeNull();
+    expect(zwischenstand(spiel)).toEqual(stand);
     expect(geladen(spiel)).toMatchObject({ durchgang: { rezept: null }, ablauf: null });
-    expect(mengen(spiel)).toEqual([9, 16, 8]);
   });
 
-  test('weiter als der Zielradius neben der Mitte des Felds gleitet der Reis zurück', () => {
-    const spiel = beimMaki(inhalte, 1);
-    const [x, y] = feldmitte(inhalte);
-    const reis = schuessel(inhalte, REIS_PLATZ);
-
-    expect(legeAb(inhalte, spiel, reis, [x + gesten.beginnenZielradius + 0.1, y])).toEqual([]);
-    expect(zwischenstand(spiel)).toBeNull();
+  test('in mehreren Griffen sind es immer dieselben Portionen', () => {
+    const spiel = beimReis();
+    for (let i = 0; i < 5; i++) {
+      streiche(spiel, ...STREIFEN_AUF_DEM_FELD);
+      absetzen(spiel);
+    }
     expect(mengen(spiel)).toEqual([9, 20, 8]);
-    legeAb(inhalte, spiel, reis, [x + gesten.beginnenZielradius, y]);
-    expect(mengen(spiel)).toEqual([9, 16, 8]);
+
+    verstreiche(inhalte, spiel);
+
+    expect(bedarf('reis')).toBe(3);
+    expect(mengen(spiel)).toEqual([9, 17, 8]);
+  });
+
+  test('der Weg bis zum Feld zählt nicht, bei jedem Griff neu', () => {
+    const spiel = beimReis();
+
+    streiche(spiel, [-40, -40], [0, -40], [0, 0]);
+    expect(zwischenstand(spiel)).toMatchObject({ wegInnen: expect.closeTo(21), wegAussen: 0 });
+    absetzen(spiel);
+    streiche(spiel, [-40, -40], [20, -40], [20, -21]);
+
+    expect(zwischenstand(spiel)).toMatchObject({ wegInnen: expect.closeTo(21), wegAussen: 0 });
   });
 
   test('bedeckt ist, was der ganze Fingerweg nah genug streift, nicht nur sein Ende', () => {
-    const spiel = mitHaufen();
+    const spiel = beimReis();
 
-    fahre(spiel, [[-19, -14], [41, -14]]);
+    streiche(spiel, ...STREIFEN_AUF_DEM_FELD);
 
     const nah = kaestchen(REIS).flatMap(([, y], nummer) => (Math.abs(y + 14) <= gesten.ausstreichenFingerradius ? [nummer] : []));
     const stand = zwischenstand(spiel);
-    expect(stand).toMatchObject({ wegInnen: 60, wegAussen: 0 });
+    expect(stand).toMatchObject({ wegInnen: 63, wegAussen: 0 });
     expect(stand?.geste === 'ausstreichen' && stand.bedeckt.toSorted((a, b) => a - b)).toEqual(nah);
   });
 
-  test('Absetzen ist erlaubt, jedes Kästchen zählt nur einmal, und schon das Aufsetzen bedeckt', () => {
-    const spiel = mitHaufen();
+  test('Absetzen ist erlaubt, jedes Kästchen zählt nur einmal, und weiter geht es aus der Schüssel', () => {
+    const spiel = beimReis();
 
-    tippe(spiel, feldmitte(inhalte));
+    streiche(spiel, ...STREIFEN_AUF_DEM_FELD);
+    absetzen(spiel);
     const erst = zwischenstand(spiel)!;
-    tippe(spiel, feldmitte(inhalte));
-
-    expect(erst).toMatchObject({ geste: 'ausstreichen', wegInnen: 0 });
-    expect(erst.geste === 'ausstreichen' && erst.bedeckt.length).toBeGreaterThan(0);
+    // Ohne neuen Griff in die Schüssel ist kein Reis am Finger.
+    zug(spiel, [0, 10], [20, 10]);
     expect(zwischenstand(spiel)).toEqual(erst);
+    streiche(spiel, ...STREIFEN_AUF_DEM_FELD);
+
+    expect(zwischenstand(spiel)).toMatchObject({ bedeckt: erst.geste === 'ausstreichen' && erst.bedeckt });
   });
 
   test(`fertig ist es beim Kästchen Nummer ${REIS.noetig}, danach bewirkt derselbe Finger nichts`, () => {
-    const spiel = mitHaufen();
+    const spiel = beimReis();
 
     const ereignisse = verstreiche(inhalte, spiel);
 
     expect(ereignisse).toMatchObject([{ art: 'handgriffFertig', handgriff: REIS.id, note: 'sauber', abweichung: 0 }]);
     expect(spiel.stand.durchgang).toMatchObject({ rezept: null, zwischenstand: null });
+    expect(mengen(spiel)).toEqual([9, 17, 8]);
     expect(lage(spiel.stand)).toBe('uebergang');
 
-    const nochNicht = mitHaufen(mit((d) => (makiHandgriff(d, 'ausstreichen').noetig = 60)));
-    fahre(nochNicht, [[-16, -15], [38, -15], [38, -8], [-16, -8]]);
+    const nochNicht = beimReis(mit((d) => (makiHandgriff(d, 'ausstreichen').noetig = 60)));
+    streiche(nochNicht, [-16, -15], [38, -15], [38, -8], [-16, -8]);
     expect(lage(nochNicht.stand)).toBe('handgriff');
   });
 
@@ -223,23 +246,25 @@ describe('M2 Reis verteilen', () => {
     [0, 'sauber'],
     [60, 'ordentlich'],
     [240, 'eigenwillig'],
-  ] as [number, Note][])('%i %%B Weg unter dem Feld: %s', (daneben, note) => {
-    const spiel = mitHaufen();
-
-    const [fertig] = verstreiche(inhalte, spiel, daneben);
+  ] as [number, Note][])('%i %%B Weg neben dem Feld: %s', (daneben, note) => {
+    const [fertig] = verstreiche(inhalte, beimReis(), daneben);
 
     expect(fertig).toMatchObject({ note });
   });
 
   test('die Abweichung ist der Anteil des Wegs neben dem Feld in Prozent', () => {
-    const daten = mit((d) => (makiHandgriff(d, 'ausstreichen').noetig = 1));
-    const spiel = mitHaufen(daten);
+    const daten = mit((d) => {
+      makiHandgriff(d, 'ausstreichen').noetig = 1;
+      d.balancing.gesten.ausstreichenFingerradius = 1;
+    });
+    const spiel = beimReis(daten);
+    const [x, y] = kaestchen(REIS)[2 * REIS.spalten]!;
 
-    // Unter dem Feld 30 %B, dann senkrecht hinauf: bis y = −21 zählt noch als daneben, ab da als beim Feld.
-    const ereignisse = fahre(spiel, [[-30, -40], [0, -40], [0, -24], [0, -14]]);
+    // Am Rand 30 %B hinaus und zurück, dann aufs erste Kästchen der dritten Reihe.
+    const ereignisse = streiche(spiel, [-40, -40], [-40, 0], [-22, 0], [-52, 0], [-22, 0], [x, y]);
 
-    const daneben = 30 + 16 + 3;
-    expect(ereignisse).toMatchObject([{ art: 'handgriffFertig', abweichung: expect.closeTo((daneben / (daneben + 7)) * 100) }]);
+    const innen = Math.hypot(x + 22, y);
+    expect(ereignisse).toMatchObject([{ art: 'handgriffFertig', abweichung: expect.closeTo((60 / (60 + innen)) * 100) }]);
   });
 });
 
@@ -254,7 +279,7 @@ describe('M3a Lachs hinlegen', () => {
 
     expect(bedarf('lachs')).toBe(1);
     expect(spiel.stand.durchgang?.rezept).toBe(MAKI);
-    expect(mengen(spiel)).toEqual([9, 16, 7]);
+    expect(mengen(spiel)).toEqual([9, 17, 7]);
     expect(lage(spiel.stand)).toBe('uebergang');
   });
 
@@ -453,8 +478,9 @@ describe('M5 Schneiden', () => {
     expect(halbiere(inhalte, spiel)).toMatchObject([
       { art: 'teilschritt', nummer: 2 },
       { art: 'handgriffFertig', handgriff: 'schneiden', note: 'sauber', abweichung: 0 },
+      { art: 'durchgangFertig' },
     ]);
-    expect(geladen(spiel)).toMatchObject({ durchgang: { zwischenstand: null }, ablauf: { art: 'uebergang' } });
+    expect(geladen(spiel)).toMatchObject({ durchgang: null, ablauf: null });
   });
 
   test('die Note kommt aus dem einfachen Mittel der drei Schnitte', () => {
@@ -464,7 +490,7 @@ describe('M5 Schneiden', () => {
     halbiere(inhalte, spiel, 3);
     const ereignisse = halbiere(inhalte, spiel, 12);
 
-    expect(ereignisse.at(-1)).toMatchObject({ abweichung: expect.closeTo(5), note: 'ordentlich' });
+    expect(ereignisse.at(-2)).toMatchObject({ abweichung: expect.closeTo(5), note: 'ordentlich' });
   });
 
   test('jeder Schnitt hat seine eigene Messstrecke: Die erste reicht beim zweiten nicht', () => {
@@ -532,45 +558,49 @@ describe('umlegen sperrt jede Eingabe', () => {
   });
 });
 
-describe('M6 Anrichten und Qualität', () => {
-  test('alle 8 Stücke bleiben auf dem Teller, mit der Note aller acht Handgriffe', () => {
-    const spiel = beimMaki(inhalte, 7);
+describe('fertig und Qualität', () => {
+  test('mit dem dritten Schnitt liegen alle 8 ohne vergangene Zeit bereit, mit der Note aller sieben Handgriffe', () => {
+    const spiel = beimMaki(inhalte, 6);
+    halbiere(inhalte, spiel);
+    halbiere(inhalte, spiel);
 
-    const ereignisse = richteAn(inhalte, spiel);
+    const ereignisse = halbiere(inhalte, spiel);
 
-    expect(ereignisse.map((e) => e.art)).toEqual(['handgriffFertig', 'durchgangFertig']);
-    expect(ereignisse[1]).toEqual({ art: 'durchgangFertig', rezept: MAKI, qualitaet: 100, stufe: 'prachtstueck', blueten: 3 });
+    expect(ereignisse.map((e) => e.art)).toEqual(['teilschritt', 'handgriffFertig', 'durchgangFertig']);
+    expect(ereignisse[2]).toEqual({ art: 'durchgangFertig', rezept: MAKI, qualitaet: 100, stufe: 'prachtstueck', blueten: 3 });
     expect(geladen(spiel)).toMatchObject({
       durchgang: null,
+      ablauf: null,
       vorDemChef: { rezept: MAKI, stuecke: STUECKE, qualitaet: 100 },
       bekannteRezepte: [MAKI],
     });
-    expect(spiel.stand.vorDemChef!.handgriffe).toHaveLength(8);
+    expect(lage(spiel.stand)).toBe('bereit');
+    expect(spiel.stand.vorDemChef!.handgriffe).toHaveLength(7);
+    spiel.eingabe({ art: 'aufsetzen', ort: amFertigen(inhalte, spiel) });
+    expect(spiel.gezogen).toMatchObject({ was: 'fertiges', stuecke: STUECKE });
   });
 
   const S: Note = 'sauber';
   const O: Note = 'ordentlich';
   const E: Note = 'eigenwillig';
 
-  // Die Rechenbeispiele aus Design 2.6.
   test.each([
-    ['4 Sauber, 4 Ordentlich', [S, O, S, O, S, O, S, O], 88, 'schoener-teller', 2],
-    ['8 Eigenwillig', [E, E, E, E, E, E, E, E], 50, 'hausgemacht', 1],
-  ] as [string, Note[], number, string, number][])('%s', (_, gewollt, qualitaet, stufe, blueten) => {
+    ['3 Sauber, 4 Ordentlich', [S, O, S, O, S, O, O], 86, 'schoener-teller'],
+    ['7 Eigenwillig', [E, E, E, E, E, E, E], 50, 'hausgemacht'],
+  ] as [string, Note[], number, string][])('%s', (_, gewollt, qualitaet, stufe) => {
     const spiel = mitMakiVorrat(inhalte);
 
     const ereignisse = macheMaki(inhalte, spiel, gewollt);
 
     expect(ereignisse.flatMap((e) => (e.art === 'handgriffFertig' ? [e.note] : []))).toEqual(gewollt);
-    expect(spiel.stand.vorDemChef).toMatchObject({ qualitaet, stufe, blueten });
-    expect(Math.round(gewollt.reduce((summe, note) => summe + noten[note].punkte, 0) / 8)).toBe(qualitaet);
-    expect(mengen(spiel)).toEqual([9, 16, 7]);
+    expect(ereignisse.at(-1)).toMatchObject({ art: 'durchgangFertig', qualitaet, stufe });
+    expect(spiel.stand.vorDemChef).toMatchObject({ qualitaet });
+    expect(Math.round(gewollt.reduce((summe, note) => summe + noten[note].punkte, 0) / 7)).toBe(qualitaet);
+    expect(mengen(spiel)).toEqual([9, 17, 7]);
   });
 });
 
 describe('Maki und Ablage', () => {
-  const unter = ([x, y]: Ort): Ort => [x, y - gesten.ablegenSchwebehoehe];
-  const aufDieAblage = (spiel: Spiel) => zug(spiel, teller.ort, unter(ablage.ort));
   const ORTE = (sushi: 'nigiri' | 'maki') => ablage.plaetze.find((p) => p.sushi === sushi)!.stuecke;
 
   function fertig(): Spiel {
@@ -581,38 +611,36 @@ describe('Maki und Ablage', () => {
 
   test('alle 8 Stücke gehen auf einmal hinüber, dann ist der Platz frei', () => {
     const spiel = fertig();
-    spiel.eingabe({ art: 'aufsetzen', ort: teller.ort });
+    spiel.eingabe({ art: 'aufsetzen', ort: amFertigen(inhalte, spiel) });
     expect(spiel.gezogen).toMatchObject({ was: 'fertiges', ziel: { art: 'ablage', stuecke: STUECKE } });
     absetzen(spiel);
 
-    expect(aufDieAblage(spiel)).toEqual([{ art: 'abgelegt', rezept: MAKI, stuecke: STUECKE }]);
+    expect(aufDieAblage(inhalte, spiel)).toEqual([{ art: 'abgelegt', rezept: MAKI, stuecke: STUECKE }]);
 
     expect(geladen(spiel).ablage).toEqual(Array(STUECKE).fill({ rezept: MAKI, qualitaet: 100 }));
-    spiel.vergehen(ablauf.tellerHinaus);
     expect(lage(spiel.stand)).toBe('frei');
   });
 
   test('ist der Maki-Platz belegt, wippt er, und die zweite Rolle bleibt vor dem Chef', () => {
     const spiel = fertig();
-    aufDieAblage(spiel);
-    spiel.vergehen(ablauf.tellerHinaus);
+    aufDieAblage(inhalte, spiel);
     macheMaki(inhalte, spiel);
     const stand = geladen(spiel);
 
-    spiel.eingabe({ art: 'aufsetzen', ort: teller.ort });
+    spiel.eingabe({ art: 'aufsetzen', ort: amFertigen(inhalte, spiel) });
     expect(spiel.gezogen).toMatchObject({ ziel: null });
     absetzen(spiel);
 
-    expect(aufDieAblage(spiel)).toEqual([{ art: 'ablageWippt', sushi: 'maki' }]);
+    expect(aufDieAblage(inhalte, spiel)).toEqual([{ art: 'ablageWippt', sushi: 'maki' }]);
     expect(geladen(spiel)).toEqual(stand);
-    expect(mengen(spiel)).toEqual([8, 12, 6]);
+    expect(mengen(spiel)).toEqual([8, 14, 6]);
   });
 
   test('liegen schon Stücke da, geht nur hinüber, was Platz hat', () => {
     const stand = { ...geladen(fertig()), ablage: Array(5).fill({ rezept: MAKI, qualitaet: 70 }) };
     const spiel = erzeugeSpiel(inhalte, Spielstand.parse(stand), 1);
 
-    expect(aufDieAblage(spiel)).toEqual([{ art: 'abgelegt', rezept: MAKI, stuecke: 3 }]);
+    expect(aufDieAblage(inhalte, spiel)).toEqual([{ art: 'abgelegt', rezept: MAKI, stuecke: 3 }]);
     expect(spiel.stand.ablage).toHaveLength(STUECKE);
     expect(spiel.stand.vorDemChef?.stuecke).toBe(STUECKE - 3);
     expect(lage(spiel.stand)).toBe('bereit');
@@ -621,20 +649,21 @@ describe('Maki und Ablage', () => {
   test.each([
     ['erst Nigiri, dann Maki', ['nigiri', 'maki']],
     ['erst Maki, dann Nigiri', ['maki', 'nigiri']],
-  ] as const)('%s: Beide Plätze füllen sich, und Anstoßen trifft die nächste Art', (_, reihenfolge) => {
+  ] as const)('%s: Beide Plätze füllen sich, und der Finger fasst die nächste Art', (_, reihenfolge) => {
     const spiel = mitMakiVorrat(inhalte);
     for (const sushi of reihenfolge) {
       if (sushi === 'maki') macheMaki(inhalte, spiel);
       else macheNigiri(inhalte, spiel);
-      aufDieAblage(spiel);
-      spiel.vergehen(ablauf.tellerHinaus);
+      aufDieAblage(inhalte, spiel);
     }
 
     expect(spiel.stand.ablage.filter((s) => s.rezept === MAKI)).toHaveLength(STUECKE);
     expect(spiel.stand.ablage.filter((s) => s.rezept === NIGIRI)).toHaveLength(1);
-    expect(tippe(spiel, ORTE('nigiri')[0]!)).toEqual([{ art: 'ablageWippt', sushi: 'nigiri' }]);
-    expect(tippe(spiel, ORTE('maki')[0]!)).toEqual([{ art: 'ablageWippt', sushi: 'maki' }]);
-    expect(tippe(spiel, ORTE('maki')[7]!)).toEqual([{ art: 'ablageWippt', sushi: 'maki' }]);
+    for (const [ort, erwartet] of [[ORTE('nigiri')[0]!, NIGIRI], [ORTE('maki')[0]!, MAKI], [ORTE('maki')[7]!, MAKI]] as const) {
+      spiel.eingabe({ art: 'aufsetzen', ort });
+      expect(spiel.gezogen).toMatchObject({ was: 'vorrat', rezept: erwartet });
+      spiel.eingabe({ art: 'abbrechen' });
+    }
   });
 });
 
@@ -654,7 +683,7 @@ describe('abbrechen', () => {
 
   test.each([
     ['beim Noriblatt', 0, NORI_PLATZ, NORI.ziel],
-    ['beim Haufen', 1, REIS_PLATZ, [11, 1] as Ort],
+    ['beim Reis', 1, REIS_PLATZ, [11, 1] as Ort],
     ['bei der Lachsscheibe', 2, LACHS_PLATZ, SCHEIBE.ziel],
   ])('%s: Es liegt wieder in seiner Schüssel', (_, nummer, platz, [x, y]) => {
     const spiel = beimMaki(inhalte, nummer);
@@ -695,12 +724,12 @@ describe('abbrechen', () => {
   });
 
   test('beim Reis bleibt `bedeckt` samt Weg stehen, und es geht dort weiter', () => {
-    const spiel = mitHaufen();
-    fahre(spiel, [[-19, -14], [41, -14]]);
+    const spiel = beimReis();
+    streiche(spiel, ...STREIFEN_AUF_DEM_FELD);
 
     const stand = bricht(spiel);
 
-    expect(stand.durchgang?.zwischenstand).toMatchObject({ geste: 'ausstreichen', wegInnen: 60 });
+    expect(stand.durchgang?.zwischenstand).toMatchObject({ geste: 'ausstreichen', wegInnen: 63 });
     expect(verstreiche(inhalte, spiel)).toMatchObject([{ art: 'handgriffFertig', handgriff: REIS.id }]);
   });
 
@@ -730,15 +759,6 @@ describe('abbrechen', () => {
     });
     expect(zug(spiel, [0, 0], SCHNITTE[1]!.linie.messBis)).toEqual([{ art: 'teilschritt', nummer: 1 }]);
   });
-
-  test('beim Anrichten liegen die Stücke, wo sie aufgenommen wurden', () => {
-    const spiel = beimMaki(inhalte, 7);
-    fahre(spiel, [[0, -26], [0, 0]]);
-
-    bricht(spiel);
-
-    expect(zwischenstand(spiel)).toBeNull();
-  });
 });
 
 // Jeder Wert wird verstellt. Stünde er fest im Code, bliebe das Verhalten gleich.
@@ -750,11 +770,13 @@ describe('die Zahlen des Maki kommen aus den Daten', () => {
       d.balancing.grenzwerte.ausstreichen = { sauber: 40, ordentlich: 50 };
       makiHandgriff(d, 'ausstreichen').noetig = 1;
     });
-    const spiel = mitHaufen(daten);
+    const spiel = beimReis(daten);
     const [x, y] = kaestchen(REIS)[0]!;
 
-    expect(fahre(spiel, [[x, -38], [x, y - 1.1]]).map((e) => e.art)).toEqual([]);
-    expect(zwischenstand(spiel)).toMatchObject({ wegAussen: expect.closeTo(0), wegInnen: expect.closeTo(38 + y - 1.1) });
+    expect(streiche(spiel, [x, -38], [x, y - 1.1]).map((e) => e.art)).toEqual([]);
+    // Mit dem breiten Rand liegt schon die Schüssel beim Feld.
+    const weg = Math.hypot(x - REISSCHUESSEL[0], -38 - REISSCHUESSEL[1]) + 38 + y - 1.1;
+    expect(zwischenstand(spiel)).toMatchObject({ wegAussen: expect.closeTo(0), wegInnen: expect.closeTo(weg) });
     expect(spiel.eingabe({ art: 'ziehen', ort: [x, y - 0.9] })).toMatchObject([{ note: 'sauber' }]);
   });
 
@@ -786,21 +808,15 @@ describe('die Zahlen des Maki kommen aus den Daten', () => {
     expect(lage(spiel.stand)).toBe('umlegen');
     spiel.vergehen(0.1);
 
-    expect(halbiere(daten, spiel, 2)).toMatchObject([{ art: 'teilschritt' }, { art: 'handgriffFertig', note: 'eigenwillig' }]);
+    expect(halbiere(daten, spiel, 2)).toMatchObject([{ art: 'teilschritt' }, { art: 'handgriffFertig', note: 'eigenwillig' }, { art: 'durchgangFertig' }]);
   });
 
-  test('Zielradius des Haufens und die Mengen aus dem Rezept', () => {
-    const daten = mit((d) => {
-      d.balancing.gesten.beginnenZielradius = 5;
-      d.rezepte.find((r) => r.id === MAKI)!.zutaten.forEach((z) => (z.menge += 1));
-    });
-    const spiel = beimMaki(daten, 1);
-    const [x, y] = feldmitte(daten);
+  test('die Mengen aus dem Rezept', () => {
+    const daten = mit((d) => d.rezepte.find((r) => r.id === MAKI)!.zutaten.forEach((z) => (z.menge += 1)));
+    const spiel = beimReis(daten);
 
-    legeAb(daten, spiel, schuessel(daten, REIS_PLATZ), [x + 5.1, y]);
-    expect(zwischenstand(spiel)).toBeNull();
-    legeAb(daten, spiel, schuessel(daten, REIS_PLATZ), [x + 5, y]);
-    expect(zwischenstand(spiel)).not.toBeNull();
-    expect(mengen(spiel)).toEqual([8, 15, 8]);
+    verstreiche(daten, spiel);
+
+    expect(mengen(spiel)).toEqual([8, 16, 8]);
   });
 });

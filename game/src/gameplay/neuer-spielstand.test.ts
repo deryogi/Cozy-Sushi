@@ -5,8 +5,8 @@ import { neuerSpielstand } from './index.ts';
 
 const inhalte = leseInhalte();
 const { ersterGastNach } = inhalte.balancing.gaeste;
-const ersterPlatz = { zustand: 'leer', gastIn: ersterGastNach };
-const andererPlatz = { zustand: 'leer', gastIn: null };
+const ersterPlatz = { zustand: 'leer', teller: null, gastIn: ersterGastNach };
+const andererPlatz = { zustand: 'leer', teller: null, gastIn: null };
 
 function mitHockern(anzahl: number): Inhalte {
   const hocker = Array.from({ length: anzahl }, () => inhalte.balancing.gaeste.hocker[0]!);
@@ -36,6 +36,8 @@ describe('neuerSpielstand', () => {
       kenntAblage: false,
       kenntServieren: false,
       kenntAbkassieren: false,
+      kenntHinstellen: false,
+      kenntAbraeumen: false,
     });
   });
 
@@ -56,7 +58,7 @@ describe('neuerSpielstand', () => {
     erster.bekannteRezepte.push('lachs-nigiri');
     erster.bekannteZutaten.push('reis');
     erster.zutatenreihe[0] = { zutat: 'reis', menge: 20 };
-    erster.plaetze[0] = { zustand: 'kommt', gast: 'gast-katze', seit: 0 };
+    erster.plaetze[0] = { zustand: 'kommt', gast: 'gast-katze', teller: null, seit: 0 };
 
     const zweiter = neuerSpielstand(inhalte, 7);
     expect(zweiter.ablage).toEqual([]);

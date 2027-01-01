@@ -92,7 +92,7 @@ export function bogen(vonGrad: number, bisGrad: number, rx = 22, ry = 17, schrit
 const HANDGRIFFE: Record<string, (inhalte: Inhalte, spiel: Spiel) => Ereignis[]> = {
   'reis-formen': (_, spiel) => [...fahre(spiel, bogen(0, 725)), ...spiel.eingabe({ art: 'absetzen' })],
   'fisch-auflegen': (inhalte, spiel) => legeAb(inhalte, spiel, schuessel(inhalte, LACHS_PLATZ), [0, 10]),
-  andruecken: (_, spiel) => [...tippe(spiel, [-10, 0]), ...tippe(spiel, [10, 0])],
+  andruecken: (_, spiel) => [...tippe(spiel, [-10, 10]), ...tippe(spiel, [10, 10])],
 };
 
 /** Ein begonnener Durchgang, in dem alle Handgriffe vor `handgriff` sauber gemacht sind. */
