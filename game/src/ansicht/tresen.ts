@@ -69,7 +69,10 @@ export function erzeugeTresen(
     const stuecke = new Map(
       [...sorten].map(([rezept, { sushi, modell }]) => [rezept, (orte.get(sushi) ?? []).map(() => netze.netz(modell))]),
     );
-    return { gruppe, brett: netze.netz(servierbrett.modell), schale: netze.netz(servierbrett.schale.modell), stuecke };
+    const schale = netze.netz(servierbrett.schale.modell);
+    // Sie liegt flach auf dem Brett, ihr Schatten wäre ein Zeichenaufruf ohne Bild.
+    schale.castShadow = false;
+    return { gruppe, brett: netze.netz(servierbrett.modell), schale, stuecke };
   });
 
   /** Je Platz und Nummer in `stuecke`: Wo ein Stück herkommt und wo es liegt. */
@@ -107,6 +110,8 @@ export function erzeugeTresen(
       }
 
       netz.rotation.set(0, 0, 0);
+      // Auf dem Brett spart das je Stück einen Zeichenaufruf, erst unterwegs über dem Lack sieht man den Schatten.
+      netz.castShadow = ankunftIn > 0;
       netz.scale.setScalar(sorte.faktor);
       netz.position.lerpVectors(weg.von, ziel, weg.von.equals(ziel) ? 1 : weich(weg.seit / absinken));
       weg.gezeigt.copy(netz.position);
