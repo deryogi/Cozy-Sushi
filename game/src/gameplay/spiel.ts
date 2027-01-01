@@ -10,47 +10,57 @@ import {
   type Handgriff,
   type Inhalte,
   lage,
+  nimmtAuf,
   type Note,
   type Ort,
+  passendePlaetze,
+  rezeptDesDurchgangs,
+  schnitteOffen,
   type Spielstand,
+  type Zutat,
 } from '../schema/index.ts';
-import { nachDemAblegen, passendeStuecke, trifftBrettchen } from './ablage.ts';
+import { nachDemAblegen, passendeStuecke, sushiVon } from './ablage.ts';
 import { vergangen } from './ablauf.ts';
-import { abstand, aufLaenge, begrenzeAufArbeitsflaeche } from './geometrie.ts';
+import { abstand, aufLaenge, begrenzeAufArbeitsflaeche, imRechteck } from './geometrie.ts';
 import { greift, losgelassen, schwebeOrt } from './gesten/ablegen.ts';
 import { kreisstueck } from './gesten/kreisen.ts';
+import { greiftLinie, istUeberstrichen, mittlererAbstand, ueberstreiche } from './gesten/linie.ts';
 import { getippt } from './gesten/tippen.ts';
 import { neuerSpielstand } from './neuer-spielstand.ts';
 import { noteFuer } from './noten.ts';
 import { fertiges } from './qualitaet.ts';
 import { TOLERANZ } from './toleranz.ts';
+import { entnommen, nachDemEinraeumen, nachDemOeffnen, nachDemRegal, nachDemSchnitt } from './zutaten.ts';
 
 type Durchgang = NonNullable<Spielstand['durchgang']>;
 type Zwischenstand = NonNullable<Durchgang['zwischenstand']>;
 type Art<G extends Handgriff['geste']> = Extract<Handgriff, { geste: G }>;
 
 /**
- * Was der aufliegende Finger beim Aufsetzen ergriffen hat, sonst null: den Gegenstand des Handgriffs `ablegen`,
- * das `fertige` auf dem Teller oder den Kreis. Endet der Handgriff, ist es weg: Dann bewirkt der Finger bis zum
- * nächsten Aufsetzen nichts mehr.
+ * Was der aufliegende Finger beim Aufsetzen ergriffen hat, sonst null: etwas, das er trägt (was, sagt `gezogen`), den
+ * Kreis oder den Schnitt. Endet der Handgriff oder der Schnitt, ist es weg: Dann bewirkt der Finger bis zum nächsten
+ * Aufsetzen nichts mehr.
  */
-type Griff = { geste: 'ablegen' | 'fertiges'; aufsetzOrt: Ort } | { geste: 'kreisen'; zuletzt: Ort };
+type Griff = { geste: 'tragen'; aufsetzOrt: Ort } | { geste: 'kreisen' | 'linie'; zuletzt: Ort };
 
 export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallsstart) => {
-  const { rezepte, balancing } = inhalte;
-  const { gesten, grenzwerte, versatz } = balancing;
+  const { rezepte, zutaten, balancing } = inhalte;
+  const { gesten, grenzwerte, versatz, lager } = balancing;
   let stand: Spielstand = geladen ?? neuerSpielstand(inhalte, zufallsstart);
   let finger: Ort | null = null;
   let griff: Griff | null = null;
   let gezogen: Gezogen | null = null;
 
-  const rezeptVon = (id: string) => rezepte.find((rezept) => rezept.id === id);
+  const zutatVon = (id: string) => zutaten.zutaten.find((zutat) => zutat.id === id)!;
+
+  /** Wo die Mitte dessen schwebt, was der Finger bei `ort` trägt. */
+  const ueber = (ort: Ort) => schwebeOrt(ort, gesten.ablegenSchwebehoehe);
 
   /** Der Durchgang, sein Rezept und der offene Handgriff, oder null, wenn gerade keiner offen ist. */
   function offen() {
     const { durchgang } = stand;
     if (lage(stand) !== 'handgriff' || !durchgang) return null;
-    const rezept = rezeptVon(durchgang.rezept)!;
+    const rezept = rezeptDesDurchgangs(durchgang, rezepte);
     return { durchgang, rezept, handgriff: rezept.handgriffe[durchgang.handgriffe.length]! };
   }
 
@@ -105,16 +115,57 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     return [];
   }
 
-  /** Nach dem Loslassen von Gezogenem: fertig, wenn es nah genug am Ziel ist, sonst bleibt es dort liegen. */
-  function legeAb(handgriff: Art<'ablegen'>, ort: Ort): Ereignis[] {
+  /** Der Gegenstand ist im Zielradius bei `ort` losgelassen. */
+  function trifftZiel(handgriff: Art<'ablegen'>, ort: Ort): Ereignis[] {
     const daneben = abstand(handgriff.ziel, ort);
-    if (daneben > gesten.ablegenZielradius) {
-      merke({ geste: 'ablegen', ort: begrenzeAufArbeitsflaeche(ort) });
-      return [];
-    }
     const note = noteFuer(daneben, grenzwerte.ablegen);
     const richtung: Ort = [ort[0] - handgriff.ziel[0], ort[1] - handgriff.ziel[1]];
     return beende(daneben, note, aufLaenge(richtung, note === 'sauber' ? 0 : versatz[handgriff.versatz][note]));
+  }
+
+  /** Nach dem Loslassen des Gegenstands: fertig, wenn es nah genug am Ziel ist, sonst bleibt er dort liegen. */
+  function legeAb(handgriff: Art<'ablegen'>, ort: Ort): Ereignis[] {
+    if (abstand(handgriff.ziel, ort) <= gesten.ablegenZielradius) return trifftZiel(handgriff, ort);
+    merke({ geste: 'ablegen', ort: begrenzeAufArbeitsflaeche(ort) });
+    return [];
+  }
+
+  /**
+   * Das Rezept, für das die Zutat auf `platz` jetzt dran ist und reicht: in `frei` als erste Zutat, beim Handgriff als
+   * sein Gegenstand. Welche Plätze das sind, sagt `passendePlaetze`, hier je Rezept gefragt.
+   */
+  const sorteFuer = (platz: number) =>
+    rezepte.find((rezept) => passendePlaetze(stand, { rezepte: [rezept], zutaten }).includes(platz));
+
+  /** Die erste Zutat ist losgelassen. Nah genug am ersten Handgriff beginnt sie ihn, wenn sich das Sushi fertig machen lässt. */
+  function beginne(platz: number, mitte: Ort): Ereignis[] {
+    const { zutat } = stand.zutatenreihe[platz]!;
+    // Bisher beginnt nur das Nigiri, und sein erster Handgriff ist das Kreisen.
+    const erster = rezepte.find((rezept) => rezept.zutaten[0]!.zutat === zutat)!.handgriffe[0] as Art<'kreisen'>;
+    if (abstand(erster.mitte, mitte) > gesten.beginnenZielradius) return [];
+    const rezept = sorteFuer(platz);
+    if (!rezept) return [{ art: 'tuerWippt' }];
+    stand = {
+      ...stand,
+      zutatenreihe: entnommen(stand.zutatenreihe, platz, rezept.zutaten[0]!.menge),
+      durchgang: { sushi: rezept.sushi, rezept: null, handgriffe: [], zwischenstand: null, seit: 0 },
+      ablauf: { art: 'uebergang', seit: 0 },
+    };
+    return [{ art: 'durchgangBegonnen', sushi: rezept.sushi }];
+  }
+
+  /** Belag oder Füllung aus der Schüssel ist losgelassen. Am Ziel bestimmt sie die Sorte, daneben gleitet sie zurück. */
+  function belege(handgriff: Art<'ablegen'>, platz: number, mitte: Ort): Ereignis[] {
+    if (abstand(handgriff.ziel, mitte) > gesten.ablegenZielradius) return [];
+    const rezept = sorteFuer(platz)!;
+    const { zutat } = stand.zutatenreihe[platz]!;
+    const { menge } = rezept.zutaten.find((bedarf) => bedarf.zutat === zutat)!;
+    stand = {
+      ...stand,
+      zutatenreihe: entnommen(stand.zutatenreihe, platz, menge),
+      durchgang: { ...stand.durchgang!, rezept: rezept.id },
+    };
+    return trifftZiel(handgriff, mitte);
   }
 
   /**
@@ -155,33 +206,146 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     const { ablage } = balancing;
     if (abstand(ablage.ort, mitte) > ablage.fangbereich) return [];
     const { rezept } = stand.vorDemChef!;
-    const anzahl = passendeStuecke(stand, ablage);
-    if (!anzahl) return [{ art: 'ablageWippt', rezept }];
+    const anzahl = passendeStuecke(stand, inhalte);
+    if (!anzahl) return [{ art: 'ablageWippt', sushi: sushiVon(rezept, rezepte) }];
     stand = nachDemAblegen(stand, anzahl);
     return [{ art: 'abgelegt', rezept, stuecke: anzahl }];
   }
 
-  /**
-   * Aufsetzen ohne offenen Handgriff: den Teller mit dem Fertigen aufnehmen oder an die Ablage stoßen.
-   * Während eines Übergangs, der Blüten und des Gleitens zum Ruheplatz zählt der Finger nicht.
-   */
-  function fasseZwischenDurchgaengen(ort: Ort): Ereignis[] {
-    const jetzt = lage(stand);
-    const { teller } = balancing.vorDemChef;
-    if (jetzt === 'bereit' && greift(ort, teller.ruheplatz, teller.durchmesser / 2)) {
-      const passend = passendeStuecke(stand, balancing.ablage);
-      griff = { geste: 'fertiges', aufsetzOrt: ort };
-      gezogen = {
-        was: 'fertiges',
-        ort: schwebeOrt(ort, gesten.ablegenSchwebehoehe),
-        ziel: passend ? { art: 'ablage', stuecke: passend } : null,
-      };
+  /** Von diesen Plätzen der Zutatenreihe der nächste, höchstens `radius` neben `ort`. */
+  function naechsterPlatz(ort: Ort, plaetze: number[], radius: number): number | undefined {
+    const entfernung = (platz: number) => abstand(ort, balancing.zutatenreihe.plaetze[platz]!.ort);
+    return plaetze.filter((platz) => entfernung(platz) <= radius).sort((a, b) => entfernung(a) - entfernung(b))[0];
+  }
+
+  /** Der gefüllte Platz, den ein Finger bei `ort` trifft. */
+  const gefuellterPlatz = (ort: Ort) =>
+    naechsterPlatz(ort, stand.zutatenreihe.flatMap((inhalt, platz) => (inhalt ? [platz] : [])), gesten.reiheGreifradius);
+
+  function trage(aufsetzOrt: Ort, last: Gezogen): void {
+    griff = { geste: 'tragen', aufsetzOrt };
+    gezogen = last;
+  }
+
+  /** Aufsetzen auf eine gefüllte Schüssel: Was dran ist, hebt sich, alles andere wippt. */
+  function nimmAusDerReihe(ort: Ort, platz: number, dran: boolean): Ereignis[] {
+    if (!dran) return [{ art: 'platzWippt', platz }];
+    trage(ort, { was: 'zutat', platz, ort: ueber(ort) });
+    return [];
+  }
+
+  /** An die Ablage stoßen: Liegt etwas darauf, wippt es. */
+  function stosseAn(ort: Ort): Ereignis[] {
+    const [vorderstes] = stand.ablage;
+    if (!vorderstes || !imRechteck(ort, balancing.ablage)) return [];
+    return [{ art: 'ablageWippt', sushi: sushiVon(vorderstes.rezept, rezepte) }];
+  }
+
+  /** Nichts liegt vor dem Chef: die erste Zutat nehmen, das Lager öffnen oder an die Ablage stoßen. */
+  function fasseImFreien(ort: Ort): Ereignis[] {
+    const platz = gefuellterPlatz(ort);
+    if (platz !== undefined) {
+      const { zutat } = stand.zutatenreihe[platz]!;
+      return nimmAusDerReihe(ort, platz, rezepte.some((rezept) => rezept.zutaten[0]!.zutat === zutat));
+    }
+    if (!imRechteck(ort, lager.tuer)) return stosseAn(ort);
+    stand = nachDemOeffnen(stand);
+    return [{ art: 'regalGeoeffnet' }];
+  }
+
+  /** Ein Tipp auf das Brett einer Zutat holt sie, ein Tipp neben das Regal schließt es. */
+  function waehleImRegal(ort: Ort): Ereignis[] {
+    const zutat = zutaten.zutaten.find(({ regal }) => imRechteck(ort, { ort: regal.ort, ...lager.brett }));
+    if (zutat) return hole(zutat);
+    if (imRechteck(ort, lager.regal)) return [];
+    stand = nachDemRegal(stand, null);
+    return [{ art: 'regalGeschlossen' }];
+  }
+
+  function hole(zutat: Zutat): Ereignis[] {
+    if (!nimmtAuf(stand.zutatenreihe, zutat).length) {
+      const platz = stand.zutatenreihe.findIndex((inhalt) => inhalt?.zutat === zutat.id);
+      // Ohne eigene Schüssel wären alle mit anderem belegt. Dafür sieht das Design noch nichts vor.
+      return platz < 0 ? [] : [{ art: 'platzWippt', platz }];
+    }
+    stand = nachDemRegal(stand, zutat.id);
+    return [{ art: 'geholt', zutat: zutat.id }];
+  }
+
+  /** Die geholte Zutat liegt vor dem Chef: erst schneiden, dann als Ganzes nehmen. */
+  function fasseGeholtes(ort: Ort): Ereignis[] {
+    const geholt = stand.geholt!;
+    const zutat = zutatVon(geholt.zutat);
+    if (schnitteOffen(geholt, zutat) > 0) {
+      if (!greiftLinie(ort, zutat.schneiden!.linie, geholt.angeschnitten, gesten.linieGreifabstand)) return [];
+      griff = { geste: 'linie', zuletzt: ort };
+      return schneide(ort, ort);
+    }
+    if (greift(ort, zutat.unterlage.ort, zutat.durchmesser / 2)) trage(ort, { was: 'geholtes', ort: ueber(ort) });
+    return [];
+  }
+
+  /** Der Finger zieht den laufenden Schnitt von `von` nach `nach`. Seine Note zählt nicht für die Blüten. */
+  function schneide(von: Ort, nach: Ort): Ereignis[] {
+    const geholt = stand.geholt!;
+    const zutat = zutatVon(geholt.zutat);
+    const { linie } = zutat.schneiden!;
+    const angeschnitten = ueberstreiche(von, nach, linie, geholt.angeschnitten, gesten.linieGreifabstand);
+    if (!angeschnitten) return [];
+    if (!istUeberstrichen(angeschnitten)) {
+      stand = { ...stand, geholt: { ...geholt, angeschnitten } };
       return [];
     }
-    const anfassbar = jetzt === 'frei' || jetzt === 'bereit' || jetzt === 'tellerHinaus';
-    const [vorderstes] = stand.ablage;
-    if (!anfassbar || !vorderstes || !trifftBrettchen(ort, balancing.ablage)) return [];
-    return [{ art: 'ablageWippt', rezept: vorderstes.rezept }];
+    const abweichung = mittlererAbstand(angeschnitten);
+    stand = nachDemSchnitt(stand, zutat);
+    griff = null;
+    const note = noteFuer(abweichung, grenzwerte.schnitt);
+    return [{ art: 'geschnitten', zutat: zutat.id, nummer: geholt.schnitte, note, abweichung }];
+  }
+
+  /** Die geholte Zutat ist losgelassen: Über einer passenden Schüssel kommt sie hinein, sonst gleitet sie zurück. */
+  function raeumeEin(mitte: Ort): Ereignis[] {
+    const platz = naechsterPlatz(mitte, passendePlaetze(stand, inhalte), gesten.ablegenZielradius);
+    if (platz === undefined) return [];
+    const zutat = zutatVon(stand.geholt!.zutat);
+    stand = nachDemEinraeumen(stand, zutat, platz);
+    return [{ art: 'eingeraeumt', zutat: zutat.id, platz }];
+  }
+
+  function fasseHandgriff(ort: Ort): Ereignis[] {
+    const { durchgang, handgriff } = offen()!;
+    switch (handgriff.geste) {
+      case 'kreisen':
+        griff = { geste: 'kreisen', zuletzt: ort };
+        return [];
+      case 'ablegen': {
+        if ('zutat' in handgriff.start) {
+          const platz = gefuellterPlatz(ort);
+          return platz === undefined ? [] : nimmAusDerReihe(ort, platz, passendePlaetze(stand, inhalte).includes(platz));
+        }
+        const liegt = durchgang.zwischenstand?.geste === 'ablegen' ? durchgang.zwischenstand.ort : handgriff.start;
+        if (greift(ort, liegt, gesten.ablegenGreifradius)) trage(ort, { was: 'gegenstand', ort: ueber(ort) });
+        return [];
+      }
+      case 'tippen':
+        return tippe(handgriff, ort);
+      default:
+        // Linie folgen, Ausstreichen und Rollen als Handgriff kommen mit dem Maki, kein Rezept hat sie.
+        return [];
+    }
+  }
+
+  /** Fertiges liegt auf dem Teller: ihn aufnehmen. Wer stattdessen Neues anfangen will, sieht es wippen. */
+  function fasseFertiges(ort: Ort): Ereignis[] {
+    const { teller } = balancing;
+    if (greift(ort, teller.ort, teller.durchmesser / 2)) {
+      const passend = passendeStuecke(stand, inhalte);
+      const ziel = passend ? { art: 'ablage' as const, stuecke: passend } : null;
+      trage(ort, { was: 'fertiges', ort: ueber(ort), ziel });
+      return [];
+    }
+    if (gefuellterPlatz(ort) !== undefined || imRechteck(ort, lager.tuer)) return [{ art: 'fertigesWippt' }];
+    return stosseAn(ort);
   }
 
   /** Die Berührung ist vorbei, nichts hängt mehr am Finger. */
@@ -191,28 +355,24 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     gezogen = null;
   }
 
+  /** In den nicht genannten Lagen läuft etwas ab, der Finger zählt solange nicht. */
   function setzeAuf(ort: Ort): Ereignis[] {
     loseFinger();
     finger = ort;
-    const jetzt = offen();
-    if (!jetzt) return fasseZwischenDurchgaengen(ort);
-    const { durchgang, handgriff } = jetzt;
-    switch (handgriff.geste) {
-      case 'kreisen':
-        griff = { geste: 'kreisen', zuletzt: ort };
-        return [];
-      case 'ablegen': {
-        const liegt = durchgang.zwischenstand?.geste === 'ablegen' ? durchgang.zwischenstand.ort : handgriff.start;
-        if (greift(ort, liegt, gesten.ablegenGreifradius)) {
-          griff = { geste: 'ablegen', aufsetzOrt: ort };
-          gezogen = { was: 'gegenstand', ort: schwebeOrt(ort, gesten.ablegenSchwebehoehe) };
-        }
-        return [];
-      }
-      case 'tippen':
-        return tippe(handgriff, ort);
+    switch (lage(stand)) {
+      case 'frei':
+        return fasseImFreien(ort);
+      case 'regal':
+        return waehleImRegal(ort);
+      case 'geholt':
+        return fasseGeholtes(ort);
+      case 'handgriff':
+        return fasseHandgriff(ort);
+      case 'bereit':
+        return fasseFertiges(ort);
+      case 'tellerHinaus':
+        return stosseAn(ort);
       default:
-        // Linie folgen, Ausstreichen und Rollen kommen mit dem Maki. Bis dahin hat kein Rezept mit ihnen einen Knopf.
         return [];
     }
   }
@@ -221,32 +381,33 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     // Ohne Aufsetzen davor, etwa nach `abbrechen`, gibt es keinen zählenden Finger.
     if (!finger) return [];
     finger = ort;
-    if (griff?.geste === 'kreisen') {
-      const von = griff.zuletzt;
-      griff = { geste: 'kreisen', zuletzt: ort };
-      return kreise(offen()!.handgriff as Art<'kreisen'>, von, ort);
+    if (griff && griff.geste !== 'tragen') {
+      const { geste, zuletzt } = griff;
+      griff = { geste, zuletzt: ort };
+      return geste === 'linie' ? schneide(zuletzt, ort) : kreise(offen()!.handgriff as Art<'kreisen'>, zuletzt, ort);
     }
-    if (gezogen) gezogen = { ...gezogen, ort: schwebeOrt(ort, gesten.ablegenSchwebehoehe) };
+    if (gezogen) gezogen = { ...gezogen, ort: ueber(ort) };
     return [];
   }
 
   function setzeAb(): Ereignis[] {
-    const traegt = griff && griff.geste !== 'kreisen' ? griff : null;
+    const traegt = griff?.geste === 'tragen' ? griff : null;
     const mitte = traegt ? losgelassen(traegt.aufsetzOrt, finger!, gesten) : null;
+    const last = gezogen;
     loseFinger();
     if (!mitte) return [];
-    return traegt!.geste === 'fertiges' ? legeAufDieAblage(mitte) : legeAb(offen()!.handgriff as Art<'ablegen'>, mitte);
-  }
-
-  function beginne(id: string): Ereignis[] {
-    const hatKnopf = balancing.vorDemChef.knoepfe.some((knopf) => knopf.rezept === id);
-    if (lage(stand) !== 'frei' || !hatKnopf || !rezeptVon(id)) return [];
-    stand = {
-      ...stand,
-      durchgang: { rezept: id, handgriffe: [], zwischenstand: null, seit: 0 },
-      ablauf: { art: 'uebergang', seit: 0 },
-    };
-    return [{ art: 'durchgangBegonnen', rezept: id }];
+    switch (last!.was) {
+      case 'gegenstand':
+        return legeAb(offen()!.handgriff as Art<'ablegen'>, mitte);
+      case 'zutat': {
+        const jetzt = offen();
+        return jetzt ? belege(jetzt.handgriff as Art<'ablegen'>, last!.platz, mitte) : beginne(last!.platz, mitte);
+      }
+      case 'geholtes':
+        return raeumeEin(mitte);
+      case 'fertiges':
+        return legeAufDieAblage(mitte);
+    }
   }
 
   return {
@@ -270,8 +431,6 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
         case 'abbrechen':
           loseFinger();
           return [];
-        case 'durchgangBeginnen':
-          return beginne(eingabe.rezept);
       }
     },
     vergehen(sekunden: number): Ereignis[] {

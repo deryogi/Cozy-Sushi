@@ -18,6 +18,11 @@ export function begrenzeAufArbeitsflaeche([x, y]: Ort): Ort {
   return [Math.max(-breite, Math.min(breite, x)), Math.max(-hoehe, Math.min(hoehe, y))];
 }
 
+/** Liegt `punkt` im Rechteck um `ort`, Rand eingeschlossen? */
+export function imRechteck([x, y]: Ort, { ort, breite, hoehe }: { ort: Ort; breite: number; hoehe: number }): boolean {
+  return Math.abs(x - ort[0]) <= breite / 2 && Math.abs(y - ort[1]) <= hoehe / 2;
+}
+
 /** Dieselbe Richtung mit der Länge `laenge`. Ohne Richtung oder ohne Länge [0, 0], nie -0. */
 export function aufLaenge([x, y]: Ort, laenge: number): Ort {
   const bisher = Math.hypot(x, y);
