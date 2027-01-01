@@ -1,7 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { z } from 'zod';
-import { Balancing, type Inhalte, Modell, Palette, Rezept, Szene, Texte, Zutaten } from '../src/schema/index.ts';
+import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, Szene, Texte, Zutaten } from '../src/schema/index.ts';
 
 const wurzel = join(import.meta.dirname, '..');
 
@@ -31,25 +31,67 @@ export function leseInhalte(): Inhalte {
   };
 }
 
+/** Der Inhalt aller Datendateien. */
+export type Datenbestand = Inhalte & { texte: Texte; palette: Palette; modelle: Modell[]; szenen: Szene[] };
+
+/** Liest alle Datendateien und prüft jede für sich gegen ihr Schema. */
+export function leseDatenbestand(): Datenbestand {
+  return {
+    ...leseInhalte(),
+    texte: lies(Texte, 'content/texte/de.json'),
+    palette: lies(Palette, 'assets/palette.json'),
+    modelle: liesOrdner(Modell, 'assets/modelle'),
+    szenen: liesOrdner(Szene, 'assets/szenen'),
+  };
+}
+
+/** Jedes Modell, das Rezepte und Balancing nennen, mit allen Fundstellen (`<Datei>: <Stelle darin>`). */
+function genannteModelle({ rezepte, balancing }: Inhalte): Map<string, Set<string>> {
+  const genannt = new Map<string, Set<string>>();
+  const merke = (modell: string, stelle: string) => genannt.set(modell, (genannt.get(modell) ?? new Set()).add(stelle));
+
+  for (const { id, ergibt, werkstuecke, handgriffe } of rezepte) {
+    /** Ein Name aus `aufbau` oder `gegenstand` meint zuerst ein Werkstück, und nur ohne ein solches ein Modell. */
+    const merkeName = (name: string, stelle: string) => {
+      const teile = werkstuecke[name];
+      if (!teile) merke(name, stelle);
+      for (const { modell, fassungNach } of teile ?? []) {
+        const fassungen = fassungNach ? Note.options.map((note) => `${modell}-${note}`) : [modell];
+        for (const fassung of fassungen) merke(fassung, `rezepte/${id}: werkstuecke.${name}`);
+      }
+    };
+    merke(ergibt.modell, `rezepte/${id}: ergibt.modell`);
+    for (const handgriff of handgriffe) {
+      const stelle = `rezepte/${id}: ${handgriff.id}`;
+      for (const { modell } of handgriff.aufbau) merkeName(modell, `${stelle}.aufbau`);
+      if (handgriff.geste === 'ablegen') merkeName(handgriff.gegenstand, `${stelle}.gegenstand`);
+      if (handgriff.geste === 'kreisen') for (const { modell } of handgriff.stufen) merke(modell, `${stelle}.stufen`);
+    }
+  }
+  merke(balancing.vorDemChef.teller.modell, 'balancing: vorDemChef.teller.modell');
+  merke(balancing.ablage.modell, 'balancing: ablage.modell');
+  for (const art of balancing.gaeste.arten) merke(art, 'balancing: gaeste.arten');
+  return genannt;
+}
+
+/** `fehlendeModelle` nennt je Modell auch, wo es gebraucht wird. Das ist ein Hinweis, kein Fehler. */
 export type Pruefbericht = { anzahl: string; fehler: string[]; fehlendeModelle: string[] };
 
 /** Prüft alle Datendateien gegen ihr Schema und alle Verweise zwischen ihnen. */
 export function pruefeInhalte(): Pruefbericht {
-  const { rezepte, zutaten, balancing } = leseInhalte();
-  const texte = lies(Texte, 'content/texte/de.json');
-  const palette = lies(Palette, 'assets/palette.json');
-  const modelle = liesOrdner(Modell, 'assets/modelle');
-  const szenen = liesOrdner(Szene, 'assets/szenen');
+  return pruefeVerweise(leseDatenbestand());
+}
 
+/** Prüft, was das Schema nicht sehen kann, weil es immer nur eine Datei kennt: die Verweise zwischen den Dateien. */
+export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
+  const { rezepte, zutaten, balancing, texte, palette, modelle, szenen } = daten;
   const fehler: string[] = [];
   const verlange = (bedingung: boolean, meldung: string) => {
     if (!bedingung) fehler.push(meldung);
   };
   const zutatenIds = new Set(zutaten.zutaten.map((z) => z.id));
-  const fehlendeModelle = new Set<string>();
-  const merkeModell = (id: string) => {
-    if (!existsSync(join(wurzel, `assets/modelle/${id}.json`))) fehlendeModelle.add(id);
-  };
+  const rezeptIds = new Set(rezepte.map((r) => r.id));
+  const modellIds = new Set(modelle.map((m) => m.id));
 
   for (const modell of modelle) {
     for (const farbe of Object.values(modell.farben)) {
@@ -59,19 +101,24 @@ export function pruefeInhalte(): Pruefbericht {
   for (const szene of szenen) {
     verlange(szene.hintergrund in palette.farben, `Szene ${szene.id}: Farbe "${szene.hintergrund}" fehlt in der Palette`);
     for (const { modell } of szene.modelle) {
-      verlange(modelle.some((m) => m.id === modell), `Szene ${szene.id}: Modell "${modell}" fehlt`);
+      verlange(modellIds.has(modell), `Szene ${szene.id}: Modell "${modell}" fehlt`);
     }
   }
   for (const stufe of balancing.qualitaetsstufen) {
     verlange(`stufe.${stufe.id}` in texte, `Text "stufe.${stufe.id}" fehlt`);
+  }
+  for (const { rezept } of balancing.vorDemChef.knoepfe) {
+    verlange(rezeptIds.has(rezept), `balancing: vorDemChef.knoepfe: Rezept "${rezept}" fehlt`);
+    verlange(`knopf.${rezept}` in texte, `Text "knopf.${rezept}" fehlt`);
+  }
+  for (const { rezept } of balancing.ablage.plaetze) {
+    verlange(rezeptIds.has(rezept), `balancing: ablage.plaetze: Rezept "${rezept}" fehlt`);
   }
   for (const rezept of rezepte) {
     verlange(`rezept.${rezept.id}` in texte, `Text "rezept.${rezept.id}" fehlt`);
     for (const id of rezept.zutaten) verlange(zutatenIds.has(id), `Rezept ${rezept.id}: Zutat "${id}" fehlt`);
     for (const handgriff of rezept.handgriffe) {
       verlange(`handgriff.${handgriff.id}` in texte, `Text "handgriff.${handgriff.id}" fehlt`);
-      handgriff.aufbau.forEach((teil) => merkeModell(teil.modell));
-      if (handgriff.geste === 'ablegen') merkeModell(handgriff.gegenstand);
       if (handgriff.geste === 'ausstreichen') {
         verlange(
           handgriff.noetig <= handgriff.spalten * handgriff.zeilen,
@@ -84,6 +131,9 @@ export function pruefeInhalte(): Pruefbericht {
   return {
     anzahl: `${rezepte.length} Rezepte, ${modelle.length} Modelle, ${szenen.length} Szenen, ${Object.keys(texte).length} Texte`,
     fehler,
-    fehlendeModelle: [...fehlendeModelle].sort(),
+    fehlendeModelle: [...genannteModelle(daten)]
+      .filter(([modell]) => !modellIds.has(modell))
+      .map(([modell, stellen]) => `${modell} (${[...stellen].join('; ')})`)
+      .sort(),
   };
 }

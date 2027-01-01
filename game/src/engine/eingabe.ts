@@ -1,4 +1,4 @@
-import type { Ort } from '../schema/index.ts';
+import { inArbeitsflaeche, type Ort } from '../schema/index.ts';
 import { zuFlaeche } from './flaeche.ts';
 
 /**
@@ -26,8 +26,9 @@ type Geste = {
 
 /**
  * Liest den Finger auf `flaeche`, am Rechner auch die Maus (nur die linke Taste). `flaeche` muss den ganzen
- * Bildschirm füllen, danach richten sich die %B. Es zählt der Finger, der aufsetzt, während kein anderer zählt.
- * Er zählt weiter, wenn er die Fläche verlässt; die Orte liegen dann außerhalb der Arbeitsfläche.
+ * Bildschirm füllen, danach richten sich die %B. Es zählt der Finger, der in der Arbeitsfläche aufsetzt, während kein
+ * anderer zählt. Er zählt weiter, wenn er sie verlässt; die Orte liegen dann außerhalb. Wer außerhalb aufsetzt, zählt
+ * nie, auch wenn er hineinrutscht, und sperrt niemanden.
  */
 export const leseFinger: LeseFinger = (flaeche, melde) => {
   const abmeldung = new AbortController();
@@ -62,15 +63,18 @@ export const leseFinger: LeseFinger = (flaeche, melde) => {
         if (!ereignis.isPrimary || ereignis.pointerType !== geste.geraet) return;
         brichAb();
       }
-      // Ein Finger bleibt von selbst bei dem Element, auf dem er aufgesetzt hat, die Maus nur so.
-      flaeche.setPointerCapture(ereignis.pointerId);
-      geste = {
+      const neue: Geste = {
         finger: ereignis.pointerId,
         geraet: ereignis.pointerType,
         rahmen: flaeche.getBoundingClientRect(),
         px: ereignis.clientX,
         py: ereignis.clientY,
       };
+      // Erst hier, nach dem Ausweg oben: Auch ein Finger, der selbst nicht zählt, zeigt, dass der alte weg ist.
+      if (!inArbeitsflaeche(ort(neue))) return;
+      // Ein Finger bleibt von selbst bei dem Element, auf dem er aufgesetzt hat, die Maus nur so.
+      flaeche.setPointerCapture(ereignis.pointerId);
+      geste = neue;
       melde({ art: 'aufsetzen', ort: ort(geste) });
     },
     nurAngemeldet,

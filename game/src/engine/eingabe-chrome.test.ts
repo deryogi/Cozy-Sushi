@@ -127,6 +127,23 @@ test('weitere Finger ändern nichts, und keiner übernimmt', { timeout: 60_000 }
   expect(await gemeldet()).toEqual([]);
 });
 
+test('ein Daumen außerhalb der Arbeitsfläche zählt nicht und stört den zweiten Finger nicht', { timeout: 60_000 }, async () => {
+  const daumen: [number, number, number] = [8, 371, 0]; // (-47.9, 60)
+  await beruehre('touchStart', daumen);
+  await beruehre('touchStart', daumen, [195, 722, 1]);
+  // Der Daumen hebt ab und setzt neu auf, während der zweite liegt.
+  await beruehre('touchEnd', daumen);
+  await beruehre('touchStart', [195, 722, 1], daumen);
+  await beruehre('touchMove', [234, 722, 1], [12, 371, 0]);
+  await beruehre('touchEnd', [234, 722, 1]);
+  expect(await gemeldet()).toEqual([['aufsetzen', 0, -30], ['ziehen', 10, -30], ['absetzen']]);
+  // Hineingerutscht zählt er immer noch nicht.
+  await beruehre('touchMove', [195, 600, 0]);
+  await wartebild();
+  await beruehre('touchEnd');
+  expect(await gemeldet()).toEqual([]);
+});
+
 test.each<[string, () => Promise<unknown>]>([
   ['Android nimmt den Finger weg', () => beruehre('touchCancel')],
   ['die Bildgröße ändert sich', () => setzeFormat(360, 640)],
