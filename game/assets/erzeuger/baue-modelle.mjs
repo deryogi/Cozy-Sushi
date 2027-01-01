@@ -109,10 +109,17 @@ const oval = (x, z, a, b) => Math.abs(x / a) ** 3 + Math.abs(z / b) ** 2.6 <= 1;
 // Die Scheibe, bevor sie auf dem Reis liegt und darauf. Unten ganz eben, damit nichts zwischen ihr und dem
 // Ballen klafft; dass Fisch an den Enden herabhängt, zeigt hier die nach außen dünnere Oberseite.
 // Umriss, Dicke und Fettstreifen wie im fertigen Nigiri.
-baue('lachsscheibe', 1, 34, 4, 16, (x, y, z) => {
+const lachsscheibe = (x, y, z) => {
   const dick = Math.abs(x - 0.3 * z) > 13 ? 2 : fischdicke(x, z);
   return imFisch(x, z) && y < dick ? lachsfarbe(x, z) : null;
-});
+};
+baue('lachsscheibe', 1, 34, 4, 16, lachsscheibe);
+
+// Die zwei Streifen fürs Maki: die Scheibe längs geteilt, Würfel für Würfel, damit beim Schnitt nichts springt.
+// Wegen des schrägen Umrisses bleiben am Rand Spalten leer. Das Raster bleibt 34 breit, so teilen beide mit der
+// Scheibe die Mitte der Breite; in der Tiefe liegt ihre Mitte 4 vor oder hinter der Mitte der Scheibe.
+baue('lachsstreifen-vorn', 1, 34, 4, 8, (x, y, z) => lachsscheibe(x, y, z + 4));
+baue('lachsstreifen-hinten', 1, 34, 4, 8, (x, y, z) => lachsscheibe(x, y, z - 4));
 
 // Stufe 1: loses Häufchen, 34 x 30. Klumpig, mit Lücken, ringsum einzelne Körner.
 {
@@ -658,10 +665,10 @@ const imRund = (p, q) => Math.hypot(p, q) <= 5.4;
 const aussen = (p, q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dp, dq]) => !imRund(p + dp, q + dq));
 
 /**
- * Die Modelle einer Sorte. `kern(p, q)` färbt die Füllung im Querschnitt (oder liefert nichts, dann ist dort Reis),
- * `streifen(x, z)` die Einlage, die auf den Reis gelegt wird. Eine neue Sorte ist ein weiterer Aufruf.
+ * Die Modelle einer Sorte. `kern(p, q)` färbt die Füllung im Querschnitt (oder liefert nichts, dann ist dort Reis).
+ * Eine neue Sorte ist ein weiterer Aufruf, dazu die Modelle ihrer Einlage.
  */
-function maki(sorte, { kern, streifen }) {
+function maki(sorte, { kern }) {
   // `l` zählt die Lage längs der Rolle und wiederholt sich alle 15: So sind vier Viertel und zwei Hälften
   // Würfel für Würfel die ganze Rolle.
   const querschnitt = (p, q, l) => {
@@ -682,21 +689,12 @@ function maki(sorte, { kern, streifen }) {
   }
   // Das einzelne Stück steht auf einer Schnittfläche, die andere zeigt nach oben.
   baue(`${sorte}-maki`, 1, 11, 7, 11, (x, y, z) => querschnitt(x, z, y));
-
-  // Die Einlage, 56 x 8 x 4: zwei Stücke hintereinander mit einer flachen Kerbe, oben gebrochene Kanten.
-  baue(`${sorte}streifen`, 1, 56, 4, 8, (x, y, z) => {
-    const [ax, az] = [Math.abs(x), Math.abs(z)];
-    if (ax > 27 && az > 3) return null;
-    if (y === 3 && (ax > 27 || az > 3 || ax < 1)) return null;
-    return streifen(x, z);
-  });
 }
 
 maki('lachs', {
-  // Ein Würfel aus dem Lachsstreifen, 5 x 5 mit gebrochenen Ecken, quer darüber ein Fettstreifen.
+  // Ein Stab aus Lachs, 5 x 5 mit gebrochenen Ecken, quer darüber ein Fettstreifen.
   kern: (p, q) =>
     Math.abs(p) > 2 || Math.abs(q) > 2 || Math.abs(p) + Math.abs(q) > 3 ? null : p + q === 1 ? 'lachs-fett' : 'lachs',
-  streifen: lachsfarbe,
 });
 
 // Noriblatt, 60 x 48, eine Lage. Kurze helle Striche längs der Rolle, sonst läse es sich als Loch.
