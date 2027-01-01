@@ -24,8 +24,8 @@ Auf Frage 2 der Rückfrage zu E-044 („In Sprint 3 bestellt noch niemand. Nach 
 
 > 2. Nein wenn alles voll ist, kann man nichts weiter machen. Du brauchst keine Funktionalität bauen, die wir dann rückbauen müssen. Bald kommt ja das Sushi an den Gast rausgeben. Wenn's Brett voll ist, ist's voll 😊
 
-- Status: offen
-- Daraus wurde: (setzt der product-owner mit E-044)
+- Status: eingeplant
+- Daraus wurde: Kein Leeren, weder vorübergehend noch dauerhaft: B-118, B-120, B-009, B-138 (mit E-044). Grundsatz „nichts bauen, was später zurückgebaut werden muss": Roadmap „Regeln" und Backlog. Noch zu lösen vor dem Maki, über die Gäste statt durch Leeren: B-143
 - Anmerkung: So liest es der Lead:
   1. **Keine Übergangsregel.** Sind die Ablage und der Platz vor dem Sushi-Chef belegt, lässt sich nichts Neues machen, bis ein Gast etwas abnimmt. Ein Leeren per Tipp wird nicht gebaut.
   2. **Folge für Sprint 3,** von ihm bewusst hingenommen: Ohne Gäste kann er zwei Nigiri machen (eines auf der Ablage, eines vor sich), dann ist Schluss. Weiter geht es erst nach dem Neuöffnen, weil noch nichts gespeichert wird, oder mit der nächsten Version, in der Gäste abnehmen.
@@ -37,12 +37,12 @@ Auf die Rückfrage des Leads zu E-044, Frage 1: „Meint ‚Platz für 1 Maki' e
 
 > 1 Platz für maki = die 8 maki Stücke, man kann nur fertige also geschnittene maki dort lagern
 
-- Status: offen
-- Daraus wurde: (setzt der product-owner mit E-044)
+- Status: eingeplant
+- Daraus wurde: Maki-Platz für die 8 Stücke, nur geschnittene: B-114, B-115, B-121 (Sprint 3, Platz schon zu sehen), B-020, B-022, B-141 (mit dem Maki)
 - Anmerkung: So liest es der Lead:
   1. **Ein Maki-Platz fasst die 8 Stücke einer Rolle.** Die Ablage hat am Anfang also Platz für 1 Nigiri und für die 8 Stücke einer geschnittenen Rolle.
   2. **Auf die Ablage kommt nur fertiges Maki,** also geschnittenes. Eine ungeschnittene Rolle lässt sich dort nicht lagern.
-  3. **Nicht beantwortet** ist Frage 2 aus derselben Rückfrage: ob in Sprint 3, solange noch kein Gast etwas abnimmt, ein Tipp die Ablage leeren darf. Der Lead fragt nicht ein drittes Mal, sondern lässt den game-designer eine Übergangsregel als Vorschlag (V) festlegen; der Stakeholder sieht sie im Probierstand und kann widersprechen.
+  3. **Nicht beantwortet** ist Frage 2 aus derselben Rückfrage: ob in Sprint 3, solange noch kein Gast etwas abnimmt, ein Tipp die Ablage leeren darf. Der Lead fragt nicht ein drittes Mal, sondern lässt den game-designer eine Übergangsregel als Vorschlag (V) festlegen; der Stakeholder sieht sie im Probierstand und kann widersprechen. **Überholt durch E-046:** Er hat die Übergangsregel abgelehnt, es wird keine gebaut.
   4. Seine Lesart von E-044 (Punkte 1 bis 4 der Rückfrage) hat er nicht beanstandet; der Lead wertet E-044 damit als bestätigt. Ein Startwort für Sprint 3 gibt es weiter nicht.
 
 ### E-044 · 2027-01-01 · Richtungsänderung
@@ -59,8 +59,8 @@ Zweiter Nachtrag, wieder als eigene Nachricht:
 
 > Man kann es auch nach rechts zur Ablage packen und das nächste Sushi herstellen wenn man es nicht direkt an den Gast geben möchte
 
-- Status: offen
-- Daraus wurde: (noch nichts; Rückfrage gestellt, danach ziehen game-designer und product-owner nach)
+- Status: eingeplant
+- Daraus wurde: Nach der Rückfrage (E-045, E-046) eingeplant, Sprint 3 gestartet. (1) App-Symbol: B-075 eilt nicht mehr. (2) Kleine Ablage rechts und belegter Platz vor dem Chef, Sprint 3: B-114, B-115, B-116, B-118 bis B-121, B-009; im Design mit B-134. (3) Verteilen von beiden Orten, Sprint 4: B-138, B-139, B-103, B-027. (4) Aufwerten, später: B-142. Noch nicht gebaut
 - Anmerkung: Widerspricht dem Design 2.7 (Platz für 6 Nigiri und 16 Maki als Startwert nach E-037, Bretter links, das fertige Stück gleitet von selbst in den Vorrat) und dem eben vorgestellten Zuschnitt (Brett mit sechs Plätzen in Sprint 3). Gebaut ist davon noch nichts. Sprint 3 ist weiter **nicht gestartet**. So liest es der Lead:
   1. **Er spielt über das App-Symbol,** nicht im Browser. Die Korrektur fürs kurze Browser-Format (B-075) eilt damit nicht.
   2. **Kleine Ablage rechts,** zum Beispiel ein Brettchen, für fertiges Sushi. Am Anfang ist dort Platz für 1 Maki und 1 Nigiri; später lässt sich das aufwerten. Das ersetzt die Startwerte 6 und 16.
