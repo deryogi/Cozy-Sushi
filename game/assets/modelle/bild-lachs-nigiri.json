@@ -1,0 +1,15 @@
+{
+  "id": "bild-lachs-nigiri",
+  "voxel": 1,
+  "farben": {"a":"lachs","b":"lachs-fett","c":"reis","d":"reis-schatten"},
+  "schichten": [
+    [
+      "..aabaa..",
+      ".abaabab.",
+      "abaaabaaa",
+      "accccccca",
+      ".ccccccc.",
+      "..ddddd.."
+    ]
+  ]
+}

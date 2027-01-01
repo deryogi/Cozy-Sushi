@@ -1,0 +1,43 @@
+{
+  "id": "servierbrett",
+  "voxel": 1,
+  "farben": {"a":"holz-dunkel","b":"holz-hinoki","c":"holz-hell"},
+  "schichten": [
+    [
+      "..............................",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+      ".............................."
+    ],
+    [
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      "bccccccccccccccccccccccccccccb",
+      ".bbbbbbbbbbbbbbbbbbbbbbbbbbbb."
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "bild-lachs-maki",
+  "voxel": 1,
+  "farben": {"a":"nori","b":"reis","c":"lachs"},
+  "schichten": [
+    [
+      ".aaaaa.",
+      "abbbbba",
+      "abcccba",
+      "abcccba",
+      "abbbbba",
+      ".aaaaa."
+    ]
+  ]
+}
