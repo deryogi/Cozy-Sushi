@@ -17,7 +17,7 @@ const handgriff = <G extends Handgriff['geste']>(geste: G) =>
   rezept.handgriffe.find((h): h is Extract<Handgriff, { geste: G }> => h.geste === geste)!;
 const kreisen = handgriff('kreisen');
 const { markierungen } = handgriff('tippen');
-const anrichten = rezept.handgriffe.at(-1) as Extract<Handgriff, { geste: 'ablegen' }>;
+const fertigOrt = rezept.fertig.orte[0]!;
 const { ablage } = inhalte.balancing;
 const ablageOrt = ablage.plaetze.find((platz) => platz.sushi === rezept.sushi)!.stuecke[0]!;
 
@@ -109,7 +109,7 @@ describe('Bausteine', () => {
     const bauten = {
       ellipse: () => erzeugeFuehrungsellipse(kreisen.breite, kreisen.hoehe),
       'Zielumriss Nigiri': () => erzeugeZielumriss([ladeModell('lachs-nigiri')]),
-      'Zielumriss Teller': () => erzeugeZielumriss([ladeModell('teller')]),
+      'Zielumriss Teller': () => erzeugeZielumriss([ladeModell('gaesteteller')]),
       markierung: erzeugeMarkierung,
       hand: erzeugeHilfeHand,
     };
@@ -228,8 +228,8 @@ const PROZENT = BREITE / 100;
 const ellipse: Ding = { art: 'ellipse', breite: kreisen.breite, hoehe: kreisen.hoehe, ort: kreisen.mitte, h: H.reis };
 const marken: Ding[] = markierungen.map((ort) => ({ art: 'markierung', ort, h: H.nigiri }));
 const nigiri: Ding = { art: 'stueck', modell: 'lachs-nigiri', ort: [0, 0], fuss: 0, h: H.nigiri };
-const teller: Ding = { art: 'stueck', modell: 'teller', ort: anrichten.ziel, fuss: 0, h: 3 };
-const zielAufDemTeller: Ding = { art: 'umriss', modelle: ['lachs-nigiri'], ort: anrichten.ziel, h: H.aufDemTeller };
+const teller: Ding = { art: 'stueck', modell: 'teller', ort: fertigOrt, fuss: 0, h: 3 };
+const zielAufDemTeller: Ding = { art: 'umriss', modelle: ['lachs-nigiri'], ort: fertigOrt, h: H.aufDemTeller };
 /**
  * Das Brettchen gibt es in diesem Stand noch nicht. Das Schneidebrett hat dasselbe helle Holz und ist 4 hoch, so weit
  * eingesenkt, dass seine Oberseite auf der Höhe des Muldenbodens liegt.
