@@ -1,14 +1,13 @@
-import type { Ort } from '../schema/index.ts';
+import { ARBEITSFLAECHE, type Ort } from '../schema/index.ts';
 
 /** Größe des Bildschirms in CSS-Pixeln. */
 export type Bildschirm = { breite: number; hoehe: number };
 
-/** Maße der Arbeitsfläche aus Design-Dokument 2.1. */
-const HOEHE_IN_B = 88;
+/** So weit liegt die Arbeitsfläche über dem unteren Bildschirmrand (Design-Dokument 2.1). */
 const ABSTAND_UNTEN_IN_H = 8;
 
 function mitte({ breite, hoehe }: Bildschirm): [number, number] {
-  return [breite / 2, hoehe - (ABSTAND_UNTEN_IN_H / 100) * hoehe - (HOEHE_IN_B / 200) * breite];
+  return [breite / 2, hoehe - (ABSTAND_UNTEN_IN_H / 100) * hoehe - (ARBEITSFLAECHE.hoehe / 200) * breite];
 }
 
 /** CSS-Pixel (Ursprung oben links) -> %B ab der Mitte der Arbeitsfläche. */
