@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-070**.
+Die nächste freie Nummer ist **E-071**.
 
 ## Einträge
+
+### E-070 · 2027-01-01 · Antwort
+Zur Frage des Leads zu E-066: „Weißt du noch, was vor dir und auf dem Brettchen lag, und ob noch hungrige Gäste da saßen?"
+
+> Sackgasse: gäste waren mit bonus Sushi satt, rechts lag noch maki, vor mir war noch maki, ich musste aber nigiris machen
+
+- Status: offen
+- Daraus wurde: (offen)
+- Anmerkung: Lage: vor dem Chef Maki, auf der Ablage Maki (Maki-Platz belegt), Gäste möchten Nigiri bzw. sind nach falschem Essen versorgt. Laut Design 2.7 „Falsches Essen" Punkt 5 nehmen hungrige Gäste dann weiter Falsches, je Stück mit Blockade; das fühlt sich wie Festsitzen an oder ist ein Fehler → beim Bau des Mülls (E-066, E-069) gegen diese Lage prüfen.
 
 ### E-069 · 2027-01-01 · Antwort
 Zur Frage des Leads zu E-066: „Du wolltest, dass man Zutaten mit Deckel zurück ins Lager schiebt, statt sie wegzuwerfen. Soll jetzt beides gehen, Lager zum Aufheben und Müll zum Loswerden?"
