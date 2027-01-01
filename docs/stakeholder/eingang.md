@@ -30,9 +30,12 @@ Zum Entwurf fürs Bedienen (Sprint 5), in mehreren Nachrichten; dazwischen Vorsc
 
 > Finde Mischung aus deinem und meinem Vorschlag gut bei falschem essen: er zahlt etwas zwischen 10 und 30% und ist blockiert
 
+> Und ja, er winkt dann irgendwann ab.
+> Pfötchen klingt gut, symbol P mit doppeltem strich wie bei $ durch das P
+
 - Status: offen
 - Daraus wurde:
-- Anmerkung: Entschieden: (1) Falsches Essen nimmt der Gast an, zahlt dafür 10 bis 30 % und ist danach eine Weile blockiert (isst nichts); Dauer noch offen (seine erste Zahl: 20 s; Vorschlag des Leads: mit 10 s beginnen, als Zahl in den Daten, Urteil am Probierstand); die Bestellung bleibt offen. (2) Erfundene, niedliche, dollarähnliche Tierwährung; Name offen (Vorschläge: Pfötchen, Tatzentaler, Muscheln, Schnurrlinge). (3) Geld oben rechts (bestätigt); oben links der Avatar (der Sushi-Chef, man selbst) mit Level: kommt, sobald es Erfahrung gibt; Aussehen des Chefs offen. Gilt für den Entwurf von Sprint 5 (game-designer zieht vor der Planung nach).
+- Anmerkung: Entschieden: (1) Falsches Essen nimmt der Gast an, zahlt dafür 10 bis 30 % und ist danach eine Weile blockiert (isst nichts); Dauer noch offen (seine erste Zahl: 20 s; Vorschlag des Leads: mit 10 s beginnen, als Zahl in den Daten, Urteil am Probierstand); die Bestellung bleibt offen. Nach einigen falschen Stücken winkt der Gast ab, und das Stück gleitet zurück (Vorschlag des Leads: nach zwei). (2) Die Währung heißt **Pfötchen**; Zeichen: ein P mit doppeltem senkrechtem Strich, wie beim Dollarzeichen. (3) Geld oben rechts (bestätigt); oben links der Avatar (der Sushi-Chef, man selbst) mit Level: kommt, sobald es Erfahrung gibt; Aussehen des Chefs offen. Gilt für den Entwurf von Sprint 5 (game-designer zieht vor der Planung nach).
 
 ### E-059 · 2027-01-01 · Wunsch
 > Man sollte nicht mehr benötigte Zutaten ins Lager räumen können. Also die wirft man nicht weg, Deckel auf die schüssel und dann ab ins Lager schieben
