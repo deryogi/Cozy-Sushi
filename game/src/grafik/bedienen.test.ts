@@ -1,6 +1,6 @@
 import { Box3, MeshStandardMaterial, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { baueModell, ladeModell, palette } from '../engine/index.ts';
+import { baueModell, inhalte, ladeModell, palette } from '../engine/index.ts';
 import { type Blasenzeile, erzeugeBild, erzeugeSprechblase } from './bedienen.ts';
 import type { Hinweis } from './hinweise.ts';
 
@@ -20,7 +20,10 @@ function wuerfel(id: string) {
 describe('Körper', () => {
   // [Modell, Breite, Höhe, Tiefe]
   test.each([
-    ['servierbrett', 30, 2, 16],
+    ['gaesteteller', 22, 3, 22],
+    ['gaesteteller-benutzt', 22, 3, 22],
+    ['tellerstapel', 16, 7, 16],
+    ['muell', 16, 11, 6],
     ['zahlschale', 12, 3, 8],
   ])('%s: ein Netz dieses Namens, %i breit, %i hoch, %i tief, Ursprung Mitte der Unterseite', (id, b, h, t) => {
     expect(netz(id).name).toBe(id);
@@ -28,9 +31,52 @@ describe('Körper', () => {
     expect(kasten(id).max.toArray()).toEqual([b / 2, h, t / 2]);
   });
 
-  test('Servierbrett: oben überall eben bei 2, so stehen Stücke und Schale nirgends schief', () => {
-    const oben = wuerfel('servierbrett').filter((w) => w.y === 1);
-    expect(oben.length).toBeGreaterThan(30 * 16 - 8);
+  test('Gästeteller: unter jedem Platz und unter der Schale eben bei 2, so steht nichts schief oder auf dem Rand', () => {
+    const { plaetze, schale, modell } = inhalte.balancing.gaeste.teller;
+    // Je Grundfläche: Mitte ab der Tellermitte (y nach hinten), Breite und Tiefe.
+    const flaechen = [
+      ...plaetze.flatMap(({ sushi, stuecke }) => {
+        const { ergibt } = inhalte.rezepte.find((rezept) => rezept.sushi === sushi)!;
+        const { x, z } = kasten(ergibt.modell).getSize(new Vector3());
+        return stuecke.map((ort) => ({ ort, breite: ergibt.breite, tiefe: (z * ergibt.breite) / x }));
+      }),
+      { ort: schale.ort, breite: kasten(schale.modell).max.x * 2, tiefe: kasten(schale.modell).max.z * 2 },
+    ];
+    const alle = wuerfel(modell);
+    const oberste = new Map<string, number>();
+    for (const w of alle) oberste.set(`${w.i - 10.5} ${w.k - 10.5}`, w.y);
+    for (const { ort: [x, y], breite, tiefe } of flaechen) {
+      for (const [stelle, lage] of oberste) {
+        const [cx, cz] = stelle.split(' ').map(Number) as [number, number];
+        if (Math.abs(cx - x) < breite / 2 && Math.abs(cz + y) < tiefe / 2) expect(lage, `${stelle} bei ${x}, ${y}`).toBe(1);
+      }
+      expect(Math.abs(x) + breite / 2).toBeLessThanOrEqual(11);
+      expect(Math.abs(y) + tiefe / 2).toBeLessThanOrEqual(11);
+    }
+  });
+
+  test('Benutzter Teller: derselbe Teller, obenauf liegen Reiskörner', () => {
+    const stellen = (id: string) => new Set(wuerfel(id).map((w) => `${w.i} ${w.y} ${w.k} ${w.farbe}`));
+    const [frisch, benutzt] = [stellen('gaesteteller'), stellen('gaesteteller-benutzt')];
+    expect([...frisch].filter((w) => !benutzt.has(w))).toEqual([]);
+    const reste = wuerfel('gaesteteller-benutzt').filter((w) => !frisch.has(`${w.i} ${w.y} ${w.k} ${w.farbe}`));
+    expect(reste.filter((w) => w.farbe.startsWith('reis')).length).toBeGreaterThanOrEqual(8);
+    for (const w of reste) expect(w.y).toBe(2);
+  });
+
+  test('Mülleimer: offen steht derselbe Eimer am selben Ort, man sieht hinein, dahinter der Deckel', () => {
+    // Beide Raster haben ihren Ursprung in der Mitte, das offene ist vorn und hinten je 1 größer.
+    const unten = (id: string, vorn: number) =>
+      wuerfel(id).filter((w) => w.y < 5).map((w) => `${w.i} ${w.y} ${w.k - vorn} ${w.farbe}`);
+    expect(unten('muell-offen', 1)).toEqual(unten('muell', 0));
+    // Der Deckel hinten macht es tiefer, die Mitte des Rasters bleibt die des Eimers.
+    expect(kasten('muell-offen').min.toArray()).toEqual([-8, 0, -4]);
+    expect(kasten('muell-offen').max.toArray()).toEqual([8, 16, 3]);
+    const offen = wuerfel('muell-offen');
+    const innen = offen.filter((w) => w.farbe === 'nacht');
+    expect(innen.length).toBeGreaterThan(20);
+    for (const { i, y, k } of innen) expect(offen.some((w) => w.i === i && w.k === k && w.y > y)).toBe(false);
+    expect(Math.max(...offen.map((w) => w.y))).toBeGreaterThan(Math.max(...wuerfel('muell').map((w) => w.y)) + 3);
   });
 
   test('Zahlschale: Münzen, auf der großen das Zeichen von oben zu sehen', () => {

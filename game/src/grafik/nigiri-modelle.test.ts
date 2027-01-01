@@ -81,7 +81,7 @@ function aufsicht(id: string): Map<string, string> {
 describe('Modelle für das Lachs-Nigiri', () => {
   test('jedes Modell aus dem Rezept gibt es, als ein Netz mit dem Namen des Modells', () => {
     const namen = modelleImRezept();
-    for (const id of [...reis, 'lachsscheibe', 'lachs-nigiri', 'teller']) expect(namen).toContain(id);
+    for (const id of [...reis, 'lachsscheibe', 'lachs-nigiri']) expect(namen).toContain(id);
     for (const id of namen) expect(netz(id).name).toBe(id);
   });
 
