@@ -1,6 +1,6 @@
 # Vision
 
-> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039, E-042, E-044, E-045 und E-049 bis E-051.**
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039, E-042, E-044, E-045, E-049 bis E-051, E-058 und E-059.**
 > Jede spätere Entscheidung wird an diesem Dokument gemessen.
 > *(A)* = Annahme des Teams. *(V)* = Vorschlag des Teams. *(vielleicht)* = Idee des Stakeholders, noch nicht fest.
 
@@ -17,7 +17,7 @@ Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt
 
 **Zur Auflockerung:** Einkaufszettel schreiben, einkaufen, ins Kühlhaus oder in die Vorräte einräumen.
 
-**Was antreibt:** Jedes servierte Stück bringt Geld und Erfahrung, ein schöneres etwas mehr. Die Erfahrungsleiste schaltet Neues frei. Qualität kommt aus Geschick und Ausrüstung.
+**Was antreibt:** Jedes servierte Stück bringt Geld und Erfahrung, ein schöneres etwas mehr. Satte Gäste kassierst du ab, dann hoppeln sie hinaus. Trinkgeld gibt es für Qualität, erfüllte Wünsche und Kreativität, dazu ein bisschen Zufall. Wie lange jemand gewartet hat, zählt nie. Die Erfahrungsleiste schaltet Neues frei. Qualität kommt aus Geschick und Ausrüstung.
 
 **Was den Druck nimmt:** Nichts verdirbt, keine laufende Miete (auch nicht für gemietete Restaurants *(V)*), keine Löhne. Einfache Zutaten gibt es auch ohne Geld *(A)*.
 
@@ -56,7 +56,7 @@ Nur Handy, per Touch. Hochformat, mit einer Hand spielbar, jederzeit unterbrechb
 
 Die Frage: **Macht das Sushi-Machen von Hand Spaß?**
 
-- Drin: Theke mit zwei Hockern, zuerst Lachs-Nigiri, danach Lachs-Maki, Zutaten aus dem Lager in drei Schüsseln, eine kleine Ablage für Fertiges, Bestellungen in Stückzahlen, eine Anzeige, wie schön das Sushi wurde. Platzhaltergrafik, rund fünf Minuten.
+- Drin: Theke mit zwei Hockern, zuerst Lachs-Nigiri, danach Lachs-Maki, Zutaten aus dem Lager in drei Schüsseln, eine kleine Ablage für Fertiges, Bestellungen in Stückzahlen, Abkassieren mit Trinkgeld, eine Anzeige, wie schön das Sushi wurde. Platzhaltergrafik, rund fünf Minuten.
 - Noch nicht drin: alles andere.
 - Gelungen, wenn du nach zehn Durchgängen, also zehn Nigiri oder Rollen, freiwillig weitermachst *(A)*.
 
