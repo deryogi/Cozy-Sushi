@@ -4,7 +4,7 @@
  */
 import { Box3, MathUtils, type Mesh, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { ladeModell, ladeSzene, zuBildschirm, zuFlaeche } from '../engine/index.ts';
-import { type Modell, type Note, type Ort, Spielstand } from '../schema/index.ts';
+import { type Gezogen, type Modell, type Note, type Ort, Spielstand } from '../schema/index.ts';
 
 type Fertig = NonNullable<Spielstand['durchgang']>['handgriffe'][number];
 
@@ -17,24 +17,46 @@ const leer: Spielstand = {
   tellerzaehler: 0,
   zuletztServiert: null,
   plaetze: [],
+  zutatenreihe: [null, null, null],
+  regalOffen: false,
+  geholt: null,
   durchgang: null,
   vorDemChef: null,
   ablauf: null,
   ablage: [],
   bekannteRezepte: [],
+  bekannteZutaten: [],
   kenntAblage: false,
 };
 
 /** Durch das Schema geschickt: Ein Stand, den es im Spiel nicht geben kann, fällt sofort auf. */
 const stand = (teile: Partial<Spielstand>): Spielstand => Spielstand.parse({ ...leer, ...teile });
 
+/** Lachs oben, Reis in der Mitte, die untere Schüssel leer. */
+export const REIHE: Spielstand['zutatenreihe'] = [{ zutat: 'lachs', menge: 6 }, { zutat: 'reis', menge: 18 }, null];
+export const LACHSPLATZ = 0;
+export const REISPLATZ = 1;
+
+/** Ab dem dritten Handgriff steht fest, welches Nigiri es wird. */
 const durchgang = (handgriffe: Fertig[], zwischenstand: NonNullable<Spielstand['durchgang']>['zwischenstand'] = null) =>
-  stand({ durchgang: { rezept: 'lachs-nigiri', handgriffe, zwischenstand, seit: 0 } });
+  stand({
+    zutatenreihe: REIHE,
+    durchgang: { sushi: 'nigiri', rezept: handgriffe.length < 2 ? null : 'lachs-nigiri', handgriffe, zwischenstand, seit: 0 },
+  });
+
+const geholt = (
+  zutat: string,
+  schnitte = 0,
+  angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null,
+  ablauf: Spielstand['ablauf'] = null,
+  zutatenreihe: Spielstand['zutatenreihe'] = [null, null, null],
+) => stand({ zutatenreihe, geholt: { zutat, schnitte, angeschnitten }, ablauf });
 
 const abgelegt = (ort?: Ort) => (ort ? ({ geste: 'ablegen', ort } as const) : null);
 
 const vorDemChef = (ablauf: Spielstand['ablauf'], handgriffe: Fertig[] = FERTIG) =>
   stand({
+    zutatenreihe: REIHE,
     vorDemChef: { rezept: 'lachs-nigiri', stuecke: 1, handgriffe, qualitaet: 88, stufe: 'schoener-teller', blueten: 2 },
     ablauf,
   });
@@ -46,17 +68,58 @@ const getippt = (abstaende: (number | null)[]) => ({ geste: 'tippen', abstaende 
 export const uebergang = (davor: Spielstand, seit: number): Spielstand => stand({ ...davor, ablauf: { art: 'uebergang', seit } });
 
 export const STAENDE = {
-  frei: () => stand({}),
+  frei: (zutatenreihe = REIHE) => stand({ zutatenreihe }),
+  /** Beim ersten Start: alles leer. */
+  anfang: () => stand({}),
+  regalAuf: (seit = 0) => stand({ zutatenreihe: REIHE, regalOffen: true, ablauf: { art: 'regalAuf', seit } }),
+  regal: () => stand({ zutatenreihe: REIHE, regalOffen: true }),
+  regalZu: (zutat: string | null, seit = 0) =>
+    zutat === null ? stand({ zutatenreihe: REIHE, ablauf: { art: 'regalZu', seit } }) : geholt(zutat, 0, null, { art: 'regalZu', seit }),
+  geholt,
+  nachruecken: (schnitte: number, seit = 0) => geholt('lachs', schnitte, null, { art: 'nachruecken', seit }),
+  faechern: (seit = 0) => geholt('lachs', 7, null, { art: 'faechern', seit }),
+  /** Der Lachs zählt schon zur Schüssel. */
+  eingeraeumt: (seit = 0) => geholt('lachs', 7, null, { art: 'eingeraeumt', seit }, [{ zutat: 'lachs', menge: 8 }, null, null]),
   formen: (winkel?: number, drehung = winkel) => durchgang([], winkel === undefined ? null : gekreist(winkel, drehung!)),
   auflegen: (ort?: Ort, note: Note = 'sauber') => durchgang([handgriff(note)], abgelegt(ort)),
   andruecken: (versatz: Ort = [0, 0], abstaende?: (number | null)[], note: Note = 'sauber') =>
     durchgang([handgriff(note), handgriff('ordentlich', versatz)], abstaende ? getippt(abstaende) : null),
   anrichten: (ort?: Ort) => durchgang(FERTIG.slice(0, 3), abgelegt(ort)),
   blueten: () => vorDemChef({ art: 'blueten', seit: 0.5 }),
-  zumRuheplatz: () => vorDemChef({ art: 'zumRuheplatz', seit: 0 }),
+  ablageHerein: (seit = 0) => vorDemChef({ art: 'ablageHerein', seit }),
   bereit: (versatz: Ort = [0, 0]) => vorDemChef(null, [...FERTIG.slice(0, 3), handgriff('ordentlich', versatz)]),
-  tellerHinaus: () => stand({ ablauf: { art: 'tellerHinaus', seit: 0 } }),
+  tellerHinaus: (seit = 0) => stand({ zutatenreihe: REIHE, ablauf: { art: 'tellerHinaus', seit } }),
 };
+
+/** Von jeder Lage ein Stand, mit Namen. */
+export const ALLE_STAENDE: [string, Spielstand][] = [
+  ['anfang', STAENDE.anfang()],
+  ['frei', STAENDE.frei()],
+  ['regalAuf', STAENDE.regalAuf(0.2)],
+  ['regal', STAENDE.regal()],
+  ['regalZu', STAENDE.regalZu(null, 0.2)],
+  ['regalZu mit Lachs', STAENDE.regalZu('lachs', 0.2)],
+  ['Reis geholt', STAENDE.geholt('reis')],
+  ['Lachs geholt', STAENDE.geholt('lachs')],
+  ['mitten im Schnitt', STAENDE.geholt('lachs', 3, { von: 0.1, bis: 0.6, abstandssumme: 0 })],
+  ['nachruecken', STAENDE.nachruecken(3, 0.1)],
+  ['faechern', STAENDE.faechern(0.2)],
+  ['Faecher', STAENDE.geholt('lachs', 7)],
+  ['eingeraeumt', STAENDE.eingeraeumt(0.1)],
+  ['formen', STAENDE.formen()],
+  ['auflegen', STAENDE.auflegen()],
+  ['andruecken', STAENDE.andruecken()],
+  ['anrichten', STAENDE.anrichten()],
+  ['blueten', STAENDE.blueten()],
+  ['ablageHerein', STAENDE.ablageHerein(0.3)],
+  ['bereit', STAENDE.bereit()],
+  ['tellerHinaus', STAENDE.tellerHinaus(0.2)],
+];
+
+/** Am Finger: der Gegenstand des Handgriffs, etwas aus einer Schüssel, die geholte Zutat. */
+export const amFinger = (ort: Ort): Gezogen => ({ was: 'gegenstand', ort });
+export const ausPlatz = (platz: number, ort: Ort): Gezogen => ({ was: 'zutat', platz, ort });
+export const geholtesBei = (ort: Ort): Gezogen => ({ was: 'geholtes', ort });
 
 /** Ein voller Quader aus Voxeln der Kantenlänge 1. */
 export const quader = (id: string, breite: number, hoehe: number, tiefe: number, farbe = 'reis'): Modell => ({
@@ -73,9 +136,15 @@ const MASSE: Record<string, [number, number, number]> = {
   'reisballen-ordentlich': [32, 10, 16],
   'reisballen-eigenwillig': [32, 10, 16],
   lachsscheibe: [34, 4, 16],
+  schuessel: [18, 5, 18],
+  'schuessel-reis-4': [14, 10, 14],
+  'schuessel-lachs-3': [14, 6, 10],
+  lagertuer: [22, 3, 24],
+  'lachsblock-scheibe': [6, 11, 30],
+  'lachs-geschnitten': [14, 11, 18],
 };
 
-/** Wie `ladeModell`, Reis und Scheibe aber als Quader in ihren Maßen. */
+/** Wie `ladeModell`, was hier steht aber als Quader in seinen Maßen. */
 export const designModell = (id: string): Modell => (MASSE[id] ? quader(id, ...MASSE[id]) : ladeModell(id));
 
 export const szene = ladeSzene('theke');
@@ -111,6 +180,9 @@ export function aufDemBild(punkt: Vector3, kamera: PerspectiveCamera): Ort {
 }
 
 export const kasten = (ding: Object3D): Box3 => new Box3().setFromObject(ding, true);
+
+/** Gehört dieses Stück zu Schüsseln oder Tür, die fast immer daliegen? */
+export const istMoebel = (gruppe: Object3D): boolean => gruppe.name.startsWith('platz-') || gruppe.name === 'tuer';
 
 /** Wo die Mitte der Oberseite eines Werkstücks erscheint: der Fußpunkt seiner Mitte, auf seiner Arbeitshöhe. */
 export const mitteImBild = (werkstueck: Object3D, kamera: PerspectiveCamera): Ort =>

@@ -78,19 +78,21 @@ export function staple(werkstueck: Object3D, versaetze: readonly Ort[]): void {
 /**
  * Legt ein gestapeltes Werkstück so hin, dass die Mitte seiner Oberseite über `ort` erscheint. Sein Fuß steht auf
  * dem, was in `unterlagen` darunterliegt, oder, wenn es schwebt, auf der Höhe `fuss`. Mit `breite` (%B) wird es
- * dabei verkleinert.
+ * dabei verkleinert, mit `hoechstens` so weit, dass seine längste Seite in dieses Maß passt.
  */
 export function lege(
   werkstueck: Object3D,
   kamera: PerspectiveCamera,
   unterlagen: readonly Object3D[],
-  { ort, breite, fuss: schwebt }: { ort: Ort; breite?: number; fuss?: number | undefined },
+  { ort, breite, hoechstens, fuss: schwebt }: { ort: Ort; breite?: number; hoechstens?: number; fuss?: number | undefined },
 ): void {
   werkstueck.position.set(0, 0, 0);
   werkstueck.scale.set(1, 1, 1);
   werkstueck.updateMatrixWorld(true);
   const eigen = new Box3().setFromObject(werkstueck);
-  const faktor = breite === undefined ? 1 : breite / (eigen.max.x - eigen.min.x);
+  const quer = eigen.max.x - eigen.min.x;
+  const faktor =
+    breite !== undefined ? breite / quer : hoechstens !== undefined ? hoechstens / Math.max(quer, eigen.max.z - eigen.min.z) : 1;
   const hoehe = eigen.max.y * faktor;
 
   const stelle = (fuss: number) => {
