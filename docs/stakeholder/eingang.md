@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-082**.
+Die nächste freie Nummer ist **E-083**.
 
 ## Einträge
+
+### E-082 · 2027-01-01 · Antwort
+Zur Frage des product-owner: „Was meinst du mit Upgrades: besseres Werkzeug, mehr Ablage, einen dritten Hocker, Deko?"
+
+> Upgrades: wenn es mehr Zutaten gibt, dann brauchen wir mehr Schüsseln die man dazu kaufen kann und auch eigentlich mehr Platz für gemachtes Sushi
+
+- Status: offen
+- Daraus wurde: (offen; der product-owner sortiert zu Beginn der nächsten Sitzung ein)
+- Anmerkung: Upgrades heißt hier: weitere Schüsseln dazukaufen (für mehr Zutaten) und mehr Platz für fertiges Sushi (größere Ablage, vgl. E-044 „kann man später upgraden"). Beides hängt an „mehr Zutaten" und gehört damit zu Sprint 6 (Gurke, Avocado: B-155, B-158, B-157) statt in einen eigenen Upgrade-Sprint; bestehende Einträge dazu: B-041, B-142, B-069, B-043 prüfen. Kaufen setzt Geld voraus (Pfotentaler sind da). Vorschlag des Leads an ihn: Sprint 6 = mehr Sorten samt Schüsseln kaufen und größerer Ablage, danach Inventar. Zur Reihenfolge hat er sich noch nicht geäußert.
 
 ### E-081 · 2027-01-01 · Feedback
 Nach E-080, zu Probierstand 0.5.0-probe.2.
