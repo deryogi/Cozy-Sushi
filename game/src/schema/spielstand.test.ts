@@ -7,7 +7,7 @@ type VorDemChef = NonNullable<Spielstand['vorDemChef']>;
 
 const leer: Platz = { zustand: 'leer', gastIn: null };
 const wartet: Platz = { zustand: 'wartet', rezept: 'lachs-nigiri', gast: 'katze' };
-const bedient: Platz = { zustand: 'bedient', rezept: 'gurken-maki', gast: 'frosch', qualitaet: 88, blueten: 2, seit: 0.5 };
+const bedient: Platz = { zustand: 'bedient', rezept: 'lachs-maki', gast: 'frosch', qualitaet: 88, blueten: 2, seit: 0.5 };
 
 const gerade: Durchgang['handgriffe'][number] = { von: 'spieler', note: 'sauber', versatz: [0, 0] };
 const schief: Durchgang['handgriffe'][number] = { von: 'spieler', note: 'eigenwillig', versatz: [-2.4, 3.2] };
@@ -58,6 +58,7 @@ describe('Lage', () => {
     ['frei', {}],
     ['uebergang', { durchgang, ablauf: { art: 'uebergang', seit } }],
     ['handgriff', { durchgang }],
+    ['umlegen', { durchgang, ablauf: { art: 'umlegen', seit } }],
     ['blueten', { vorDemChef: fertig, ablauf: { art: 'blueten', seit } }],
     ['ablageHerein', { vorDemChef: fertig, ablauf: { art: 'ablageHerein', seit } }],
     ['bereit', { vorDemChef: fertig }],
@@ -87,6 +88,7 @@ describe('Lage', () => {
   test('ein Ablauf passt zu dem, was vor dem Chef geschieht', () => {
     const passt: Record<NonNullable<Spielstand['ablauf']>['art'], string[]> = {
       uebergang: ['durchgang'],
+      umlegen: ['durchgang'],
       blueten: ['vorDemChef'],
       ablageHerein: ['vorDemChef'],
       tellerHinaus: ['nichts'],
@@ -199,6 +201,23 @@ describe('Zwischenstand', () => {
     expect(laedt(mitZwischenstand({ geste: 'tippen' }))).toBe(false);
   });
 
+  test('beim Ausstreichen die bedeckten Kästchen, auch wenn der Haufen nur daliegt', () => {
+    const ausstreichen = { geste: 'ausstreichen', bedeckt: [0, 59], wegInnen: 30, wegAussen: 2.5 };
+    expect(laedt(mitZwischenstand(ausstreichen))).toBe(true);
+    expect(laedt(mitZwischenstand({ ...ausstreichen, bedeckt: [], wegInnen: 0, wegAussen: 0 }))).toBe(true);
+    expect(laedt(mitZwischenstand({ ...ausstreichen, bedeckt: undefined }))).toBe(false);
+  });
+
+  test('beim Schneiden der Abstand je fertigem Schnitt und wie weit der laufende ist', () => {
+    const linie = { geste: 'linie', abstaende: [2.5, 0], angeschnitten: { von: 0.2, bis: 0.7, abstandssumme: 1.5 } };
+    expect(laedt(mitZwischenstand(linie))).toBe(true);
+    expect(laedt(mitZwischenstand({ ...linie, abstaende: [], angeschnitten: null }))).toBe(true);
+    for (const feld of ['abstaende', 'angeschnitten']) {
+      expect(laedt(mitZwischenstand({ ...linie, [feld]: undefined })), `ohne ${feld}`).toBe(false);
+    }
+    expect(laedt(mitZwischenstand({ geste: 'linie', linien: [] }))).toBe(false);
+  });
+
   test('beim Rollen der Weg und eine Summe der seitlichen Bewegung, links negativ', () => {
     const rollen = { geste: 'rollen', weg: 20, seitlich: -7.5 };
     expect(laedt(mitZwischenstand(rollen))).toBe(true);
@@ -220,9 +239,9 @@ describe('Fertiges', () => {
 
   test('die Ablage hält je Stück Sorte und Qualität und behält die Reihenfolge', () => {
     const ablage = [
-      { rezept: 'gurken-maki', qualitaet: 88 },
+      { rezept: 'lachs-maki', qualitaet: 88 },
       { rezept: 'lachs-nigiri', qualitaet: 94 },
-      { rezept: 'gurken-maki', qualitaet: 50 },
+      { rezept: 'lachs-maki', qualitaet: 50 },
     ];
     expect(gespeichertUndGeladen(stand({ ablage })).data?.ablage).toEqual(ablage);
     expect(laedt({ ...stand(), ablage: [{ rezept: 'lachs-nigiri' }] })).toBe(false);

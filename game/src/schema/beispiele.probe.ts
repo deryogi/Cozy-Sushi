@@ -1,4 +1,4 @@
-/** Beispieldaten für die Tests des Schemas, mit den Maßen aus dem Design-Dokument 2.4 und 2.9. Nicht Teil des Spiels. */
+/** Beispieldaten für die Tests des Schemas, mit den Maßen aus dem Design-Dokument 2.4, 2.5 und 2.9. Nicht Teil des Spiels. */
 
 const kreisen = {
   id: 'reis-formen',
@@ -50,6 +50,104 @@ export const NIGIRI = {
   ergibt: { stuecke: 1, modell: 'lachs-nigiri', breite: 14 },
   werkstuecke: { reisballen: [ballen], nigiri: [ballen, scheibe] },
   handgriffe: [kreisen, auflegen, andruecken, anrichten] as const,
+};
+
+const legen = {
+  id: 'noriblatt-legen',
+  geste: 'ablegen',
+  aufbau: [],
+  gegenstand: 'noriblatt',
+  start: { zutat: 'nori' },
+  ziel: [11, 6],
+  versatz: 'auflegen',
+};
+const verteilen = {
+  id: 'reis-verteilen',
+  geste: 'ausstreichen',
+  aufbau: [{ modell: 'bambusmatte', ort: [11, 6], von: [90, 6] }, { modell: 'noriblatt', ort: [11, 6] }],
+  start: { zutat: 'reis' },
+  haufen: 'reishaeufchen',
+  wird: 'reisfeld',
+  feldVon: [-19, -18],
+  feldBis: [41, 20],
+  spalten: 10,
+  zeilen: 6,
+  noetig: 57,
+};
+const einlegen = {
+  id: 'lachs-einlegen',
+  geste: 'ablegen',
+  aufbau: [
+    { modell: 'bambusmatte', ort: [11, 6], von: [90, 6] },
+    { modell: 'noriblatt', ort: [11, 6] },
+    { modell: 'reisfeld', ort: [11, 1] },
+  ],
+  gegenstand: 'lachsstreifen',
+  start: { zutat: 'lachs' },
+  ziel: [11, -6],
+  versatz: 'auflegen',
+};
+const rollen = {
+  id: 'rollen',
+  geste: 'rollen',
+  reiheWeg: true,
+  aufbau: [
+    { modell: 'bambusmatte', ort: [0, 6], von: [90, 6] },
+    { modell: 'noriblatt', ort: [0, 6] },
+    { modell: 'reisfeld', ort: [0, 1] },
+    { modell: 'lachsstreifen', ort: [0, -6] },
+  ],
+  weg: 48,
+  kante: [0, -18],
+  rolle: 'mattenrolle',
+  wird: 'lachs-maki-rolle',
+  abschnitte: 3,
+};
+/** Ein senkrechter Schnitt bei x = 0, gemessen bis `halb` vor und hinter der Mitte. */
+const schnitt = (modell: string, halb: number, orte: number[][]) => ({
+  linie: { von: [0, halb + 10], bis: [0, -halb - 10], messVon: [0, halb], messBis: [0, -halb] },
+  modell,
+  orte,
+});
+const schneiden = {
+  id: 'schneiden',
+  geste: 'linie',
+  reiheWeg: true,
+  aufbau: [{ modell: 'schneidebrett', ort: [0, -6], von: [90, -6] }],
+  schnitte: [
+    schnitt('lachs-maki-rolle', 5.5, [[0, 0]]),
+    schnitt('lachs-maki-haelfte', 11, [[0, -5.5], [0, 5.5]]),
+    schnitt('lachs-maki-viertel', 22, [[0, -5.5], [0, -16.5], [0, 5.5], [0, 16.5]]),
+  ],
+};
+const gruppeAnrichten = { ...anrichten, reiheWeg: true, gegenstand: 'maki-bluete' };
+/** Eins in der Mitte, sieben ringsum. Linke Hälften landen links, rechte rechts, so kreuzt sich auf dem Weg nichts. */
+const RINGSUM = [[0, 0], [9.9, -7.9], [-9.9, -7.9], [0, -12.7], [-12.4, 2.8], [12.4, 2.8], [-5.5, 11.4], [5.5, 11.4]];
+export const MAKI = {
+  id: 'lachs-maki',
+  sushi: 'maki',
+  zutaten: [{ zutat: 'nori', menge: 1 }, { zutat: 'reis', menge: 4 }, { zutat: 'lachs', menge: 2 }],
+  ergibt: { stuecke: 8, modell: 'lachs-maki', breite: 6 },
+  werkstuecke: { 'maki-bluete': RINGSUM.map((neben) => ({ modell: 'lachs-maki', neben })) },
+  handgriffe: [legen, verteilen, einlegen, rollen, schneiden, gruppeAnrichten] as const,
+};
+
+/** Drei Schüsseln und dahinter der Platz, der nur Nori nimmt. */
+export const PLAETZE = [
+  ...[7, -13, -33].map((y) => ({ modell: 'schuessel', ort: [-35, y] as [number, number] })),
+  { modell: 'nori-platz', ort: [-35, 28] as [number, number], nur: 'nori' },
+];
+
+export const NORI = {
+  id: 'nori',
+  art: 'blatt',
+  holen: 10,
+  fasst: 10,
+  regal: { modell: 'regal-nori', ort: [13, 25] },
+  unterlage: { modell: 'nori-platz', ort: [0, 0] },
+  modell: 'nori-stapel-10',
+  durchmesser: 24,
+  fuellstaende: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((ab) => ({ ab, modell: `nori-stapel-${ab}` })),
 };
 
 export const REIS = {

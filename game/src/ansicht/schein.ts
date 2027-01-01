@@ -14,8 +14,12 @@ const VERLAUF = [
 ];
 const ECKEN = 40;
 
-/** Ein flacher Ring in der Ebene y = 0 um eine Schüssel mit diesem Durchmesser in %B. */
-export function erzeugeSchein(durchmesser: number): Hinweis {
+/** So eckig ist der Ring um einen quadratischen Platz: 2 wäre rund, je größer, desto eckiger. */
+const ECKIGKEIT = 6;
+
+/** Ein flacher Ring in der Ebene y = 0 um eine Schüssel mit diesem Durchmesser in %B, `eckig` um ein Quadrat. */
+export function erzeugeSchein(durchmesser: number, eckig = false): Hinweis {
+  const potenz = eckig ? ECKIGKEIT : 2;
   const farbe = new Color(palette.farben['laterne']!.farbe).toArray();
   const orte: number[] = [];
   const farben: number[] = [];
@@ -24,8 +28,9 @@ export function erzeugeSchein(durchmesser: number): Hinweis {
     for (let i = 0; i < ECKEN; i++) {
       // Gegen den Uhrzeigersinn von oben gesehen, damit die Flächen nach oben zeigen.
       const winkel = (-2 * Math.PI * i) / ECKEN;
-      const weit = (radius * durchmesser) / 2;
-      orte.push(Math.cos(winkel) * weit, 0, Math.sin(winkel) * weit);
+      const [x, z] = [Math.cos(winkel), Math.sin(winkel)];
+      const weit = (radius * durchmesser) / 2 / (Math.abs(x) ** potenz + Math.abs(z) ** potenz) ** (1 / potenz);
+      orte.push(x * weit, 0, z * weit);
       farben.push(...farbe, deckung);
     }
   }

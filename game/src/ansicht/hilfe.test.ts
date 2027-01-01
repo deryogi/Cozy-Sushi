@@ -6,7 +6,7 @@ import type { Ereignis, Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { aufstellung } from './aufstellung.ts';
 import { handBei, vormachen } from './hilfe.ts';
-import { ALLE_STAENDE, aufDemBild, kameraFuer, REIHE, STAENDE, uebergang } from './proben.probe.ts';
+import { ALLE_STAENDE, aufDemBild, kameraFuer, MAKI_REIHE, REIHE, STAENDE, uebergang } from './proben.probe.ts';
 import { streckung } from './umrechnung.ts';
 
 const { ablauf, ablage, gesten, qualitaetsstufen, lager, zutatenreihe } = inhalte.balancing;
@@ -62,11 +62,12 @@ describe('was die Hand vormacht', () => {
     expect(vor(bekannt(STAENDE.frei()))).toMatchObject({ sofort: false, geste });
   });
 
-  test('im offenen Regal tippt sie auf die Zutat, die fehlt, zuerst Reis, dann Lachs', () => {
+  test('im offenen Regal tippt sie auf die Zutat, die fehlt, zuerst Reis, dann Lachs, dann Nori', () => {
     const regal = (reihe: Spielstand['zutatenreihe']) => vor({ ...STAENDE.regal(), zutatenreihe: reihe });
     expect(regal([null, null, null])).toMatchObject({ stueck: 'regal', geste: { art: 'tippen', orte: [[13, 0]] } });
     expect(regal([{ zutat: 'reis', menge: 5 }, null, null])).toMatchObject({ geste: { art: 'tippen', orte: [[13, -25]] } });
-    expect(regal(REIHE)).toBeNull();
+    expect(regal(REIHE)).toMatchObject({ geste: { art: 'tippen', orte: [[13, 25]] } });
+    expect(regal(MAKI_REIHE)).toBeNull();
   });
 
   test('beim Schneiden macht sie den Schnitt vor, sofort nur beim ersten Lachs', () => {

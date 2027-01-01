@@ -1,0 +1,107 @@
+{
+  "id": "lachs-maki",
+  "sushi": "maki",
+  "zutaten": [{ "zutat": "nori", "menge": 1 }, { "zutat": "reis", "menge": 4 }, { "zutat": "lachs", "menge": 2 }],
+  "ergibt": { "stuecke": 8, "modell": "lachs-maki", "breite": 6 },
+  "werkstuecke": {
+    "maki-bluete": [
+      { "modell": "lachs-maki", "neben": [0, 0] },
+      { "modell": "lachs-maki", "neben": [9.9, -7.9] },
+      { "modell": "lachs-maki", "neben": [-9.9, -7.9] },
+      { "modell": "lachs-maki", "neben": [0, -12.7] },
+      { "modell": "lachs-maki", "neben": [-12.4, 2.8] },
+      { "modell": "lachs-maki", "neben": [12.4, 2.8] },
+      { "modell": "lachs-maki", "neben": [-5.5, 11.4] },
+      { "modell": "lachs-maki", "neben": [5.5, 11.4] }
+    ]
+  },
+  "handgriffe": [
+    {
+      "id": "noriblatt-legen",
+      "geste": "ablegen",
+      "aufbau": [],
+      "gegenstand": "noriblatt",
+      "start": { "zutat": "nori" },
+      "ziel": [11, 6],
+      "versatz": "auflegen"
+    },
+    {
+      "id": "reis-verteilen",
+      "geste": "ausstreichen",
+      "aufbau": [
+        { "modell": "bambusmatte", "ort": [11, 6], "von": [90, 6] },
+        { "modell": "noriblatt", "ort": [11, 6] }
+      ],
+      "start": { "zutat": "reis" },
+      "haufen": "reishaeufchen",
+      "feldVon": [-19, -18],
+      "feldBis": [41, 20],
+      "spalten": 10,
+      "zeilen": 6,
+      "noetig": 57,
+      "wird": "reisfeld"
+    },
+    {
+      "id": "lachs-einlegen",
+      "geste": "ablegen",
+      "aufbau": [
+        { "modell": "bambusmatte", "ort": [11, 6], "von": [90, 6] },
+        { "modell": "noriblatt", "ort": [11, 6] },
+        { "modell": "reisfeld", "ort": [11, 1] }
+      ],
+      "gegenstand": "lachsstreifen",
+      "start": { "zutat": "lachs" },
+      "ziel": [11, -6],
+      "versatz": "auflegen"
+    },
+    {
+      "id": "rollen",
+      "geste": "rollen",
+      "reiheWeg": true,
+      "aufbau": [
+        { "modell": "bambusmatte", "ort": [0, 6], "von": [90, 6] },
+        { "modell": "noriblatt", "ort": [0, 6] },
+        { "modell": "reisfeld", "ort": [0, 1] },
+        { "modell": "lachsstreifen", "ort": [0, -6] }
+      ],
+      "weg": 48,
+      "kante": [0, -18],
+      "rolle": "mattenrolle",
+      "abschnitte": 3,
+      "wird": "lachs-maki-rolle"
+    },
+    {
+      "id": "schneiden",
+      "geste": "linie",
+      "reiheWeg": true,
+      "aufbau": [{ "modell": "schneidebrett", "ort": [0, -6], "von": [90, -6] }],
+      "schnitte": [
+        {
+          "linie": { "von": [0, 16], "bis": [0, -16], "messVon": [0, 5.5], "messBis": [0, -5.5] },
+          "modell": "lachs-maki-rolle",
+          "orte": [[0, 0]]
+        },
+        {
+          "linie": { "von": [0, 21], "bis": [0, -21], "messVon": [0, 11], "messBis": [0, -11] },
+          "modell": "lachs-maki-haelfte",
+          "orte": [[0, -5.5], [0, 5.5]]
+        },
+        {
+          "linie": { "von": [0, 32], "bis": [0, -32], "messVon": [0, 22], "messBis": [0, -22] },
+          "modell": "lachs-maki-viertel",
+          "orte": [[0, -5.5], [0, -16.5], [0, 5.5], [0, 16.5]]
+        }
+      ]
+    },
+    {
+      "id": "anrichten",
+      "geste": "ablegen",
+      "reiheWeg": true,
+      "aufbau": [{ "modell": "teller", "ort": [0, 16], "von": [75, 16] }],
+      "gegenstand": "maki-bluete",
+      "start": [0, -26],
+      "ziel": [0, 16],
+      "versatz": "anrichten"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ import { kippe, lege } from './werkstueck.ts';
 
 
 /** Ein Stück auf der Ablage, wie `bewegung` und `rueckmeldung` es brauchen. */
-export type Abgelegtes = { id: string; aus: string; sushi: Sushi; netz: Mesh; gruppe: Group };
+export type Abgelegtes = { id: string; aus: string; eigen: boolean; sushi: Sushi; netz: Mesh; gruppe: Group };
 
 /**
  * Wo die Mitte des Brettchens in %B steht, null, solange es nicht zu sehen ist. Es kommt und geht gemeinsam mit der
@@ -104,8 +104,9 @@ export function erzeugeAblage(
       lege(gruppe, kamera, [], { ort });
 
       const belegt = new Map<Sushi, number>();
+      const jeArt = (sushi: Sushi) => stand.ablage.filter(({ rezept }) => rezeptVon(rezept)?.sushi === sushi).length;
       const liegt = stand.ablage.flatMap(({ rezept }, nummer): Abgelegtes[] => {
-        const sushi = rezeptVon(rezept)?.sushi;
+        const { sushi, ergibt } = rezeptVon(rezept) ?? {};
         if (!sushi) return [];
         const davor = belegt.get(sushi) ?? 0;
         belegt.set(sushi, davor + 1);
@@ -116,7 +117,10 @@ export function erzeugeAblage(
         netz.scale.setScalar(platz.faktor);
         netz.rotation.set(0, 0, 0);
         gruppe.add(netz);
-        return [{ id: `ablage-${nummer}`, aus: AM_FINGER, sushi, netz, gruppe }];
+        // Von mehreren Stücken in der Hand kommt jedes aus seinem eigenen: die neuesten zuerst gezählt.
+        const eigen = ergibt!.stuecke > 1;
+        const aus = eigen ? `${AM_FINGER}-${jeArt(sushi) - 1 - davor}` : AM_FINGER;
+        return [{ id: `ablage-${nummer}`, aus, eigen, sushi, netz, gruppe }];
       });
 
       const rezept = rezeptVon(stand.vorDemChef?.rezept);

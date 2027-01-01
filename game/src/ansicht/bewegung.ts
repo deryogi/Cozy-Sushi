@@ -117,14 +117,15 @@ export function erzeugeBewegung(inhalte: Inhalte) {
         const gruppe = gruppen[nummer]!;
         const teile = stueck.teile.map((teil, k) => {
           const netz = gruppe.children[k] as Mesh;
-          return { id: teil.id, aus: teil.aus, wachsend: teil.wachsend, netz, gruppe, pose: poseVon(netz, gruppe, teil.drehung!) };
+          const pose = poseVon(netz, gruppe, teil.drehung!);
+          return { id: teil.id, aus: teil.aus, eigen: teil.eigen, wachsend: teil.wachsend, netz, gruppe, pose };
         });
         // `unten` ist die Stelle des untersten Teils, von ihr aus sitzen die übrigen versetzt.
         return teile.map((teil) => ({ ...teil, unten: teile[0]!.pose.ort, fest: stueck.fest }));
       });
-      const aufDerAblage = abgelegtes.map(({ id, aus, netz, gruppe }) => {
+      const aufDerAblage = abgelegtes.map(({ id, aus, eigen, netz, gruppe }) => {
         const pose = poseVon(netz, gruppe, 0);
-        return { id, aus, wachsend: false, netz, gruppe, pose, unten: pose.ort, fest: false };
+        return { id, aus, eigen, wachsend: false, netz, gruppe, pose, unten: pose.ort, fest: false };
       });
       const alle = [...ziele.flat(), ...aufDerAblage];
 
@@ -133,7 +134,7 @@ export function erzeugeBewegung(inhalte: Inhalte) {
        * dessen Größe, die Teile eines Werkstücks dabei so eng beisammen, wie diese Größe verlangt. Was aus einer
        * Schüssel wächst, ist anfangs so breit wie deren Inhalt.
        */
-      const herkunft = ({ id, aus, wachsend, pose, unten }: (typeof alle)[number]): Pose | undefined => {
+      const herkunft = ({ id, aus, eigen, wachsend, pose, unten }: (typeof alle)[number]): Pose | undefined => {
         const selbst = gezeigt.get(id);
         if (selbst) return selbst;
         const quelle = aus === undefined ? undefined : gezeigt.get(aus);
@@ -142,6 +143,8 @@ export function erzeugeBewegung(inhalte: Inhalte) {
           const faktor = quelle.breite / pose.breite;
           return { ort: quelle.ort, groesse: pose.groesse.clone().multiplyScalar(faktor), drehung: pose.drehung, breite: quelle.breite };
         }
+        // Es war genau dieses Teil, nur unter anderem Namen.
+        if (eigen) return { ...quelle, drehung: pose.drehung };
         const daneben = pose.ort.clone().sub(unten).multiply(quelle.groesse).divide(pose.groesse);
         return { ort: quelle.ort.clone().add(daneben), groesse: quelle.groesse, drehung: pose.drehung, breite: pose.breite };
       };
@@ -175,7 +178,8 @@ export function erzeugeBewegung(inhalte: Inhalte) {
             const vomRand = inDieWelt(kamera, rand, kasten.max.y).sub(inDieWelt(kamera, ort, kasten.max.y));
             const von = teile.map(({ id, pose }) => gezeigt.get(id) ?? verschoben(pose, vomRand));
             // Beim Absinken bleibt das Unterste, wo es lag, und das Abgelegte legt sich darauf.
-            const bleibt = von[0]!.ort.clone().sub(teile[0]!.pose.ort);
+            // Herab geht es gleich: Auch das Unterste selbst kann gerade erst hingelegt worden sein.
+            const bleibt = von[0]!.ort.clone().sub(teile[0]!.pose.ort).setY(0);
             teile.forEach(({ id, pose, fest }, k) => {
               if (fest) return;
               const zwischen = einrasten ? verschoben(pose, bleibt) : null;

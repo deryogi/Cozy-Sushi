@@ -35,6 +35,28 @@
         { "ab": 6, "modell": "schuessel-lachs-3" },
         { "ab": 9, "modell": "schuessel-lachs-4" }
       ]
+    },
+    {
+      "id": "nori",
+      "art": "blatt",
+      "holen": 10,
+      "fasst": 10,
+      "regal": { "modell": "regal-nori", "ort": [13, 25] },
+      "unterlage": { "modell": "nori-platz", "ort": [0, 0] },
+      "modell": "nori-stapel-10",
+      "durchmesser": 24,
+      "fuellstaende": [
+        { "ab": 1, "modell": "nori-stapel-1" },
+        { "ab": 2, "modell": "nori-stapel-2" },
+        { "ab": 3, "modell": "nori-stapel-3" },
+        { "ab": 4, "modell": "nori-stapel-4" },
+        { "ab": 5, "modell": "nori-stapel-5" },
+        { "ab": 6, "modell": "nori-stapel-6" },
+        { "ab": 7, "modell": "nori-stapel-7" },
+        { "ab": 8, "modell": "nori-stapel-8" },
+        { "ab": 9, "modell": "nori-stapel-9" },
+        { "ab": 10, "modell": "nori-stapel-10" }
+      ]
     }
   ]
 }

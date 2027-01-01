@@ -56,7 +56,8 @@ export function kippe(netze: readonly Mesh[], anteil: number): void {
     netz.position.y += hub;
     // Erst die eigene Drehung um y, dann das Kippen: sonst kippt, was halb herum liegt, zur anderen Seite.
     netz.rotation.order = 'ZYX';
-    netz.rotation.z = winkel;
+    // Dazu, nicht statt dessen: Was gerade auf seine Schnittfläche stürzt, liegt schon schräg.
+    netz.rotation.z += winkel;
   }
 }
 
@@ -78,13 +79,19 @@ export function staple(werkstueck: Object3D, versaetze: readonly Ort[]): void {
 /**
  * Legt ein gestapeltes Werkstück so hin, dass die Mitte seiner Oberseite über `ort` erscheint. Sein Fuß steht auf
  * dem, was in `unterlagen` darunterliegt, oder, wenn es schwebt, auf der Höhe `fuss`. Mit `breite` (%B) wird es
- * dabei verkleinert, mit `hoechstens` so weit, dass seine längste Seite in dieses Maß passt.
+ * dabei verkleinert, mit `hoechstens` so weit, dass seine längste Seite in dieses Maß passt, mit `faktor` um diesen.
  */
 export function lege(
   werkstueck: Object3D,
   kamera: PerspectiveCamera,
   unterlagen: readonly Object3D[],
-  { ort, breite, hoechstens, fuss: schwebt }: { ort: Ort; breite?: number; hoechstens?: number; fuss?: number | undefined },
+  {
+    ort,
+    breite,
+    hoechstens,
+    faktor: gegeben = 1,
+    fuss: schwebt,
+  }: { ort: Ort; breite?: number; hoechstens?: number; faktor?: number; fuss?: number | undefined },
 ): void {
   werkstueck.position.set(0, 0, 0);
   werkstueck.scale.set(1, 1, 1);
@@ -92,7 +99,7 @@ export function lege(
   const eigen = new Box3().setFromObject(werkstueck);
   const quer = eigen.max.x - eigen.min.x;
   const faktor =
-    breite !== undefined ? breite / quer : hoechstens !== undefined ? hoechstens / Math.max(quer, eigen.max.z - eigen.min.z) : 1;
+    breite !== undefined ? breite / quer : hoechstens !== undefined ? hoechstens / Math.max(quer, eigen.max.z - eigen.min.z) : gegeben;
   const hoehe = eigen.max.y * faktor;
 
   const stelle = (fuss: number) => {

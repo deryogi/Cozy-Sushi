@@ -257,8 +257,9 @@ describe('die Zahlen kommen aus den Daten', () => {
       lachs.fasst = 7;
       lachs.schneiden!.linie = { von: [13, 20], bis: [13, -20], messVon: [13, 15], messBis: [13, -15] };
     });
-    daten.rezepte[0]!.zutaten[0]!.menge = 6;
-    daten.rezepte[0]!.zutaten[1]!.menge = 2;
+    const nigiri = daten.rezepte.find((r) => r.id === 'lachs-nigiri')!;
+    nigiri.zutaten[0]!.menge = 6;
+    nigiri.zutaten[1]!.menge = 2;
     const spiel = frisch(daten);
 
     for (const erwartet of [3, 6]) {
@@ -270,7 +271,7 @@ describe('die Zahlen kommen aus den Daten', () => {
     // 6 + 3 passt nicht mehr in 7.
     expect(hole(daten, spiel, 'lachs')).toContainEqual({ art: 'platzWippt', platz: LACHS_PLATZ });
 
-    const beginnt = erzeugeSpiel(daten, { ...vorrat(daten), zutatenreihe: [{ zutat: 'reis', menge: 6 }, { zutat: 'lachs', menge: 2 }, null] }, 1);
+    const beginnt = erzeugeSpiel(daten, { ...vorrat(daten), zutatenreihe: [{ zutat: 'reis', menge: 6 }, { zutat: 'lachs', menge: 2 }, null, null] }, 1);
     nimmReis(daten, beginnt);
     expect(beginnt.stand.zutatenreihe[REIS_PLATZ]).toBeNull();
     beginnt.vergehen(daten.balancing.ablauf.uebergang);
@@ -301,7 +302,7 @@ describe('die Zahlen kommen aus den Daten', () => {
       ablauf.faechern = 2;
       ablauf.eingeraeumt = 3;
     });
-    const spiel = erzeugeSpiel(daten, { ...vorrat(daten), zutatenreihe: [null, null, null], geholt: { zutat: 'lachs', schnitte: 6, angeschnitten: null } }, 1);
+    const spiel = erzeugeSpiel(daten, { ...vorrat(daten), zutatenreihe: [null, null, null, null], geholt: { zutat: 'lachs', schnitte: 6, angeschnitten: null } }, 1);
 
     zug(spiel, [23, 15], [23, -15]);
     spiel.vergehen(1.9);

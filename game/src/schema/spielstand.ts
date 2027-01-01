@@ -15,7 +15,10 @@ const Zwischenstand = z.discriminatedUnion('geste', [
   z.strictObject({ geste: z.literal('ablegen'), ort: Ort }),
   z.strictObject({
     geste: z.literal('linie'),
-    linien: z.array(Linienstand),
+    /** Je fertigem Schnitt sein mittlerer Abstand. So viele Schnitte sind fertig, und 2 hoch so viele Teile liegen da. */
+    abstaende: z.array(Zahl),
+    /** Der laufende Schnitt, null solange er unberührt ist. */
+    angeschnitten: Linienstand.nullable(),
   }),
   z.strictObject({
     geste: z.literal('kreisen'),
@@ -29,6 +32,10 @@ const Zwischenstand = z.discriminatedUnion('geste', [
   }),
   /** Je Markierung der Abstand des Tipps, null solange sie offen ist. */
   z.strictObject({ geste: z.literal('tippen'), abstaende: z.array(Zahl.nullable()) }),
+  /**
+   * Gibt es, sobald die Zutat auf dem Feld liegt, auch wenn noch nichts verteilt ist. `bedeckt` nennt Kästchen mit
+   * ihrer Nummer aus `kaestchen`. `wegAussen` ist der Fingerweg mehr als `ausstreichenRand` neben dem Feld.
+   */
   z.strictObject({ geste: z.literal('ausstreichen'), bedeckt: z.array(z.int()), wegInnen: Zahl, wegAussen: Zahl }),
   /** `seitlich` addiert die seitliche Bewegung während des gezählten Wegs, links negativ, rechts positiv. */
   z.strictObject({ geste: z.literal('rollen'), weg: Zahl, seitlich: Zahl }),
@@ -81,6 +88,8 @@ const Geholt = z.strictObject({
 const GEHOERT_ZU = {
   /** Alles gleitet an seinen Ort für den nächsten Handgriff. */
   uebergang: ['durchgang'],
+  /** Zwischen zwei Schnitten eines Handgriffs: Die Teile legen sich für den nächsten zurecht. */
+  umlegen: ['durchgang'],
   /** Die Blüten erscheinen und bleiben stehen. */
   blueten: ['vorDemChef'],
   /** Ablage und Lagertür gleiten herein. */
@@ -132,7 +141,7 @@ export const Spielstand = z
     zuletztServiert: Kennung.nullable(),
     /** Je Hocker ein Eintrag. Die Länge der Liste sagt, wie viele Hocker es gibt. */
     plaetze: z.array(Platz),
-    /** Je Platz links, was darin liegt, null wenn er leer ist. Die Plätze zählen wie in den Balancing-Daten. */
+    /** Je Platz links, auch dem für Nori, was darin liegt, null wenn er leer ist. Die Plätze zählen wie in den Balancing-Daten. */
     zutatenreihe: z.array(z.strictObject({ zutat: Kennung, menge: z.int().positive() }).nullable()),
     /** Von diesen vier ist höchstens eines gefüllt: Solange vor dem Chef etwas geschieht oder liegt, beginnt nichts Neues. */
     regalOffen: z.boolean(),

@@ -24,6 +24,7 @@ import { palette } from '../engine/index.ts';
 import { type Ereignis, type Inhalte, type Note, type Spielstand } from '../schema/index.ts';
 import { offen, type Stueck } from './aufstellung.ts';
 import { platzName, TUER } from './lager.ts';
+import { stueckId } from './maki.ts';
 import { kippe } from './werkstueck.ts';
 import { TOLERANZ } from './werte.ts';
 
@@ -50,7 +51,10 @@ function bearbeitet(stand: Readonly<Spielstand>, inhalte: Inhalte, id: string): 
     : inhalte.rezepte.find((eintrag) => eintrag.id === stand.vorDemChef?.rezept);
   const handgriff = rezept?.handgriffe.find((eintrag) => eintrag.id === id);
   if (!rezept || !handgriff) return null;
-  if (handgriff.geste === 'kreisen') return handgriff.wird;
+  if (handgriff.geste === 'kreisen' || handgriff.geste === 'ausstreichen') return handgriff.wird;
+  // Rolle, Teile und fertige Stücke erkennt man am ersten Stück.
+  if (handgriff.geste === 'rollen' || handgriff.geste === 'linie') return stueckId(rezept, 0);
+  if (handgriff.geste === 'ablegen' && rezept.werkstuecke[handgriff.gegenstand]?.[0]!.neben) return stueckId(rezept, 0);
   const name = handgriff.geste === 'ablegen' ? handgriff.gegenstand : handgriff.aufbau[0]!.modell;
   return rezept.werkstuecke[name]?.at(-1)!.modell ?? name;
 }
@@ -217,7 +221,9 @@ export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: Me
     const alle = gruppen[nummer]!.children as Mesh[];
     const netze = teil.startsWith('scheibe-') ? [alle[stuecke[nummer]!.teile.findIndex(({ id }) => id === teil)]!] : alle;
     const anteil = seit / dauer(note);
-    if (note === 'eigenwillig') kippe(netze, anteil);
+    // Einzelne Stücke wackeln jedes für sich, ein Werkstück als Ganzes.
+    if (note === 'eigenwillig' && stuecke[nummer]!.flach) for (const netz of netze) kippe([netz], anteil);
+    else if (note === 'eigenwillig') kippe(netze, anteil);
     else if (note === 'sauber') glaenze(netze, anteil);
     else spruehe(netze, anteil);
   };

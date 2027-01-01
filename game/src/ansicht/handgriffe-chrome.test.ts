@@ -3,8 +3,10 @@ import type { Browser, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { starteBrowser } from '../../tools/browser.ts';
+import { inhalte } from '../engine/index.ts';
 import type { Gezogen, Ort, Spielstand } from '../schema/index.ts';
-import { amFinger, ausPlatz, LACHSPLATZ, STAENDE } from './proben.probe.ts';
+import { aufstellung } from './aufstellung.ts';
+import { amFinger, ausPlatz, LACHSPLATZ, MAKI, STAENDE } from './proben.probe.ts';
 
 /**
  * Misst je Handgriff am gerenderten Bild bei 390 × 844, mit den echten Modellen: Das Werkstück und seine Führung
@@ -228,6 +230,29 @@ describe('am gerenderten Bild bei 390 × 844', () => {
       await zeige(stand);
       await siehtBei('lachs', ort, 34, 16, 2);
       expect(await hinweispunkte([0, 0], 100, 88)).toBe(0);
+    }
+    expect(fehler).toEqual([]);
+  }, 120_000);
+
+  test('Maki M2: halb ausgestrichen liegt Reis nur auf den bedeckten Kästchen vorn', async () => {
+    // Die vorderen drei der sechs Reihen.
+    await zeige(MAKI.verteilen(Array.from({ length: 30 }, (_, i) => i)));
+    // Bis x = 41 reicht das Blatt, daneben schaut die helle Matte hervor.
+    for (const x of [-13, 33]) {
+      expect((await miss('reis', [x, -12], 6, 6)).punkte, `vorn bei ${x}`).toBeGreaterThan(100);
+      expect((await miss('reis', [x, 14], 6, 6)).punkte, `hinten bei ${x}`).toBe(0);
+    }
+    expect(fehler).toEqual([]);
+  }, 120_000);
+
+  test('Maki M6: 8 Stücke als Blüte auf dem Teller, jedes mit Reis und Lachs auf der Schnittfläche', async () => {
+    await zeige(MAKI.blueten());
+    const bluete = aufstellung(MAKI.blueten(), inhalte, null).at(-1)!;
+    expect(bluete.teile).toHaveLength(8);
+    for (const { versatz } of bluete.teile) {
+      const ort: Ort = [bluete.ort[0] + versatz[0], bluete.ort[1] + versatz[1]];
+      expect((await miss('reis', ort, 4, 4)).punkte, `Reis bei ${ort}`).toBeGreaterThan(20);
+      expect((await miss('lachs', ort, 4, 4)).punkte, `Lachs bei ${ort}`).toBeGreaterThan(5);
     }
     expect(fehler).toEqual([]);
   }, 120_000);

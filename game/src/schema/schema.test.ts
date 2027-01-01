@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import balancingDatei from '../../content/balancing/balancing.json';
-import { Balancing, Handgriff, inArbeitsflaeche, type Ort, Palette, Rezept, Szene, Zutaten } from './index.ts';
-import { LACHS, NIGIRI, REIS } from './beispiele.probe.ts';
+import { Balancing, Handgriff, inArbeitsflaeche, kaestchen, type Ort, Palette, Rezept, sortenhandgriff, Szene, Zutaten } from './index.ts';
+import { LACHS, MAKI, NIGIRI, NORI, PLAETZE, REIS } from './beispiele.probe.ts';
 
 const { ablage, ablauf, gaeste, gesten, versatz, zutatenreihe } = Balancing.shape;
 
@@ -167,7 +167,6 @@ describe('Rezept', () => {
     for (const stuecke of [0, -1, 1.5]) {
       expect(fehlerBei(Rezept, { ...nigiri, ergibt: { ...ergibt, stuecke } }), `${stuecke}`).toEqual(['ergibt.stuecke']);
     }
-    expect(fehlerBei(Rezept, { ...nigiri, ergibt: { ...ergibt, stuecke: 8 } })).toBeUndefined();
   });
 
   test('ohne zusammengesetzte Werkstücke bleibt das Feld weg', () => {
@@ -252,12 +251,91 @@ describe('Rezept: Zutaten', () => {
   });
 });
 
+describe('Rezept: Maki', () => {
+  const [legen, verteilen, einlegen, rollen, schneiden, gruppeAnrichten] = MAKI.handgriffe;
+  const mit = (aenderung: object) => fehlerBei(Rezept, { ...MAKI, ...aenderung });
+  /** Das Maki mit einem veränderten Handgriff. */
+  const mitHandgriff = (nummer: number, aenderung: object) =>
+    mit({ handgriffe: MAKI.handgriffe.map((handgriff, i) => (i === nummer ? { ...handgriff, ...aenderung } : handgriff)) });
+
+  test('das Lachs-Maki aus dem Design-Dokument ist gültig', () => {
+    expect(mit({})).toBeUndefined();
+  });
+
+  test('der erste Handgriff kreist oder legt die erste Zutat ab', () => {
+    expect(mitHandgriff(0, { start: [0, 0] })).toContain('handgriffe.0');
+    expect(mit({ handgriffe: [verteilen, legen, einlegen, rollen, schneiden, gruppeAnrichten] })).toContain('handgriffe.0');
+    expect(mit({ handgriffe: [verteilen, einlegen, rollen, schneiden, gruppeAnrichten] })).toContain('handgriffe.0');
+  });
+
+  test('jede Zutat nimmt genau ein Handgriff, auch das Ausstreichen', () => {
+    const [nori, reis, lachs] = MAKI.zutaten;
+    expect(mitHandgriff(1, { start: { zutat: 'lachs' } })).toEqual(['zutaten.1', 'zutaten.2']);
+    expect(mit({ zutaten: [nori, reis] })).toEqual(['zutaten']);
+    expect(mit({ zutaten: [nori, lachs, reis] })).toEqual(['zutaten']);
+  });
+
+  test('die letzte Zutat bestimmt die Sorte', () => {
+    expect(sortenhandgriff(Rezept.parse(MAKI))).toBe(2);
+    expect(sortenhandgriff(Rezept.parse(NIGIRI))).toBe(1);
+  });
+
+  test('aus einer Reihe, die weg ist, nimmt kein Handgriff etwas', () => {
+    expect(mitHandgriff(2, { reiheWeg: true })).toEqual(['handgriffe.2.reiheWeg']);
+  });
+
+  test('das Ausstreichen verlangt nicht mehr Kästchen, als es gibt', () => {
+    expect(mitHandgriff(1, { noetig: 60 })).toBeUndefined();
+    expect(mitHandgriff(1, { noetig: 61 })).toEqual(['handgriffe.1.noetig']);
+  });
+
+  test('die Kästchen zählen zeilenweise von vorn links nach hinten rechts', () => {
+    const orte = kaestchen({ feldVon: [-19, -18], feldBis: [41, 20], spalten: 10, zeilen: 6 });
+    expect(orte).toHaveLength(60);
+    expect(orte[0]![0]).toBeCloseTo(-16);
+    expect(orte[0]![1]).toBeCloseTo(-18 + 38 / 12);
+    expect(orte[9]![0]).toBeCloseTo(38);
+    expect(orte[9]![1]).toBeCloseTo(orte[0]![1]);
+    expect(orte[10]![0]).toBeCloseTo(-16);
+    expect(orte[59]![1]).toBeCloseTo(20 - 38 / 12);
+  });
+
+  test('was beim Ausstreichen und Rollen entsteht, liegt beim nächsten Handgriff da', () => {
+    expect(mitHandgriff(1, { wird: 'reisfeldd' })).toEqual(['handgriffe.1.wird']);
+    expect(mitHandgriff(3, { wird: 'rolle' })).toEqual(['handgriffe.3.wird']);
+  });
+
+  test('jeder Schnitt halbiert alle Teile: erst 1, dann 2, dann 4, am Ende 8 Stücke', () => {
+    const [ganz, haelften, viertel] = schneiden.schnitte;
+    const schnitte = (...liste: object[]) => mitHandgriff(4, { schnitte: liste });
+    expect(schnitte(ganz!, { ...haelften, orte: [[0, 0]] }, viertel!)).toEqual(['handgriffe.4.schnitte.1.orte']);
+    expect(schnitte(ganz!, haelften!)).toEqual(['ergibt.stuecke']);
+    expect(schnitte()).toContain('handgriffe.4.schnitte');
+  });
+
+  test('die Linie geht durch die Mitte jedes Teils, auch gemessen', () => {
+    const [ganz, haelften, viertel] = schneiden.schnitte;
+    const mitOrten = (orte: number[][]) => mitHandgriff(4, { schnitte: [ganz, { ...haelften, orte }, viertel] });
+    expect(mitOrten([[0, -11], [0, 11]])).toBeUndefined();
+    for (const falsch of [[[1, -5.5], [0, 5.5]], [[0, -5.5], [0, 12]]]) expect(mitOrten(falsch)).toEqual(['handgriffe.4.schnitte.1.orte']);
+  });
+
+  test('ergibt ein Durchgang mehrere Stücke, liegt am Ende jedes einzeln neben der Mitte', () => {
+    const bluete = MAKI.werkstuecke['maki-bluete'];
+    const falsch = (teile: object[] | undefined) => mit({ werkstuecke: teile ? { 'maki-bluete': teile } : {} });
+    expect(falsch(undefined)).toEqual(['werkstuecke.maki-bluete']);
+    expect(falsch(bluete.slice(1))).toEqual(['werkstuecke.maki-bluete']);
+    expect(falsch(bluete.map((teil) => ({ ...teil, modell: 'maki' })))).toEqual(['werkstuecke.maki-bluete']);
+    expect(falsch([...bluete, { modell: 'petersilie' }])).toEqual(['werkstuecke.maki-bluete']);
+  });
+});
+
 describe('Zutaten im Lager', () => {
   const mit = (zutat: object) => fehlerBei(Zutaten, { zutaten: [zutat] });
   const { schneiden } = LACHS;
 
-  test('Reis und Lachs aus dem Design-Dokument sind gültig, jede Zutat nur einmal', () => {
-    expect(fehlerBei(Zutaten, { zutaten: [REIS, LACHS] })).toBeUndefined();
+  test('Reis, Lachs und Nori aus dem Design-Dokument sind gültig, jede Zutat nur einmal', () => {
+    expect(fehlerBei(Zutaten, { zutaten: [REIS, LACHS, NORI] })).toBeUndefined();
     expect(fehlerBei(Zutaten, { zutaten: [REIS, REIS] })).toEqual(['zutaten']);
   });
 
@@ -306,7 +384,7 @@ describe('Balancing: Teller, Zutatenreihe, Lager und Ablage', () => {
     fangbereich: 20,
     plaetze: [nigiriPlatz, makiPlatz],
   };
-  const reihenwerte = { breite: 18, plaetze: [7, -13, -33].map((y) => ({ modell: 'schuessel', ort: [-38, y] })) };
+  const reihenwerte = { breite: 18, plaetze: PLAETZE };
   const zeiten = {
     uebergang: 0.4,
     hilfeNach: 4,
@@ -319,8 +397,13 @@ describe('Balancing: Teller, Zutatenreihe, Lager und Ablage', () => {
     nachruecken: 0.2,
     faechern: 0.4,
     eingeraeumt: 0.4,
+    umlegen: 0.4,
   };
-  const { noten, grenzwerte, gaeste, qualitaetsstufen } = balancingDatei;
+  const { noten, gaeste, qualitaetsstufen } = balancingDatei;
+  const grenzwert = { sauber: 4, ordentlich: 9 };
+  const grenzwerte = Object.fromEntries(
+    ['ablegen', 'schnitt', 'tippen', 'kreisen', 'ausstreichen', 'rollen'].map((geste) => [geste, grenzwert]),
+  );
   const gesamt = {
     noten,
     grenzwerte,
@@ -359,6 +442,12 @@ describe('Balancing: Teller, Zutatenreihe, Lager und Ablage', () => {
     const [erste] = reihenwerte.plaetze;
     expect(fehlerBei(zutatenreihe, { ...reihenwerte, plaetze: Array(6).fill(erste) })).toBeUndefined();
     expect(fehlerBei(zutatenreihe, { ...reihenwerte, plaetze: [] })).toEqual(['plaetze']);
+  });
+
+  test('eine Zutat hat höchstens einen Platz für sich allein', () => {
+    const nori = PLAETZE.at(-1)!;
+    expect(fehlerBei(zutatenreihe, { ...reihenwerte, plaetze: [...PLAETZE, { ...nori, nur: 'ingwer' }] })).toBeUndefined();
+    expect(fehlerBei(zutatenreihe, { ...reihenwerte, plaetze: [...PLAETZE, nori] })).toEqual(['plaetze']);
   });
 
   test('Knöpfe und Ruheplatz gibt es nicht mehr', () => {

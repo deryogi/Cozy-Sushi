@@ -4,15 +4,17 @@ import {
   type Eingabe,
   type Ereignis,
   type Inhalte,
+  kaestchen,
   lage,
   type Lage,
   type Ort,
   rezeptDesDurchgangs,
+  sortenhandgriff,
   type Spiel,
   Spielstand,
 } from '../schema/index.ts';
 import { erzeugeSpiel } from './index.ts';
-import { NIGIRI } from './spielen.probe.ts';
+import { MAKI, makiHandgriff, NIGIRI, NORI_PLATZ } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
 const { balancing } = inhalte;
@@ -49,7 +51,7 @@ function haengtFest({ balancing, rezepte }: Inhalte, { vorDemChef, ablage }: Spi
 }
 
 /**
- * Wildes Spielen: Tipps, Züge, Kreise, Schnitte, Abbrüche und Zeitschritte in zufälliger Reihenfolge, oft in der Nähe
+ * Wildes Spielen: Tipps, Züge, Kreise, Schnitte, Striche über den Reis, Wische zum Rollen, Abbrüche und Zeitschritte in zufälliger Reihenfolge, oft in der Nähe
  * dessen, worauf es ankommt, oft daneben. Nach jedem Aufruf wird der Stand festgehalten. Ist die Ablage voll und vor dem
  * Chef liegt wieder etwas, geht es eine Weile so weiter, dann beginnt ein neues Spiel.
  */
@@ -83,14 +85,44 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number): Aufnahm
     [schuesseln, [unter([0, 0]), unter([0, 10])]],
     [unterlagen, schuesseln.map(unter)],
     [[teller.ort], [unter(ablage.ort)]],
-    [[[0, -26]], [unter(teller.ort)]],
+    // Manchmal bleibt das Angerichtete unterwegs liegen.
+    [[[0, -26]], [unter(teller.ort), [0, -35]]],
   ];
+  const makiZiele = [
+    unter(makiHandgriff(daten, 'ablegen', 'noriblatt-legen').ziel),
+    unter(makiHandgriff(daten, 'ablegen', 'lachs-einlegen').ziel),
+    unter([11, 1]),
+  ];
+  zuege.push([schuesseln, makiZiele]);
   const ziel = (): Ort =>
     nahe(wuerfel<Ort>([...schuesseln, ...bretter, ...unterlagen, teller.ort, lager.tuer.ort, [0, -26], [0, 0], [-10, 0], [10, 0], unter(ablage.ort), irgendwo()]));
 
-  /** Ein Wisch entlang der Linie eines Blocks, ganz oder nur ein Stück, mal genauer, mal schief. */
+  const linien = [
+    ...daten.zutaten.zutaten.flatMap((z) => (z.schneiden ? [z.schneiden.linie] : [])),
+    ...makiHandgriff(daten, 'linie').schnitte.map((s) => s.linie),
+  ];
+  const feld = kaestchen(makiHandgriff(daten, 'ausstreichen'));
+
+  /** Ein Strich quer über eine Reihe des Reisfelds, manchmal weit daneben. */
+  const verreibe = () => {
+    const [, y] = wuerfel(feld);
+    const versetzt = wuerfel([0, 0, 0, 15, -30]);
+    gib({ art: 'aufsetzen', ort: [-20, y + versetzt] });
+    for (let i = 1; i <= 4; i++) gib({ art: 'ziehen', ort: [-20 + 15 * i, y + versetzt + (zufall() - 0.5) * 8] });
+    gib({ art: wuerfel(['absetzen', 'absetzen', 'abbrechen']) });
+  };
+
+  /** Ein Wisch nach oben, mal gerade, mal schräg, mal mit einem Stück zurück. */
+  const schiebe = () => {
+    const [x, y, schraeg] = [zufall() * 40 - 20, -30 + zufall() * 20, wuerfel([-30, -8, 0, 0, 8, 30])];
+    gib({ art: 'aufsetzen', ort: [x, y] });
+    for (const anteil of [0.25, 0.5, 0.3, 1]) gib({ art: 'ziehen', ort: [x + schraeg * anteil, y + 40 * anteil] });
+    gib({ art: wuerfel(['absetzen', 'absetzen', 'abbrechen']) });
+  };
+
+  /** Ein Wisch entlang einer Schnittlinie, ganz oder nur ein Stück, mal genauer, mal schief. */
   const wische = () => {
-    const { linie } = wuerfel(daten.zutaten.zutaten.flatMap((z) => (z.schneiden ? [z.schneiden] : [])));
+    const linie = wuerfel(linien);
     const streuung = wuerfel([2, 10, 30]);
     const [von, bis] = wuerfel([[0, 1], [1, 0], [0, 0.6], [0.4, 1], [0.7, 0.2]] as const);
     const punkt = (anteil: number): Ort => [
@@ -125,7 +157,9 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number): Aufnahm
         gib({ art: 'aufsetzen', ort: nahe(markierung) });
         gib({ art: 'absetzen' });
       }
-    } else if (wurf < 0.98) {
+    } else if (wurf < 0.77) verreibe();
+    else if (wurf < 0.81) schiebe();
+    else if (wurf < 0.98) {
       // Ein ganzer Zug in einem: So kommt das wilde Spielen auch weit genug.
       const [von, nach] = wuerfel(zuege);
       gib({ art: 'aufsetzen', ort: nahe(wuerfel(von)) });
@@ -141,7 +175,7 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number): Aufnahm
 }
 
 const spieleMit = (daten: Inhalte) =>
-  [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(daten, start, 12000).map((a) => ({ ...a, spiel: start * 100000 + a.spiel })));
+  [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(daten, start, 16000).map((a) => ({ ...a, spiel: start * 100000 + a.spiel })));
 const aufnahmen = spieleMit(inhalte);
 
 // Beim Nigiri ist es ein Stück auf einen Platz. Drei Stücke auf zwei Plätze kommen nur zum Teil hinüber.
@@ -153,7 +187,7 @@ const ablageSpiele = [
   { daten: inhalte, aufnahmen },
   { daten: dreiAufZwei, aufnahmen: spieleMit(dreiAufZwei) },
 ];
-// Beim Nigiri halten Reis und Lachs weit länger als ein Lauf. Braucht eines gleich alles, werden die Schüsseln leer.
+// Reis und Lachs halten weit länger als ein Lauf. Braucht eines gleich alles, werden die Schüsseln leer.
 const knapp = structuredClone(inhalte);
 for (const bedarf of knapp.rezepte.find((r) => r.id === NIGIRI)!.zutaten) {
   bedarf.menge = knapp.zutaten.zutaten.find((z) => z.id === bedarf.zutat)!.holen;
@@ -186,6 +220,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
         'faechern',
         'eingeraeumt',
         'uebergang',
+        'umlegen',
         'handgriff',
         'blueten',
         'ablageHerein',
@@ -201,6 +236,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
       'geschnitten',
       'eingeraeumt',
       'durchgangBegonnen',
+      'teilschritt',
       'platzWippt',
       'tuerWippt',
       'fertigesWippt',
@@ -214,10 +250,15 @@ describe('was die Regeln nie erzeugen dürfen', () => {
     );
     expect(geleert.length).toBeGreaterThan(5);
     // Beim Auflegen aus der Schüssel bleibt nichts liegen, einen Zwischenstand haben nur die anderen Handgriffe.
-    const nummern = new Set(aufnahmen.filter((a) => a.stand.durchgang?.zwischenstand).map((a) => a.stand.durchgang!.handgriffe.length));
-    expect(nummern).toEqual(new Set([0, 2, 3]));
-    const noten = new Set(aufnahmen.flatMap((a) => fertige(a.stand)?.handgriffe.map((h) => h.note) ?? []));
-    expect(noten).toEqual(new Set(['sauber', 'ordentlich', 'eigenwillig']));
+    const nummern = new Set(
+      aufnahmen.flatMap(({ stand: { durchgang } }) => (durchgang?.zwischenstand ? [`${durchgang.sushi} ${durchgang.handgriffe.length}`] : [])),
+    );
+    expect(nummern).toEqual(new Set(['nigiri 0', 'nigiri 2', 'nigiri 3', 'maki 1', 'maki 3', 'maki 4', 'maki 5']));
+    for (const rezept of [NIGIRI, MAKI]) {
+      expect(ereignisse.filter((e) => e.art === 'durchgangFertig' && e.rezept === rezept).length, rezept).toBeGreaterThan(5);
+      const noten = new Set(aufnahmen.flatMap(({ stand }) => (fertige(stand)?.rezept === rezept ? fertige(stand)!.handgriffe.map((h) => h.note) : [])));
+      expect(noten, rezept).toEqual(new Set(['sauber', 'ordentlich', 'eigenwillig']));
+    }
   });
 
   test('das wilde Spielen legt ab, auch zum Teil, und versucht es bei vollem Platz', () => {
@@ -248,7 +289,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
         const meiste = Math.max(...aufnahmen.map(({ stand }) => stand.ablage.filter((s) => rezeptVon(s.rezept)!.sushi === platz.sushi).length));
         expect(meiste).toBeLessThanOrEqual(platz.stuecke.length);
         // Sonst wäre die Grenze nie auf die Probe gestellt.
-        if (platz.sushi === 'nigiri') expect(meiste).toBe(platz.stuecke.length);
+        expect(meiste, platz.sushi).toBe(platz.stuecke.length);
       }
     }
   });
@@ -288,6 +329,22 @@ describe('was die Regeln nie erzeugen dürfen', () => {
         expect(durchgang.zwischenstand.abstaende.some((a) => a !== null)).toBe(true);
       }
       if (durchgang.zwischenstand.geste === 'kreisen') expect(durchgang.zwischenstand.strecke).toBeGreaterThan(0);
+      if (durchgang.zwischenstand.geste === 'ausstreichen' && handgriff.geste === 'ausstreichen') {
+        const { bedeckt, wegInnen, wegAussen } = durchgang.zwischenstand;
+        expect(new Set(bedeckt).size).toBe(bedeckt.length);
+        expect(bedeckt.length).toBeLessThan(handgriff.noetig);
+        expect(bedeckt.every((nummer) => nummer >= 0 && nummer < handgriff.spalten * handgriff.zeilen)).toBe(true);
+        expect(Math.min(wegInnen, wegAussen)).toBeGreaterThanOrEqual(0);
+      }
+      if (durchgang.zwischenstand.geste === 'rollen' && handgriff.geste === 'rollen') {
+        expect(durchgang.zwischenstand.weg).toBeGreaterThan(0);
+        expect(durchgang.zwischenstand.weg).toBeLessThan(handgriff.weg);
+      }
+      if (durchgang.zwischenstand.geste === 'linie' && handgriff.geste === 'linie') {
+        const { abstaende, angeschnitten } = durchgang.zwischenstand;
+        expect(abstaende.length).toBeLessThan(handgriff.schnitte.length);
+        expect(abstaende.length > 0 || angeschnitten !== null).toBe(true);
+      }
     }
   });
 
@@ -312,6 +369,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
       if (!stand.ablauf) continue;
       const dauer = {
         uebergang: ablauf.uebergang,
+        umlegen: ablauf.umlegen,
         blueten: (stand.vorDemChef?.blueten ?? 0) * ablauf.bluetenAbstand + ablauf.bluetenStehen,
         ablageHerein: ablauf.ablageHerein,
         tellerHinaus: ablauf.tellerHinaus,
@@ -354,20 +412,29 @@ describe('was die Regeln nie erzeugen dürfen', () => {
     }
   });
 
-  // Gebucht wird allein nach den Ereignissen: Herein kommt, was eingeräumt wurde, hinaus geht, was ein Sushi braucht.
+  // Gebucht wird nach den Ereignissen: Herein kommt, was eingeräumt wurde, hinaus geht, was ein Sushi braucht. Nur der
+  // Haufen Reis beim Maki meldet keines, er zählt, sobald er auf dem Blatt liegt.
   test('eine Zutat, die verloren geht oder doppelt entsteht', () => {
     for (const { daten, aufnahmen } of vorratsSpiele) {
-      const nigiri = daten.rezepte.find((r) => r.id === NIGIRI)!;
-      const bedarf = (zutat: string) => nigiri.zutaten.find((b) => b.zutat === zutat)!.menge;
+      const rezept = (id: string) => daten.rezepte.find((r) => r.id === id)!;
+      const bedarf = (id: string, zutat: string) => rezept(id).zutaten.find((b) => b.zutat === zutat)!.menge;
       let spiel = -1;
       let soll: Record<string, number> = {};
+      let haufenLag = false;
       for (const aufnahme of aufnahmen) {
-        if (aufnahme.spiel !== spiel) [spiel, soll] = [aufnahme.spiel, { reis: 0, lachs: 0 }];
+        if (aufnahme.spiel !== spiel) [spiel, soll, haufenLag] = [aufnahme.spiel, { reis: 0, lachs: 0, nori: 0 }, false];
         for (const e of aufnahme.ereignisse) {
           if (e.art === 'eingeraeumt') soll[e.zutat] = Math.min(soll[e.zutat]! + zutatVon(e.zutat)!.holen, zutatVon(e.zutat)!.fasst);
-          if (e.art === 'durchgangBegonnen') soll.reis! -= bedarf('reis');
-          if (e.art === 'handgriffFertig' && e.handgriff === 'fisch-auflegen') soll.lachs! -= bedarf('lachs');
+          if (e.art === 'durchgangBegonnen') {
+            const erste = daten.rezepte.find((r) => r.sushi === e.sushi)!.zutaten[0]!;
+            soll[erste.zutat]! -= erste.menge;
+          }
+          if (e.art === 'handgriffFertig' && e.handgriff === 'fisch-auflegen') soll.lachs! -= bedarf(NIGIRI, 'lachs');
+          if (e.art === 'handgriffFertig' && e.handgriff === 'lachs-einlegen') soll.lachs! -= bedarf(MAKI, 'lachs');
         }
+        const haufenLiegt = aufnahme.stand.durchgang?.zwischenstand?.geste === 'ausstreichen';
+        if (haufenLiegt && !haufenLag) soll.reis! -= bedarf(MAKI, 'reis');
+        haufenLag = haufenLiegt;
         for (const [zutat, menge] of Object.entries(soll)) {
           expect(aufnahme.stand.zutatenreihe.find((p) => p?.zutat === zutat)?.menge ?? 0, zutat).toBe(menge);
         }
@@ -415,12 +482,29 @@ describe('was die Regeln nie erzeugen dürfen', () => {
   });
 
   test('eine Sorte vor dem Belag, keine danach, oder eine von anderer Art', () => {
-    const belag = rezeptVon(NIGIRI)!.handgriffe.findIndex((h) => h.geste === 'ablegen' && 'zutat' in h.start);
     for (const { stand } of aufnahmen) {
       if (!stand.durchgang) continue;
       const { sushi, rezept, handgriffe } = stand.durchgang;
-      expect(rezept === null).toBe(handgriffe.length <= belag);
+      expect(rezept === null).toBe(handgriffe.length <= sortenhandgriff(durchgangsRezept(stand.durchgang)));
       if (rezept !== null) expect(rezeptVon(rezept)!.sushi).toBe(sushi);
+    }
+  });
+
+  test('ein Maki ohne fertigen Handgriff, oder Nori auf einem anderen als seinem Platz', () => {
+    for (const { stand } of vorratsSpiele.flatMap((s) => s.aufnahmen)) {
+      if (stand.durchgang?.sushi === 'maki') expect(stand.durchgang.handgriffe.length).toBeGreaterThan(0);
+      stand.zutatenreihe.forEach((inhalt, platz) => {
+        if (inhalt) expect(inhalt.zutat === 'nori').toBe(platz === NORI_PLATZ);
+      });
+    }
+  });
+
+  test('umlegen ohne einen Zwischenstand mit fertigem Schnitt', () => {
+    const umgelegt = aufnahmen.filter((a) => a.lage === 'umlegen');
+    expect(umgelegt.length).toBeGreaterThan(0);
+    for (const { stand } of umgelegt) {
+      const zwischenstand = stand.durchgang?.zwischenstand;
+      expect(zwischenstand?.geste === 'linie' && zwischenstand.abstaende.length > 0).toBe(true);
     }
   });
 });

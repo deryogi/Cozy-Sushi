@@ -5,6 +5,7 @@
 import { BoxGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, type PerspectiveCamera, type Scene } from 'three';
 import { palette } from '../engine/index.ts';
 import { type Inhalte, lage, type Linie, type Linienstand, type Ort, type Spielstand } from '../schema/index.ts';
+import { offen } from './aufstellung.ts';
 import { zutatVon } from './lager.ts';
 import { inDieWelt, streckung } from './umrechnung.ts';
 import { TOLERANZ } from './werte.ts';
@@ -33,7 +34,21 @@ export function schnittBis({ von, bis, messVon, messBis }: Linie, stand: Liniens
   };
 }
 
-/** `arbeitshoehe` ist die Oberseite des Blocks. */
+/** Woran gerade geschnitten wird, an der geholten Zutat oder an der Rolle. null, wenn nicht oder noch nicht. */
+export function laufenderSchnitt(stand: Readonly<Spielstand>, inhalte: Inhalte): { linie: Linie; stand: Linienstand } | null {
+  const { geholt, durchgang } = stand;
+  if (lage(stand) === 'geholt') {
+    const linie = zutatVon(inhalte, geholt!.zutat)?.schneiden?.linie;
+    return linie && geholt!.angeschnitten ? { linie, stand: geholt!.angeschnitten } : null;
+  }
+  const handgriff = lage(stand) === 'handgriff' ? offen(stand, inhalte)?.handgriff : undefined;
+  const zwischenstand = durchgang?.zwischenstand;
+  if (handgriff?.geste !== 'linie' || zwischenstand?.geste !== 'linie' || !zwischenstand.angeschnitten) return null;
+  const linie = handgriff.schnitte[zwischenstand.abstaende.length]?.linie;
+  return linie ? { linie, stand: zwischenstand.angeschnitten } : null;
+}
+
+/** `arbeitshoehe` ist die Oberseite dessen, was geschnitten wird. */
 export function erzeugeSchnitt(szene: Scene, kamera: PerspectiveCamera, inhalte: Inhalte) {
   const lager = new Group();
   lager.name = 'schnitt';
@@ -55,10 +70,10 @@ export function erzeugeSchnitt(szene: Scene, kamera: PerspectiveCamera, inhalte:
 
   return (stand: Readonly<Spielstand>, arbeitshoehe: number): void => {
     lager.clear();
-    const { geholt } = stand;
-    const linie = geholt ? zutatVon(inhalte, geholt.zutat)?.schneiden?.linie : undefined;
-    if (lage(stand) !== 'geholt' || !geholt?.angeschnitten || !linie) return;
-    const { von, bis, offen } = schnittBis(linie, geholt.angeschnitten);
+    const schnitt = laufenderSchnitt(stand, inhalte);
+    if (!schnitt) return;
+    const { linie } = schnitt;
+    const { von, bis, offen: enden } = schnittBis(linie, schnitt.stand);
     const auf = (anteil: number) => zwischen(linie.messVon, linie.messBis, anteil);
     const lege = (gruppe: Group, ort: Ort) => {
       const { x, z } = inDieWelt(kamera, ort, arbeitshoehe);
@@ -72,6 +87,6 @@ export function erzeugeSchnitt(szene: Scene, kamera: PerspectiveCamera, inhalte:
     spalt.scale.set(SPALT.breite, 1, laenge);
     spalt.rotation.y = laenge > 0 ? Math.atan2(bx - ax, -(by - ay)) : 0;
     lege(spaltGruppe, [(ax + bx) / 2, (ay + by) / 2]);
-    offen.forEach((anteil, i) => lege(punkte[i]!, auf(anteil)));
+    enden.forEach((anteil, i) => lege(punkte[i]!, auf(anteil)));
   };
 }

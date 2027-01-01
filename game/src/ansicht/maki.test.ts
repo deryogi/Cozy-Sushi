@@ -1,0 +1,393 @@
+/** B-153: das Lachs-Maki (Design 2.5 und 2.9), gegen von Hand geschriebene Spielstände. */
+import { BufferGeometry, type Group, Mesh, MeshBasicMaterial, Scene, Vector3 } from 'three';
+import { describe, expect, test } from 'vitest';
+import { inhalte, ladeModell } from '../engine/index.ts';
+import type { Ereignis, Gezogen, Spielstand } from '../schema/index.ts';
+import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
+import { AM_FINGER, aufstellung, HAUFEN } from './aufstellung.ts';
+import { fuehrung } from './fuehrungen.ts';
+import { vormachen } from './hilfe.ts';
+import { reiheDa, rechtsDa } from './lager.ts';
+import { ausPlatz, kameraFuer, kasten, MAKI, MAKI_REIHE, MAKI_STAENDE, NORIPLATZ, REISPLATZ, STAENDE } from './proben.probe.ts';
+
+const { ablauf, gesten, ablage, lager, zutatenreihe } = inhalte.balancing;
+const U = ablauf.uebergang;
+const NORISCHUESSEL = zutatenreihe.plaetze[NORIPLATZ]!.ort;
+
+const liegt = (stand: Spielstand, gezogen: Gezogen | null = null) => aufstellung(stand, inhalte, gezogen);
+const stueck = (stand: Spielstand, name: string, gezogen: Gezogen | null = null) =>
+  liegt(stand, gezogen).find((eintrag) => eintrag.name === name);
+const namen = (stand: Spielstand) => liegt(stand).map((eintrag) => eintrag.name);
+const vor = (stand: Spielstand) => vormachen(stand, inhalte, liegt(stand));
+const nah = (ist: readonly number[], soll: readonly number[]) => soll.forEach((wert, i) => expect(ist[i], `${ist} statt ${soll}`).toBeCloseTo(wert, 6));
+
+describe('was laut Stand daliegt', () => {
+  test('auf dem Nori-Platz liegt der Stapel so hoch, wie Blätter da sind', () => {
+    const platz = (menge: number) => stueck(MAKI.frei([null, null, null, { zutat: 'nori', menge }]), 'platz-3')!;
+    expect(platz(1).teile.map((teil) => teil.modell)).toEqual(['nori-platz', 'nori-stapel-1']);
+    expect(platz(10).teile.map((teil) => teil.modell)).toEqual(['nori-platz', 'nori-stapel-10']);
+    expect(platz(1).ort).toEqual(NORISCHUESSEL);
+  });
+
+  test('das Blatt am Finger ist schon dasselbe Teil wie danach, und sein Ziel erscheint', () => {
+    const gezogen = ausPlatz(NORIPLATZ, [0, 0]);
+    expect(stueck(MAKI.frei(), 'noriblatt', gezogen)).toMatchObject({ ort: [0, 0], schwebt: true, teile: [{ id: 'noriblatt' }] });
+    expect(fuehrung(MAKI.frei(), inhalte, liegt(MAKI.frei(), gezogen), gezogen)!.bilder).toEqual([
+      { art: 'umriss', ort: [11, 6], modelle: ['noriblatt'] },
+    ]);
+    // Reis am Finger zeigt kein Ziel: Er wird erst gekreist.
+    expect(fuehrung(MAKI.frei(), inhalte, [], ausPlatz(REISPLATZ, [0, 0]))).toBeNull();
+    expect(fuehrung(MAKI.frei(), inhalte, [])).toBeNull();
+  });
+
+  test('beim ersten Übergang kommt die Matte von rechts unter das Blatt, Tür und Ablage gehen', () => {
+    const stand = (seit: number) => MAKI.uebergang(MAKI.verteilen(), seit);
+    expect(rechtsDa(stand(0), inhalte)).toBe(1);
+    expect(rechtsDa(stand(U / 2), inhalte)).toBeCloseTo(0.5);
+    expect(rechtsDa(stand(U), inhalte)).toBe(0);
+    expect(rechtsDa(MAKI.uebergang(MAKI.einlegen(), 0), inhalte)).toBeNull();
+    expect(stueck(stand(0), 'bambusmatte')).toMatchObject({ von: [90, 6], auf: null });
+    expect(namen(MAKI.verteilen())).toEqual(['platz-0', 'platz-1', 'platz-2', 'platz-3', 'bambusmatte', 'noriblatt']);
+  });
+
+  test('ausstreichen: erst der Haufen in der Hand, dann auf dem Feld, und er wird kleiner', () => {
+    const amFinger = stueck(MAKI.verteilen(), HAUFEN, ausPlatz(REISPLATZ, [3, 3]))!;
+    expect(amFinger).toMatchObject({ ort: [3, 3], schwebt: true, teile: [{ id: HAUFEN, modell: 'reishaeufchen' }] });
+    const groesse = (bedeckt: number) => stueck(MAKI.verteilen(Array.from({ length: bedeckt }, (_, i) => i)), HAUFEN)!.teile[0]!.masse![0];
+    expect(groesse(0)).toBe(1);
+    expect(groesse(30)).toBeLessThan(groesse(10));
+    expect(groesse(56)).toBeGreaterThan(0.25);
+    expect(stueck(MAKI.verteilen([]), 'reisfeld')).toMatchObject({ ort: [11, 1], auf: 'noriblatt' });
+    // Liegt er, ist in der Schüssel nichts mehr zu holen.
+    expect(stueck(MAKI.verteilen([]), HAUFEN, null)!.ort).toEqual([11, 1]);
+  });
+
+  test('zum Rollen geht die Zutatenreihe nach links, beim Anrichten fehlt sie, mit der Ablage kommt sie zurück', () => {
+    const x = (stand: Spielstand) => stueck(stand, 'platz-0')?.ort[0];
+    expect(x(MAKI.einlegen())).toBe(zutatenreihe.plaetze[0]!.ort[0]);
+    expect(x(MAKI.uebergang(MAKI.rollen(), U))).toBeLessThan(-50 - zutatenreihe.breite / 2);
+    for (const stand of [MAKI.rollen(), MAKI.uebergang(MAKI.schneiden(), 0), MAKI.umlegen(1, 0), MAKI.anrichten(), MAKI.blueten()]) {
+      expect(x(stand)).toBeUndefined();
+    }
+    expect(reiheDa(MAKI.ablageHerein(ablauf.ablageHerein), inhalte)).toBe(1);
+    expect(x(MAKI.ablageHerein(0))).toBeLessThan(-50);
+    expect(x(MAKI.bereit())).toBe(zutatenreihe.plaetze[0]!.ort[0]);
+  });
+
+  test('beim Rollen liegt die Füllung noch, wo sie hingelegt wurde, und die Rolle wandert mit dem Weg', () => {
+    expect(stueck(MAKI.rollen(), 'lachsstreifen')!.ort).toEqual([2, -6]);
+    expect(namen(MAKI.rollen())).toEqual(['bambusmatte', 'noriblatt', 'reisfeld', 'lachsstreifen']);
+    const rolle = (weg: number) => stueck(MAKI.rollen(weg), 'mattenrolle')!;
+    expect(rolle(12).ort).toEqual([0, -6]);
+    expect(rolle(48).ort).toEqual([0, 30]);
+    expect(rolle(12).teile[0]!.masse![1]).toBeLessThan(rolle(36).teile[0]!.masse![1]);
+    expect(rolle(48).teile[0]!.masse).toEqual([1, 1, 1]);
+    expect(stueck(MAKI.rollen(12), 'noriblatt')!.ab).toBe(-6);
+    // Nach dem Rollen rutscht die Matte nach rechts hinaus, die Rolle kommt aufs Brett.
+    const danach = (seit: number) => MAKI.uebergang(MAKI.schneiden(), seit);
+    expect(stueck(danach(0), 'bambusmatte')).toMatchObject({ ort: [0, 6], ab: 30, fest: true });
+    expect(stueck(danach(U / 2), 'bambusmatte')!.ort[0]).toBeCloseTo(90);
+    expect(stueck(danach(0.1), 'schneidebrett')).toMatchObject({ von: [90, -6] });
+    expect(stueck(danach(0.1), 'teile')!.teile.map((teil) => [teil.id, teil.modell])).toEqual([['lachs-maki-0', 'lachs-maki-rolle']]);
+  });
+
+  /** Je Teil der Name und wo er nach Stand liegt, der Zuschlag aus seiner Breite getrennt. */
+  const teile = (stand: Spielstand) =>
+    stueck(stand, 'teile')!.teile.map(({ id, versatz, rueckt }) => ({ id, versatz, mal: rueckt!.mal, dazu: rueckt!.dazu }));
+
+  test('schneiden: 1, 2 und 4 Teile an den Orten aus dem Rezept, jedes heißt wie sein linkes Stück', () => {
+    expect(teile(MAKI.schneiden()).map((teil) => teil.id)).toEqual(['lachs-maki-0']);
+    expect(teile(MAKI.schneiden(1)).map((teil) => [teil.id, teil.versatz])).toEqual([
+      ['lachs-maki-0', [0, -7]],
+      ['lachs-maki-4', [0, 7]],
+    ]);
+    expect(teile(MAKI.schneiden(2)).map((teil) => teil.id)).toEqual(['lachs-maki-0', 'lachs-maki-2', 'lachs-maki-4', 'lachs-maki-6']);
+    for (const teil of teile(MAKI.schneiden(2))) expect([Math.abs(teil.mal), Math.abs(teil.dazu)]).toEqual([0, 0]);
+  });
+
+  test('umlegen: getrennt, wo geschnitten wurde, dann nach hinten oder vorn, dann zur Mitte', () => {
+    // Die Reihen liegen mit ihren Fugen von 3 %B bei ±7 und bei ±7 und ±21.
+    const bei = (seit: number) => teile(MAKI.umlegen(1, seit));
+    // Im Moment des Schnitts noch ein Ganzes, ein Viertel der Zeit später steht die Fuge offen.
+    expect(bei(0)).toMatchObject([
+      { versatz: [0, 0], mal: -0.5 },
+      { versatz: [0, 0], mal: 0.5 },
+    ]);
+    nah(bei(0).map((teil) => teil.dazu), [0, 0]);
+    nah(bei(ablauf.umlegen / 4).map((teil) => teil.dazu), [-1.5, 1.5]);
+    expect(bei(ablauf.umlegen / 2)).toMatchObject([
+      { versatz: [0, -7], mal: -0.5, dazu: -1.5 },
+      { versatz: [0, 7], mal: 0.5, dazu: 1.5 },
+    ]);
+    nah(bei(ablauf.umlegen).map((teil) => teil.mal), [0, 0]);
+    // Nach dem zweiten Schnitt warten die linken Viertel, die rechten gehen nach außen.
+    expect(teile(MAKI.umlegen(2, ablauf.umlegen / 2)).map((teil) => teil.versatz[1])).toEqual([-7, -21, 7, 21]);
+    expect(teile(MAKI.umlegen(2, 0)).map((teil) => teil.versatz[1])).toEqual([-7, -7, 7, 7]);
+  });
+
+  test('nach dem dritten Schnitt gleiten 8 Stücke vom Brett in die Blüte und kippen auf die Schnittfläche', () => {
+    const bluete = (seit: number) => stueck(MAKI.uebergang(MAKI.anrichten(), seit), 'maki-bluete')!;
+    const anfang = bluete(0);
+    expect(anfang).toMatchObject({ ort: [0, 0], fest: true, flach: true });
+    expect(anfang.teile).toHaveLength(8);
+    expect(anfang.teile.map((teil) => teil.kipp).sort()).toEqual([-90, -90, -90, -90, 90, 90, 90, 90].sort());
+    // Je zwei beginnen auf einem Viertel.
+    expect(anfang.teile.map((teil) => teil.versatz[1]).sort((a, b) => a - b)).toEqual([-21, -21, -7, -7, 7, 7, 21, 21]);
+    const ende = bluete(U);
+    const ruhe = stueck(MAKI.anrichten(), 'maki-bluete')!;
+    expect(ende.ort).toEqual([0, -26]);
+    expect(ruhe.ort).toEqual([0, -26]);
+    ende.teile.forEach((teil, i) => nah(teil.versatz, ruhe.teile[i]!.versatz));
+    for (const teil of ende.teile) expect(Math.abs(teil.kipp!)).toBe(0);
+    // Das leere Brett geht, der Teller kommt.
+    expect(stueck(MAKI.uebergang(MAKI.anrichten(), U / 2), 'schneidebrett')!.ort[0]).toBeCloseTo(90);
+  });
+
+  test('auf dem Teller so viele Stücke, wie noch da sind, in der Hand alle mit, klein', () => {
+    const auf = (stand: Spielstand, gezogen: Gezogen | null = null) => liegt(stand, gezogen).at(-1)!;
+    expect(auf(MAKI.blueten()).teile).toHaveLength(8);
+    expect(auf(MAKI.bereit(3)).teile.map((teil) => [teil.id, teil.aus])).toEqual([
+      ['lachs-maki-0', `${AM_FINGER}-0`],
+      ['lachs-maki-1', `${AM_FINGER}-1`],
+      ['lachs-maki-2', `${AM_FINGER}-2`],
+    ]);
+    const inDerHand = auf(MAKI.bereit(3), { was: 'fertiges', ort: [20, -5], ziel: { art: 'ablage', stuecke: 3 } });
+    expect(inDerHand).toMatchObject({ name: AM_FINGER, ort: [20, -5], jeStueck: 6, schwebt: true, flach: true });
+    expect(inDerHand.teile.map((teil) => teil.aus)).toEqual(['lachs-maki-0', 'lachs-maki-1', 'lachs-maki-2']);
+  });
+});
+
+describe('Hinweise und Hilfe-Hand', () => {
+  test('die Hand macht jeden Zug einzeln vor, auch das Holen des Reises und jeden der drei Schnitte', () => {
+    const holen = vor(MAKI.verteilen())!;
+    expect(holen).toMatchObject({ sofort: true, stueck: 'platz-1', geste: { art: 'ziehen', nach: [11, 1 - gesten.ablegenSchwebehoehe] } });
+    const streichen = vor(MAKI.verteilen([]))!;
+    expect(streichen).toMatchObject({ sofort: true, stueck: 'reisfeld', geste: { art: 'streichen' } });
+    expect(streichen.anlass).not.toBe(holen.anlass);
+    expect(vor(MAKI.einlegen())).toMatchObject({ geste: { art: 'ziehen', nach: [11, -6 - gesten.ablegenSchwebehoehe] } });
+    expect(vor(MAKI.rollen())!.geste).toEqual({ art: 'ziehen', von: [0, -18], nach: [0, 30] });
+    expect(vor(MAKI.rollen(20))!.geste).toEqual({ art: 'ziehen', von: [0, 2], nach: [0, 30] });
+    const schnitte = [0, 1, 2].map((fertig) => vor(MAKI.schneiden(fertig))!);
+    expect(schnitte.map((schnitt) => schnitt.geste)).toEqual(
+      [16, 21, 32].map((y) => ({ art: 'ziehen', von: [0, y], nach: [0, -y] })),
+    );
+    expect(new Set(schnitte.map((schnitt) => schnitt.anlass)).size).toBe(3);
+    // Angerichtet wird aus der Mitte der Gruppe.
+    expect(vor(MAKI.anrichten())!.geste).toEqual({ art: 'ziehen', von: [0, -26], nach: [0, 16 - gesten.ablegenSchwebehoehe] });
+    expect(vor(MAKI.bereit())!.geste).toMatchObject({ von: [0, 16], nach: [ablage.ort[0], ablage.ort[1] - gesten.ablegenSchwebehoehe] });
+  });
+
+  test('vor dem Chef liegt nichts: erst Reis, bei belegtem Nigiri-Platz oder ohne Reis für ein Nigiri das Nori', () => {
+    const nori = { geste: { art: 'ziehen', von: NORISCHUESSEL, nach: [11, 6 - gesten.ablegenSchwebehoehe] }, sofort: true };
+    expect(vor(MAKI.frei())).toMatchObject({ stueck: 'platz-1' });
+    const belegt: Spielstand = { ...MAKI.frei(), ablage: [{ rezept: 'lachs-nigiri', qualitaet: 88 }], bekannteRezepte: ['lachs-nigiri'] };
+    expect(vor(belegt)).toMatchObject(nori);
+    // Fehlt dann das Nori, geht es zur Tür.
+    expect(vor({ ...STAENDE.frei(), ablage: belegt.ablage })).toMatchObject({ geste: { art: 'tippen', orte: [lager.tuer.ort] } });
+  });
+
+  test('im Regal fehlt nach Reis und Lachs das Nori', () => {
+    expect(vor({ ...STAENDE.regal(), zutatenreihe: [MAKI_REIHE[0]!, MAKI_REIHE[1]!, null, null] })!.geste).toEqual({
+      art: 'tippen',
+      orte: [[13, 25]],
+    });
+  });
+
+  test('Feld, Füllung, Linien und die Ellipse um die 8 Stücke', () => {
+    const bilder = (stand: Spielstand) => fuehrung(stand, inhalte, liegt(stand))?.bilder ?? [];
+    expect(bilder(MAKI.verteilen()).map((bild) => bild.art)).toEqual(['umriss', 'schein']);
+    expect(bilder(MAKI.verteilen([])).map((bild) => bild.art)).toEqual(['umriss']);
+    expect(bilder(MAKI.einlegen()).map((bild) => bild.art)).toEqual(['umriss', 'schein']);
+    expect(bilder(MAKI.rollen())).toEqual([]);
+    expect(bilder(MAKI.schneiden(2)).map((bild) => bild.ort[0])).toEqual([0, 0, 0, 0, 0]);
+    expect(bilder(MAKI.umlegen(1, 0.1))).toEqual([]);
+    const [gruppe, ...mehr] = bilder(MAKI.anrichten());
+    expect([gruppe, mehr]).toMatchObject([{ art: 'gruppe', modell: 'lachs-maki' }, []]);
+    expect(gruppe!.ort[0]).toBeCloseTo(0);
+  });
+});
+
+/** Ein Arbeitsplatz mit den echten Modellen. `zeige` ist ein Bild. */
+function baue() {
+  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
+  const zeige = (stand: Spielstand, sekunden = 0, gezogen: Gezogen | null = null, ereignisse: Ereignis[] = []) => {
+    arbeitsplatz.aktualisiere({ stand, finger: null, gezogen }, ereignisse, sekunden);
+    buehne.szene.updateMatrixWorld(true);
+    return buehne.szene.getObjectByName('arbeitsplatz')!.children as Group[];
+  };
+  const netze = (name: string) => (buehne.szene.getObjectByName('arbeitsplatz')!.getObjectByName(name)?.children ?? []) as Mesh[];
+  return { ...buehne, zeige, netze };
+}
+
+describe('in der Szene', () => {
+  test('das Reisfeld ist ein einziges Netz, gezeichnet werden nur die bedeckten Kästchen', () => {
+    const { zeige, netze } = baue();
+    const gezeichnet = (bedeckt: number[], sekunden = 1) => {
+      zeige(MAKI.verteilen(bedeckt), sekunden);
+      const [feld, ...mehr] = netze('reisfeld');
+      expect(mehr).toHaveLength(0);
+      return feld!.geometry.drawRange.count;
+    };
+    expect(gezeichnet([])).toBe(0);
+    const eins = gezeichnet([0]);
+    expect(eins).toBeGreaterThan(0);
+    const halb = gezeichnet(Array.from({ length: 30 }, (_, i) => i));
+    const ganz = gezeichnet(Array.from({ length: 60 }, (_, i) => i));
+    expect(halb).toBeGreaterThan(eins);
+    expect(ganz).toBeGreaterThan(halb);
+    // Beim Einlegen danach liegt das ganze Feld.
+    zeige(MAKI.einlegen(), 1);
+    expect(netze('reisfeld')[0]!.geometry.drawRange.count).toBe(ganz);
+    // Unbekannte Nummern stören nicht.
+    expect(gezeichnet([-1, 60, 0])).toBe(eins);
+  });
+
+  test('das erste Kästchen liegt vorn links, und ein neues wächst aus dem Blatt', () => {
+    const { zeige, netze } = baue();
+    zeige(MAKI.verteilen([]), 1);
+    const ecken = (bedeckt: number[], sekunden: number) => {
+      zeige(MAKI.verteilen(bedeckt), sekunden);
+      const { geometry } = netze('reisfeld')[0]!;
+      const index = geometry.getIndex()!;
+      const orte = geometry.getAttribute('position');
+      return Array.from({ length: geometry.drawRange.count }, (_, i) => new Vector3().fromBufferAttribute(orte, index.getX(i)));
+    };
+    const erst = ecken([0], 0.01);
+    expect(Math.max(...erst.map((ecke) => ecke.x))).toBe(-24);
+    expect(Math.min(...erst.map((ecke) => ecke.z))).toBeGreaterThan(12);
+    const hoch = (punkte: Vector3[]) => Math.max(...punkte.map((ecke) => ecke.y));
+    expect(hoch(erst)).toBeLessThan(2);
+    expect(hoch(ecken([0], 1))).toBe(3);
+  });
+
+  test('beim Rollen endet alles Flache vorn unter der Rolle, ohne in die Matte zu tauchen', () => {
+    const { zeige, netze, kamera } = baue();
+    zeige(MAKI.rollen(24));
+    // Verglichen wird auf dem Bild: Wie hoch etwas liegt, verschiebt seinen Ort im Raum.
+    const auf = (y: number, z: number) => new Vector3(0, y, z).project(kamera).y;
+    const rolle = kasten(netze('mattenrolle')[0]!);
+    for (const name of ['bambusmatte', 'noriblatt', 'reisfeld']) {
+      const flach = kasten(netze(name)[0]!);
+      expect(auf(flach.max.y, flach.max.z), name).toBeLessThan(auf(rolle.max.y, rolle.min.z));
+      expect(auf(flach.max.y, flach.max.z), name).toBeGreaterThan(auf(rolle.min.y, rolle.max.z));
+    }
+    expect(kasten(netze('noriblatt')[0]!).min.y).toBeCloseTo(kasten(netze('bambusmatte')[0]!).max.y);
+    // Die Füllung ist schon eingerollt.
+    expect(netze('lachsstreifen')[0]!.visible).toBe(false);
+    zeige(MAKI.rollen());
+    expect(netze('lachsstreifen')[0]!.visible).toBe(true);
+  });
+
+  /** Was zwischen Nachbarn entlang einer Achse frei bleibt, in %B. `mass` ist die Länge eines Netzes dort. */
+  const fugen = (netze: Mesh[], achse: 'x' | 'z', mass: number) => {
+    const kaesten = netze.map((netz) => kasten(netz)).sort((a, b) => a.min[achse] - b.min[achse]);
+    return kaesten.slice(1).map((k, i) => (k.min[achse] - kaesten[i]!.max[achse]) / ((k.max[achse] - k.min[achse]) / mass));
+  };
+
+  test('nach jedem Schnitt liegt zwischen den Teilen eine Fuge, auch frisch aus dem Stand aufgebaut', () => {
+    const alt = baue();
+    alt.zeige(MAKI.schneiden());
+    for (const [schnitte, anzahl] of [[1, 2], [2, 4]] as const) {
+      const frisch = baue();
+      for (const { zeige, netze } of [alt, frisch]) {
+        zeige(MAKI.schneiden(schnitte), 1);
+        const luecken = fugen(netze('teile'), 'z', 11);
+        expect(luecken, `nach Schnitt ${schnitte}`).toHaveLength(anzahl - 1);
+        for (const luecke of luecken) {
+          expect(luecke, `nach Schnitt ${schnitte}`).toBeGreaterThan(2);
+          expect(luecke, `nach Schnitt ${schnitte}`).toBeLessThan(3.5);
+        }
+      }
+    }
+    // Nach dem dritten Schnitt rücken die 8 im ersten Viertel des Übergangs auseinander, ehe sie losgleiten.
+    alt.zeige(MAKI.uebergang(MAKI.anrichten(), U / 4), 1);
+    const reihen = new Map<string, Mesh[]>();
+    for (const netz of alt.netze('maki-bluete')) {
+      const reihe = netz.getWorldPosition(new Vector3()).z.toFixed(0);
+      reihen.set(reihe, [...(reihen.get(reihe) ?? []), netz]);
+    }
+    expect([...reihen.values()].map((netze) => netze.length)).toEqual([2, 2, 2, 2]);
+    // Auf der Seite liegt ein Stück: 7 breit, 11 tief.
+    for (const netze of reihen.values()) expect(fugen(netze, 'x', 7)[0]).toBeGreaterThan(2);
+    for (const luecke of fugen([...reihen.values()].map((netze) => netze[0]!), 'z', 11)) expect(luecke).toBeGreaterThan(2);
+  });
+
+  test('die Teile liegen auf dem Brett, die Stücke auf Teller und in der Mulde', () => {
+    const { zeige, netze, szene } = baue();
+    zeige(MAKI.schneiden(2), 1);
+    for (const netz of netze('teile')) expect(kasten(netz).min.y).toBeCloseTo(4);
+    zeige(MAKI.uebergang(MAKI.anrichten(), 0), 1);
+    for (const netz of netze('maki-bluete')) expect(kasten(netz).min.y).toBeCloseTo(4);
+    zeige(MAKI.blueten(), 1);
+    expect(netze('maki-bluete')).toHaveLength(8);
+    for (const netz of netze('maki-bluete')) expect(kasten(netz).min.y).toBeCloseTo(2);
+    const voll = Array.from({ length: 8 }, () => ({ rezept: 'lachs-maki', qualitaet: 90 }));
+    zeige({ ...MAKI.frei(), ablage: [{ rezept: 'lachs-nigiri', qualitaet: 90 }, ...voll] }, 1);
+    const darauf = szene.getObjectByName('ablage')!.children as Mesh[];
+    expect(darauf.map((netz) => netz.name)).toEqual(['ablage', 'lachs-nigiri', ...voll.map(() => 'lachs-maki')]);
+  });
+
+  /** Alles, was in der Szene liegt, mit Ort und Maß, ohne die Hand: Sie hängt an der Zeit. */
+  const alles = (szene: Scene) => {
+    const dinge: string[] = [];
+    szene.updateMatrixWorld(true);
+    szene.traverse((ding) => {
+      const netz = ding as Mesh;
+      if (!netz.isMesh || netz.name === 'hilfe-hand' || !netz.visible) return;
+      const werte = [...netz.getWorldPosition(new Vector3()).toArray(), ...netz.getWorldScale(new Vector3()).toArray()];
+      dinge.push([netz.name, ...werte.map((wert) => wert.toFixed(1)), netz.rotation.z.toFixed(2), Math.min(netz.geometry.drawRange.count, netz.geometry.index?.count ?? 0)].join(' '));
+    });
+    return dinge.sort();
+  };
+
+  test('aus jedem Stand in jeden anderen, auch mit Zeitschritt 0 oder sehr groß: danach liegt das Richtige da', () => {
+    const staende = [...MAKI_STAENDE, ['Nigiri formen', STAENDE.formen(300)] as const, ['Nigiri bereit', STAENDE.bereit()] as const];
+    const frisch = staende.map(([, stand]) => {
+      const platz = baue();
+      platz.zeige(stand);
+      return alles(platz.szene);
+    });
+    const platz = baue();
+    for (const zeit of [0, 1 / 60, 100]) {
+      for (const [vonName, von] of staende) {
+        staende.forEach(([nachName, nach], i) => {
+          platz.zeige(von, 100);
+          platz.zeige(nach, zeit);
+          platz.zeige(nach, 100);
+          const ist = alles(platz.szene);
+          const fall = `${vonName} → ${nachName} mit ${zeit} s`;
+          // Im Übergang hängt der Ort am Weg dorthin.
+          if (nach.ablauf?.art === 'uebergang') expect(ist.length, fall).toBe(frisch[i]!.length);
+          else expect(ist, fall).toEqual(frisch[i]);
+        });
+      }
+    }
+  }, 60_000);
+
+  test('nach dem Aufbau entsteht beim Maki kein Netz, keine Geometrie und kein Material mehr', () => {
+    const { zeige, szene } = baue();
+    const [netz, geometrie, material] = [new Mesh().id, new BufferGeometry().id, new MeshBasicMaterial().id];
+    const neu = new Set<string>();
+    const pruefe = (stand: Spielstand, gezogen: Gezogen | null = null, ereignisse: Ereignis[] = []) => {
+      for (const sekunden of [0, 0.05, 0.25, 5]) {
+        zeige(stand, sekunden, gezogen, sekunden === 0 ? ereignisse : []);
+        szene.traverse((ding) => {
+          if ((ding as Mesh).isMesh && ding.id > netz) neu.add(ding.name);
+        });
+      }
+    };
+    pruefe(MAKI.frei(), ausPlatz(NORIPLATZ, [11, 6]));
+    for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
+      for (const [, stand] of MAKI_STAENDE) {
+        const handgriffe = ['noriblatt-legen', 'reis-verteilen', 'lachs-einlegen', 'rollen', 'schneiden', 'anrichten'];
+        pruefe(stand, null, handgriffe.map((handgriff) => ({ art: 'handgriffFertig', handgriff, note, abweichung: 0, dauer: 1 })));
+      }
+    }
+    pruefe(MAKI.verteilen(), ausPlatz(REISPLATZ, [0, 0]));
+    pruefe(MAKI.bereit(), { was: 'fertiges', ort: [20, -5], ziel: { art: 'ablage', stuecke: 8 } });
+    pruefe(MAKI.bereit(), null, [{ art: 'fertigesWippt' }]);
+    expect([...neu]).toEqual([]);
+    expect([new BufferGeometry().id, new MeshBasicMaterial().id]).toEqual([geometrie + 1, material + 1]);
+  });
+});
