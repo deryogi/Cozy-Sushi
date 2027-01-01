@@ -3,6 +3,29 @@
 Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 Änderungen an der Factory stehen in `docs/factory-aenderungen.md`.
 
+## 0.5.0-probe.1 · 2027-01-01 · Probierstand: Bedienen
+
+Ein Probierstand zum Anspielen. Die Version 0.5.0 folgt erst nach dem Gesamttest, der noch aussteht.
+
+- Gäste bestellen jetzt. Eine Sprechblase zeigt, wie viele Nigiri und Maki-Stücke sie möchten, zwischen 2 und 5 Stücken.
+- Fertiges Sushi schiebst du vom Teller oder vom Brettchen zum Gast hinüber. Die Schieberichtung entscheidet, wer es bekommt, und seine Sprechblase leuchtet dabei.
+- Der Gast isst. Das Stück wird in drei Bissen kleiner, und er freut sich.
+- Ist er satt, zeigt die Blase eine Münze, und vor ihm steht die Zahlschale. Ein Tipp kassiert ab, und das Geld oben rechts zählt hoch. Die Währung heißt Pfotentaler.
+- Ein Nigiri kostet 40, ein Maki-Stück 10 Pfotentaler, dazu gibt es etwas Trinkgeld.
+- Falsches Essen nimmt der Gast auch, zahlt dafür aber wenig und macht eine kurze Pause. Beim dritten falschen Stück winkt er ab.
+- Satte Gäste gehen, und nach einer Weile kommt ein neuer. Das Spiel läuft damit endlos weiter, und das Brettchen läuft nicht mehr voll.
+
+Gebaut, wartet auf Rückmeldung: B-103, B-104, B-015, B-018, B-140, B-016, B-019, B-099, B-098
+
+Bekannt:
+- Der Spielstand wird noch nicht gespeichert. Nach dem Schließen beginnt alles neu, auch das Geld.
+- Auf sehr niedrigen Bildschirmen zählt ein Tipp auf die Zahlschale nicht immer. Ein Tipp auf den Gast klappt.
+- Ein gehender und ein kommender Gast können in der Tür ineinanderlaufen.
+- Eine Münze fliegt kurz übers Gesicht des Gastes.
+- In einer Sprechblase mit zwei Zeilen stehen die Bilder eng.
+- Im vollsten denkbaren Bild zeichnet das Spiel etwas mehr als geplant (156 statt 150 Zeichenaufrufe, im Spieltest höchstens 123).
+- Vibration und Klang fehlen. Das iPhone ist noch nicht geprüft.
+
 ## 0.4.0 · 2027-01-01 · Zutaten aus dem Lager, Lachs-Maki
 
 Kein Knopf mehr: Die erste Zutat bestimmt das Sushi. Reis zuerst ergibt ein Nigiri, ein Nori-Blatt zuerst ergibt ein Maki.
