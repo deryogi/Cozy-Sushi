@@ -4,13 +4,12 @@
  */
 import { Group, type PerspectiveCamera, type Scene } from 'three';
 import { erzeugeHilfeHand } from '../grafik/index.ts';
-import { type Inhalte, lage, type Ort, type Spielstand } from '../schema/index.ts';
+import { type Ereignis, type Inhalte, lage, type Ort, type Spielstand } from '../schema/index.ts';
 import { offen, type Stueck } from './aufstellung.ts';
 import { inDieWelt, streckung } from './umrechnung.ts';
+import { TOLERANZ, UEBER } from './werte.ts';
 import { weich, zwischen } from './weg.ts';
 
-/** So weit schwebt die Hand über der Arbeitshöhe, wie die anderen Hinweise. */
-const UEBER = 0.2;
 /** So lange braucht die Hand, bis sie ganz zu sehen ist. */
 const EINBLENDEN = 0.2;
 /** Eine Runde beim Kreisen. */
@@ -19,7 +18,6 @@ const RUNDE = 2;
 const ZUG = { aufsetzen: 0.35, fahren: 0.9, ausblenden: 0.35, pause: 0.25 };
 /** Beim Tippen: hin, kurz drücken, zurück. `hub` ist der Weg in %B. */
 const TIPP = { hin: 0.35, druecken: 0.2, zurueck: 0.45, hub: 5 };
-const TOLERANZ = 0.000001;
 
 export type Geste =
   | { art: 'kreisen'; mitte: Ort; breite: number; hoehe: number }
@@ -107,6 +105,9 @@ export function handBei(geste: Geste, seit: number): { ort: Ort; deckung: number
   return { ort: [x, y - hub * (1 - nah)], deckung: Math.min(1, seit / EINBLENDEN) };
 }
 
+/** Was nur ein Finger auslöst. So bleibt auch ein Tipp sichtbar, der zwischen zwei Bildern beginnt und endet. */
+const VOM_FINGER: readonly Ereignis['art'][] = ['teilschritt', 'federt', 'ablageWippt'];
+
 /**
  * Hängt die Hand in die Szene, in ihre eigene Gruppe. Zu sehen ist sie, solange sie etwas vorzumachen hat und kein
  * Finger aufliegt: beim ersten Mal sofort, danach erst nach `hilfeNach`.
@@ -128,16 +129,23 @@ export function erzeugeHilfe(szene: Scene, kamera: PerspectiveCamera, inhalte: I
   /** So lange ist die Hand schon zu sehen, null solange sie weg ist. */
   let sichtbar: number | null = null;
 
-  return (vor: Vormachen | null, finger: Ort | null, sekunden: number, arbeitshoehe: number): void => {
+  return (
+    vor: Vormachen | null,
+    finger: Ort | null,
+    ereignisse: readonly Ereignis[],
+    sekunden: number,
+    arbeitshoehe: number,
+  ): void => {
     lager.clear();
+    const getippt = ereignisse.some(({ art }) => VOM_FINGER.includes(art));
     if ((vor?.anlass ?? null) !== anlass) {
       anlass = vor?.anlass ?? null;
       ohne = 0;
-      angefasst = false;
+      angefasst = getippt;
       nochVonVorher = finger !== null;
       sichtbar = null;
-    } else if (finger) {
-      angefasst ||= !nochVonVorher;
+    } else if (finger || getippt) {
+      angefasst ||= getippt || !nochVonVorher;
       ohne = 0;
     } else {
       nochVonVorher = false;

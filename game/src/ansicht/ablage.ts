@@ -9,12 +9,9 @@ import { type Ereignis, type Gezogen, type Inhalte, lage, type Ort, type Spielst
 import { AM_FINGER } from './aufstellung.ts';
 import type { erzeugeNetze } from './netze.ts';
 import { hinterDemRand, weich, zwischen } from './weg.ts';
+import { TOLERANZ, UEBER } from './werte.ts';
 import { kippe, lege } from './werkstueck.ts';
 
-/** So weit schwebt der Umriss über dem Boden der Mulde, damit nichts flimmert. */
-const UEBER = 0.2;
-/** Die Dauern rechnen mit Rundungsfehlern, wie bei den Regeln. */
-const TOLERANZ = 0.000001;
 
 /** Ein Stück auf der Ablage, wie `bewegung` und `rueckmeldung` es brauchen. */
 export type Abgelegtes = { id: string; aus: string; rezept: string; netz: Mesh; gruppe: Group };

@@ -2,7 +2,7 @@
 import { Group, type Mesh, type MeshBasicMaterial, Scene, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { inhalte, ladeModell } from '../engine/index.ts';
-import type { Ort, Spielstand } from '../schema/index.ts';
+import type { Ereignis, Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { aufstellung } from './aufstellung.ts';
 import { handBei, vormachen } from './hilfe.ts';
@@ -107,8 +107,8 @@ function baue() {
   const buehne = { szene: new Scene(), kamera: kameraFuer() };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
   /** Ein Bild. Gibt die Hand zurück, wenn sie in der Szene liegt. */
-  const zeige = (stand: Spielstand, sekunden = 0, finger: Ort | null = null) => {
-    arbeitsplatz.aktualisiere({ stand, finger, gezogen: null }, [], sekunden);
+  const zeige = (stand: Spielstand, sekunden = 0, finger: Ort | null = null, ereignisse: Ereignis[] = []) => {
+    arbeitsplatz.aktualisiere({ stand, finger, gezogen: null }, ereignisse, sekunden);
     buehne.szene.updateMatrixWorld(true);
     const [gruppe] = buehne.szene.getObjectByName('hilfe')!.children as Group[];
     if (!gruppe) return null;
@@ -130,6 +130,22 @@ describe('wann sie zu sehen ist', () => {
     expect(zeige(stand, 0.1)).not.toBeNull();
     // Jeder Finger setzt die Zeit zurück.
     expect(zeige(stand, 0, [1, 1])).toBeNull();
+    expect(zeige(stand, NACH - 0.1)).toBeNull();
+  });
+
+  // Aufsetzen und Absetzen vor demselben Bild: Vom Finger bleibt nur, was er ausgelöst hat.
+  test.each([
+    ['teilschritt', STAENDE.andruecken([0, 0], [2, null]), { art: 'teilschritt', nummer: 0 }],
+    ['federt', STAENDE.andruecken([0, 0], [2, null]), { art: 'federt', nummer: 0 }],
+    ['ablageWippt', { ...STAENDE.bereit(), kenntAblage: false }, { art: 'ablageWippt', rezept: 'lachs-nigiri' }],
+  ] as [string, Spielstand, Ereignis][])('ein Tipp zwischen zwei Bildern nimmt sie auch weg: %s', (_, stand, ereignis) => {
+    const { zeige } = baue();
+    expect(zeige(stand)).not.toBeNull();
+    expect(zeige(stand, 0.02, null, [ereignis])).toBeNull();
+    expect(zeige(stand, NACH - 0.1)).toBeNull();
+    expect(zeige(stand, 0.1)).not.toBeNull();
+    // Auch nach den 4 Sekunden setzt er die Zeit zurück.
+    expect(zeige(stand, 0.02, null, [ereignis])).toBeNull();
     expect(zeige(stand, NACH - 0.1)).toBeNull();
   });
 

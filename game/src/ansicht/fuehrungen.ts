@@ -7,9 +7,7 @@ import { erzeugeFuehrungsellipse, erzeugeMarkierung, erzeugeZielumriss, type Hin
 import { type Inhalte, lage, type Modell, Note, type Ort, type Spielstand } from '../schema/index.ts';
 import { offen, type Stueck } from './aufstellung.ts';
 import { inDieWelt, streckung } from './umrechnung.ts';
-
-/** So weit schwebt ein Hinweis über der Arbeitshöhe, damit nichts flimmert (Architektur, Regel 3). */
-const UEBER = 0.2;
+import { UEBER } from './werte.ts';
 
 type Form =
   | { art: 'ellipse'; breite: number; hoehe: number }

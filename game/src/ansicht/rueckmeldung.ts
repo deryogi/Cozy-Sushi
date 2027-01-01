@@ -23,6 +23,7 @@ import { palette } from '../engine/index.ts';
 import { type Ereignis, type Inhalte, type Note, type Spielstand } from '../schema/index.ts';
 import type { Stueck } from './aufstellung.ts';
 import { kippe } from './werkstueck.ts';
+import { TOLERANZ } from './werte.ts';
 
 /** Die Funken, fünf laut Design 2.2: Würfel, die vom Rand des Werkstücks `weg` nach außen und `hoehe` hinauf fliegen. */
 const FUNKEN = { anzahl: 5, kante: 2, hell: 1.6, weg: 8, hoehe: 6 };
@@ -30,8 +31,6 @@ const FUNKEN = { anzahl: 5, kante: 2, hell: 1.6, weg: 8, hoehe: 6 };
 const GLANZ = { breite: 0.18, achse: [1, 0.45] as const, hell: 0.7 };
 /** So stark leuchtet der Teller beim Prachtstück, in der Farbe der Laternen. */
 const TELLERLEUCHTEN = 0.28;
-/** Die Dauern rechnen mit Rundungsfehlern, wie bei den Regeln. */
-const TOLERANZ = 0.000001;
 
 const farbe = (name: string) => new Color(palette.farben[name]!.farbe);
 
