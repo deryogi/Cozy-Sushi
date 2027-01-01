@@ -151,26 +151,16 @@ describe('am gerenderten Bild', () => {
     expect(fehler).toEqual([]);
   }, 120_000);
 
-  // Design 2.4: Scheibe 34 × 16, Teller 44. Bei 360 × 640 erscheint alles um ein Sechstel kleiner, bis B-075
+  // Design 2.4: Scheibe 34 × 16. Bei 360 × 640 erscheint alles um ein Sechstel kleiner, bis B-075
   // den Bildausschnitt richtet (Architektur, „Die vier Formate"). Darum hier nur die Formate, bei denen er passt.
   test.each([
     [390, 844],
     [412, 915],
-  ])('bei %i × %i haben Scheibe und Teller ihre Maße, auch in der Tiefe', async (breite, hoehe) => {
+  ])('bei %i × %i hat die Scheibe ihre Maße, auch in der Tiefe', async (breite, hoehe) => {
     await scheibeBei([0, 0], breite, hoehe);
     const scheibe = await miss('gruen', [0, 0], 34, 16);
     expect(Math.abs(scheibe.rechts - scheibe.links - 34 * (breite === 412 ? 1.024 : 1))).toBeLessThan(1);
     expect(Math.abs(scheibe.hinten - scheibe.unten - 16 * (breite === 412 ? 1.024 : 1))).toBeLessThan(1);
-
-    // Der helle Rand des Tellers an seinem Platz (0, 16), am Bild gemessen von y = 36 bis −6: So weit hinten staucht
-    // die Perspektive ihn etwas. In der Breite darf sie bis zu 8 % dazugeben.
-    await zeige(STAENDE.tellerHinaus(), breite, hoehe);
-    const teller = await miss('hell', [0, 16], 38, 44);
-    expect(Math.abs((teller.links + teller.rechts) / 2), `${teller.links} bis ${teller.rechts}`).toBeLessThan(0.5);
-    expect(teller.rechts - teller.links).toBeGreaterThan(44 * 0.97);
-    expect(teller.rechts - teller.links).toBeLessThan(44 * 1.08);
-    expect(Math.abs(teller.hinten - 36), `hinten ${teller.hinten}`).toBeLessThan(1);
-    expect(Math.abs(teller.unten + 6), `vorn ${teller.unten}`).toBeLessThan(2);
     expect(fehler).toEqual([]);
   }, 120_000);
 });

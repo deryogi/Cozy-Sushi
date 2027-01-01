@@ -243,13 +243,14 @@ export function erzeugeTresen(
   /** Legt die Stücke eines sitzenden Gasts auf seinen Teller. `herkunft` wird von vorn verbraucht. */
   function belege(platz: number, { stuecke, isst }: Sitzend, herkunft: Pose[], sekunden: number, da: Set<string>): void {
     const { gruppe, eigene } = tische[platz]!;
-    const offen = stuecke.flatMap((stueck, nummer) => (stueck.gegessen ? [] : [{ ...stueck, nummer }]));
+    // Was es nicht als Rezept gibt, hat auch keinen Platz auf dem Teller.
+    const offen = stuecke.flatMap((stueck, nummer) => (stueck.gegessen || !sorten.has(stueck.rezept) ? [] : [{ ...stueck, nummer }]));
     const orte = tellerorte(offen.map(({ rezept }) => rezept), inhalte);
     const genommen = new Map<string, number>();
     offen.forEach(({ rezept, ankunftIn, nummer }, i) => {
-      const sorte = sorten.get(rezept);
+      const sorte = sorten.get(rezept)!;
       const ort = orte[i];
-      if (!sorte || !ort) return;
+      if (!ort) return;
       const ziel = aufDemTeller(ort);
       const kennung = `${platz}-${nummer}`;
       da.add(kennung);
@@ -311,12 +312,6 @@ export function erzeugeTresen(
       const { gruppe } = tische[platz]!;
       hebe(gruppe);
       return imBild(kamera, schalenOrt.clone().setY(schalenOrt.y + schalenHoehe).applyMatrix4(gruppe.matrixWorld));
-    },
-    /** Wo die Mitte des Tellers vor diesem Hocker und die des Stapels im Bild erscheinen, in %B. */
-    tellerImBild: (platz: number): Ort => imBild(kamera, amPlatz(platz).ort),
-    stapelImBild(): Ort {
-      hebe(stapelGruppe);
-      return imBild(kamera, stapelGruppe.position.clone().setY(new Box3().setFromObject(stapelGruppe).max.y));
     },
     /** `herkunft`: wo das im letzten Bild Geschobene zu sehen war, in der Reihenfolge der Stücke. */
     stelle(

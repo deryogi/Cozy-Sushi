@@ -18,7 +18,9 @@ type Fenster = {
   ohne(name: string): Reichweite;
 };
 
-const { hocker, servierbrett, abkassieren } = inhalte.balancing.gaeste;
+const { hocker, abkassieren } = inhalte.balancing.gaeste;
+/** So breit und tief erscheint der Gästeteller höchstens, in %B. */
+const TELLER = { breite: 28, tiefe: 24 };
 
 let server: ViteDevServer;
 let browser: Browser;
@@ -104,32 +106,32 @@ function liegtIn(bild: Reichweite, [x, y]: Ort, breite: number, tiefe: number): 
 }
 
 test('die Sprechblase steht im Tippbereich über dem Gast und spiegelt sich nicht im Lack', async () => {
-  for (const [platz, { brett }] of hocker.entries()) {
+  for (const [platz, { teller }] of hocker.entries()) {
     const gast = GAST.sitzt({ gast: platz ? 'gast-frosch' : 'gast-katze', bestellung: [NIGIRI_WUNSCH(2), MAKI_WUNSCH(4)] });
     await zeige(mitGaesten(platz ? [GAST.leer, gast] : [gast, GAST.leer]));
     const bild = await ohne(`sprechblase-${platz}`);
     // Nur über dem Kopf ändert sich etwas: Ein Spiegelbild läge weit darunter.
-    liegtIn(bild, [brett[0], (70 + abkassieren.bis) / 2], abkassieren.breite, abkassieren.bis - 70 + 1);
+    liegtIn(bild, [teller[0], (70 + abkassieren.bis) / 2], abkassieren.breite, abkassieren.bis - 70 + 1);
   }
   expect(fehler).toEqual([]);
 }, 120_000);
 
-test('Stücke und Zahlschale sind vor dem Gast auf seinem Brett zu sehen', async () => {
-  const brett = hocker[0]!.brett;
+test('Stücke und Zahlschale sind vor dem Gast auf seinem Teller zu sehen', async () => {
+  const teller = hocker[0]!.teller;
   const stuecke = [gegeben('lachs-nigiri'), gegeben('lachs-maki')];
   await zeige(mitGaesten([GAST.sitzt({ bestellung: [NIGIRI_WUNSCH(2), MAKI_WUNSCH(4)], stuecke }), GAST.leer]));
-  // Im Lack darunter darf sich das Brett mit allem spiegeln, darum zählt nur, was über seinem vorderen Rand liegt.
-  for (const name of ['lachs-nigiri', 'lachs-maki']) {
+  // Im Lack darunter darf sich der Teller mit allem spiegeln, darum zählt nur, was über seinem vorderen Rand liegt.
+  for (const name of ['ruhend-lachs-nigiri', 'ruhend-lachs-maki']) {
     const bild = await ohne(name);
-    expect(bild.punkte, name).toBeGreaterThan(100);
-    expect(bild.hinten, name).toBeGreaterThan(brett[1] - servierbrett.hoehe / 2);
-    expect(bild.hinten, name).toBeLessThan(brett[1] + servierbrett.hoehe);
-    expect(Math.abs((bild.links + bild.rechts) / 2 - brett[0]), name).toBeLessThan(servierbrett.breite / 2);
+    expect(bild.punkte, name).toBeGreaterThan(50);
+    expect(bild.hinten, name).toBeGreaterThan(teller[1] - TELLER.tiefe / 2);
+    expect(bild.hinten, name).toBeLessThan(teller[1] + TELLER.tiefe / 2);
+    expect(Math.abs((bild.links + bild.rechts) / 2 - teller[0]), name).toBeLessThan(TELLER.breite / 2);
   }
 
   await zeige(mitGaesten([GAST.zahlt(), GAST.leer]));
   const schale = await ohne('zahlschale');
   expect(schale.punkte).toBeGreaterThan(100);
-  expect(Math.abs((schale.links + schale.rechts) / 2 - brett[0])).toBeLessThan(4);
+  expect(Math.abs((schale.links + schale.rechts) / 2 - teller[0])).toBeLessThan(4);
   expect(fehler).toEqual([]);
 }, 120_000);

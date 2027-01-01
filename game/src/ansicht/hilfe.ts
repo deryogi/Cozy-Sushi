@@ -117,7 +117,8 @@ function anfang(stand: Readonly<Spielstand>, inhalte: Inhalte): { platz: number;
 function nimmtAn(stand: Readonly<Spielstand>, inhalte: Inhalte, platz: number, rezept: string): boolean {
   const gast = stand.plaetze[platz]!;
   if (gast.zustand !== 'sitzt' || gast.teller !== 'frisch' || nimmtNichtsAn(gast)) return false;
-  const liegend = gast.stuecke.filter((stueck) => !stueck.gegessen).map((stueck) => stueck.rezept);
+  const gibtEs = (id: string) => inhalte.rezepte.some((eintrag) => eintrag.id === id);
+  const liegend = gast.stuecke.filter((stueck) => !stueck.gegessen && gibtEs(stueck.rezept)).map((stueck) => stueck.rezept);
   return tellerorte([...liegend, rezept], inhalte).at(-1) !== null;
 }
 
