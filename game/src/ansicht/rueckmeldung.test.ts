@@ -1,11 +1,12 @@
 /** B-024: was jede Note sofort zeigt (Design 2.2) und das Leuchten beim Prachtstück (2.6). */
-import { Group, type Mesh, type MeshStandardMaterial, Scene } from 'three';
+import { Box3, BoxGeometry, Group, MathUtils, Mesh, type MeshStandardMaterial, Scene, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import type { Ereignis, Note, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { kameraFuer, STAENDE, uebergang } from './proben.probe.ts';
 import { leuchtet } from './rueckmeldung.ts';
+import { kippe } from './werkstueck.ts';
 
 const { bewegung: zeiten, ablauf } = inhalte.balancing;
 
@@ -98,6 +99,40 @@ test('beim Wackeln bleiben Ballen und Scheibe aufeinander', () => {
   zeige(stand, fertig('fisch-auflegen', 'eigenwillig'));
   zeige(stand, [], zeiten.wackeln / 4);
   expect(abstand()).toBeCloseTo(ruhig, 5);
+});
+
+/** Wie weit die Oberseite eines Netzes in x und z geneigt ist. */
+const neigung = (netz: Mesh) => {
+  const { x, z } = new Vector3(0, 1, 0).applyQuaternion(netz.quaternion);
+  return [x, z];
+};
+
+test.each([0, 90, 180, -135])('bei %d° gedrehtem Ballen kippen beide Teile gleich, und er bleibt auf dem Boden', (grad) => {
+  const unten = new Mesh(new BoxGeometry(32, 10, 16).translate(0, 5, 0));
+  const oben = new Mesh(new BoxGeometry(34, 4, 16).translate(0, 2, 0));
+  oben.position.y = 10;
+  unten.rotation.y = MathUtils.degToRad(grad);
+  kippe([unten, oben], 0.25);
+  for (const netz of [unten, oben]) {
+    expect(neigung(netz)[0]).toBeCloseTo(-Math.sin(MathUtils.degToRad(9)));
+    expect(neigung(netz)[1]).toBeCloseTo(0);
+  }
+  // Die tiefste Ecke berührt die Unterlage: Er taucht nicht ein und schwebt nicht.
+  expect(new Box3().setFromObject(unten, true).min.y).toBeCloseTo(0);
+});
+
+test('halb herum geknetet, wackelt der Ballen im Spiel mit der Scheibe und nicht gegen sie', () => {
+  const { zeige } = baue();
+  zeige(STAENDE.formen(180));
+  const stand = STAENDE.andruecken();
+  zeige(stand, [], 1);
+  zeige(stand, fertig('fisch-auflegen', 'eigenwillig'));
+  const { netz } = zeige(stand, [], zeiten.wackeln / 4);
+  const [reis, fisch] = [netz('reisballen-sauber'), netz('lachsscheibe')];
+  expect(Math.abs(reis.rotation.y)).toBeCloseTo(Math.PI);
+  expect(neigung(fisch)[0]).toBeLessThan(-0.1);
+  expect(neigung(reis)[0]).toBeCloseTo(neigung(fisch)[0]!);
+  expect(neigung(reis)[1]).toBeCloseTo(neigung(fisch)[1]!);
 });
 
 test('unbekannte Handgriffe, Stände ohne Werkstück und große Zeitschritte stören nicht', () => {

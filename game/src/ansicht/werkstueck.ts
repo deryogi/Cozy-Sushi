@@ -47,10 +47,15 @@ export function kippe(netze: readonly Mesh[], anteil: number): void {
   const drehpunkt = unten.position.clone();
   unten.geometry.computeBoundingBox();
   const { min, max } = unten.geometry.boundingBox!;
-  const hub = ((max.x - min.x) / 2) * unten.scale.x * Math.abs(Math.sin(winkel));
+  // So weit reicht das unterste Netz nach jeder Seite in x, so wie es gerade gedreht liegt.
+  const quer = (max.x - min.x) * unten.scale.x * Math.abs(Math.cos(unten.rotation.y));
+  const laengs = (max.z - min.z) * unten.scale.z * Math.abs(Math.sin(unten.rotation.y));
+  const hub = ((quer + laengs) / 2) * Math.abs(Math.sin(winkel));
   for (const netz of netze) {
     netz.position.sub(drehpunkt).applyAxisAngle(new Vector3(0, 0, 1), winkel).add(drehpunkt);
     netz.position.y += hub;
+    // Erst die eigene Drehung um y, dann das Kippen: sonst kippt, was halb herum liegt, zur anderen Seite.
+    netz.rotation.order = 'ZYX';
     netz.rotation.z = winkel;
   }
 }

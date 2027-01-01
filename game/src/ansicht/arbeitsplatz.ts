@@ -124,7 +124,7 @@ export function erzeugeArbeitsplatz(
       // Die Hand liegt auf der Höhe dessen, was bearbeitet wird, beim Handgriff wie die übrigen Hinweise.
       const traegt = vor?.stueck ?? null;
       const handhoehe = traegt === null ? 0 : hinweise?.stueck === traegt ? arbeitshoehe : oberkante(gruppen[traegt]!);
-      hilf(vor, finger, sekunden, handhoehe);
+      hilf(vor, finger, ereignisse, sekunden, handhoehe);
     },
   };
 }
