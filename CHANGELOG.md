@@ -3,6 +3,27 @@
 Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 Änderungen an der Factory stehen in `docs/factory-aenderungen.md`.
 
+## 0.4.0-probe.2 · 2027-01-01 · Probierstand: Lachs-Maki
+
+Ein Probierstand zum Anspielen. Die Version 0.4.0 folgt erst nach dem Gesamttest, der noch aussteht.
+
+- Im obersten Regalfach des Lagers liegt jetzt Nori. Ein Tipp legt zehn Blätter auf ihren Platz links über den Schüsseln.
+- Ein Blatt ziehst du vor dich und startest ein Lachs-Maki. Reis verteilst du mit dem Finger auf dem Blatt, legst den Lachs ein und rollst nach oben.
+- Die Rolle halbierst du dreimal. Nach jedem Schnitt rücken die Teile ein wenig auseinander.
+- Die acht Stücke setzt du auf den Teller, dazu Blüten. Dann ziehst du sie zusammen auf den Maki-Platz des Brettchens.
+- Eine Rolle braucht ein Blatt, vier Portionen Reis und zwei Scheiben Lachs. Nimmst du zuerst den Reis, wird es weiterhin ein Nigiri.
+- Die Hilfe-Hand zeigt beim ersten Mal jeden Schritt.
+
+Enthält: B-082, B-151, B-152, B-153, B-154, B-150
+
+Bekannt:
+- Ist das Brettchen voll (ein Nigiri, acht Maki) und liegt etwas vor dir, geht nichts mehr, bis du die App neu öffnest. Das ist so gewollt, bis Gäste bestellen.
+- Beim Schneiden rückt die Sicht noch nicht näher.
+- Eine weniger sauber gerollte Rolle sieht noch nicht anders aus.
+- Der Reisrand beim Verteilen ist stufig.
+- Der Lachs kommt als ein langer Streifen aus zwei Scheiben in die Rolle.
+- Vibration und Klang fehlen.
+
 ## 0.4.0-probe.1 · 2027-01-01 · Probierstand: Zutaten aus dem Lager
 
 Ein Probierstand zum Anspielen. Die Version 0.4.0 folgt erst nach dem Gesamttest, der noch aussteht.
