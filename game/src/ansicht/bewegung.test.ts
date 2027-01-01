@@ -395,7 +395,8 @@ describe('Nichts bleibt hängen', () => {
     szene.updateMatrixWorld(true);
     szene.traverse((ding) => {
       const netz = ding as Mesh;
-      if (!netz.isMesh) return;
+      // Die Hand läuft in Schleife, wo sie gerade ist, hängt nur an der Zeit.
+      if (!netz.isMesh || netz.name === 'hilfe-hand') return;
       const werte = [...netz.getWorldPosition(new Vector3()).toArray(), ...netz.getWorldScale(new Vector3()).toArray()];
       dinge.push([netz.name, ...werte.map((wert) => wert.toFixed(1)), Math.abs(netz.rotation.y % Math.PI).toFixed(2)].join(' '));
     });
@@ -433,6 +434,7 @@ describe('Nichts bleibt hängen', () => {
     const namen = alles(szene).map((ding) => ding.split(' ')[0]);
     expect(namen).toEqual(['ablage', 'lachsscheibe', 'reisballen-sauber', 'teller']);
     expect(szene.getObjectByName('hinweise')!.children).toHaveLength(0);
-    expect(szene.children.map((ding) => ding.name)).toEqual(['arbeitsplatz', 'ablage', 'hinweise']);
+    expect(szene.getObjectByName('rueckmeldung')!.children).toHaveLength(0);
+    expect(szene.children.map((ding) => ding.name)).toEqual(['arbeitsplatz', 'ablage', 'hinweise', 'rueckmeldung', 'hilfe']);
   });
 });

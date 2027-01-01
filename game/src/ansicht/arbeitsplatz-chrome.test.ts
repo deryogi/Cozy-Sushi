@@ -58,7 +58,8 @@ beforeAll(async () => {
       window.zeige = (stand, breite, hoehe) => {
         schirm = { breite, hoehe };
         buehne.setzeGroesse(breite, hoehe, 1);
-        arbeitsplatz.aktualisiere({ stand, finger: null, gezogen: null }, [], 0);
+        // Mit einem Finger auf dem Glas: Gemessen werden die Werkstücke, die Hilfe-Hand läge sonst darüber.
+        arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen: null }, [], 0);
         buehne.zeichne();
         // Sofort abnehmen, später hat der Browser die Zeichenfläche schon geleert.
         const kopie = new OffscreenCanvas(breite, hoehe).getContext('2d');

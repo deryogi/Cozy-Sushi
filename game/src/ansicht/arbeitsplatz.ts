@@ -7,7 +7,9 @@ import { erzeugeAblage } from './ablage.ts';
 import { aufstellung } from './aufstellung.ts';
 import { erzeugeBewegung } from './bewegung.ts';
 import { erzeugeFuehrungen, fuehrung } from './fuehrungen.ts';
+import { erzeugeHilfe, vormachen } from './hilfe.ts';
 import { erzeugeNetze } from './netze.ts';
+import { erzeugeRueckmeldung } from './rueckmeldung.ts';
 import { lege, staple } from './werkstueck.ts';
 
 /** So weit schwebt der Fuß des Gezogenen über dem Höchsten, was sonst daliegt (Architektur, Regel 3). */
@@ -57,7 +59,8 @@ export function erzeugeArbeitsplatz(
   tisch.name = 'arbeitsplatz';
   buehne.szene.add(tisch);
   const { teller } = inhalte.balancing.vorDemChef;
-  const netze = erzeugeNetze(holeModell, erzeugeVoxelmaterial(), {
+  const material = erzeugeVoxelmaterial();
+  const netze = erzeugeNetze(holeModell, material, {
     [teller.modell]: { breite: teller.durchmesser, tiefe: teller.durchmesser },
   });
   // Alle Netze schon jetzt bauen: Das dauert spürbar und darf nicht mitten im Spiel passieren.
@@ -67,11 +70,14 @@ export function erzeugeArbeitsplatz(
   const ablage = erzeugeAblage(buehne.szene, buehne.kamera, inhalte, netze);
   const zeigeFuehrungen = erzeugeFuehrungen(buehne.szene, buehne.kamera, inhalte, netze.bauplan);
   const bewegung = erzeugeBewegung(inhalte);
+  const teileJeWerkstueck = inhalte.rezepte.flatMap((rezept) => Object.values(rezept.werkstuecke).map((teile) => teile.length));
+  const melde = erzeugeRueckmeldung(buehne.szene, inhalte, material, Math.max(1, ...teileJeWerkstueck));
+  const hilf = erzeugeHilfe(buehne.szene, buehne.kamera, inhalte);
   /** Die Gruppen der Werkstücke, je Stelle in der Aufstellung eine. */
   const werkstuecke: Group[] = [];
 
   return {
-    aktualisiere({ stand, gezogen }, ereignisse, sekunden) {
+    aktualisiere({ stand, finger, gezogen }, ereignisse, sekunden) {
       const liegt = aufstellung(stand, inhalte, gezogen, netze.vorhanden);
       bewegung.bereiteVor(liegt, sekunden);
       const hinweise = fuehrung(stand, inhalte, liegt);
@@ -113,6 +119,12 @@ export function erzeugeArbeitsplatz(
       bewegung.bewege(stand, gezogen, ereignisse, liegt, gruppen, abgelegtes, buehne.kamera);
       ablage.wippe(ereignisse, sekunden, abgelegtes);
       zeigeFuehrungen(hinweise?.bilder ?? [], arbeitshoehe);
+      melde(stand, ereignisse, sekunden, liegt, gruppen);
+      const vor = vormachen(stand, inhalte, liegt);
+      // Die Hand liegt auf der Höhe dessen, was bearbeitet wird, beim Handgriff wie die übrigen Hinweise.
+      const traegt = vor?.stueck ?? null;
+      const handhoehe = traegt === null ? 0 : hinweise?.stueck === traegt ? arbeitshoehe : oberkante(gruppen[traegt]!);
+      hilf(vor, finger, sekunden, handhoehe);
     },
   };
 }

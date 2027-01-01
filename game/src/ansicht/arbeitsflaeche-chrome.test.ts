@@ -1,10 +1,15 @@
-/** B-119 am gerenderten Bild bei 390 × 844: das kleine Nigiri sitzt in seiner Mulde. */
+/**
+ * B-119 und B-024 am gerenderten Bild bei 390 × 844: das Nigiri in seiner Mulde, die Hand beim Reisformen und der
+ * leuchtende Teller.
+ */
 import { join } from 'node:path';
 import type { Browser } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { starteBrowser } from '../../tools/browser.ts';
+import { inhalte } from '../engine/index.ts';
 import type { Ort, Spielstand } from '../schema/index.ts';
+import { handBei } from './hilfe.ts';
 import { STAENDE } from './proben.probe.ts';
 
 /** Ein Bild: Stand, Finger und vergangene Zeit. */
@@ -145,6 +150,46 @@ describe('B-119: die Ablage', () => {
     expect(Math.abs(fisch.hinten - fisch.unten - 7), wo).toBeLessThan(2);
     // Das Brettchen rückt nicht: Vorn, wo nichts liegt, ändert sich kein Bildpunkt.
     expect((await stand.unterschied('leer', 'belegt', { ...BRETT, hinten: -12 })).punkte).toBe(0);
+    expect(stand.fehler).toEqual([]);
+  }, 120_000);
+});
+
+describe('B-024: Hand und Leuchten', () => {
+  const ALLES = { links: -48, rechts: 48, unten: -44, hinten: 44 };
+
+  test('N2: die Hand ist auf der Ellipse zu sehen, ihre Kuppe oben, und ein Finger nimmt sie weg', async () => {
+    const formen = STAENDE.formen();
+    const nachHalberSekunde = 0.5;
+    await stand.nimmAuf('ohne', [[formen, { finger: [40, 40] }]]);
+    await stand.nimmAuf('mit', [[STAENDE.tellerHinaus()], [formen], [formen, { sekunden: nachHalberSekunde }]]);
+    const hand = await stand.unterschied('ohne', 'mit', ALLES);
+    const [x, y] = handBei({ art: 'kreisen', mitte: [0, 0], breite: 44, hoehe: 34 }, nachHalberSekunde).ort;
+    const wo = `${JSON.stringify(hand)} um ${[x, y]}`;
+    // 18 × 22, die Kuppe 2 unter dem oberen Rand und 5,5 rechts vom linken.
+    expect(Math.abs(hand.links - (x - 5.5)), wo).toBeLessThan(1.5);
+    expect(Math.abs(hand.rechts - (x + 12.5)), wo).toBeLessThan(1.5);
+    expect(Math.abs(hand.hinten - (y + 2)), wo).toBeLessThan(1.5);
+    expect(Math.abs(hand.unten - (y - 20)), wo).toBeLessThan(2);
+    await stand.nimmAuf('wieder-ohne', [[formen, { finger: [40, 40] }]]);
+    expect((await stand.unterschied('ohne', 'wieder-ohne', ALLES)).punkte).toBe(0);
+    expect(stand.fehler).toEqual([]);
+  }, 120_000);
+
+  test('Prachtstück: der Teller leuchtet von der dritten Blüte an', async () => {
+    const blueten = STAENDE.blueten();
+    const pracht = (seit: number): Spielstand => ({
+      ...blueten,
+      vorDemChef: { ...blueten.vorDemChef!, qualitaet: 100, stufe: 'prachtstueck', blueten: 3 },
+      ablauf: { art: 'blueten', seit },
+    });
+    const ab = 3 * inhalte.balancing.ablauf.bluetenAbstand;
+    await stand.nimmAuf('davor', [[pracht(ab - 0.1), { finger: [0, 0], sekunden: 10 }]]);
+    await stand.nimmAuf('leuchtet', [[pracht(ab + 0.1), { finger: [0, 0] }]]);
+    // Der hintere Teil des Tellers, den das Nigiri frei lässt, und der Lack weit daneben.
+    const teller = { links: -12, rechts: 12, unten: 28, hinten: 34 };
+    const lack = { links: 34, rechts: 46, unten: -30, hinten: -20 };
+    expect((await stand.helligkeit('leuchtet', teller)) - (await stand.helligkeit('davor', teller))).toBeGreaterThan(35);
+    expect(Math.abs((await stand.helligkeit('leuchtet', lack)) - (await stand.helligkeit('davor', lack)))).toBeLessThan(2);
     expect(stand.fehler).toEqual([]);
   }, 120_000);
 });
