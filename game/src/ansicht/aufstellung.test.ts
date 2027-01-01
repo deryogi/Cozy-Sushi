@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { inhalte } from '../engine/index.ts';
-import type { Spielstand } from '../schema/index.ts';
-import { aufstellung } from './aufstellung.ts';
-import { STAENDE } from './proben.probe.ts';
+import type { Ort, Spielstand } from '../schema/index.ts';
+import { angetippt, aufstellung } from './aufstellung.ts';
+import { STAENDE, uebergang } from './proben.probe.ts';
 
 /** Kurzform: je Stück Name, Ort und Modelle mit ihrem Versatz. */
 const liegt = (stand: Spielstand) =>
@@ -56,4 +56,70 @@ describe('was laut Spielstand auf der Arbeitsfläche liegt', () => {
   test('beim Hinausgleiten nur noch der leere Teller', () => {
     expect(liegt(STAENDE.tellerHinaus())).toEqual([teller([-14, -14])]);
   });
+});
+
+describe('Reis formen: die Stufe und die Drehung kommen aus dem Stand', () => {
+  const reis = (stand: Spielstand, vorhanden?: (modell: string) => boolean) =>
+    aufstellung(stand, inhalte, null, vorhanden).at(-1)!.teile[0]!;
+
+  test.each([
+    [undefined, 'reishaeufchen'],
+    [0, 'reishaeufchen'],
+    [239.9, 'reishaeufchen'],
+    [240, 'reis-halb-geformt'],
+    [479.9, 'reis-halb-geformt'],
+    [480, 'reis-fast-fertig'],
+    [719.9, 'reis-fast-fertig'],
+  ])('nach %s Grad liegt %s da', (winkel, modell) => {
+    expect(reis(STAENDE.formen(winkel)).modell).toBe(modell);
+  });
+
+  test('gedreht ist er so weit wie im Stand, auch rechts herum, und er heißt schon wie der Ballen', () => {
+    expect(reis(STAENDE.formen())).toMatchObject({ id: 'reisballen', drehung: 0 });
+    expect(reis(STAENDE.formen(500, -140))).toMatchObject({ id: 'reisballen', drehung: -140 });
+    const ballen = aufstellung(STAENDE.auflegen(), inhalte)[0]!.teile[0]!;
+    expect(ballen).toMatchObject({ id: 'reisballen', modell: 'reisballen-sauber' });
+    expect(ballen.drehung).toBeUndefined();
+  });
+
+  test('fehlt eine spätere Stufe, bleibt die vorige stehen', () => {
+    const ohne = (...fehlt: string[]) => (modell: string) => !fehlt.includes(modell);
+    expect(reis(STAENDE.formen(500), ohne('reis-fast-fertig')).modell).toBe('reis-halb-geformt');
+    expect(reis(STAENDE.formen(700), ohne('reis-fast-fertig', 'reis-halb-geformt')).modell).toBe('reishaeufchen');
+    expect(reis(STAENDE.formen(300), ohne('reishaeufchen', 'reis-halb-geformt')).modell).toBe('reishaeufchen');
+  });
+});
+
+describe('am Finger', () => {
+  const amFinger = (ort: Ort) => ({ was: 'gegenstand', ort }) as const;
+
+  test('der Gegenstand schwebt, wo das Gezogene ist, egal wo er laut Stand liegt', () => {
+    for (const stand of [STAENDE.auflegen(), STAENDE.auflegen([30, -5])]) {
+      const [ballen, fisch] = aufstellung(stand, inhalte, amFinger([7, -3]));
+      expect([ballen!.ort, ballen!.schwebt]).toEqual([[0, 10], undefined]);
+      expect([fisch!.name, fisch!.ort, fisch!.schwebt]).toEqual(['lachsscheibe', [7, -3], true]);
+    }
+    const [teller, nigiri] = aufstellung(STAENDE.anrichten(), inhalte, amFinger([7, -3]));
+    expect([teller!.schwebt, nigiri!.name, nigiri!.ort, nigiri!.schwebt]).toEqual([undefined, 'nigiri', [7, -3], true]);
+  });
+
+  test('Gezogenes vom Teller und ein Finger bei anderen Gesten ändern nichts', () => {
+    const fertiges = { was: 'fertiges', ort: [9, 9] as Ort, ziel: null } as const;
+    expect(aufstellung(STAENDE.bereit(), inhalte, fertiges)).toEqual(aufstellung(STAENDE.bereit(), inhalte));
+    expect(aufstellung(STAENDE.andruecken(), inhalte, amFinger([9, 9]))).toEqual(aufstellung(STAENDE.andruecken(), inhalte));
+  });
+});
+
+test('von wo etwas hereinkommt, steht im Rezept', () => {
+  const [scheibe, reis] = aufstellung(STAENDE.formen(), inhalte);
+  expect(scheibe!.von).toEqual([70, -30]);
+  expect(reis!.von).toBeUndefined();
+});
+
+test('unter einem Tipp gibt der Fisch nach, auch noch nach dem letzten', () => {
+  expect(angetippt(STAENDE.andruecken(), inhalte)).toBe('lachsscheibe');
+  expect(angetippt(uebergang(STAENDE.anrichten(), 0.1), inhalte)).toBe('lachsscheibe');
+  for (const stand of [STAENDE.formen(), STAENDE.auflegen(), STAENDE.bereit(), STAENDE.frei()]) {
+    expect(angetippt(stand, inhalte)).toBeNull();
+  }
 });

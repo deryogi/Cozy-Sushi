@@ -89,6 +89,13 @@ describe('Orte über den Sehstrahl', () => {
   });
 });
 
+test('nimmt die Kamera, wie sie jetzt steht, auch wenn seitdem nicht gezeichnet wurde', () => {
+  const kamera = kameraFuer();
+  const vorher = inDieWelt(kamera, [0, 0], 0);
+  kamera.position.x += 50;
+  expect(inDieWelt(kamera, [0, 0], 0).x).toBeCloseTo(vorher.x + 50, 6);
+});
+
 describe('Streckung', () => {
   test('ist in der Breite (348 − h) / 348, in der Tiefe das 1,163-Fache davon, in der Höhe 1', () => {
     const kamera = kameraFuer();

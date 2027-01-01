@@ -39,11 +39,18 @@ const vorDemChef = (ablauf: Spielstand['ablauf'], handgriffe: Fertig[] = FERTIG)
     ablauf,
   });
 
+const gekreist = (winkel: number, drehung: number) => ({ geste: 'kreisen', winkel, drehung, abstandssumme: 0, strecke: 1 }) as const;
+const getippt = (abstaende: (number | null)[]) => ({ geste: 'tippen', abstaende }) as const;
+
+/** Derselbe Stand im Übergang zu seinem offenen Handgriff. */
+export const uebergang = (davor: Spielstand, seit: number): Spielstand => stand({ ...davor, ablauf: { art: 'uebergang', seit } });
+
 export const STAENDE = {
   frei: () => stand({}),
-  formen: () => durchgang([]),
+  formen: (winkel?: number, drehung = winkel) => durchgang([], winkel === undefined ? null : gekreist(winkel, drehung!)),
   auflegen: (ort?: Ort, note: Note = 'sauber') => durchgang([handgriff(note)], abgelegt(ort)),
-  andruecken: (versatz: Ort = [0, 0]) => durchgang([handgriff('sauber'), handgriff('ordentlich', versatz)]),
+  andruecken: (versatz: Ort = [0, 0], abstaende?: (number | null)[], note: Note = 'sauber') =>
+    durchgang([handgriff(note), handgriff('ordentlich', versatz)], abstaende ? getippt(abstaende) : null),
   anrichten: (ort?: Ort) => durchgang(FERTIG.slice(0, 3), abgelegt(ort)),
   blueten: () => vorDemChef({ art: 'blueten', seit: 0.5 }),
   zumRuheplatz: () => vorDemChef({ art: 'zumRuheplatz', seit: 0 }),
@@ -59,7 +66,7 @@ export const quader = (id: string, breite: number, hoehe: number, tiefe: number,
   schichten: Array.from({ length: hoehe }, () => Array.from({ length: tiefe }, () => 'q'.repeat(breite))),
 });
 
-/** Breite × Höhe × Tiefe der Modelle, die es noch nicht gibt (Design 2.4, Auftrag B-011). */
+/** Breite × Höhe × Tiefe nach Design 2.4, als Quader unabhängig vom Aussehen der Modelle. */
 const MASSE: Record<string, [number, number, number]> = {
   reishaeufchen: [34, 10, 30],
   'reisballen-sauber': [32, 10, 16],
@@ -68,7 +75,7 @@ const MASSE: Record<string, [number, number, number]> = {
   lachsscheibe: [34, 4, 16],
 };
 
-/** Wie `ladeModell`, dazu die fehlenden Modelle als Quader in ihren Maßen. */
+/** Wie `ladeModell`, Reis und Scheibe aber als Quader in ihren Maßen. */
 export const designModell = (id: string): Modell => (MASSE[id] ? quader(id, ...MASSE[id]) : ladeModell(id));
 
 export const szene = ladeSzene('theke');

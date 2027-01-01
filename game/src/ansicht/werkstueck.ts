@@ -52,13 +52,14 @@ export function staple(werkstueck: Object3D, versaetze: readonly Ort[]): void {
 
 /**
  * Legt ein gestapeltes Werkstück so hin, dass die Mitte seiner Oberseite über `ort` erscheint. Sein Fuß steht auf
- * dem, was in `unterlagen` darunterliegt. Mit `breite` (%B) wird es dabei verkleinert.
+ * dem, was in `unterlagen` darunterliegt, oder, wenn es schwebt, auf der Höhe `fuss`. Mit `breite` (%B) wird es
+ * dabei verkleinert.
  */
 export function lege(
   werkstueck: Object3D,
   kamera: PerspectiveCamera,
   unterlagen: readonly Object3D[],
-  { ort, breite }: { ort: Ort; breite?: number },
+  { ort, breite, fuss: schwebt }: { ort: Ort; breite?: number; fuss?: number | undefined },
 ): void {
   werkstueck.position.set(0, 0, 0);
   werkstueck.scale.set(1, 1, 1);
@@ -75,8 +76,8 @@ export function lege(
     werkstueck.scale.set(quer * faktor, hoch * faktor, tief * faktor);
   };
   // Der Fuß hängt davon ab, was darunterliegt, und wo darunter ist, von der Höhe des Fußes. Zweimal genügt.
-  let fuss = 0;
-  for (let runde = 0; runde < 2; runde++) {
+  let fuss = schwebt ?? 0;
+  for (let runde = 0; schwebt === undefined && runde < 2; runde++) {
     stelle(fuss);
     fuss = auflage(werkstueck, unterlagen);
   }

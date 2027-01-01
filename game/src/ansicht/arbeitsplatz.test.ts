@@ -91,6 +91,20 @@ describe('Füße und Lage in der Welt (Tabelle der Architektur)', () => {
     expect(zeige(STAENDE.auflegen([40, 10]))[1]!.position.y).toBe(0);
   });
 
+  test('knapp neben dem Ballen liegt die Scheibe auf dem Lack, dafür wird ihr Fuß zweimal gesucht', () => {
+    // Auf dem Lack hingestellt reicht ihr Rand noch an den Ballen, oben auf seiner Höhe nicht mehr.
+    expect(baue(designModell).zeige(STAENDE.auflegen([-32, -9]))[1]!.position.y).toBe(0);
+  });
+
+  test('gedrehter Reis bleibt auf dem Lack, obwohl sein Kasten bis über die Scheibe reicht', () => {
+    const { zeige } = baue();
+    for (let drehung = 0; drehung < 360; drehung += 15) {
+      const [, reis] = zeige(STAENDE.formen(100, drehung));
+      expect(reis!.position.y, `bei ${drehung} Grad`).toBe(0);
+      expect((reis!.children[0]!.rotation.y * 180) / Math.PI).toBeCloseTo(drehung);
+    }
+  });
+
   test('N4: Der Fisch liegt auf dem Ballen und teilt sich mit ihm eine Gruppe', () => {
     const { zeige } = baue(designModell);
     const [nigiri] = zeige(STAENDE.andruecken());
@@ -202,6 +216,7 @@ describe('fehlende Modelle', () => {
     const { zeige, kamera } = baue(keins);
     const [teller, nigiri] = zeige(STAENDE.bereit());
     const { durchmesser } = inhalte.balancing.vorDemChef.teller;
+    const gemeldet = () => warnung.mock.calls.map(([text]) => /"([^"]+)"/.exec(text as string)![1]).sort();
     expect(masse(netze([teller!])[0]!)).toEqual([durchmesser, 10, durchmesser]);
     expect(netze([nigiri!]).map(masse)).toEqual([
       [20, 10, 20],
@@ -211,10 +226,12 @@ describe('fehlende Modelle', () => {
     expect(netze([teller!, nigiri!]).map((netz) => netz.name)).toEqual(['teller', 'reisballen-sauber', 'lachsscheibe']);
     expect(nigiri!.position.y).toBeCloseTo(10, 6);
     nah(mitteImBild(nigiri!, kamera), [-14, -14]);
-    expect(warnung).toHaveBeenCalledTimes(3);
+    // Für die Umrisse sind beim Aufbau schon Scheibe und alle Fassungen des Ballens gefragt.
+    const alle = ['lachsscheibe', 'reisballen-eigenwillig', 'reisballen-ordentlich', 'reisballen-sauber', 'teller'];
+    expect(gemeldet()).toEqual(alle);
     zeige(STAENDE.bereit());
     zeige(STAENDE.andruecken());
-    expect(warnung, 'je Modell nur einmal gemeldet').toHaveBeenCalledTimes(3);
+    expect(gemeldet(), 'je Modell nur einmal gemeldet').toEqual(alle);
   });
 
   test('mit den Modellen von heute läuft jede Lage durch', () => {
@@ -253,7 +270,14 @@ describe('Aufbau der Werkstücke', () => {
     zeige(STAENDE.frei());
     expect(geometrien()).toEqual(vorher);
     geometrien().forEach((geometrie, i) => expect(geometrie).toBe(vorher[i]));
-    expect(holeModell).toHaveBeenCalledTimes(3);
+    // Auch die Fassungen für die Umrisse: jedes Modell genau einmal.
+    expect(holeModell.mock.calls.map(([id]) => id).sort()).toEqual([
+      'lachsscheibe',
+      'reisballen-eigenwillig',
+      'reisballen-ordentlich',
+      'reisballen-sauber',
+      'teller',
+    ]);
   });
 
   test('derselbe Spielstand sieht auch nach einem anderen genau gleich aus', () => {
