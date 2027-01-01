@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { type Browser, chromium, type Page } from 'playwright-core';
 import { createServer as createWerkstatt, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { inhalte, texte, zuBildschirm } from '../src/engine/index.ts';
+import { inhalte, zuBildschirm } from '../src/engine/index.ts';
 import { starteBrowser } from '../tools/browser.ts';
 import { ausschnitt, HANDY, HOCH, liefereBuildAus, oeffneMitGestellterUhr, vergleiche } from './gebauter-stand.ts';
 
@@ -136,7 +136,7 @@ describe('Startbild', () => {
     [390, 844],
     [412, 915],
     [844, 390],
-  ])('füllt den Schirm bei %i x %i, ohne Fehler, ohne fremde Server, nur mit Version und Knopf als Text', async (width, height) => {
+  ])('füllt den Schirm bei %i x %i, ohne Fehler, ohne fremde Server, nur mit der Version als Text', async (width, height) => {
     // Einfache Pixeldichte, um Zeit zu sparen. Die doppelte prüfen der Szenenvergleich und der Größenwechsel.
     const { seite, fehler, fremd } = await oeffneSpiel({ width, height }, 1);
     const bild = await seite.screenshot({ path: join(ordner, `start-${width}x${height}.png`) });
@@ -160,7 +160,7 @@ describe('Startbild', () => {
     expect(farben).toBeGreaterThan(1000);
     expect(stand.flaeche).toEqual([0, 0, width, height]);
     expect(stand.puffer).toEqual([width, height]);
-    expect(stand.text).toEqual([`v${version}`, texte['knopf.lachs-nigiri']]);
+    expect(stand.text).toEqual([`v${version}`]);
     for (const abstand of [stand.abstandRechts, stand.abstandUnten]) {
       expect(abstand).toBeGreaterThanOrEqual(0);
       expect(abstand).toBeLessThanOrEqual(24);
