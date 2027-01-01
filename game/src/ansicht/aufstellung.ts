@@ -3,19 +3,32 @@
  * zusammengestellt, gerechnet wird keine Regel.
  */
 import { type Gezogen, type Inhalte, lage, type Ort, type Rezept, type Spielstand } from '../schema/index.ts';
+import { hinterDemRand, weich, zwischen } from './weg.ts';
+
+/** So heißt das fertige Sushi, das der Spieler in der Hand hat: Aus ihm wird, was danach auf Teller oder Ablage liegt. */
+export const AM_FINGER = 'am-finger';
 
 /**
  * Ein Modell in einem Werkstück, mit seinem Versatz zur Mitte des untersten in %B. An `id` ist dasselbe Teil von
  * Bild zu Bild wiederzuerkennen, auch wenn Modell oder Werkstück wechseln. `drehung` in Grad steht nur beim
- * Gekneteten, alles andere liegt quer.
+ * Gekneteten, alles andere liegt quer. War das Teil im Bild davor noch nicht zu sehen, kommt es aus `aus`.
  */
-export type Teil = { id: string; modell: string; versatz: Ort; drehung?: number };
+export type Teil = { id: string; modell: string; versatz: Ort; drehung?: number; aus?: string };
 
 /**
  * Etwas, das an einem Ort liegt: ein Werkstück des Rezepts oder ein einzelnes Modell. `teile` von unten nach oben.
- * Von `von` gleitet es herein, wenn es neu dazukommt. `schwebt` heißt: Es hängt am Finger.
+ * Von `von` gleitet es herein, wenn es neu dazukommt. `schwebt` heißt: Es hängt am Finger. Mit `breite` (%B) ist es
+ * so klein wie auf der Ablage. `nachUhr` heißt: Sein Ort kommt in jedem Augenblick aus dem `ablauf`.
  */
-export type Stueck = { name: string; ort: Ort; teile: Teil[]; von?: Ort | undefined; schwebt?: boolean };
+export type Stueck = {
+  name: string;
+  ort: Ort;
+  teile: Teil[];
+  von?: Ort | undefined;
+  schwebt?: boolean;
+  breite?: number;
+  nachUhr?: boolean;
+};
 
 type Handgriff = Rezept['handgriffe'][number];
 type Ablegen = Extract<Handgriff, { geste: 'ablegen' }>;
@@ -61,9 +74,15 @@ export function aufstellung(
   gezogen: Gezogen | null = null,
   vorhanden: (modell: string) => boolean = () => true,
 ): Stueck[] {
-  const { teller } = inhalte.balancing.vorDemChef;
+  const { ablauf, vorDemChef } = inhalte.balancing;
+  const { teller } = vorDemChef;
   const wo = lage(stand);
-  if (wo === 'tellerHinaus') return [einfach(teller.modell, teller.ruheplatz)];
+  if (wo === 'tellerHinaus') {
+    // Leer nach links hinaus, auf derselben Seite, auf der er beim Anrichten hereinkommt.
+    const draussen: Ort = [hinterDemRand(-1, teller.durchmesser), teller.ruheplatz[1]];
+    const ort = zwischen(teller.ruheplatz, draussen, weich(stand.ablauf!.seit / ablauf.tellerHinaus));
+    return [{ ...einfach(teller.modell, ort), nachUhr: true }];
+  }
   const arbeit = stand.durchgang ?? stand.vorDemChef;
   if (!arbeit) return [];
 
@@ -108,7 +127,19 @@ export function aufstellung(
 
   // Fertiges. Das Schema verlangt: Der letzte Handgriff ist immer `ablegen`.
   const anrichten = rezept.handgriffe.at(-1) as Ablegen;
-  const [x, y] = wo === 'bereit' ? teller.ruheplatz : anrichten.ziel;
+  const geglitten = wo === 'zumRuheplatz' ? weich(stand.ablauf!.seit / ablauf.tellerGleitet) : wo === 'bereit' ? 1 : 0;
+  // Teller und Sushi gleiten um denselben Weg in %B.
+  const [x, y] = zwischen(anrichten.ziel, teller.ruheplatz, geglitten);
   const [vx, vy] = arbeit.handgriffe.at(-1)!.versatz;
-  return [einfach(teller.modell, [x, y]), benannt(anrichten.gegenstand, [x + vx, y + vy])];
+  const nachUhr = wo === 'zumRuheplatz';
+  const darunter = { ...einfach(teller.modell, [x, y]), nachUhr };
+  const fertiges = { ...benannt(anrichten.gegenstand, [x + vx, y + vy]), nachUhr };
+  if (wo !== 'bereit') return [darunter, fertiges];
+  if (gezogen?.was !== 'fertiges') {
+    return [darunter, { ...fertiges, teile: fertiges.teile.map((teil) => ({ ...teil, aus: AM_FINGER })) }];
+  }
+  // Vom Teller genommen ist es das fertige Modell: gerade, ohne Fassung und Versatz, so klein wie auf der Ablage.
+  const { modell, breite } = rezept.ergibt;
+  const teile = [{ id: AM_FINGER, modell, versatz: [0, 0] as Ort, aus: fertiges.teile[0]!.id }];
+  return [darunter, { name: AM_FINGER, ort: gezogen.ort, teile, breite, schwebt: true }];
 }

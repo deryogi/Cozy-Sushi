@@ -65,7 +65,8 @@ beforeAll(async () => {
       let leer;
       window.zeige = (stand, gezogen) => {
         // Zwei Bilder mit viel Zeit: Jede Bewegung ist zu Ende.
-        for (let i = 0; i < 2; i++) arbeitsplatz.aktualisiere({ stand, finger: null, gezogen }, [], 10);
+        // Mit einem Finger auf dem Glas: Gemessen werden Werkstücke und Führungen, die Hilfe-Hand läge sonst darüber.
+        for (let i = 0; i < 2; i++) arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen }, [], 10);
         mit = nimmAb();
         const hinweise = buehne.szene.getObjectByName('hinweise');
         const tisch = buehne.szene.getObjectByName('arbeitsplatz');
