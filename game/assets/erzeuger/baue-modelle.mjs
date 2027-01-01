@@ -242,6 +242,39 @@ baue('noren', 2, 62, 15, 2, (x, y, z) => {
   return 'stoff-indigo';
 });
 
+// Derselbe Vorhang über der Tür der Theke: Die mittlere Bahn ist breiter als die Tür und endet höher,
+// der Fisch rückt mit. Die Fugen liegen außerhalb der Tür. Die Stange ist eine Lage höher und verdeckt
+// so die Oberkante der Wand.
+baue('noren-eingang', 2, 62, 16, 2, (x, y, z) => {
+  if (y >= 13) return z < 0 ? 'holz-dunkel' : null;
+  if (z < 0) return null;
+  const seite = Math.abs(x);
+  if (seite < 15) {
+    if (y < 4) return null;
+    return FISCH[11 - y]?.[Math.floor(x + 7)] === '#' ? 'porzellan-rand' : 'stoff-indigo';
+  }
+  if (seite < 16 && y < 9) return null;
+  if (y === 0 && (seite < 17 || seite > 29)) return null;
+  return y === 2 ? 'porzellan-rand' : 'stoff-indigo';
+});
+
+// Eingang in der Rückwand, 56 breit und 80 hoch: Pfosten und Sturz, obenauf ein überstehendes Brett.
+// Von hinten nach vorn drei Lagen: das Dunkel, ein kurzer, geteilter Vorhang, davor nur der Rahmen.
+// Die Öffnung ist 40 breit, ein Gast rund 30. Der Vorhang endet 56 über dem Boden, so läuft auch ein
+// hoppelnder Gast darunter durch.
+baue('tuer', 4, 14, 20, 3, (x, y, z) => {
+  const seite = Math.abs(x);
+  if (y === 19) return z < -0.5 ? null : 'holz-dunkel';
+  if (seite > 6) return null;
+  if (y === 18 || seite > 5) return 'holz-hell';
+  if (z < -0.5) return 'nacht';
+  if (z > 0.5 || y < 14 || (y < 17 && seite < 1)) return null;
+  return y === 15 ? 'porzellan-rand' : 'stoff-indigo';
+});
+
+// Boden hinter der Theke, damit die Gäste nicht über das Dunkel laufen. Liegt auf Höhe der Hockerbeine.
+baue('boden', 8, 20, 1, 12, () => 'holz-nacht');
+
 // Zwei Papierlaternen als ein Modell (spart Zeichenaufrufe). Abstand der Mitten: 72.
 // Die hellen Felder leuchten, die Rippen leuchten schwächer.
 baue('laternen', 2, 48, 19, 12, (x, y, z) => {

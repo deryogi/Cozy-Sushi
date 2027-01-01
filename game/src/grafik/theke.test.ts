@@ -1,6 +1,6 @@
-import { Box3, MeshStandardMaterial, PerspectiveCamera, Vector3 } from 'three';
+import { Box3, MeshStandardMaterial, type Object3D, PerspectiveCamera, Raycaster, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { baueModell, inhalte, ladeModell, ladeSzene, palette } from '../engine/index.ts';
+import { baueModell, baueSzene, inhalte, ladeModell, ladeSzene, palette } from '../engine/index.ts';
 
 /** Was Design (2.4, 2.7, 5) und Architektur von der Theke verlangen. Wie sie aussieht, zeigt nur das Referenzbild. */
 const szene = ladeSzene('theke');
@@ -27,7 +27,8 @@ describe('Szene theke', () => {
 
   test('setzt jedes fest aufgestellte Tier auf den Hocker seiner Art', () => {
     for (const tier of szene.modelle.filter((eintrag) => eintrag.modell.startsWith('gast-'))) {
-      expect({ ort: tier.ort, drehung: tier.drehung }).toEqual(szene.plaetze[arten.indexOf(tier.modell)]);
+      const platz = szene.plaetze[arten.indexOf(tier.modell)]!;
+      expect({ ort: tier.ort, drehung: tier.drehung }).toEqual({ ort: platz.ort, drehung: platz.drehung });
     }
   });
 
@@ -62,6 +63,69 @@ describe('Szene theke: Bild auf dem Handy', () => {
       const spiegelZ = augeZ - ((augeZ - ort[2]) * augeY) / (augeY + ort[1] + hoehe + hub);
       expect(spiegelZ).toBeGreaterThan(hinten + 15);
       expect(spiegelZ).toBeLessThan(vorn);
+    }
+  });
+});
+
+/** Ein Modell so aufgestellt, wie es eine Szene täte. */
+function stelle(id: string, ort: [number, number, number], drehung = 0) {
+  const netz = baueModell(ladeModell(id), palette, new MeshStandardMaterial());
+  netz.position.set(...ort);
+  netz.rotation.y = (drehung * Math.PI) / 180;
+  netz.updateMatrixWorld();
+  return netz;
+}
+
+const kasten = (ding: Object3D) => new Box3().setFromObject(ding, true);
+
+/** Die feststehende Einrichtung, ohne Gäste. `name` ist das Modell. */
+const einrichtung = (() => {
+  const eintraege = szene.modelle.filter((eintrag) => !eintrag.modell.startsWith('gast-'));
+  const gruppe = baueSzene({ ...szene, modelle: eintraege }, ladeModell, palette, new MeshStandardMaterial());
+  gruppe.children.forEach((netz, i) => (netz.name = eintraege[i]!.modell));
+  gruppe.updateMatrixWorld(true);
+  return gruppe;
+})();
+const teile = (name: string) => einrichtung.children.filter((netz) => netz.name === name);
+const auge = new Vector3(...szene.kamera.ort);
+
+/** Was die Kamera auf dem Weg zu `punkt` zuerst trifft, falls etwas aus der Einrichtung davor liegt. */
+function davor(punkt: Vector3) {
+  const richtung = punkt.clone().sub(auge);
+  const strahl = new Raycaster(auge, richtung.clone().normalize(), 0, richtung.length() - 0.01);
+  return strahl.intersectObject(einrichtung)[0];
+}
+
+/** Vordere Seite der vordersten Würfel eines Gasts in den genannten Farben, in Welteinheiten. */
+function vorneSichtbar(id: string, ort: [number, number, number], drehung: number, farben: string[]): Vector3[] {
+  const { schichten, farben: zeichen, voxel } = ladeModell(id);
+  const netz = stelle(id, ort, drehung);
+  const punkte: Vector3[] = [];
+  schichten.forEach((schicht, y) => {
+    for (let x = 0; x < schicht[0]!.length; x++) {
+      const k = schicht.findLastIndex((zeile) => zeile[x] !== '.');
+      if (k < 0 || !farben.includes(zeichen[schicht[k]![x]!]!)) continue;
+      const lokal = new Vector3(x - schicht[0]!.length / 2 + 0.5, y + 0.5, k - schicht.length / 2 + 1);
+      punkte.push(lokal.multiplyScalar(voxel).applyMatrix4(netz.matrixWorld));
+    }
+  });
+  return punkte;
+}
+
+describe('Szene theke: am Tresen', () => {
+  test('zwischen Gast und Theke ist kein Boden', () => {
+    const hinten = kasten(teile('arbeitstheke')[0]!).min.z;
+    for (const [nummer, { ort, drehung }] of szene.plaetze.entries()) {
+      expect(kasten(stelle(arten[nummer % arten.length]!, ort, drehung)).max.z).toBeGreaterThanOrEqual(hinten);
+    }
+  });
+
+  test('weder Theke noch Laternen noch Vorhang verdecken Gesicht und Halstuch', () => {
+    const farben = ['nacht', 'wange', 'lack-rot', 'stoff-indigo'];
+    for (const [nummer, { ort, drehung }] of szene.plaetze.entries()) {
+      const punkte = vorneSichtbar(arten[nummer % arten.length]!, ort, drehung, farben);
+      expect(punkte.length).toBeGreaterThan(10);
+      for (const punkt of punkte) expect(davor(punkt)?.object.name).toBeUndefined();
     }
   });
 });

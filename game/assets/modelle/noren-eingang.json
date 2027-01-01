@@ -1,0 +1,71 @@
+{
+  "id": "noren-eingang",
+  "voxel": 2,
+  "farben": {"a":"stoff-indigo","b":"porzellan-rand","c":"holz-dunkel"},
+  "schichten": [
+    [
+      "..............................................................",
+      "..aaaaaaaaaaaa..................................aaaaaaaaaaaa.."
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaa................................aaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "bbbbbbbbbbbbbbb................................bbbbbbbbbbbbbbb"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaa................................aaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaa.aaaaaaaaaaaaabbaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaa.aaaaaaaaaaabbbbbbbaaabaaaaaaaa.aaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaa.aaaaaaaaabbbbbbbbbbabbaaaaaaaa.aaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaa.aaaaaaaabbabbbbbbbbbbbaaaaaaaa.aaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbabbaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbaaabaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "..............................................................",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      ".............................................................."
+    ],
+    [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      ".............................................................."
+    ],
+    [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      ".............................................................."
+    ]
+  ]
+}
