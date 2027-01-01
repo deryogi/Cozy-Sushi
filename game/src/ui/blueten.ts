@@ -10,10 +10,8 @@ const ZEIT_TOLERANZ = 0.000001;
  * gemessen). Die Kamera hat einen festen Bildwinkel in der Höhe, darum hängt das nicht an der Breite wie die %B.
  */
 const GAESTE_BIS = 0.49;
-/** So weit reicht das Sushi auf dem Teller über und unter dessen Mitte ins Bild, in %B (am Bild gemessen). */
-const SUSHI = { oben: 12, unten: 8 };
-/** Abstand und Zeile des Namens wie in `stil.css`, in CSS-Pixeln, und die Größe einer Blüte in %B. */
-const MASSE = { abstand: 8, name: 32, bluete: 8 };
+/** Abstand wie in `stil.css`, in CSS-Pixeln, und die Größe einer Blüte in %B. */
+const MASSE = { abstand: 8, bluete: 8 };
 
 /** Eine Blüte als Würfelbild, passend zu den Voxeln: `#` ist Blatt, `o` die Mitte. */
 const MUSTER = [
@@ -32,14 +30,14 @@ const MUSTER = [
 export function bluetenBild(stand: Readonly<Spielstand>): { sichtbar: number; deckkraft: number } | null {
   const { ablauf, vorDemChef } = stand;
   if (!ablauf || !vorDemChef) return null;
-  const { bluetenAbstand, tellerGleitet } = inhalte.balancing.ablauf;
+  const { bluetenAbstand, ablageHerein } = inhalte.balancing.ablauf;
   switch (lage(stand)) {
     case 'blueten': {
       const sichtbar = Math.min(vorDemChef.blueten, Math.floor((ablauf.seit + ZEIT_TOLERANZ) / bluetenAbstand));
       return sichtbar > 0 ? { sichtbar, deckkraft: 1 } : null;
     }
-    case 'zumRuheplatz':
-      return { sichtbar: vorDemChef.blueten, deckkraft: Math.max(0, 1 - ablauf.seit / tellerGleitet) };
+    case 'ablageHerein':
+      return { sichtbar: vorDemChef.blueten, deckkraft: Math.max(0, 1 - ablauf.seit / ablageHerein) };
     default:
       return null;
   }
@@ -61,8 +59,9 @@ function zeichneBluete(): SVGSVGElement {
 }
 
 /**
- * Nach dem letzten Handgriff: die Blüten nacheinander, darunter der Name der Stufe, beides über dem Teller beim
- * Anrichten. Gleich unter den Gästen, wenn dort über dem Sushi Platz ist, auf kurzen Bildschirmen unter dem Sushi.
+ * Nach dem letzten Handgriff: die Blüten nacheinander über dem Teller, gleich unter den Gästen, und der Name der Stufe
+ * unter dem Teller. So verdeckt beides weder die Gäste noch das Sushi, und der Name auch den Tellerrand nicht. Auf
+ * kurzen Bildschirmen (360 × 640) reichen die Blüten über den oberen Tellerrand, dort ist nicht mehr Platz.
  */
 export function erzeugeBlueten(ziel: HTMLElement) {
   const stufen = inhalte.balancing.qualitaetsstufen;
@@ -92,17 +91,14 @@ export function erzeugeBlueten(ziel: HTMLElement) {
     const fertig = stand.vorDemChef;
     if (!bild || !fertig) return;
 
-    // Anrichten ist der letzte Handgriff, sein Ziel ist die Mitte des Tellers.
-    const letzter = inhalte.rezepte.find((rezept) => rezept.id === fertig.rezept)?.handgriffe.at(-1);
-    if (!letzter || !('ziel' in letzter)) throw new Error(`Rezept "${fertig.rezept}" endet nicht mit dem Anrichten`);
-    const [x, y] = letzter.ziel;
+    const { ort, durchmesser } = inhalte.balancing.teller;
     const pb = bildschirm.breite / 100;
-    const hoehe = MASSE.bluete * pb + MASSE.abstand + MASSE.name;
-    const unterDenGaesten = GAESTE_BIS * bildschirm.hoehe;
-    const ueberDemSushi = aufDemSchirm(x, y + SUSHI.oben, bildschirm);
-    const passt = unterDenGaesten + hoehe <= ueberDemSushi.oben;
-    const oben = passt ? unterDenGaesten : Math.max(unterDenGaesten, aufDemSchirm(x, y - SUSHI.unten, bildschirm).oben);
-    anzeige.style.left = `${ueberDemSushi.links}px`;
+    const oben = GAESTE_BIS * bildschirm.hoehe;
+    const unterDemTeller = aufDemSchirm(ort[0], ort[1] - durchmesser / 2, bildschirm);
+    // Blüten und Name sind ein Block, damit sie zusammen verblassen. Dazwischen bleibt der Teller frei.
+    const luecke = unterDemTeller.oben - oben - MASSE.bluete * pb - MASSE.abstand;
+    name.style.marginTop = `${Math.max(0, luecke)}px`;
+    anzeige.style.left = `${unterDemTeller.links}px`;
     anzeige.style.top = `${oben}px`;
     anzeige.style.setProperty('--pb', `${pb}px`);
     anzeige.style.opacity = String(bild.deckkraft);
