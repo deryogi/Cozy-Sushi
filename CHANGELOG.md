@@ -3,6 +3,30 @@
 Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 Änderungen an der Factory stehen in `docs/factory-aenderungen.md`.
 
+## 0.4.0 · 2027-01-01 · Zutaten aus dem Lager, Lachs-Maki
+
+Kein Knopf mehr: Die erste Zutat bestimmt das Sushi. Reis zuerst ergibt ein Nigiri, ein Nori-Blatt zuerst ergibt ein Maki.
+
+- Hinter der Holztür liegt das Lager. Dort holst du Reis, Lachs und Nori. Der Lachs wird in Scheiben geschnitten.
+- Drei Schüsseln stehen bereit, dazu ein Platz für das Nori-Blatt links. Die Vorräte reichen für mehrere Sushi.
+- Beim Lachs-Maki verteilst du den Reis auf dem Blatt. Eine Lachsscheibe legst du vor die Matte, schneidest sie in zwei Streifen und schiebst beide auf den Reis. Dann rollst du.
+- Die Rolle halbierst du dreimal, und die Teile rücken auseinander. Acht Stücke legst du auf den Teller und ziehst sie zusammen aufs Brettchen.
+- Der Teller steht fest in der Mitte. Der Name der Stufe steht unter dem Teller.
+
+Erledigte Einträge: B-144, B-145, B-146, B-147, B-148, B-149, B-150, B-082, B-151, B-152, B-153, B-154
+
+Gebaut, wartet auf Rückmeldung: B-162 (die Lachsstreifen hat der Stakeholder noch nicht gespielt), B-099, B-098
+
+Bekannt:
+- Ist das Brettchen voll und liegt etwas vor dir, geht nichts mehr, bis du die App neu öffnest. Das ist so gewollt, bis Gäste bestellen. Das kommt mit der nächsten Version.
+- Die Lachsscheibe liegt dicht an der Matte. Greifst du die Streifen an einem Ende und schiebst sie gerade hoch, landen sie neben dem Ziel. In der Mitte greifen, die Hilfe-Hand zeigt es.
+- Beim Schneiden rückt die Sicht noch nicht näher.
+- Eine weniger sauber gerollte Rolle sieht noch nicht anders aus.
+- Der leuchtende Teller beim Prachtstück wirkt ausgeblichen.
+- Vibration und Klang fehlen. Das iPhone ist noch nicht geprüft.
+
+Spielstand: Commit 51de431
+
 ## 0.4.0-probe.2 · 2027-01-01 · Probierstand: Lachs-Maki
 
 Ein Probierstand zum Anspielen. Die Version 0.4.0 folgt erst nach dem Gesamttest, der noch aussteht.
