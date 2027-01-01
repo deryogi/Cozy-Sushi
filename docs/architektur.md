@@ -2,7 +2,7 @@
 
 > **Gültig seit dem Kickoff, geprüft gegen die Richtung aus E-006 bis E-018 am 2026-12-31.** Gepflegt vom architekt.
 > Dieses Dokument legt fest, wo was liegt, wer wo schreibt und wie gebaut und getestet wird. Alle Rollen richten sich danach.
-> Was vereinbart, aber noch nicht gebaut ist, ist so gekennzeichnet.
+> Was vereinbart, aber noch nicht gebaut ist, ist so gekennzeichnet. Der Auftritt der Gäste und die Szene `theke` sind auf dem Stand von Version 0.2.0 beschrieben (Sprint 2).
 
 ## Technik
 
@@ -30,7 +30,7 @@ Alle Befehle laufen per Kommandozeile ohne Bildschirm und werden im Wurzelordner
 |---|---|
 | Abhängigkeiten installieren | `npm --prefix game ci` |
 | **Alles prüfen** (Tests, Build, Browsertest) | `npm --prefix game run pruefen` |
-| Tests ausführen (zwei davon brauchen Chrome: `voxelmaterial.test.ts` und `buehne.test.ts`) | `npm --prefix game test` |
+| Tests ausführen (einige brauchen Chrome, siehe unten) | `npm --prefix game test` |
 | Browsertest gegen den letzten Build | `npm --prefix game run test:browser` |
 | Nur Typen prüfen | `npm --prefix game run typen` |
 | Inhalte prüfen (Schemata und Verweise) | `npm --prefix game run inhalte` |
@@ -39,12 +39,28 @@ Alle Befehle laufen per Kommandozeile ohne Bildschirm und werden im Wurzelordner
 | Fertigen Build lokal ansehen | `npm --prefix game run vorschau` |
 | Modell als Bild rendern | `npm --prefix game run bild -- --modell <id>` |
 | Szene als Bild rendern | `npm --prefix game run bild -- --szene <id>` |
+| Einen Moment aus dem Auftritt der Gäste rendern | `npm --prefix game run bild -- --szene theke --zeit 2.2` |
 | Modelle neu erzeugen | `node game/assets/erzeuger/baue-modelle.mjs` |
 | App-Symbole neu erzeugen (braucht Chrome) | `node game/assets/erzeuger/baue-symbole.mjs` |
 
 Der Bild-Befehl kennt `--aus <datei.png>`, `--breite`, `--hoehe` und für Modelle `--drehung` und `--neigung` in Grad.
 Ohne `--aus` landet das Bild in `/tmp/cozy-sushi/<id>.png`. Modelle sind 700 × 700 groß, Szenen 390 × 844, jeweils mit doppelter Pixeldichte.
 Er nennt außerdem Zeichenaufrufe und Dreiecke. Das Bild benutzt Licht, Spiegelung und Glow des Spiels.
+
+`--zeit <sekunden>` zeigt eine Szene so viele Sekunden nach dem Beginn des Auftritts:
+
+| Angabe | Ergebnis |
+|---|---|
+| keine | Die Gäste sitzen. So entstehen die Referenzbilder. |
+| `0` | Die leere Theke. Das ist nicht dasselbe wie keine Angabe. |
+| `2.2` | Der Moment nach 2,2 Sekunden. Erlaubt sind Ziffern, wahlfrei mit Punkt und weiteren Ziffern. Bei zwei Angaben gilt die letzte. |
+| leer, negativ, `1,5`, `.5`, `1e3`, `abc` und Ähnliches | Abbruch mit Meldung und Code 1, ebenso `--zeit` zusammen mit `--modell` |
+| bei einer Szene ohne `eingang` | Ohne Wirkung und ohne Meldung |
+
+Der Bild-Befehl rendert die Werkstattseite, am Entwicklungsserver unter `tools/werkstatt/index.html?szene=theke&zeit=0` auch von Hand zu öffnen. Sie prüft den Wert nicht: `zeit=` wirkt wie 0, ein Tippfehler ergibt kein brauchbares Bild.
+
+**Tests mit Chrome:** Auch in der schnellen Gruppe (`npm test`) starten manche Testdateien Chrome. Zu erkennen sind sie daran, dass sie `game/tools/browser.ts` benutzen, darunter `voxelmaterial.test.ts`, `buehne.test.ts` und `bild-befehl.test.ts`.
+Für alle Läufe mit Browser gilt die Regel zur Sperre in den [Arbeitsregeln](team/arbeitsregeln.md), Abschnitt „Tests".
 
 Der Browsertest legt sein Bild unter `/tmp/cozy-sushi/start.png` ab.
 
@@ -88,7 +104,9 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 - **Testdateien** dürfen zusätzlich `game/tools/browser.ts` benutzen, um in Chrome zu prüfen, was nur dort sichtbar ist.
 - **Tests in `game/src/grafik/`:** `voxelmaterial.test.ts` vergleicht das Material in Chrome mit dem gewöhnlichen von three.js, das Probebild dafür baut `voxelmaterial.probe.ts` (nicht Teil des Spiels).
   `buehne.test.ts` öffnet das Spiel in Chrome, entzieht den Grafikkontext, gibt ihn wieder und vergleicht das Bild vorher und nachher.
-  `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel. `theke.test.ts` prüft die Szene `theke` (Plätze, Hocker, Bildausschnitt, Spiegelbild der Gäste) und die Maße von Schneidebrett, Lachsblock und Messer.
+  `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel. `theke.test.ts` prüft die Szene `theke` (Plätze, Hocker, Bildausschnitt, Spiegelbild, Tür und Weg der Gäste) und die Maße von Schneidebrett, Lachsblock und Messer.
+- **Tests zu Zeitquelle und Bild-Befehl:** `game/src/main.test.ts` prüft ohne Browser, wie `main.ts` die Zeit des Auftritts zählt.
+  `game/src/engine/bild-befehl.test.ts` ruft den echten Bild-Befehl in einer Wegwerfkopie des Spielordners auf und braucht Chrome.
 
 ## Öffentliche Schnittstellen
 
@@ -109,7 +127,8 @@ Fachbegriffe heißen im Code wie im Design-Dokument, deutsch und ohne Umlaute (`
 | grafik | `erzeugeBuehne(canvas, hintergrund)`, `erzeugeSpiegelflaeche(breite, tiefe, staerke)` | Zeichenfläche mit Licht, Schatten und Glow, dazu die Spiegelung |
 | grafik | `erzeugeVoxelmaterial()` | Das eine Material für alle Modelle. Welche Werte es aus den Eckpunkten liest, steht unter „Ein Netz je Modell" |
 | gameplay | `Spielstand` | Schema und Typ des gespeicherten Zustands. Die Regeln selbst fehlen noch |
-| ansicht | `stelleSzeneAuf(canvas, id)` | Baut eine Szenendatei fertig auf |
+| ansicht | `stelleSzeneAuf(canvas, id)` | Baut eine Szenendatei fertig auf, samt sitzenden Gästen. Ergibt die `Buehne`, ergänzt um `zeigeAuftritt(sekunden)` |
+| ansicht | `kommen`, `auftritt`, `Haltung` | Bewegung der Gäste, siehe „Auftritt der Gäste" |
 | ui | `zeigeVersion(ziel, version)` | Versionsangabe unten rechts |
 
 #### Ein Netz je Modell
@@ -133,13 +152,17 @@ Gründe und Messwerte stehen in [0007](entscheidungen/0007-ein-netz-je-modell.md
 
 #### Tiefer Spiegel (bekannte Übergangslösung)
 
-Ein gewöhnlicher Spiegel auf der Theke zeigt die Gäste nicht, sie sitzen zu weit hinten. Die Szene `theke` benutzt darum einen Kunstgriff in `game/src/grafik/spiegelflaeche.ts`.
+Die Szene `theke` benutzt einen Kunstgriff in `game/src/grafik/spiegelflaeche.ts`. Entstanden ist er, als die Gäste noch weit hinter der Theke saßen und ein gewöhnlicher Spiegel sie nicht zeigte.
+Am Tresen zeigt auch ein gewöhnlicher Spiegel ihre Köpfe. Der tiefe Spiegel bleibt, weil sonst die Spiegelbilder der Laternen direkt hinter denen der Gäste lägen und weil die Lichtbahnen zu ihm gehören (Stilvorgabe, „Spiegelung in der Theke").
 Eingeschaltet wird er allein über die Höhe der Spiegelfläche in der Szenendatei (`spiegelflaechen[].ort`):
 
 | y | Wirkung |
 |---|---|
 | ab 0, üblich 0,05 | Gewöhnlicher Spiegel. Die Schicht liegt auf Höhe y. So in `stil-referenz` und `beispiel`. |
 | unter 0, in `theke` −42 | Tiefer Spiegel. Die Schicht liegt immer bei 0,05, egal wie tief y ist. Was ganz hinter ihrer hinteren Kante steht, wird nur für das Spiegelbild angehoben, um das Doppelte der Tiefe (hier 84). Auf den ersten 20 Einheiten hinter der Kante wächst das Anheben von 0 auf den vollen Wert. Dazu kommen Lichtbahnen, Schimmer und Lampenflecken im Lack. |
+
+**Was das für die Gäste heißt (heute):** Am Platz reichen sie fast bis an die Hinterkante der Spiegelfläche und werden nur um rund 13 (Katze) und 11 (Frosch) angehoben. Vom Eingang bis zum Absprung sind es die vollen 84, während des Hüpfers sinkt der Wert.
+Ihr Spiegelbild rutscht deshalb beim Hereinkommen gegen sie. Das soll B-102 noch in Sprint 2 beheben, danach ist dieser Absatz anzupassen.
 
 `symbol` steht auf −0,01: Dort zählt nur das Aussehen des Lacks, angehoben wird praktisch nichts.
 
@@ -148,11 +171,48 @@ Eingeschaltet wird er allein über die Höhe der Spiegelfläche in der Szenendat
 - **Beim Hoppeln das Netz selbst strecken, nie eine `Group` darum.** Angehoben wird jedes Netz über seine eigene Höhe. Eine `Group`, die auf 90 % gestaucht ist, staucht auch das Anheben, von 84 auf 75,6: Das Spiegelbild rutscht dann kurz.
 - **Nie ein Netz in ein Netz legen.** Das Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, also 168 statt 84. Besteht ein Gast später aus mehreren Teilen, liegen sie nebeneinander in einer ungestreckten `Group`, und jedes Netz wird einzeln gestreckt.
 - **Kosten:** 25 statt 9 Bildproben je Bildpunkt der Lackfläche, dazu in jedem Bild Verkleinerungsstufen des Spiegelbilds. Zeichenaufrufe und Dreiecke zeigen das nicht, die Zeit auf dem Handy ist nicht belegt.
-- **Abschalten:** in `game/assets/szenen/theke.json` y auf 0,05 setzen. Die Gäste verschwinden dann aus dem Lack. `theke.test.ts` verlangt ihr Spiegelbild und schlägt fehl, der technical-artist muss ihn mit ändern. Werte im Vergleich stehen unter „Grenzen für das Handy".
+- **Abschalten:** in `game/assets/szenen/theke.json` y auf 0,05 setzen. Lichtbahnen, Schimmer und Lampenflecken entfallen dann, die Köpfe der Gäste spiegeln sich weiter. `theke.test.ts` verlangt einen tiefen Spiegel und schlägt fehl, der technical-artist muss ihn mit ändern. Werte im Vergleich stehen unter „Grenzen für das Handy".
+
+#### Auftritt der Gäste (Sprint 2)
+
+Beim Öffnen hoppeln die Gäste nacheinander zur Tür herein und setzen sich. Gebaut ist das in vier Teilen:
+
+| Teil | Wo | Eintrag |
+|---|---|---|
+| Zeiten und Orte | `gaeste` in `balancing.json`; `eingang` und `absprung` in der Szene `theke`, siehe „Plätze der Gäste" | B-108, B-109, B-101, B-105 |
+| Bewegung, nur gerechnet | `game/src/ansicht/auftritt.ts` | B-110 |
+| Netze der Gäste aufstellen und bewegen | `game/src/ansicht/gaeste.ts`, aufgerufen in `szene.ts` | B-110 |
+| Zeitquelle | `game/src/main.ts` im Spiel, `--zeit` beim Bild-Befehl | B-111 |
+
+**Der Auftritt ist reine Ansicht.** Es gibt dafür weder Spielstand noch Ereignisse, gespeichert wird nichts.
+Später ersetzen die Regeln nur die Quelle der Zeit (B-103, B-106); Bewegung, Weg und Daten bleiben. Darum sind die Bewegung und ihr Beginn getrennt:
+
+| Angebot von `ansicht` | Zweck | Später |
+|---|---|---|
+| `kommen(eingang, platz, zeiten, seitEintritt): Haltung` | Der Weg eines Gasts. `platz` ist ein Eintrag aus `Szene.plaetze`, `zeiten` ist `Balancing['gaeste']`, `seitEintritt` sind Sekunden, seit er im Eingang steht. Unter 0 ist er unsichtbar, ab `hereinkommen + hinsetzen` (einschließlich) sitzt er. | bleibt, `seitEintritt` kommt dann aus dem Spielstand |
+| `auftritt(szene, zeiten, sekunden?): Haltung[]` | Je Hocker eine Haltung, `sekunden` zählt ab dem ersten Bild. Gast Nummer n (ab 0) tritt bei `ersterGastNach + n * eingangAbstand` ein. | entfällt mit den Bestellungen (B-015) |
+| `zeigeAuftritt(sekunden)` an der Bühne aus `stelleSzeneAuf` | Stellt die Gäste in die Haltungen für diesen Moment. | entfällt mit `auftritt` |
+
+`Haltung` ist `{ sichtbar, ort, drehung, streckung }`: `ort` wie in der Szene, `drehung` in Grad, `streckung` als Faktor der Höhe (1 = unverändert). Breite und Tiefe ändert `gaeste.ts` halb so stark in die Gegenrichtung.
+
+- **Rein:** `kommen` und `auftritt` rechnen nur. Sie haben keine Uhr und merken sich nichts. Derselbe Moment ergibt immer dieselbe Haltung.
+- **Ohne Zeitangabe sitzen die Gäste.** Das gilt für `auftritt` ohne `sekunden`, für eine Bühne vor dem ersten `zeigeAuftritt` und für Szenen ohne `eingang`. So zeigt der Bild-Befehl die fertige Theke.
+- **Wer sitzt, steht genau auf seinem Platz:** `ort` und `drehung` aus `plaetze`, `streckung` 1, ohne Rundungsrest.
+- **Welche Gäste:** Hocker n bekommt Art n aus `gaeste.arten` und Platz n aus der Szene. Nennt eine Szene keine Plätze, stellt `ansicht` keine Gäste auf (`stil-referenz`, `symbol`, `beispiel`). Gäste gehören darum in `theke` nie unter `modelle`, sonst sitzen sie doppelt da.
+
+**Die Zeit des Auftritts** ist Bildzeit der Ansicht, keine Spielzeit. `main.ts` zählt sie:
+
+- Sie beginnt mit dem ersten Bild der Bildschleife. In jedem Bild kommt erst `zeigeAuftritt(sekunden)`, dann `zeichne()`. Vor der Schleife wird nichts gezeichnet, sonst blitzten sitzende Gäste auf.
+- Je Bild zählt sie höchstens 0,1 Sekunden weiter. Unter 10 Bildern je Sekunde läuft der Auftritt deshalb langsamer als die Uhr. Tests dürfen nicht fest in Sekunden warten, sie zählen Bildzeit (Vorbild: `warteBildzeit` in `buehne.test.ts`) oder vergleichen Bilder.
+- Im unsichtbaren Tab steht sie. Danach geht der Auftritt an derselben Stelle weiter. Belegt ist das mit nachgestellten Bildern in `main.test.ts`, nicht an einem echten Handy.
+- Beim Neuladen beginnt sie von vorn.
+- Ein Signal „Auftritt fertig" gibt es nicht. Die Schleife zeichnet auch danach weiter.
 
 ### Vereinbart für Phase 1, noch nicht gebaut
 
 Die Typen stehen im Code, die Umsetzung fehlt. Entwickler können sofort gegeneinander arbeiten.
+
+**Teilweise veraltet:** Teller, Tellerzähler und Bestellung je Platz stammen aus der Zeit vor Vorrat und Durchgängen (E-034, E-035). Typen und Text werden umgestellt, zuerst mit B-114 und B-116 (Durchgang), dann mit B-103 und B-117 (Vorrat, Bestellungen).
 
 | Typ | Ort | Umsetzung durch |
 |---|---|---|
@@ -173,31 +233,8 @@ Ereignisse + Spiel.stand → ansicht (3D, Klang, Vibration) und ui (Leiste, Kart
 - **Fingerbewegungen gehen sofort an gameplay**, nicht erst zum nächsten Bild. Ereignisse sammelt `main.ts` bis zum nächsten Bild und gibt sie dann an beide Anzeigen.
 - **Aufteilung der Anzeige:** `ui` zeigt Handgriffleiste, Bestellkarten, Tellerzähler, Blüten und Stufenname.
   `ansicht` zeigt Werkstücke, Führungslinien, Hilfe-Hand, Gäste, Sprechblasen, Funken und Glanzstreifen und löst Klang und Vibration aus.
-- **Karte angetippt:** `ui` meldet das über eine Funktion, die `main.ts` übergibt. Daraus wird die Eingabe `bestellungWaehlen`.
-- **Gast angetippt** (B-018, B-019): `ansicht` bietet `platzBei(ort): number | null`, denn nur sie weiß, wo ein Gast zu sehen ist. `main.ts` fragt beim Aufsetzen und schickt bei einem Treffer zusätzlich `bestellungWaehlen`.
-  Die Regeln ignorieren diese Eingabe, solange ein Teller in Arbeit ist.
-
-#### Auftritt der Gäste (Sprint 2)
-
-Vereinbart für B-110 bis B-112. Gebaut ist davon nur das Schema (B-108).
-
-**Der Auftritt ist reine Ansicht.** Es gibt dafür weder Spielstand noch Ereignisse, gespeichert wird nichts. Bei jedem Öffnen läuft er neu.
-Er hängt darum an der Bildzeit. Später ersetzen die Regeln nur die Quelle der Zeit (B-103, B-106); Bewegung, Weg und Daten bleiben.
-Damit das gelingt, sind die Bewegung und ihr Beginn getrennt. `kommen`, `auftritt` und den Typ `Haltung` gibt `ansicht` in der `index.ts` aus:
-
-| Angebot von `ansicht` | Zweck | Später |
-|---|---|---|
-| `kommen(eingang, platz, zeiten, seitEintritt): Haltung` | Der Weg eines Gasts. `platz` ist ein Eintrag aus `Szene.plaetze`, `zeiten` ist `Balancing['gaeste']`, `seitEintritt` sind Sekunden, seit er im Eingang steht. Unter 0 ist er unsichtbar, nach `hereinkommen + hinsetzen` sitzt er. | bleibt, `seitEintritt` kommt dann aus dem Spielstand |
-| `auftritt(szene, zeiten, sekunden?): Haltung[]` | Je Hocker eine Haltung, `sekunden` zählt ab dem ersten Bild. Gast Nummer n (ab 0) tritt bei `ersterGastNach + n * eingangAbstand` ein. | entfällt mit den Bestellungen (B-015) |
-| `zeigeAuftritt(sekunden)` an der Bühne aus `stelleSzeneAuf` | Stellt die Gäste in die Haltungen für diesen Moment. | entfällt mit `auftritt` |
-
-`Haltung` ist `{ sichtbar, ort, drehung, streckung }`: `ort` wie in der Szene, `drehung` in Grad, `streckung` als Faktor der Höhe (1 = unverändert).
-
-- **Rein:** `kommen` und `auftritt` rechnen nur. Sie haben keine Uhr und merken sich nichts. Derselbe Moment ergibt immer dieselbe Haltung.
-- **Ohne Zeitangabe sitzen die Gäste.** Das gilt für `auftritt` ohne `sekunden`, für eine Bühne vor dem ersten `zeigeAuftritt` und für Szenen ohne `eingang`. So zeigt der Bild-Befehl die fertige Theke.
-- **Wer sitzt, steht genau auf seinem Platz:** `ort` und `drehung` aus `plaetze`, `streckung` 1, ohne Rundungsrest.
-- **Welche Gäste:** Hocker n bekommt Art n aus `gaeste.arten` und Platz n aus der Szene. Nennt eine Szene keine Plätze, stellt `ansicht` keine Gäste auf (`stil-referenz`, `symbol`, `beispiel`).
-- **Zeitquelle:** `main.ts` zählt die Sekunden der Bildschleife zusammen. Weil jeder Schritt gedeckelt ist, geht es nach einem App-Wechsel an derselben Stelle weiter.
+- **Karten, Gäste und Sprechblasen anzutippen bewirkt nichts** (Design-Dokument 5). `platzBei` und die Meldung „Karte angetippt" werden nicht gebaut.
+  Veraltet ist damit die Eingabe `bestellungWaehlen`, die noch in `spiel.ts` steht. B-114 und B-116 ersetzen sie durch `durchgangBeginnen`.
 
 #### Vereinbarungen, die der spätere Ausbau braucht
 
@@ -213,11 +250,12 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 | **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | offen (B-015) |
 | **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | offen (B-008, B-012, B-014, B-016, B-018) |
 | **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Einräumen und Vorbereiten benutzen sie später. | `gameplay` | offen (B-007, B-010) |
-| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | Schema und Szene `theke` gebaut (B-060, B-005), Ansicht offen (B-110) |
+| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | gebaut (B-060, B-005, B-110) |
 
 **Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert Gäste, später Chef und Personal.
 Bildzeit ist der Wert `sekunden` in `Anzeige.aktualisiere` und steuert Bewegungen, Kamerafahrt und Licht. Eine Regel hängt nie an der Bildzeit, eine Bewegung nie an der Spielzeit.
 In Phase 1 laufen beide gleich schnell.
+Der Auftritt aus Sprint 2 hängt an der Bildzeit, die `main.ts` für `zeigeAuftritt` zusammenzählt. Keine Regel darf diese Zeit lesen.
 Der Weg eines Gasts wird die Ausnahme, sobald er im Spielstand steht (B-103): Er muss nach dem Laden weitergehen und hängt dann an der Spielzeit.
 
 ### Maßstab
@@ -327,8 +365,9 @@ Zweitens wird das Bild senkrecht versetzt, bis der Punkt (0, 0, 0) in der Mitte 
 - **Heranrücken** heißt: Die Kamera bleibt stehen, nur der Bildausschnitt wird enger (`kamera.zoom` = 1,2). Der Versatz wird dafür neu berechnet, damit (0, 0) in der Mitte bleibt.
 - Eine Einheit erscheint dann als 1,2 %B. Die Rolle wird 60 breit gebaut und erscheint 72 breit. Maße im Rezept und Fingerorte bleiben %B auf dem Bildschirm.
 - Regel 1 teilt von selbst durch 1,2, weil der Strahl durch die herangerückte Kamera geht. `ansicht` rechnet immer mit der Kamera am Ende der Fahrt. Regel 2 bleibt unverändert.
-- **Offen vor B-021 und B-022:** Mit dem Brett bei (0, 0) steht das vorderste der vier Viertel 5 Einheiten über die Brettkante hinaus, denn die Teile sind rund 12 hoch und rücken nach Regel 1 nach vorn.
-  Liegt die Mitte des Bretts bei M5 rund 6 %B tiefer, passen alle vier darauf. Das entscheidet der game-designer.
+- **Lage des Bretts:** Mitte bei (0, −7), als Vorschlag (V) im Design-Dokument 2.5. Rolle, Teile, Linien und Messstrecken bleiben um (0, 0).
+  Grund: Die Teile sind rund 12 hoch und rücken nach Regel 1 nach vorn. Läge auch das Brett bei (0, 0), stünde das vorderste der vier Viertel rund 5,6 Einheiten über die Brettkante hinaus.
+  `gurken-maki.json` nennt noch (0, 0) und die alten Schnitte, das Rezept wird mit B-115 angeglichen.
 
 ### Grenzen für das Handy
 
@@ -346,15 +385,22 @@ Gemessen mit dem Bild-Befehl:
 
 | Szene | Modelle | Zeichenaufrufe | Dreiecke |
 |---|---|---|---|
-| `theke` (Startbild, zwei Gäste) | 8 | 39 | 14.800 |
-| `theke` mit Schneidebrett, Lachsblock und Messer | 11 | 48 | 23.662 |
-| `theke` mit gewöhnlichem Spiegel (y = 0,05) | 8 | 37 | 13.944 |
-| `theke` ohne Spiegelfläche | 8 | 30 | 9.870 |
+| `theke` (Startbild, zwei Gäste sitzen) | 10 | 43 | 14.154 |
+| `theke` ohne Gäste | 8 | 37 | 9.378 |
 | `stil-referenz` (zwei Gäste) | 12 | 51 | 34.924 |
 | `beispiel` | 5 | 30 | 5.800 |
 
-- **Faustregel:** 15 Aufrufe fest, dazu 3 je Modell, das im Bild, im Spiegelbild und im Schatten vorkommt. `theke`, `stil-referenz` und `beispiel` passen genau dazu. Rund 45 Modelle passen unter die Grenze.
-- **Erste spielbare Version:** zwei Hocker, zwei Gäste, dazu Teller, Matte, Messer und Werkstücke. Geschätzt sind das 20 Modelle, also etwa 75 Aufrufe.
+Diese Vergleiche stammen von der Theke aus Version 0.1.0 (Gäste weiter hinten, ohne Tür und Boden). Mit der neuen sind sie nicht wiederholt, es zählt nur der Abstand zur ersten Zeile:
+
+| Theke aus 0.1.0 | Modelle | Zeichenaufrufe | Dreiecke |
+|---|---|---|---|
+| wie ausgeliefert, zwei Gäste | 8 | 39 | 14.800 |
+| mit Schneidebrett, Lachsblock und Messer | 11 | 48 | 23.662 |
+| mit gewöhnlichem Spiegel (y = 0,05) | 8 | 37 | 13.944 |
+| ohne Spiegelfläche | 8 | 30 | 9.870 |
+
+- **Faustregel:** 15 Aufrufe fest, dazu 3 je Modell, das im Bild, im Spiegelbild und im Schatten vorkommt. `stil-referenz` und `beispiel` passen genau dazu, `theke` liegt zwei darunter. Ein Gast kostet 3 Aufrufe. Rund 45 Modelle passen unter die Grenze.
+- **Erste spielbare Version:** zwei Hocker, zwei Gäste, dazu Teller, Matte, Messer und Werkstücke. Geschätzt sind das 20 Modelle, also etwa 75 Aufrufe. Der Vorrat (E-034) ist darin nicht enthalten. Ist er voll, sind es gerechnet rund 159 und damit zu viele. Darum sollen gleiche Stücke gemeinsam gezeichnet werden (B-103, B-122).
 - **Größeres Restaurant:** Zehn zusätzliche Gäste mit Teller und Sushi blieben im Probeaufbau vor dem Umbau ([0007](entscheidungen/0007-ein-netz-je-modell.md)) bei 141 Aufrufen, lagen mit 170.764 Dreiecken aber über der Grenze.
   Ohne Spiegelung waren es 98 und 113.846. In der Sicht schräg von oben ist die Spiegelung aus. Reicht das nicht, sind einfachere Speisen für die Ferne der nächste Schritt.
 - **Erster Aufbau der Szene:** Er dauert einmalig 43 bis 50 ms, gemessen in Chrome vor dem Bau von `theke`, nicht auf einem Handy. Für Phase 1 ist das kein Problem.
@@ -397,7 +443,7 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 
 | Szene | Zweck |
 |---|---|
-| `theke` | Startbild in `main.ts` und Arbeitsplatz des Spielers. Die Arbeitsfläche ist leer, Werkstücke und Werkzeug stellt später `ansicht` auf. Katze und Frosch stehen vorläufig fest unter `modelle`, mit B-105 entfallen sie dort. |
+| `theke` | Startbild in `main.ts` und Arbeitsplatz des Spielers. Die Arbeitsfläche ist leer, Werkstücke und Werkzeug stellt später `ansicht` auf. Auch die Gäste stellt `ansicht` auf, je Hocker einen. Die Szene nennt nur ihre Plätze und Wege. |
 | `stil-referenz` | Vom Stakeholder bestätigtes Vorbild für den Stil, nicht im Spiel zu sehen |
 | `symbol` | Vorlage für die App-Symbole |
 | `beispiel` | Technikbeleg vom Kickoff, unbenutzt. Entfällt samt den Modellen `beispiel-*` mit B-066. |
@@ -410,7 +456,7 @@ Die Hocker zu Beginn zählen von links nach rechts. Spätere kommen ans Ende der
 | Stelle | Sagt | Form |
 |---|---|---|
 | `gaeste.hocker` in `balancing.json` | Wie viele Hocker ein neues Spiel hat, und wo ihre Bestellkarten liegen (in %B) | `[{ "karte": [-20, -10] }, { "karte": [20, -10] }]` |
-| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0). Dazu `absprung`, siehe unten | `[{ "ort": [-22, -8, -116], "drehung": 8 }]` |
+| `plaetze` in der Szene | Wo der Gast sitzt, Mitte seiner Unterseite in Welteinheiten, und seine Drehung in Grad (ohne Angabe 0). Dazu `absprung`, siehe unten | `[{ "ort": [-22, -8, -72], "drehung": 8, "absprung": [-22, -40, -106] }]` |
 | `plaetze` im Spielstand | Wie viele Hocker es jetzt gibt, und wer dort sitzt | siehe `spielstand.ts` |
 
 - Kein Schema begrenzt die Zahl nach oben, weder `Balancing` noch `Szene` noch `Spielstand`.
@@ -421,11 +467,11 @@ Die Hocker zu Beginn zählen von links nach rechts. Spätere kommen ans Ende der
 
 | Feld | Sagt |
 |---|---|
-| `eingang` | Wo jeder Gast auftaucht. Das Material kennt keine Durchsichtigkeit, Einblenden geht nicht. Der Punkt muss also verdeckt liegen, in `theke` hinter der dunklen Türfläche. |
+| `eingang` | Wo jeder Gast auftaucht, in `theke` bei `[0, -40, -184]`. Das Material kennt keine Durchsichtigkeit, Einblenden geht nicht. Der Punkt muss also verdeckt liegen, hier hinter der dunklen Türfläche. |
 | `plaetze[].absprung` | Von wo der Gast auf seinen Hocker hüpft. Er liegt hinter dem Hocker, damit niemand zwischen Theke und Gast hindurchläuft. |
 
 - Beide sind freiwillig, gehören aber zusammen: Mit `eingang` braucht jeder Platz einen `absprung`, ohne `eingang` darf keiner einen haben. Das prüft das Schema.
-- Ob die Punkte gut liegen (verdeckt, auf dem Boden, hinter dem Hocker), prüft das Schema nicht. Für `theke` gehört das in `theke.test.ts` (B-105).
+- Ob die Punkte gut liegen (verdeckt, auf dem Boden, hinter dem Hocker), prüft das Schema nicht. Für `theke` prüft das `theke.test.ts`.
 - Die Szene legt nur Anfang und Ende fest. Wie der Gast dazwischen läuft, bestimmt `ansicht`.
 
 ### Rezept

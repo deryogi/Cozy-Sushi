@@ -47,6 +47,9 @@ Ergänzt nach B-005 (2026-12-31), die Entscheidung bleibt:
 - **Zusätzliche Sparmöglichkeit:** Ruckelt es, lässt sich der tiefe Spiegel in der Szenendatei auf den gewöhnlichen zurückstellen. Die Gäste verschwinden dann aus dem Lack, das entscheidet der Stakeholder.
 - **Nicht mehr alles steht in der Palette:** Lichtbahnen, Schimmer und Lampenflecken im Lack sind Werte im Shader der Lackschicht (`game/src/grafik/spiegelflaeche.ts`). Für Glanz und Glow der Modelle gilt der erste Punkt weiter.
 
+Nachtrag 2027-01-01 (B-101), die Entscheidung bleibt: Die Gäste sitzen jetzt direkt am Tresen. Dort zeigt auch ein gewöhnlicher Spiegel ihre Köpfe, sie verschwinden beim Zurückstellen also nicht mehr aus dem Lack.
+Es entfallen dann die Lichtbahnen und der Schimmer. Warum der tiefe Spiegel trotzdem bleibt, steht in der [Architektur](../architektur.md), Abschnitt „Tiefer Spiegel".
+
 ## Quellen
 
 - https://threejs.org/docs/pages/Reflector.html
