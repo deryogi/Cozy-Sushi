@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-078**.
+Die nächste freie Nummer ist **E-079**.
 
 ## Einträge
+
+### E-078 · 2027-01-01 · Feedback
+Direkt nach E-077, zum Mülleimer im Bild „Ohne Teller Schritt fuer Schritt".
+
+> Und denn Mülleimer selbst dann wieder weg, den finde ich störend
+
+- Status: offen
+- Daraus wurde: (offen)
+- Anmerkung: Zusammen mit E-077: kein Mülleimer im Bild, stattdessen wegwischen. Ändert E-066/E-069 in der Form (Müll ja, Eimer nein) und Design 2.7 „Der Müll", Entscheidung 0016, Modelle `muell`/`muell-offen`. Der Spieltest von Etappe 2 läuft gerade mit Eimer. Vorschlag des Leads an ihn: Probierstand heute mit Eimer (alles andere testbar), Eimer weg und Wegwischen nach unten als erster Schritt der nächsten Sitzung.
 
 ### E-077 · 2027-01-01 · Antwort
 Zu zwei Geschmacksfragen des Leads aus der Ansicht von Etappe 2 (Bild „Ohne Teller Schritt fuer Schritt"): „1. Das Prachtstück leuchtet am Sushi selbst nur schwach. Soll es kräftiger leuchten? 2. Über dem Mülleimer verdeckt der Inhalt den Eimer fast ganz. Soll der Inhalt dort kleiner werden, damit man den Eimer sieht?"
