@@ -14,7 +14,7 @@ import {
   type Spielstand,
 } from '../schema/index.ts';
 import { inhaltId, lager } from './lager.ts';
-import { geschnittene, rollend, stueckId, vomBrett } from './maki.ts';
+import { auseinander, geschnittene, rollend, streifen, teilId, vomBrett } from './maki.ts';
 import type { Stueck, Teil } from './stueck.ts';
 import { unterDemRand, weich, zwischen } from './weg.ts';
 
@@ -42,7 +42,7 @@ function benannt(rezept: Rezept, fertige: Fertige, name: string, ort: Ort): Stue
   const teile = rezept.werkstuecke[name];
   if (!teile) return einfach(name, ort);
   if (teile[0]!.neben) {
-    const einzelne = teile.map(({ modell, neben }, i) => ({ id: stueckId(rezept, i), modell, versatz: neben! }));
+    const einzelne = teile.map(({ modell, neben }, i) => ({ id: teilId(rezept, modell, i), modell, versatz: neben! }));
     return { name, ort, teile: einzelne, flach: true };
   }
   const handgriff = (id: string) => fertige[rezept.handgriffe.findIndex((eintrag) => eintrag.id === id)];
@@ -176,7 +176,11 @@ function werkstuecke(
       const liegenGeblieben = zwischenstand?.geste === 'ablegen' ? zwischenstand.ort : handgriff.start;
       const stueck = benannt(rezept, handgriffe, handgriff.gegenstand, amFinger ?? liegenGeblieben);
       const ruht: Stueck = { ...stueck, von: undefined, ...(amFinger && { schwebt: true }) };
-      liegt.push(davor?.geste === 'linie' && wo === 'uebergang' ? vomBrett(davor, ruht, uebergang) : ruht);
+      // Nach einem Schnitt kommt das Abzulegende von dort, wo geschnitten wurde.
+      if (davor?.geste !== 'linie') liegt.push(ruht);
+      // Streifen haben ihre Fuge, solange sie unberührt daliegen. Am Finger sind sie so, wie ihr Umriss sie zeigt.
+      else if (streifen(rezept, davor)) liegt.push(amFinger || zwischenstand ? ruht : auseinander(davor, ruht, uebergang));
+      else liegt.push(wo === 'uebergang' ? vomBrett(davor, ruht, uebergang) : ruht);
       break;
     }
     case 'ausstreichen': {

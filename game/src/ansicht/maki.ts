@@ -1,6 +1,6 @@
 /**
- * Was nur das Maki braucht (Design 2.5): das Aufrollen, die Teile beim Schneiden und ihr Weg vom Brett. Alles folgt
- * allein aus Stand und Rezept.
+ * Was nur das Maki braucht (Design 2.5): der Lachs in Streifen, das Aufrollen, die Teile beim Schneiden und ihr Weg
+ * vom Brett. Alles folgt allein aus Stand und Rezept.
  */
 import type { Handgriff, Ort, Rezept } from '../schema/index.ts';
 import type { Stueck } from './stueck.ts';
@@ -24,6 +24,32 @@ const ROLLE_ANFANG = 0.35;
  */
 export const stueckId = ({ ergibt }: Rezept, nummer: number): string => `${ergibt.modell}-${nummer}`;
 
+/** Woran ein Teil eines Werkstücks mit `neben` wiederzuerkennen ist: ein fertiges Stück an seiner Nummer, sonst am Modell. */
+export const teilId = (rezept: Rezept, modell: string, nummer: number): string =>
+  modell === rezept.ergibt.modell ? stueckId(rezept, nummer) : modell;
+
+/**
+ * Die Streifen, die dieser Schnitt ergibt: die Teile, die der Handgriff danach ablegen lässt, solange es keine fertigen
+ * Stücke sind. null, wenn hier die Rolle geschnitten wird.
+ */
+export function streifen(rezept: Rezept, schneiden: Schneiden) {
+  const danach = rezept.handgriffe[rezept.handgriffe.indexOf(schneiden) + 1];
+  const teile = danach?.geste === 'ablegen' ? rezept.werkstuecke[danach.gegenstand] : undefined;
+  return teile?.every(({ modell, neben }) => neben && modell !== rezept.ergibt.modell) ? teile : null;
+}
+
+/** Wer nebeneinander auf gleicher Höhe liegt, wird einzeln eingerollt: je Teil ein Stück an seinem Ort. */
+const einzeln = (stueck: Stueck): Stueck[] =>
+  stueck.flach
+    ? stueck.teile.map((teil) => ({
+        ...stueck,
+        name: teil.modell,
+        ort: [stueck.ort[0] + teil.versatz[0], stueck.ort[1] + teil.versatz[1]],
+        teile: [{ ...teil, versatz: [0, 0] }],
+        flach: false,
+      }))
+    : [stueck];
+
 /** Was flach daliegt, endet vorn an der Rolle. Sie wandert mit dem Fingerweg nach hinten und wächst dabei. */
 export function rollend(rezept: Rezept, { kante, weg, rolle }: Rollen, flach: Stueck[], gerollt: number): Stueck[] {
   if (!(gerollt > 0)) return flach;
@@ -32,7 +58,8 @@ export function rollend(rezept: Rezept, { kante, weg, rolle }: Rollen, flach: St
   // Wie hoch etwas liegt, steht fest: Gestaucht träfe die Suche darunter auf die Rillen der Matte, und es flimmerte.
   const hoehe = (anzahl: number) => ({ fussAuf: { modelle: flach.slice(0, anzahl).map((stueck) => stueck.teile[0]!.modell), anteil: 1 } });
   return [
-    ...flach.map((stueck, i) => ({ ...stueck, ab: vorn, ...(i > 0 && hoehe(i)) })),
+    // Die Streifen liegen beide auf dem, was unter ihnen ist, nicht einer auf dem anderen.
+    ...flach.flatMap((stueck, i) => einzeln(stueck).map((teil) => ({ ...teil, ab: vorn, ...(i > 0 && hoehe(i)) }))),
     {
       name: rolle,
       ort: [kante[0], vorn],
@@ -44,17 +71,35 @@ export function rollend(rezept: Rezept, { kante, weg, rolle }: Rollen, flach: St
   ];
 }
 
-/** Wo die Teile nach dem Umlegen liegen: wie im Rezept, nur zwischen je zwei Reihen mit einer Fuge. */
-function mitFugen(orte: readonly Ort[]): Ort[] {
+/** Wo die Teile nach dem Umlegen liegen: wie im Rezept, nur zwischen je zwei Reihen mit einer Fuge, ganz offen bei `luecke`. */
+function mitFugen(orte: readonly Ort[], luecke = LUECKE): Ort[] {
   const reihen = [...new Set(orte.map(([, y]) => y))].sort((a, b) => a - b);
-  return orte.map(([x, y]) => [x, y + (reihen.indexOf(y) - (reihen.length - 1) / 2) * 2 * LUECKE]);
+  return orte.map(([x, y]) => [x, y + (reihen.indexOf(y) - (reihen.length - 1) / 2) * 2 * luecke]);
+}
+
+/**
+ * Die Streifen nach ihrem Schnitt. `ziel` ist, wie sie laut Rezept liegen, `anteil` (0 bis 1) der Übergang danach: Erst
+ * geht eine Fuge auf, dann gleiten sie quer auf ihre versetzten Plätze. Nur die vorderen rücken dafür nach vorn, hinten
+ * ist bis zur Matte kein Platz. Die Fuge bleibt, bis der Spieler sie aufnimmt.
+ */
+export function auseinander({ schnitte }: Schneiden, ziel: Stueck, anteil: number): Stueck {
+  const t = weich((anteil - OEFFNEN) / (1 - OEFFNEN));
+  const fuge = LUECKE * weich(anteil / OEFFNEN);
+  const orte = mitFugen(ziel.teile.map(({ versatz }) => versatz), fuge);
+  const teile = ziel.teile.map((teil, i): Stueck['teile'][number] => ({ ...teil, versatz: [orte[i]![0] * t, orte[i]![1] - fuge] }));
+  // Während sie sich trennen, steht ihr Ort in jedem Augenblick fest, auf dem Lack.
+  return { ...ziel, ort: zwischen(schnitte[0]!.orte[0]!, ziel.ort, t), teile, ...(anteil < 1 && { fest: true, auf: null }) };
 }
 
 /**
  * Die Teile nach `fertig` Schnitten. `umlegen` (0 bis 1) sagt, wie weit sie sich zurechtgelegt haben: Von dort, wo
  * der Schnitt sie getrennt hat, erst nach hinten oder vorn, dann zur Mitte. null heißt: Sie liegen.
  */
-export function geschnittene(rezept: Rezept, { aufbau, schnitte }: Schneiden, fertig: number, umlegen: number | null): Stueck {
+export function geschnittene(rezept: Rezept, schneiden: Schneiden, fertig: number, umlegen: number | null): Stueck {
+  const { aufbau, schnitte } = schneiden;
+  // Die Scheibe, die zu Streifen wird, liegt auf dem Lack, die Rolle auf dem Brett.
+  const scheibe = streifen(rezept, schneiden) !== null;
+  const unterlage = scheibe ? null : aufbau[0]?.modell;
   const s = Math.min(fertig, schnitte.length - 1);
   const { modell, orte } = schnitte[s]!;
   const mitte = schnitte[0]!.orte[0]!;
@@ -70,9 +115,11 @@ export function geschnittene(rezept: Rezept, { aufbau, schnitte }: Schneiden, fe
       [mal, dazu] = [0.5 * seite * (1 - quer), LUECKE * seite * weich(umlegen / OEFFNEN) * (1 - quer)];
     }
     const versatz: Ort = [x - mitte[0], y - mitte[1]];
-    return { id: stueckId(rezept, nummer << (schnitte.length - s)), modell, versatz, rueckt: { modell, mal, dazu } };
+    // Die Scheibe ist schon das Teil, das gerade aus der Schüssel kam.
+    const id = scheibe ? modell : stueckId(rezept, nummer << (schnitte.length - s));
+    return { id, modell, versatz, rueckt: { modell, mal, dazu } };
   });
-  return { name: TEILE, ort: mitte, teile, flach: true, ...(aufbau[0] && { auf: aufbau[0].modell }) };
+  return { name: TEILE, ort: mitte, teile, flach: true, ...(unterlage !== undefined && { auf: unterlage }) };
 }
 
 /** Von vorn nach hinten, auf gleicher Höhe von links nach rechts. */

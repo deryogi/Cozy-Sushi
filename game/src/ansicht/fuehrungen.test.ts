@@ -147,8 +147,9 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
     const { zeige } = baue();
     // Die Ellipse und die fünf Striche zum Schneiden, der Umriss der Scheibe, je Fassung des Ballens einer für das
     // Nigiri und einer für den Platz auf der Ablage, dazu zwei Markierungen.
-    // Beim Maki: die Ellipse um die 8 Stücke, die Umrisse von Blatt, Reisfeld und Lachsstreifen und je Maki-Platz einer.
-    const vorhanden = [7, 16, 2];
+    // Beim Maki: die Ellipse um die 8 Stücke, die fünf Striche durch die Lachsscheibe, die Umrisse von Blatt, Reisfeld
+    // und den beiden Streifen und je Maki-Platz einer. Den Umriss der Scheibe gibt es schon vom Nigiri.
+    const vorhanden = [12, 17, 2];
     expect(anzahl()).toEqual(vorhanden);
     for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
       zeige(STAENDE.formen(300));

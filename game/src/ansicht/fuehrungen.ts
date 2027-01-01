@@ -72,12 +72,19 @@ function striche({ von, bis, messVon, messBis }: Linie, angeschnitten: Liniensta
   })).filter(({ ort }) => !geschnitten || geschnitten.anteil(ort) < geschnitten.von || geschnitten.anteil(ort) > geschnitten.bis);
 }
 
-/** Der Umriss am Ziel eines Werkstücks: um die Form, um mehrere einzelne Stücke eine Ellipse. */
-function zielbild(stueck: Stueck, [x, y]: Ort): Bild {
-  if (!stueck.flach || stueck.teile.length < 2) return { art: 'umriss', ort: [x, y], modelle: stueck.teile.map((teil) => teil.modell) };
+/** Gleiche Stücke nebeneinander bekommen eine gemeinsame Ellipse, verschiedene Teile jedes seinen Umriss. */
+const gleiche = (modelle: readonly string[]): boolean => modelle.length > 1 && modelle.every((modell) => modell === modelle[0]);
+
+/** Der Umriss am Ziel eines Werkstücks: um die Form, die seine Teile aufeinander haben, oder um jedes nebeneinander. */
+function zielbilder(stueck: Stueck, [x, y]: Ort): Bild[] {
+  const modelle = stueck.teile.map((teil) => teil.modell);
+  if (!stueck.flach) return [{ art: 'umriss', ort: [x, y], modelle }];
   const neben = stueck.teile.map((teil) => teil.versatz);
+  if (!gleiche(modelle)) {
+    return neben.map(([dx, dy], i): Bild => ({ art: 'umriss', ort: [x + dx, y + dy], modelle: [modelle[i]!] }));
+  }
   const ys = neben.map(([, dy]) => dy);
-  return { art: 'gruppe', ort: [x, y + (Math.min(...ys) + Math.max(...ys)) / 2], modell: stueck.teile[0]!.modell, neben };
+  return [{ art: 'gruppe', ort: [x, y + (Math.min(...ys) + Math.max(...ys)) / 2], modell: modelle[0]!, neben }];
 }
 
 /** null, solange es nichts zu zeigen gibt. */
@@ -92,7 +99,7 @@ export function fuehrung(
     // Wird die erste Zutat gleich abgelegt, erscheint ihr Ziel, sobald der Spieler sie hebt.
     const zutat = gezogen?.was === 'zutat' ? stand.zutatenreihe[gezogen.platz]?.zutat : undefined;
     const erste = zutat === undefined ? null : ersteAblage(inhalte, zutat);
-    return erste && { mass: erste.stueck, bilder: [zielbild(erste.stueck, erste.ziel)] };
+    return erste && { mass: erste.stueck, bilder: zielbilder(erste.stueck, erste.ziel) };
   }
   if (wo === 'geholt') {
     const linie = zutatVon(inhalte, stand.geholt!.zutat)?.schneiden?.linie;
@@ -116,7 +123,7 @@ export function fuehrung(
       // Der Umriss hat die Höhe, die der Gegenstand nach dem Absinken hat, auch solange er noch in der Schüssel ist.
       const { ziel } = handgriff;
       const dort = gegenstand(stand, inhalte, ziel)!;
-      return { mass: dort, bilder: [zielbild(dort, ziel), ...leuchtende(stand, inhalte)] };
+      return { mass: dort, bilder: [...zielbilder(dort, ziel), ...leuchtende(stand, inhalte)] };
     }
     case 'ausstreichen': {
       const { wird } = handgriff;
@@ -162,7 +169,9 @@ function alleFormen({ rezepte, zutaten, balancing }: Inhalte): Form[] {
       if (handgriff.geste !== 'ablegen') return [];
       const einzelne = rezept.werkstuecke[handgriff.gegenstand];
       if (einzelne?.[0]!.neben) {
-        return [{ art: 'gruppe', modell: einzelne[0]!.modell, neben: einzelne.map(({ neben }) => neben!) }];
+        const modelle = einzelne.map(({ modell }) => modell);
+        if (!gleiche(modelle)) return modelle.map((modell) => ({ art: 'umriss', modelle: [modell] }));
+        return [{ art: 'gruppe', modell: modelle[0]!, neben: einzelne.map(({ neben }) => neben!) }];
       }
       // Ein Werkstück mit Fassungen gibt es je Note einmal, mit jeweils eigenem Umriss.
       const teile = rezept.werkstuecke[handgriff.gegenstand] ?? [{ modell: handgriff.gegenstand, fassungNach: undefined }];
