@@ -84,6 +84,11 @@ Regeln:
 | Modell | Maße |
 |---|---|
 | `lachs-nigiri` | 34 × 14 × 17, Reis 32 × 10 × 16, Fisch 34 × 16 in der Aufsicht |
+| `reishaeufchen` | 34 × 10 × 30, mit losen Körnern ringsum |
+| `reis-halb-geformt` | 34 × 10 × 26 |
+| `reis-fast-fertig` | 32 × 10 × 20 |
+| `reisballen-sauber`, `-ordentlich`, `-eigenwillig` | je 32 × 10 × 16 |
+| `lachsscheibe` | 34 × 4 × 16 |
 | `gurken-maki` | vier Stücke, zusammen 28 × 10 × 28, jedes 13 im Durchmesser |
 | `teller` | 44 × 3 × 44. Speisen stehen bei Höhe 2 |
 | `lachsblock` | 60 × 11 × 30, obere Kanten gebrochen, Streifen schräg durch den ganzen Block |
@@ -99,6 +104,16 @@ Regeln:
 - Speisen sind rundlich und etwas unregelmäßig. Fisch hängt an den Enden leicht herab.
 - Korn und Maserung entstehen durch eine zweite Farbe, nicht durch abstehende Einzelwürfel.
 - Teller haben einen hellen Rand und einen Glasurring.
+
+**Reis und Scheibe beim Machen (Design-Dokument 2.4)**
+
+- **Derselbe Reis:** Alle Stufen, alle Ballen und das fertige `lachs-nigiri` haben dieselbe Körnung (`reis` mit etwa einem Fünftel `reis-schatten`, an denselben Stellen) und sind 10 hoch.
+- **Fester heißt ruhiger:** Häufchen mit Lücken und losen Körnern, dann Buckel und welliger Rand, dann wenige Dellen, am Ende glatt.
+  Die Form zeigt sich am Umriss und an Stufen in der Höhe, denn auf der hellen Oberseite ist die zweite Farbe kaum zu sehen.
+- **Drei Ballen:** `sauber` spiegelgleich gerundet. `ordentlich` mit schmalerem Rumpf, aus dem vier Körner von zwei Würfeln bis zum vollen Maß vorstehen, hoch angesetzt, damit sie sich gegen den Lack abheben. `eigenwillig` schief mit zwei rundlichen Beulen, vorn links und hinten rechts.
+- **Oben eben:** Jeder Ballen endet in einer Platte ohne Löcher, auf der die Scheibe ohne Lücke liegt.
+- **Die Scheibe ist unten ganz eben.** Herabhängende Enden ließen sie über dem Reis schweben, darum wird nur die Oberseite nach außen dünner.
+  Ihr Umriss, ihre Dicke und ihre Fettstreifen sind die des fertigen Nigiri.
 
 **Gebaut werden Modelle** mit `node game/assets/erzeuger/baue-modelle.mjs`. Die erzeugten JSON-Dateien nicht von Hand ändern.
 
