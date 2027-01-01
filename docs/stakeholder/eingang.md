@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-087**.
+Die nächste freie Nummer ist **E-088**.
 
 ## Einträge
+
+### E-087 · 2027-01-01 · Feedback
+Zur Frage des Leads, ob das Speichern zusammen mit dem Tagesablauf kommen soll (E-084).
+
+> Kriegt man es immer gespeichert? Handy spielen wird ja voll oft unterbrochen
+
+- Status: Rückfrage
+- Daraus wurde: (offen; betrifft B-027, B-028 Speichern und Laden)
+- Anmerkung: Heute wird nichts gespeichert: Ein App-Wechsel ist unschädlich, solange Android die App im Speicher hält; wird sie geschlossen oder vom System beendet, beginnt alles neu (auch Geld). Ihm so gesagt. Vorschlag des Leads: Speichern vorziehen, direkt nach Version 0.5.0 und vor Sprint 6, selbsttätig nach jeder Handlung und beim Verlassen der App, mit Teststufe 3 (ein kaputter Spielstand lässt sich nicht nachträglich reparieren, FA-008).
 
 ### E-086 · 2027-01-01 · Antwort
 Zur Frage des Leads zum Tagesablauf (E-084): „2. Soll ein Tag ein natürliches Ende haben, etwa wenn Vorräte oder saubere Teller ausgehen, oder bleibt offen, solange du willst?"
