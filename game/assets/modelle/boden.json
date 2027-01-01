@@ -1,0 +1,21 @@
+{
+  "id": "boden",
+  "voxel": 8,
+  "farben": {"a":"holz-nacht"},
+  "schichten": [
+    [
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaa"
+    ]
+  ]
+}
