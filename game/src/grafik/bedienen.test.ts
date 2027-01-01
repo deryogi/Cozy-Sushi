@@ -1,0 +1,213 @@
+import { Box3, MeshStandardMaterial, Vector3 } from 'three';
+import { describe, expect, test } from 'vitest';
+import { baueModell, ladeModell, palette } from '../engine/index.ts';
+import { type Blasenzeile, erzeugeBild, erzeugeSprechblase } from './bedienen.ts';
+import type { Hinweis } from './hinweise.ts';
+
+/** B-140: Modelle und flache Bilder fürs Bedienen. Wie sie aussehen, zeigt nur das gerenderte Bild. */
+
+const netz = (id: string) => baueModell(ladeModell(id), palette, new MeshStandardMaterial());
+const kasten = (id: string) => new Box3().setFromObject(netz(id));
+
+/** Belegte Zellen: i, y, k im Raster und die Farbe. */
+function wuerfel(id: string) {
+  const { schichten, farben } = ladeModell(id);
+  return schichten.flatMap((schicht, y) =>
+    schicht.flatMap((zeile, k) => [...zeile].flatMap((z, i) => (z === '.' ? [] : [{ i, y, k, farbe: farben[z]! }]))),
+  );
+}
+
+describe('Körper', () => {
+  // [Modell, Breite, Höhe, Tiefe]
+  test.each([
+    ['servierbrett', 30, 2, 16],
+    ['zahlschale', 12, 3, 8],
+  ])('%s: ein Netz dieses Namens, %i breit, %i hoch, %i tief, Ursprung Mitte der Unterseite', (id, b, h, t) => {
+    expect(netz(id).name).toBe(id);
+    expect(kasten(id).min.toArray()).toEqual([-b / 2, 0, -t / 2]);
+    expect(kasten(id).max.toArray()).toEqual([b / 2, h, t / 2]);
+  });
+
+  test('Servierbrett: oben überall eben bei 2, so stehen Stücke und Schale nirgends schief', () => {
+    const oben = wuerfel('servierbrett').filter((w) => w.y === 1);
+    expect(oben.length).toBeGreaterThan(30 * 16 - 8);
+  });
+
+  test('Zahlschale: Münzen, auf der großen das Zeichen von oben zu sehen', () => {
+    const alle = wuerfel('zahlschale');
+    expect(alle.some((w) => w.farbe === 'muenze')).toBe(true);
+    const zeichen = alle.filter((w) => w.farbe === 'nacht');
+    expect(zeichen.length).toBeGreaterThan(15);
+    for (const w of zeichen) expect(w.y).toBe(2);
+  });
+});
+
+describe('Haltungen der Gäste', () => {
+  const arten = ['gast-katze', 'gast-frosch'];
+  const haltungen = arten.flatMap((art) => ['-satt', '-winkt'].map((zusatz) => [art + zusatz, art] as const));
+
+  test.each(haltungen)('%s: dasselbe Raster und derselbe Sitz wie %s, höchstens 6 Farben', (id, art) => {
+    const [neu, alt] = [ladeModell(id), ladeModell(art)];
+    expect(netz(id).name).toBe(id);
+    expect(neu.voxel).toBe(alt.voxel);
+    expect([neu.schichten.length, neu.schichten[0]!.length, neu.schichten[0]![0]!.length]).toEqual([24, 12, 16]);
+    expect(Object.keys(neu.farben).length).toBeLessThanOrEqual(6);
+    // Unten, womit er sitzt, ist nichts verrückt.
+    const sitz = (modell: string) => wuerfel(modell).filter((w) => w.y < 6);
+    expect(sitz(id)).toEqual(sitz(art));
+    // Durch die Tür passt er weiterhin.
+    const mass = kasten(id).getSize(new Vector3());
+    expect(mass.x).toBeLessThanOrEqual(32);
+    expect(mass.y).toBeLessThanOrEqual(48);
+  });
+
+  test.each(arten)('%s-satt: die Pfoten stehen auf Höhe der Brust vor dem Bauch, über Brett und Leiste', (art) => {
+    const vorn = (id: string) => Math.max(...wuerfel(id).filter((w) => w.y >= 7 && w.y <= 10).map((w) => w.k));
+    expect(vorn(`${art}-satt`)).toBeGreaterThan(vorn(art));
+    const alt = new Set(wuerfel(art).map((w) => `${w.i} ${w.y} ${w.k}`));
+    const neu = wuerfel(`${art}-satt`).filter((w) => !alt.has(`${w.i} ${w.y} ${w.k}`));
+    // Unter Lage 7 verdeckt die Theke, und der Bauch darf nicht in die Holzleiste ragen.
+    for (const w of neu) expect(w.y).toBeGreaterThanOrEqual(6);
+    expect(neu.filter((w) => w.y >= 8).length).toBeGreaterThanOrEqual(6);
+  });
+
+  test.each(arten)('%s-winkt: die Pfote steht nur auf einer Seite und über den Kopfumriss hinaus', (art) => {
+    const oben = (id: string, links: boolean) => wuerfel(id).filter((w) => w.y >= 15 && w.y <= 19 && (links ? w.i < 2 : w.i > 13)).length;
+    const seite = art === 'gast-katze';
+    expect(oben(`${art}-winkt`, seite)).toBeGreaterThan(oben(art, seite) + 2);
+    expect(oben(`${art}-winkt`, !seite)).toBe(oben(art, !seite));
+  });
+});
+
+const BILDER = ['bild-pfoetchen', 'bild-herz', 'bild-lachs-nigiri', 'bild-lachs-maki'];
+const zeilen = (id: string) => ladeModell(id).schichten[0]!;
+
+describe('Flache Bilder als Modelle', () => {
+  test.each([
+    ['bild-pfoetchen', 9, 11],
+    ['bild-herz', 7, 7],
+    ['bild-lachs-nigiri', 9, 6],
+    ['bild-lachs-maki', 9, 6],
+  ])('%s: eine Lage, höchstens %i × %i, ohne leeren Rand', (id, breite, tiefe) => {
+    expect(ladeModell(id).schichten).toHaveLength(1);
+    const bild = zeilen(id);
+    expect(bild[0]!.length).toBeLessThanOrEqual(breite);
+    expect(bild.length).toBeLessThanOrEqual(tiefe);
+    const spalte = (i: number) => bild.map((zeile) => zeile[i]).join('');
+    for (const rand of [bild[0]!, bild.at(-1)!, spalte(0), spalte(bild[0]!.length - 1)]) expect(rand).toMatch(/[^.]/);
+  });
+
+  test('Pfötchen: zwei senkrechte Striche durch das ganze Zeichen, oben und unten über den Bogen hinaus', () => {
+    const bild = zeilen('bild-pfoetchen');
+    expect(new Set(Object.values(ladeModell('bild-pfoetchen').farben))).toEqual(new Set(['nacht']));
+    const voll = (i: number) => bild.every((zeile) => zeile[i] !== '.');
+    expect([0, 1, 2, 3].map(voll)).toEqual([true, false, false, true]);
+    // Der Bogen rechts beginnt erst unter dem Überstand und endet vor dem unteren.
+    const bogen = bild.flatMap((zeile, k) => (/[^.]/.test(zeile.slice(5)) ? [k] : []));
+    expect(bogen[0]).toBeGreaterThanOrEqual(2);
+    expect(bogen.at(-1)).toBeLessThanOrEqual(bild.length - 4);
+  });
+
+  test('Nigiri und Maki sind schon am Umriss zu unterscheiden', () => {
+    const umriss = (id: string) => zeilen(id).map((zeile) => zeile.replace(/[^.]/g, '#'));
+    expect(umriss('bild-lachs-nigiri')).not.toEqual(umriss('bild-lachs-maki'));
+    // Das Nigiri ist breiter als hoch im Verhältnis deutlich mehr als das runde Maki.
+    const verhaeltnis = (id: string) => zeilen(id)[0]!.length / zeilen(id).length;
+    expect(verhaeltnis('bild-lachs-nigiri')).toBeGreaterThan(verhaeltnis('bild-lachs-maki') + 0.2);
+  });
+});
+
+const NIGIRI = 'bild-lachs-nigiri';
+const MAKI = 'bild-lachs-maki';
+const bestellung: Blasenzeile[] = [
+  { bild: NIGIRI, zahl: 2 },
+  { bild: MAKI, zahl: 3 },
+];
+const betrag: Blasenzeile[] = [
+  { bild: 'bild-pfoetchen', zahl: 124 },
+  { bild: 'bild-herz', zahl: 30 },
+];
+
+function ausmass(hinweis: Hinweis): Box3 {
+  hinweis.geometry.computeBoundingBox();
+  return hinweis.geometry.boundingBox!;
+}
+
+/** Die Rechtecke eines Netzes mit ihrer Farbe. */
+function flaechen(hinweis: Hinweis) {
+  const ort = hinweis.geometry.getAttribute('position');
+  const farbe = hinweis.geometry.getAttribute('color');
+  return Array.from({ length: ort.count / 4 }, (_, n) => ({
+    links: ort.getX(4 * n),
+    unten: ort.getY(4 * n),
+    rechts: ort.getX(4 * n + 2),
+    oben: ort.getY(4 * n + 2),
+    rgb: [farbe.getX(4 * n), farbe.getY(4 * n), farbe.getZ(4 * n)].map((w) => w.toFixed(3)).join(),
+  }));
+}
+
+describe('Sprechblase und Bild', () => {
+  test('sind flach, unbeleuchtet, ohne Schatten, nur von vorn zu sehen und je mit eigenem Material', () => {
+    const alle = [erzeugeSprechblase(bestellung), erzeugeSprechblase(betrag, true), erzeugeBild('bild-herz'), erzeugeBild('bild-pfoetchen')];
+    for (const hinweis of alle) {
+      expect([ausmass(hinweis).min.z, ausmass(hinweis).max.z]).toEqual([0, 0]);
+      expect(hinweis.material.type).toBe('MeshBasicMaterial');
+      expect(hinweis.material.side).toBe(0);
+      expect([hinweis.material.transparent, hinweis.material.depthWrite, hinweis.castShadow]).toEqual([true, false, false]);
+      expect(hinweis.material.opacity).toBe(1);
+      expect(hinweis.renderOrder).toBeGreaterThan(0);
+      // Gegen den Uhrzeiger von +z gesehen, sonst wäre von vorn nichts da.
+      const ort = hinweis.geometry.getAttribute('position');
+      const index = hinweis.geometry.getIndex()!;
+      const [a, b, c] = [0, 1, 2].map((k) => new Vector3().fromBufferAttribute(ort, index.getX(k)));
+      expect(b!.sub(a!).cross(c!.sub(a!)).z).toBeGreaterThan(0);
+    }
+    expect(new Set(alle.map((h) => h.material)).size).toBe(alle.length);
+  });
+
+  test('Sprechblase: 16 × 14 samt Zipfel, Ursprung an der Spitze, mit jedem Inhalt', () => {
+    const inhalte: Blasenzeile[][] = [
+      bestellung,
+      [{ bild: NIGIRI, zahl: 1 }],
+      betrag,
+      [{ bild: 'bild-pfoetchen' }],
+      [
+        { bild: 'bild-pfoetchen', zahl: 888 },
+        { bild: 'bild-herz', zahl: 888 },
+      ],
+    ];
+    for (const inhalt of inhalte) {
+      for (const leuchtet of [false, true]) {
+        const mass = ausmass(erzeugeSprechblase(inhalt, leuchtet));
+        expect([mass.min.x, mass.max.x, mass.min.y, mass.max.y].map((w) => Math.round(w * 100) / 100)).toEqual([-8, 8, 0, 14]);
+      }
+    }
+  });
+
+  test('Rechtecke überdecken sich nicht, sonst schiene beim Ausblenden das Untere durch', () => {
+    const alle = flaechen(erzeugeSprechblase(bestellung));
+    const flaeche = alle.reduce((summe, f) => summe + (f.rechts - f.links) * (f.oben - f.unten), 0);
+    // Körper 16 × 12 abzüglich der Eckstufen (12) und der Zipfel (4 + 2).
+    expect(flaeche).toBeCloseTo(16 * 12 - 12 + 6, 1);
+  });
+
+  test('Leuchten ist ein breiter heller Rand in der Farbe der Hervorhebung', () => {
+    const farben = (leuchtet: boolean) => new Set(flaechen(erzeugeSprechblase(bestellung, leuchtet)).map((f) => f.rgb));
+    const neu = [...farben(true)].filter((f) => !farben(false).has(f));
+    expect(neu).toHaveLength(1);
+  });
+
+  test('leer oder mit drei Zeilen ist ein Fehler', () => {
+    expect(() => erzeugeSprechblase([])).toThrow();
+    expect(() => erzeugeSprechblase([...bestellung, ...bestellung])).toThrow();
+  });
+
+  test('Bild: Ursprung in der Mitte, die fliegende Münze rund', () => {
+    for (const id of BILDER) {
+      const mitte = ausmass(erzeugeBild(id)).getCenter(new Vector3());
+      expect(mitte.length()).toBeLessThan(0.01);
+    }
+    const muenze = ausmass(erzeugeBild('bild-pfoetchen')).getSize(new Vector3());
+    expect(muenze.x).toBeCloseTo(muenze.y, 1);
+  });
+});

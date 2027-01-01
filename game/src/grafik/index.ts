@@ -8,3 +8,4 @@ export {
   erzeugeHilfeHand,
   type Hinweis,
 } from './hinweise.ts';
+export { erzeugeSprechblase, erzeugeBild, type Blasenzeile } from './bedienen.ts';

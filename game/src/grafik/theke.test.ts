@@ -52,10 +52,10 @@ describe('Szene theke: Bild auf dem Handy', () => {
   kamera.lookAt(new Vector3(...szene.kamera.ziel));
   kamera.updateMatrixWorld();
 
-  test('zeigt jeden Gast über seiner Bestellkarte', () => {
-    for (const [nummer, { karte }] of hocker.entries()) {
+  test('zeigt jeden Gast über seinem Servierbrett', () => {
+    for (const [nummer, { brett }] of hocker.entries()) {
       const x = 50 * new Vector3(...szene.plaetze[nummer]!.ort).project(kamera).x;
-      expect(Math.abs(x - karte[0])).toBeLessThan(2);
+      expect(Math.abs(x - brett[0])).toBeLessThan(2);
     }
   });
 });
@@ -246,7 +246,7 @@ describe('Szene theke: Spiegelbild der Gäste', () => {
         expect(punkt.z).toBeLessThan(vorn);
       }
       const mitte = new Box3().setFromPoints(gesicht).getCenter(new Vector3());
-      expect(Math.abs(50 * mitte.project(kamera).x - hocker[nummer]!.karte[0])).toBeLessThan(3);
+      expect(Math.abs(50 * mitte.project(kamera).x - hocker[nummer]!.brett[0])).toBeLessThan(3);
 
       // Wie weit das Spiegelbild nach vorn reicht. Gilt für das bestätigte Bild: wenig weiter oder kürzer,
       // und der Kopf läge sichtbar anders im Lack (ohne Anheben bei -35, bei vollem Anheben bei +9).

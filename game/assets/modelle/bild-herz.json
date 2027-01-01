@@ -1,0 +1,15 @@
+{
+  "id": "bild-herz",
+  "voxel": 1,
+  "farben": {"a":"wange","b":"lachs-fett"},
+  "schichten": [
+    [
+      ".aa.aa.",
+      "abaaaaa",
+      "aaaaaaa",
+      ".aaaaa.",
+      "..aaa..",
+      "...a..."
+    ]
+  ]
+}

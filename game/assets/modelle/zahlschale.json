@@ -1,0 +1,37 @@
+{
+  "id": "zahlschale",
+  "voxel": 1,
+  "farben": {"a":"lack-rot","b":"muenze","c":"nacht"},
+  "schichten": [
+    [
+      ".aaaaaaaaaa.",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      "aaaaaaaaaaaa",
+      ".aaaaaaaaaa."
+    ],
+    [
+      ".abbbbaaaaa.",
+      "abbbbbb.bbba",
+      "bbbbbbbbbbba",
+      "bbbbbbbbbbba",
+      "bbbbbbbb.bba",
+      "bbbbbbbbbbbb",
+      "abbbbbb.bbbb",
+      ".abbbbaaabb."
+    ],
+    [
+      "..bbbb......",
+      ".cbcbbb.....",
+      "bccccbbb....",
+      "bcbcbcbb....",
+      "bccccbbb....",
+      "bcbcbbbb....",
+      ".cbcbbb.....",
+      "..bbbb......"
+    ]
+  ]
+}

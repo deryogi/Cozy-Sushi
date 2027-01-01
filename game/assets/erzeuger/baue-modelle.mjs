@@ -614,46 +614,84 @@ baue('laternen', 2, 48, 19, 12, (x, y, z) => {
 const rund = (x, y, z, rx, ry, rz, p = 3) =>
   Math.abs(x / rx) ** p + Math.abs(y / ry) ** p + Math.abs(z / rz) ** p <= 1;
 
-baue('gast-katze', 2, 16, 24, 12, (x, y, z) => {
-  const ohr = y >= 21 && y <= 23 && Math.abs(z) < 1.5 && Math.abs(Math.abs(x) - 4) <= (23 - y) + 0.6;
-  if (ohr) return z > 0 && y < 22 && Math.abs(Math.abs(x) - 4) < 1 ? 'wange' : 'fell';
-  if (rund(x, y - 16.5, z, 6.8, 5.6, 5.4)) {
-    const vorn = z > 3.5;
-    if (vorn && y >= 16 && y <= 17 && Math.abs(Math.abs(x) - 2.5) < 0.6) return 'nacht';
-    if (vorn && y === 14 && Math.abs(x) < 0.6) return 'wange';
-    if (vorn && y <= 14 && Math.abs(x) < 3) return 'reis';
-    if (y >= 19 && x < -1) return 'fell-dunkel';
-    return 'fell';
-  }
-  if (y <= 11 && rund(x, y - 2, z, 7.4, 10, 4.6)) {
-    if (y >= 9 && y <= 10) return 'lack-rot';
-    if (z > 2 && Math.abs(x) < 3) return 'reis';
-    return 'fell';
-  }
-  return null;
-});
+// Je Art drei Haltungen mit demselben Raster und demselben Sitz: gewöhnlich (ohne Zusatz), `-satt` (beide Pfoten
+// am Bauch, Augen zufrieden zu) und `-winkt` (eine Pfote neben dem Kopf). Die Pfoten am Bauch liegen hoch, auf
+// Höhe des Halstuchs: Tiefer verdeckten sie Servierbrett und Holzleiste.
+const HALTUNGEN = ['', '-satt', '-winkt'];
 
-// Frosch: flacher, breiter Kopf, zwei Augenhöcker obenauf, heller Bauch, Halstuch.
-baue('gast-frosch', 2, 16, 24, 12, (x, y, z) => {
-  const seite = Math.abs(x);
-  if (rund(seite - 4, y - 20.7, z - 1.6, 3, 3, 3.3, 2.6)) {
-    // Vorderste Lage des Höckers: weißer Augenring mit dunkler Pupille.
-    if (z > 3.5 && Math.abs(seite - 3.5) <= 1 && y >= 20 && y <= 22) {
-      return Math.abs(seite - 3.5) < 0.6 && y <= 21 ? 'nacht' : 'reis';
+/** Zufrieden geschlossene Augen als Bogen, drei Würfel breit: `dx` ab der Augenmitte, `oben` die Lage des Scheitels. */
+const bogen = (dx, y, oben) => (Math.abs(dx) < 0.5 && y === oben) || (Math.abs(Math.abs(dx) - 1) < 0.5 && y === oben - 1);
+
+for (const haltung of HALTUNGEN) {
+  baue(`gast-katze${haltung}`, 2, 16, 24, 12, (x, y, z) => {
+    const seite = Math.abs(x);
+    // Winkt mit der Pfote an der Außenseite (bei ihr links): heller Ballen mit rosa Mitte, darunter der Arm.
+    if (haltung === '-winkt' && x < 0) {
+      if (seite > 5 && z > 2 && z < 5 && y >= 17 && y <= 19) {
+        if (z > 4 && seite === 6.5 && y === 18) return 'wange';
+        return z > 4 ? 'reis' : 'fell';
+      }
+      if (seite > 6 && Math.abs(z - 3) < 1 && y >= 9 && y <= 16) return 'fell-dunkel';
     }
-    return 'gast-gruen';
-  }
-  if (rund(x, y - 14.3, z, 7.4, 4.5, 5.4)) {
-    if (z > 3.5 && y === 14 && Math.abs(seite - 4.5) < 1.1) return 'wange';
-    return 'gast-gruen';
-  }
-  if (y <= 11 && rund(x, y - 2, z, 7.4, 10, 4.6)) {
-    if (y >= 9 && y <= 10) return 'stoff-indigo';
-    if (z > 2 && seite < 4) return 'reis';
-    return 'gast-gruen';
-  }
-  return null;
-});
+    // Beide Pfoten liegen flach auf dem Bauch, die dunklen Arme kommen von den Seiten.
+    if (haltung === '-satt') {
+      if (z === 4.5 && seite > 0.5 && seite < 4 && y >= 8 && y <= 10) return 'fell';
+      if (seite > 3.5 && seite < 6 && z > 2 && z < 5 && y >= 7 && y <= 9) return 'fell-dunkel';
+    }
+    const ohr = y >= 21 && y <= 23 && Math.abs(z) < 1.5 && Math.abs(Math.abs(x) - 4) <= (23 - y) + 0.6;
+    if (ohr) return z > 0 && y < 22 && Math.abs(Math.abs(x) - 4) < 1 ? 'wange' : 'fell';
+    if (rund(x, y - 16.5, z, 6.8, 5.6, 5.4)) {
+      const vorn = z > 3.5;
+      if (haltung === '-satt') {
+        if (vorn && bogen(seite - 2.5, y, 17)) return 'nacht';
+      } else if (vorn && y >= 16 && y <= 17 && Math.abs(Math.abs(x) - 2.5) < 0.6) return 'nacht';
+      if (vorn && y === 14 && Math.abs(x) < 0.6) return 'wange';
+      if (vorn && y <= 14 && Math.abs(x) < 3) return 'reis';
+      if (y >= 19 && x < -1) return 'fell-dunkel';
+      return 'fell';
+    }
+    if (y <= 11 && rund(x, y - 2, z, 7.4, 10, 4.6)) {
+      if (y >= 9 && y <= 10) return 'lack-rot';
+      if (z > 2 && Math.abs(x) < 3) return 'reis';
+      return 'fell';
+    }
+    return null;
+  });
+
+  // Frosch: flacher, breiter Kopf, zwei Augenhöcker obenauf, heller Bauch, Halstuch.
+  baue(`gast-frosch${haltung}`, 2, 16, 24, 12, (x, y, z) => {
+    const seite = Math.abs(x);
+    // Winkt mit der Hand an der Außenseite (bei ihm rechts): helle Fläche, drei Finger obenauf.
+    if (haltung === '-winkt' && x > 0 && seite > 5 && z > 2 && z < 5) {
+      if (y >= 15 && y <= 17) return z > 4 ? 'reis' : 'gast-gruen';
+      if (y === 18 && (seite === 5.5 || seite === 7.5)) return 'gast-gruen';
+      if (y === 19 && seite === 7.5) return 'gast-gruen';
+      if (seite > 6 && y >= 8 && y <= 14 && Math.abs(z - 3) < 1) return 'gast-gruen';
+    }
+    if (haltung === '-satt') {
+      if (z === 4.5 && seite > 0.5 && seite < 4 && y >= 7 && y <= 9) return 'gast-gruen';
+      if (seite > 3.5 && seite < 6 && z > 2 && z < 5 && y >= 6 && y <= 8) return 'gast-gruen';
+    }
+    if (rund(seite - 4, y - 20.7, z - 1.6, 3, 3, 3.3, 2.6)) {
+      // Vorderste Lage des Höckers: weißer Augenring mit dunkler Pupille, satt mit geschlossenem Bogen.
+      if (z > 3.5 && Math.abs(seite - 3.5) <= 1 && y >= 20 && y <= 22) {
+        if (haltung === '-satt') return bogen(seite - 3.5, y, 21) ? 'nacht' : 'reis';
+        return Math.abs(seite - 3.5) < 0.6 && y <= 21 ? 'nacht' : 'reis';
+      }
+      return 'gast-gruen';
+    }
+    if (rund(x, y - 14.3, z, 7.4, 4.5, 5.4)) {
+      if (z > 3.5 && y === 14 && Math.abs(seite - 4.5) < 1.1) return 'wange';
+      return 'gast-gruen';
+    }
+    if (y <= 11 && rund(x, y - 2, z, 7.4, 10, 4.6)) {
+      if (y >= 9 && y <= 10) return 'stoff-indigo';
+      if (z > 2 && seite < 4) return 'reis';
+      return 'gast-gruen';
+    }
+    return null;
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Maki (voxel 1), Design-Dokument 2.5
@@ -779,3 +817,69 @@ baue('regal-nori', 1, 58, 7, 18, (x, y, z) => {
   }
   return y % 2 ? 'nori' : 'nori-glanz';
 });
+
+// ---------------------------------------------------------------------------
+// Bedienen (voxel 1), Design-Dokument 2.7 und 5
+// ---------------------------------------------------------------------------
+
+// Servierbrett, 30 x 16 x 2, vor jedem Gast. Unten eine eingerückte dunkle Lage: Der Schatten darunter zeigt, dass
+// es auf der Holzleiste aufliegt. Stücke und Schale stehen bei Höhe 2.
+baue('servierbrett', 1, 30, 2, 16, (x, y, z) => {
+  const [ax, az] = [Math.abs(x), Math.abs(z)];
+  if (y === 0) return ax > 14 || az > 7 ? null : 'holz-dunkel';
+  if (ax > 14 && az > 7) return null;
+  if (ax > 14 || az > 7) return 'holz-hinoki';
+  return 'holz-hell';
+});
+
+// Zahlschale, 12 x 8 x 3: ein rotes Lacktablett mit ein paar Münzen, flach, damit das Gesicht darüber frei bleibt.
+// Auf der großen Münze liegt das Pfötchen-Zeichen, verkürzt auf 5 x 6.
+{
+  const ZEICHEN = ['#.#..', '####.', '#.#.#', '####.', '#.#..', '#.#..'];
+  // [Mitte x, Mitte z, oberste Lage] der kleinen Münzen rechts.
+  const KLEIN = [[3.5, -1.5, 1], [4, 2, 1]];
+  baue('zahlschale', 1, 12, 3, 8, (x, y, z) => {
+    const [ax, az] = [Math.abs(x), Math.abs(z)];
+    if (y === 0) return ax > 5 && az > 3 ? null : 'lack-rot';
+    // Die große Münze: 8 x 8 mit gebrochenen Ecken, links.
+    const mx = x + 2;
+    if (Math.abs(mx) < 4 && az < 4 && Math.abs(mx) + az <= 5) {
+      if (y === 1) return 'muenze';
+      return ZEICHEN[z + 2.5]?.[x + 4.5] === '#' ? 'nacht' : 'muenze';
+    }
+    if (KLEIN.some(([kx, kz, h]) => y <= h && Math.abs(x - kx) < 2 && Math.abs(z - kz) < 2 && Math.abs(x - kx) + Math.abs(z - kz) < 2.5)) {
+      return 'muenze';
+    }
+    return y === 1 && (ax > 5 || az > 3) && !(ax > 5 && az > 3) ? 'lack-rot' : null;
+  });
+}
+
+// Flache Bilder für Sprechblase und Geldanzeige: eine Lage, die Zeilen von oben nach unten sind das Bild.
+// `grafik/bedienen.ts` und die Oberfläche zeichnen daraus, als Körper stehen sie nirgends.
+function bild(id, zeilen, farben) {
+  baue(id, 1, zeilen[0].length, 1, zeilen.length, (x, y, z) => {
+    const zeichen = zeilen[z + zeilen.length / 2 - 0.5][x + zeilen[0].length / 2 - 0.5];
+    return zeichen === '.' ? null : farben[zeichen];
+  });
+}
+
+// Das Zeichen der Währung Pfötchen: ein P mit doppeltem senkrechtem Strich, der wie beim Dollarzeichen oben und
+// unten übersteht. Der Querstrich unten ist der Fuß des P. Eine Farbe, die Oberfläche darf sie ersetzen.
+bild(
+  'bild-pfoetchen',
+  ['#..#....', '#..#....', '#######.', '#..#..##', '#..#..##', '#..#..##', '#######.', '#..#....', '####....', '#..#....', '#..#....'],
+  { '#': 'nacht' },
+);
+bild('bild-herz', ['.##.##.', '#o#####', '#######', '.#####.', '..###..', '...#...'], { '#': 'wange', o: 'lachs-fett' });
+// Von der Seite: breit und niedrig, der Lachs hängt über den Reis.
+bild(
+  'bild-lachs-nigiri',
+  ['..llfll..', '.lfllflf.', 'lflllflll', 'lrrrrrrrl', '.rrrrrrr.', '..sssss..'],
+  { l: 'lachs', f: 'lachs-fett', r: 'reis', s: 'reis-schatten' },
+);
+// Von oben: rund, dunkler Ring, heller Reis, in der Mitte der Lachs.
+bild(
+  'bild-lachs-maki',
+  ['.nnnnn.', 'nrrrrrn', 'nrlllrn', 'nrlllrn', 'nrrrrrn', '.nnnnn.'],
+  { n: 'nori', r: 'reis', l: 'lachs' },
+);
