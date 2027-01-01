@@ -8,7 +8,7 @@ import { AM_FINGER, aufstellung, HAUFEN, type Stueck } from './aufstellung.ts';
 import { fuehrung } from './fuehrungen.ts';
 import { vormachen } from './hilfe.ts';
 import { reiheDa, rechtsDa } from './lager.ts';
-import { amFinger, ausPlatz, kameraFuer, kasten, LACHSPLATZ, MAKI, MAKI_REIHE, MAKI_STAENDE, NORIPLATZ, REISPLATZ, STAENDE } from './proben.probe.ts';
+import { amFinger, ausPlatz, kameraFuer, kasten, LACHSPLATZ, MAKI, MAKI_REIHE, MAKI_STAENDE, NORIPLATZ, REISPLATZ, STAENDE, OHNE_GAESTE } from './proben.probe.ts';
 
 const { ablauf, gesten, ablage, lager, zutatenreihe } = inhalte.balancing;
 const U = ablauf.uebergang;
@@ -196,7 +196,7 @@ describe('was laut Stand daliegt', () => {
       ['lachs-maki-1', `${AM_FINGER}-1`],
       ['lachs-maki-2', `${AM_FINGER}-2`],
     ]);
-    const inDerHand = auf(MAKI.bereit(3), { was: 'fertiges', ort: [20, -5], ziel: { art: 'ablage', stuecke: 3 } });
+    const inDerHand = auf(MAKI.bereit(3), { was: 'fertiges', ort: [20, -5], stuecke: 8, ziel: { art: 'ablage', stuecke: 3 } });
     expect(inDerHand).toMatchObject({ name: AM_FINGER, ort: [20, -5], jeStueck: 6, schwebt: true, flach: true });
     expect(inDerHand.teile.map((teil) => teil.aus)).toEqual(['lachs-maki-0', 'lachs-maki-1', 'lachs-maki-2']);
   });
@@ -264,7 +264,7 @@ describe('Hinweise und Hilfe-Hand', () => {
 
 /** Ein Arbeitsplatz mit den echten Modellen. `zeige` ist ein Bild. */
 function baue() {
-  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
   const zeige = (stand: Spielstand, sekunden = 0, gezogen: Gezogen | null = null, ereignisse: Ereignis[] = []) => {
     arbeitsplatz.aktualisiere({ stand, finger: null, gezogen }, ereignisse, sekunden);
@@ -515,7 +515,7 @@ describe('in der Szene', () => {
     pruefe(MAKI.verteilen(), ausPlatz(REISPLATZ, [0, 0]));
     pruefe(MAKI.hinlegen(), ausPlatz(LACHSPLATZ, [11, -34]));
     pruefe(MAKI.einlegen(), amFinger([11, -2]));
-    pruefe(MAKI.bereit(), { was: 'fertiges', ort: [20, -5], ziel: { art: 'ablage', stuecke: 8 } });
+    pruefe(MAKI.bereit(), { was: 'fertiges', ort: [20, -5], stuecke: 8, ziel: { art: 'ablage', stuecke: 8 } });
     pruefe(MAKI.bereit(), null, [{ art: 'fertigesWippt' }]);
     expect([...neu]).toEqual([]);
     expect([new BufferGeometry().id, new MeshBasicMaterial().id]).toEqual([geometrie + 1, material + 1]);

@@ -58,7 +58,7 @@ describe('was laut Spielstand auf der Arbeitsfläche liegt', () => {
   });
 
   test('vom Teller genommen ist es das fertige Modell am Finger, der Teller bleibt', () => {
-    const [darunter, genommen] = werk(STAENDE.bereit(), { was: 'fertiges', ort: [20, -5], ziel: null });
+    const [darunter, genommen] = werk(STAENDE.bereit(), { was: 'fertiges', ort: [20, -5], stuecke: 1, ziel: null });
     expect([darunter!.name, darunter!.ort]).toEqual(['teller', [0, 16]]);
     expect(genommen).toMatchObject({ name: 'am-finger', ort: [20, -5], breite: 14, schwebt: true });
     expect(genommen!.teile.map(({ modell }) => modell)).toEqual(['lachs-nigiri']);

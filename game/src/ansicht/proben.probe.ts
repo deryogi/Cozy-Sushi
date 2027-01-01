@@ -2,9 +2,10 @@
  * Nur für die Tests der Ansicht, nicht Teil des Spiels: Spielstände von Hand, Modelle in den Maßen aus
  * Design 2.4 und die Kamera der Szene `theke`, dazu das Messen durch diese Kamera.
  */
-import { Box3, MathUtils, type Mesh, type Object3D, PerspectiveCamera, Vector3 } from 'three';
-import { ladeModell, ladeSzene, zuBildschirm, zuFlaeche } from '../engine/index.ts';
+import { Box3, MathUtils, type Mesh, MeshBasicMaterial, type Object3D, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { baueSzene, inhalte, ladeModell, ladeSzene, palette, zuBildschirm, zuFlaeche } from '../engine/index.ts';
 import { type Gezogen, type Modell, type Note, type Ort, Spielstand } from '../schema/index.ts';
+import { type Gaestebuehne, stelleGaesteAuf } from './gaeste.ts';
 
 type Fertig = NonNullable<Spielstand['durchgang']>['handgriffe'][number];
 
@@ -14,9 +15,11 @@ const FERTIG = [handgriff('sauber'), handgriff('ordentlich', [1, 0]), handgriff(
 const leer: Spielstand = {
   version: 1,
   zufall: 1,
-  tellerzaehler: 0,
-  zuletztServiert: null,
+  geld: 0,
   plaetze: [],
+  eingangFreiIn: 0,
+  bisherBestellt: 0,
+  letzteBestellung: null,
   zutatenreihe: [null, null, null, null],
   regalOffen: false,
   geholt: null,
@@ -27,6 +30,8 @@ const leer: Spielstand = {
   bekannteRezepte: [],
   bekannteZutaten: [],
   kenntAblage: false,
+  kenntServieren: false,
+  kenntAbkassieren: false,
 };
 
 /** Durch das Schema geschickt: Ein Stand, den es im Spiel nicht geben kann, fällt sofort auf. */
@@ -301,3 +306,53 @@ export function oberseite(ding: Object3D, kamera: PerspectiveCamera) {
   const [links, rechts, unten, hinten] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
   return { links, rechts, unten, hinten, breite: rechts - links, tiefe: hinten - unten };
 }
+
+/** Für Tests, in denen es um die Gäste nicht geht. */
+export const OHNE_GAESTE: Gaestebuehne = { zeigeGaeste: () => {}, sitzprobe: () => null };
+
+/** Szene, Kamera und Gäste wie aus `stelleSzeneAuf`, ohne Bildschirm: Gäste und Einrichtung stehen in der Szene. */
+export function buehneMitGaesten(breite = 390, hoehe = 844, holeModell: (id: string) => Modell = ladeModell) {
+  const buehne = new Scene();
+  const material = new MeshBasicMaterial();
+  const gaeste = stelleGaesteAuf(szene, inhalte.balancing.gaeste, material, holeModell);
+  const einrichtung = baueSzene(szene, ladeModell, palette, material);
+  buehne.add(einrichtung, ...gaeste.netze);
+  const { netze, zeigeGaeste, sitzprobe } = gaeste;
+  return { szene: buehne, kamera: kameraFuer(breite, hoehe), netze, zeigeGaeste, sitzprobe };
+}
+
+type Sitzt = Extract<Spielstand['plaetze'][number], { zustand: 'sitzt' }>;
+
+/** Ein Stück, das ein Gast bekommen hat: bestellt und angekommen, wenn nichts anderes dasteht. */
+export const gegeben = (rezept: string, teile: Partial<Sitzt['stuecke'][number]> = {}): Sitzt['stuecke'][number] => ({
+  rezept,
+  qualitaet: 88,
+  anteil: null,
+  ankunftIn: 0,
+  gegessen: false,
+  ...teile,
+});
+
+export const NIGIRI_WUNSCH = (stuecke = 2) => ({ rezept: 'lachs-nigiri', stuecke });
+export const MAKI_WUNSCH = (stuecke = 2) => ({ rezept: 'lachs-maki', stuecke });
+
+/** Ein Platz in jeder Lage, von Hand geschrieben. */
+export const GAST = {
+  leer: { zustand: 'leer', gastIn: 5 },
+  kommt: (seit = 1, gast = 'gast-katze') => ({ zustand: 'kommt', gast, seit }),
+  sitzt: (teile: Partial<Sitzt> = {}): Sitzt => ({
+    zustand: 'sitzt',
+    gast: 'gast-katze',
+    bestellung: [NIGIRI_WUNSCH()],
+    stuecke: [],
+    isst: null,
+    pause: null,
+    ...teile,
+  }),
+  zahlt: (gast = 'gast-katze') => ({ zustand: 'zahlt', gast, preis: 78, trinkgeld: 16 }),
+  geht: (seit = 0, gast = 'gast-katze', aufstehenNach = 0.5) => ({ zustand: 'geht', gast, seit, aufstehenNach }),
+} as const;
+
+/** Ein freier Platz vor dem Chef mit diesen Gästen, links zuerst. */
+export const mitGaesten = (plaetze: Spielstand['plaetze'], teile: Partial<Spielstand> = {}): Spielstand =>
+  stand({ zutatenreihe: REIHE, plaetze, bisherBestellt: 1, letzteBestellung: [NIGIRI_WUNSCH()], ...teile });

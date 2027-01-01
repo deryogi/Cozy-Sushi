@@ -14,6 +14,7 @@ import {
   REISPLATZ,
   STAENDE,
   uebergang,
+  OHNE_GAESTE,
 } from './proben.probe.ts';
 
 const { bewegung: zeiten, ablauf, zutatenreihe } = inhalte.balancing;
@@ -34,7 +35,7 @@ const NIGIRI = 14;
 
 /** Ein Arbeitsplatz mit den echten Modellen. `zeige` ist ein Bild und gibt je Teil sein Netz. */
 function baue() {
-  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
   const zeige = (stand: Spielstand, { gezogen, aus, griff, ereignisse = [], sekunden = 0 }: Bild = {}): Map<string, Mesh> => {
     const amFinger: Gezogen | null = gezogen
@@ -510,6 +511,9 @@ describe('Nichts bleibt hängen', () => {
     expect(szene.getObjectByName('schnitt')!.children).toHaveLength(0);
     expect(szene.getObjectByName('hinweise')!.children).toHaveLength(0);
     expect(szene.getObjectByName('rueckmeldung')!.children).toHaveLength(0);
+    // Ohne Gäste liegt kein Brett da und steht nichts über den Hockern.
+    expect(szene.getObjectByName('tresen')!.children).toHaveLength(0);
+    expect(szene.getObjectByName('schilder')!.children).toHaveLength(0);
     expect(szene.children.map((ding) => ding.name)).toEqual([
       'arbeitsplatz',
       'ablage',
@@ -517,6 +521,8 @@ describe('Nichts bleibt hängen', () => {
       'schnitt',
       'rueckmeldung',
       'hilfe',
+      'tresen',
+      'schilder',
     ]);
   });
 });
