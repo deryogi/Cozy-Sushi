@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-056**.
+Die nächste freie Nummer ist **E-057**.
 
 ## Einträge
+
+### E-056 · 2027-01-01 · Antwort
+Auf zwei Geschmacksfragen zum Maki (1: Sollen die Teile nach jedem Schnitt ein Stück auseinanderrücken? 2: Ist die stufige Reiskante beim Ausstreichen in Ordnung, oder soll sie weicher werden?):
+
+> Ja nach dem Schnitt immer leicht auseinanderrücken
+>
+> Reiskante muss ich mir einmal ansehen was du meinst
+
+- Status: eingeplant
+- Daraus wurde: B-153 (Ansicht): Teile rücken nach jedem Schnitt leicht auseinander, noch in Etappe 2. Reiskante: sein Urteil am Probierstand.
+- Anmerkung:
 
 ### E-055 · 2027-01-01 · Antwort
 Auf die Geschmacksfrage zum Maki („Solange die Rolle liegt, sieht man die Füllung kaum. … Reicht das, oder sollen sich die Teile nach jedem Schnitt leicht schräg drehen, damit man hineinschaut?"):
