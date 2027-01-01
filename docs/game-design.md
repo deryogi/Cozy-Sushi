@@ -70,7 +70,7 @@ Zehn Durchgänge dauern rund fünf Minuten und machen rund sieben Gäste satt.
 **Im vollen Spiel beim Planen [Später], 3 bis 5 Minuten:**
 
 1. **Hinsehen:** Der Chef macht langsam Sushi, Gäste essen, in größeren Restaurants erledigen Helfer ihre Arbeiten.
-2. **Entscheiden:** Was hole ich als Nächstes? Im ersten Restaurant den dritten Hocker, danach Deko (E-039). In größeren Restaurants auch Möbel, Ausrüstung, Platz im Kühlhaus, weitere Plätze für Gäste oder den nächsten Helfer.
+2. **Entscheiden:** Was hole ich als Nächstes? Im ersten Restaurant den dritten Hocker, danach Deko (E-039). In größeren Restaurants auch Möbel, Ausrüstung, Platz im Kühlhaus (V), weitere Plätze für Gäste oder den nächsten Helfer.
 3. **Umsetzen:** kaufen, aufstellen, umräumen, die Speisekarte ändern (V).
 4. **Wirkung an der Theke erleben:** Ein neuer Gast setzt sich, ein neues Messer liegt bereit, eine lästige Arbeit ist abgegeben.
 
@@ -114,7 +114,7 @@ Saubere Handgriffe → schöneres Sushi → etwas mehr Geld und Erfahrung → be
 |---|---|---|
 | Geld aus Sushi | mehr Plätze: zuerst der dritte Hocker (E-039), weitere Hocker und Tische in größeren Restaurants (E-038) | mehr Gäste, mehr Bestellungen zur Auswahl, mehr Einnahmen |
 | Geld aus Sushi | bessere Ausrüstung | schöneres Sushi, etwas mehr Geld und Erfahrung je Stück |
-| Geld aus Sushi | Ausbau des Lagers, in größeren Restaurants Personal | weniger Nebenarbeit, mehr Zeit für das, was der Spieler gern macht |
+| Geld aus Sushi | in größeren Restaurants Ausbau des Lagers (V) und Personal | weniger Nebenarbeit, mehr Zeit für das, was der Spieler gern macht |
 | Erfahrung aus Sushi | neue Rezepte, neue Dinge zum Kaufen, vielleicht das nächste Restaurant (E-038) | neue Handgriffe, Abwechslung, mehr Platz |
 
 Ohne eigene Arbeit an der Theke kommen Geld und Erfahrung nur sehr langsam, ohne Planen bleibt es bei der kleinen Theke. Das ist ein Anreiz und keine Strafe: Es drängt nie, und nichts geht verloren.
@@ -137,7 +137,7 @@ Welche Regel woher kommt und was später folgt, steht gesammelt in 2.9.
 - **%H** ist ein Prozent der Bildschirmhöhe.
 - Die **Arbeitsfläche** ist 100 %B breit und 88 %B hoch. Ihre Unterkante liegt 8 %H über dem unteren Bildschirmrand.
 - Positionen (x, y) zählen in %B ab der Mitte der Arbeitsfläche. x wächst nach rechts, y nach oben.
-- Die Maße gelten auf dem Bildschirm, so wie der Spieler die Gegenstände sieht.
+- Die Maße gelten auf dem Bildschirm, so wie der Spieler die Gegenstände sieht. Bei allem, was auf der Arbeitsfläche liegt, ist damit die Oberseite gemeint. Dass die Kamera schräg schaut, gleicht die Ansicht aus ([Entscheidung 0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md)), am Design ändert das nichts.
 - Der Untergrund der Arbeitsfläche ist der Lack der Theke. Nur bei N1 und M5 liegt ein Schneidebrett darauf, siehe Abschnitt 5, „Untergrund".
 
 ### 2.2 Regeln für alle Handgriffe
@@ -286,7 +286,8 @@ Ein Durchgang ergibt eine Rolle, und aus der Rolle werden immer 8 Maki (E-035). 
 
 Die Rolle wird halbiert, die Teile werden wieder halbiert, bis es 8 Stücke sind (E-035). Das sind genau drei Schnitte (E-037): einer durch die ganze Rolle, einer durch beide Hälften, einer durch alle vier Viertel. Dafür legen sich die Teile zwischen den Schnitten von selbst hintereinander, sodass jeder Wisch alle zugleich trifft.
 
-- Aufbau: Im Übergang gleitet das Schneidebrett von links unter die Rolle, und die Sicht rückt auf das 1,2-Fache heran. So erscheint die Rolle, die so breit ist wie das Noriblatt (60), 72 breit und 14 hoch, bei (0, 0). Das Brett erscheint rund 86 breit und 58 hoch, Mitte (0, 0).
+- Aufbau: Im Übergang gleitet das Schneidebrett von links unter die Rolle, und die Sicht rückt auf das 1,2-Fache heran. So erscheint die Rolle, die so breit ist wie das Noriblatt (60), 72 breit und 14 hoch, bei (0, 0). Das Brett erscheint rund 86 breit und 58 hoch.
+- **Lage des Bretts (V):** Mitte (0, −7), bei allen drei Schnitten. Rolle, Teile, Linien und Messstrecken bleiben um (0, 0), wie in der Tabelle. Grund: Die Teile sind hoch, und die Kamera schaut schräg. Läge das Brett auch bei (0, 0), ragte das vorderste Viertel rund 5,6 Einheiten über die vordere Brettkante (Rechnung zu [Entscheidung 0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md)).
 
 | Schnitt | Was daliegt | Mitten der Teile | Linie (senkrecht, x = 0) | Messstrecke | Danach |
 |---|---|---|---|---|---|
@@ -295,7 +296,7 @@ Die Rolle wird halbiert, die Teile werden wieder halbiert, bis es 8 Stücke sind
 | 3 | vier Viertel, je 18 breit, 14 hoch | (0, 21), (0, 7), (0, −7) und (0, −21) | von y = 38 bis −38 | y = 28 bis −28 | 8 Stücke, je 9 breit |
 
 - Geste: je Schnitt einmal senkrecht über alles wischen, was daliegt. Die Linie liegt immer in der Mitte, sie wird nur länger. So bleibt die Bewegung jedes Mal dieselbe. Absetzen und Weitermachen ist wie bei jeder Linie erlaubt (2.3).
-- Die Teile liegen dicht an dicht, ohne Lücke. Alle vier Viertel zusammen sind 56 hoch und passen mit je 1 %B Rand auf das Brett.
+- Die Teile liegen dicht an dicht, ohne Lücke. Alle vier Viertel zusammen sind 56 hoch und stehen vorn und hinten mit mindestens 1 %B Rand auf dem Brett, weil es 7 %B tiefer liegt (V). Die Oberseite des hintersten Viertels erscheint im Bild trotzdem über der hinteren Brettkante, denn das Teil ist hoch. Das ist kein Fehler.
 - Sofort: Das Messer folgt dem Finger, die Teile rücken nach jedem Schnitt 1 %B auseinander, je zur Hälfte nach links und rechts.
 - **Zwischen zwei Schnitten** liegen 0,4 Sekunden, für sie gilt Regel 5 aus 2.2. In dieser Zeit ordnen sich die Teile von selbst, der Spieler muss nichts umlegen:
   - Immer erst nach hinten oder vorn (0,2 Sekunden), dann zur Mitte (0,2 Sekunden). So schiebt sich kein Teil durch ein anderes.
@@ -643,7 +644,7 @@ Der Spieler legt Stücke auf das Band, und die Gäste nehmen sie sich herunter. 
 **Lager und Ausbau (E-007, E-008) [Später].** Vorgaben des Stakeholders:
 
 - Es gibt zwei Lagerorte, Kühlhaus und Vorräte (Phase 2). Der Spieler räumt Einkäufe selbst ein (Phase 2).
-- Am Anfang ist wenig Platz für Zutaten (Phase 2). Das Kühlhaus baut der Spieler später aus (Phase 3). Nach E-039 geht das erst in einem größeren Restaurant (Lesart des Teams (V)).
+- Am Anfang ist wenig Platz für Zutaten (Phase 2). Das Kühlhaus baut der Spieler später aus. Nach E-039 geht das erst in einem größeren Restaurant, also ab Phase 4a (Lesart des Teams (V), die Antwort des Stakeholders steht aus, siehe Roadmap „Offen").
 - Das Lager ist nur für Zutaten. Fertige Stücke liegen auf den Vorratsbrettern (2.7) und brauchen keinen Lagerplatz.
 
 **Einräumen von Anfang an (Entscheidung des game-designer) [Später, Phase 2].** Das Einräumen kommt in einfacher Form zusammen mit dem ersten Einkauf.
@@ -789,7 +790,7 @@ Bis dahin steht bei geschlossenem Spiel alles still, wie in 2.8.
 ### Restaurant planen: die andere Seite des Spiels (E-013, E-015, E-018) [Später]
 
 **Zweck:** Ein vollwertiger, cozy Restaurant-Planer nach Art von Pizza Syndicate, ohne Druck. Nur hier wächst das Restaurant. Das Geld dafür kommt aus Sushi, am schnellsten aus dem eigenen.
-**Wann:** Es wächst mit den Phasen: Sicht und dritter Hocker in Phase 2, Einrichten und Kühlhaus-Ausbau in Phase 3, der Rest in Phase 4. Was im ersten Restaurant ausgegraut ist (E-038, E-039), kommt nicht vor dem ersten Umzug. Die Phasen müssen daran noch angepasst werden. Alle Restaurants gleichzeitig gibt es erst im Endgame.
+**Wann:** Es wächst mit den Phasen: Sicht und dritter Hocker in Phase 2, Einrichten in Phase 3, Kühlhaus-Ausbau in Phase 4a (V), der Rest in Phase 4. Was im ersten Restaurant ausgegraut ist (E-038, E-039), kommt nicht vor dem ersten Umzug. Die Phasen müssen daran noch angepasst werden. Alle Restaurants gleichzeitig gibt es erst im Endgame.
 
 **Antrieb:** Der Laden wird sichtbar schöner, das nächste Restaurant bietet etwas mehr Platz, und das nächste Ziel ist immer zu sehen. Lästige Arbeiten gibt der Spieler ab, wenn er möchte.
 Geld ist knapp genug für eine Wahl, aber nie eine Gefahr.
@@ -838,7 +839,7 @@ Die Zuordnung ist eine Annahme des Teams:
 | Reis (ungekocht) | Vorräte | kochen |
 | Noriblatt | Vorräte | keins |
 
-Der Platz ist am Anfang klein, das Kühlhaus wird später ausgebaut (E-008, Phase 3). Zahlen folgen, wenn die Phase ansteht.
+Der Platz ist am Anfang klein, das Kühlhaus wird später ausgebaut (E-008), erst in einem größeren Restaurant (V, Phase 4a). Zahlen folgen, wenn die Phase ansteht.
 
 **Rollen des Personals [Später, Phase 4].** Dass auch andere Rollen als der Chef automatisiert werden, ist bestätigt (E-015). Die Beispiele stammen vom Stakeholder (E-038), die endgültige Auswahl ist offen.
 Für alle gelten die Regeln der Automatik aus Abschnitt 3. Der Chef gehört dem Spieler von Anfang an, die anderen stellt er ein. Im ersten Restaurant gibt es nur den Chef.
@@ -881,7 +882,7 @@ Beschreibt die erste spielbare Version [V1].
 |---|---|---|
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
 | Obere Leiste | 14 %B hoch, direkt unter dem freien Rand | in der Mitte die Handgriffleiste (V), rechts der Gästezähler |
-| Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen die Servierbretter. Die Hocker sind verdeckt |
+| Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen die Servierbretter. Ein Hocker ist verdeckt, solange ein Gast darauf sitzt |
 | Arbeitsfläche | 88 %B hoch | Lack der Theke mit den Handgriffen, nur bei N1 und M5 das Schneidebrett. Zwischen zwei Durchgängen Bestellkarten, Vorratsbretter und Knöpfe |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
 
@@ -905,7 +906,7 @@ Den Rahmen setzt dieses Dokument, das Aussehen die Stilvorgabe.
 
 - Jeder Gast sitzt über seiner Bestellkarte, also bei x = −20 und 20, höchstens 2 %B daneben.
 - Über der Thekenkante sind Kopf, Halstuch und ein Streifen Brust zu sehen. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit. Nur das Servierbrett steht vor der Brust.
-- Die Hocker sind in der Nahansicht verdeckt.
+- Ein Hocker ist in der Nahansicht verdeckt, solange ein Gast darauf sitzt. Ist er leer, schaut die hintere Hälfte des Polsters über die Theke, das darf so bleiben.
 - **Eingang (bestätigt, E-033):** eine Tür mit kurzem Vorhang in der Mitte der Rückwand, zwischen den beiden Plätzen. So sind beide Wege gleich lang. Davor liegt ein dunkler Boden, über den die Gäste gehen. Die Tür sitzt höher und weiter hinten als auf dem Vorschaubild. Wie viel, zeigt der technical-artist am Bild.
 - Der Spieler sieht mindestens die letzten 3 Schritte (1,5 Sekunden) des Wegs.
 - Unterwegs verdeckt kein Gast eine Sprechblase oder den Gästezähler.
@@ -918,7 +919,7 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 | Schneidebrett | Wert |
 |---|---|
 | Maße | 72 breit, 48 tief (auf dem Bildschirm die Höhe), 4 dick |
-| Lage | flach auf dem Lack, Mitte (0, 0), nicht gedreht |
+| Lage | flach auf dem Lack, nicht gedreht. Mitte bei N1 (0, 0), bei M5 (0, −7) (V, siehe 2.5) |
 | Sichtbarer Lack bei N1 | links und rechts je 14 %B, oben und unten je 20 %B |
 | Sichtbarer Lack bei M5 (Sicht 1,2-fach) | links und rechts je rund 7 %B, oben und unten je rund 15 %B |
 | Farbe | helles Holz nach Stilvorgabe |
