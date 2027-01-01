@@ -15,9 +15,24 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-050**.
+Die nächste freie Nummer ist **E-051**.
 
 ## Einträge
+
+### E-050 · 2027-01-01 · Richtungsänderung
+Nach dem Anspielen des Probierstands 0.3.0-probe.1:
+
+> Hey ist super so! Ich würde nachher nicht sagen nigiri machen per knopf, sondern man fängt einfach an:
+> Nori blatt ablegen -> maki
+> Dann Reis drauf etc.
+>
+> Wenn man Reis zuerst auswählt, macht man damit dann ein nigiri.
+>
+> Zuerst holt man aus dem Lager eine Zutat, dann schneidet man sie klein und packt sie links in (anfangs) 3 Schüsseln (weil wir brauchen aktuell nori, Reis, Lachs für maki und Reis und Lachs für nigiri). Anfangs haben wir diese 3 Zutaten. Aus denen macht man die sushis. Zutaten reichen für eine Weile, nicht nur für ein Sushi. Also Lachs oder Gurke schneiden gibt Inhalt in die Schale für ne sinnvolle Anzahl die du bitte sinnvoll balancet - gerne realistisch. Nori Blättern brauchen keine Schale wo ich dran denke, die holt man ohne schneiden einfach aus dem Lager und legt sie links auf einen Slot ab (ein quadratischer Platz halt, keine schüssel). Bei den anderen Zutaten kann man wählen in welche Schüssel sie gehen.
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: Lob für den Probierstand („super so"). Richtungsänderung: Der Knopf „Nigiri machen" (B-120, gebaut) entfällt später; die erste Zutat bestimmt das Sushi (Nori zuerst: Maki; Reis zuerst: Nigiri). Neu: Lager, Zutat holen, schneiden, links in anfangs 3 Schüsseln, Nori auf einem quadratischen Platz ohne Schüssel; Zutaten reichen für mehrere Sushi, Mengen realistisch (game-designer). Rückfragen des Leads an den Stakeholder: (1) Maki mit Lachs statt Gurke zum Start oder Gurke als weitere Zutat; (2) Reis in Sprint 4 einfach aus dem Lager in die Schüssel oder schon mit Waschen, Kochen, Würzen, Abkühlen; (3) ob Sprint 4 nur Lager, Schneiden, Schüsseln und den Start mit der ersten Zutat fürs Nigiri bringt und das Maki (Rollen, Schneiden) danach folgt.
 
 ### E-049 · 2027-01-01 · Richtungsänderung
 Auf die Frage des Leads, ob Sprint 4 neben dem Bedienen zwei weitere Nigiri-Sorten bringen soll, und die Rückfrage zur Reihenfolge (Bedienen zuerst, Zutaten zuerst oder beides):
