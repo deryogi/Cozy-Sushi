@@ -12,7 +12,7 @@ function mitHockern(anzahl: number): Inhalte {
 }
 
 describe('neuerSpielstand', () => {
-  test('vor dem Chef und auf der Ablage liegt nichts, nichts läuft, und noch nichts ist bekannt', () => {
+  test('Schüsseln, Platz vor dem Chef und Ablage sind leer, nichts läuft, und noch nichts ist bekannt', () => {
     const { plaetze: _, ...stand } = neuerSpielstand(inhalte, 7);
 
     expect(stand).toEqual({
@@ -20,11 +20,15 @@ describe('neuerSpielstand', () => {
       zufall: 7,
       tellerzaehler: 0,
       zuletztServiert: null,
+      zutatenreihe: [null, null, null],
+      regalOffen: false,
+      geholt: null,
       durchgang: null,
       vorDemChef: null,
       ablauf: null,
       ablage: [],
       bekannteRezepte: [],
+      bekannteZutaten: [],
       kenntAblage: false,
     });
   });
@@ -44,11 +48,15 @@ describe('neuerSpielstand', () => {
     const erster = neuerSpielstand(inhalte, 7);
     erster.ablage.push({ rezept: 'lachs-nigiri', qualitaet: 100 });
     erster.bekannteRezepte.push('lachs-nigiri');
+    erster.bekannteZutaten.push('reis');
+    erster.zutatenreihe[0] = { zutat: 'reis', menge: 20 };
     erster.plaetze[0] = { zustand: 'wartet', rezept: 'lachs-nigiri', gast: 'gast-katze' };
 
     const zweiter = neuerSpielstand(inhalte, 7);
     expect(zweiter.ablage).toEqual([]);
     expect(zweiter.bekannteRezepte).toEqual([]);
+    expect(zweiter.bekannteZutaten).toEqual([]);
+    expect(zweiter.zutatenreihe).toEqual([null, null, null]);
     expect(zweiter.plaetze[0]).toEqual(leererPlatz);
   });
 });
