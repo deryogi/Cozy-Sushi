@@ -3,7 +3,17 @@
  * Weg zur Geldanzeige. Alles sind flache Netze aus `grafik`, die genau zur Kamera schauen. Gerechnet wird in %B auf
  * dem Bildschirm, wie der Spieler es sieht.
  */
-import { Group, type Mesh, type PerspectiveCamera, Raycaster, type Scene, Vector2, Vector3 } from 'three';
+import {
+  Group,
+  InstancedMesh,
+  type Mesh,
+  Object3D,
+  type PerspectiveCamera,
+  Raycaster,
+  type Scene,
+  Vector2,
+  Vector3,
+} from 'three';
 import { zuBildschirm, zuFlaeche } from '../engine/index.ts';
 import { type Blasenzeile, erzeugeBild, erzeugeSprechblase, type Hinweis } from '../grafik/index.ts';
 import { type Ereignis, type Gezogen, type Inhalte, nimmtNichtsAn, offeneWuensche, type Ort, type Platz } from '../schema/index.ts';
@@ -79,17 +89,17 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
   alle.name = 'schilder';
   szene.add(alle);
 
-  // Je Bild eines gebaut, alle weiteren teilen sich seine Geometrie. Herzen blassen einzeln aus.
-  const muenze = erzeugeBild(PFOETCHEN);
-  const herz = erzeugeBild(HERZ);
-  const muenzen = hocker.map(() => Array.from({ length: MUENZEN.zahl }, () => muenze.clone()));
-  const herzen = hocker.map(() =>
-    HERZEN.seiten.map(() => {
-      const netz = herz.clone();
-      netz.material = herz.material.clone();
-      return netz;
-    }),
-  );
+  /** Alle Münzen und alle Herzen sind je ein Netz mit Kopien, das kostet zusammen nur einen Zeichenaufruf. */
+  const vielfach = (modell: string, anzahl: number): InstancedMesh => {
+    const { geometry, material, renderOrder } = erzeugeBild(modell);
+    const netz = new InstancedMesh(geometry, material, anzahl);
+    netz.name = modell;
+    netz.renderOrder = renderOrder;
+    netz.frustumCulled = false;
+    return netz;
+  };
+  const muenzen = vielfach(PFOETCHEN, hocker.length * MUENZEN.zahl);
+  const herzen = vielfach(HERZ, hocker.length * HERZEN.seiten.length);
   /** Die gebaute Blase je Hocker: woraus sie ist, und seit wann ihre Art zu sehen ist. */
   const blasen: ({ schluessel: string; netz: Hinweis; art: Art; seit: number } | null)[] = hocker.map(() => null);
   /** Je Hocker seit dem Tipp: was abkassiert wurde. */
@@ -102,8 +112,8 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
     const kennung = `${platz} ${gast} ${kamera.aspect}`;
     let wo = orte.get(kennung);
     if (wo !== undefined) return wo;
-    const mitte = hocker[platz]!.brett[0];
     const probe = gaeste.sitzprobe(platz, gast);
+    const mitte = probe ? mitteVon(probe, hocker[platz]!.brett[0]) : 0;
     const kopf = probe && imStreifen(probe, kamera, mitte - KOPF_BREIT, mitte + KOPF_BREIT).oben;
     wo = null;
     if (kopf?.welt) {
@@ -120,9 +130,20 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
     return wo;
   }
 
+  /** Mittig über dem Gast, wie er im Bild sitzt, aber so, dass die Blase im Tippbereich um sein Brett bleibt. */
+  function mitteVon(netz: Mesh, brett: number): number {
+    netz.geometry.computeBoundingBox();
+    const punkt = netz.geometry.boundingBox!.getCenter(new Vector3()).applyMatrix4(netz.matrixWorld);
+    kamera.updateMatrixWorld();
+    punkt.project(kamera);
+    const [x] = zuFlaeche(((punkt.x + 1) / 2) * kamera.aspect, (1 - punkt.y) / 2, { breite: kamera.aspect, hoehe: 1 });
+    const spiel = (abkassieren.breite - BLASE.breite) / 2;
+    return Math.min(brett + spiel, Math.max(brett - spiel, x));
+  }
+
   const strahl = new Raycaster();
   /** Stellt ein flaches Netz an `ort` (%B), `tiefe` vor die Kamera, genau zu ihr und so groß, wie seine Maße sagen. */
-  function stelle(netz: Mesh, ort: Ort, tiefe: number, massstab = 1): void {
+  function stelle(netz: Object3D, ort: Ort, tiefe: number, massstab = 1): void {
     kamera.updateMatrixWorld();
     const [px, py] = zuBildschirm(ort, { breite: kamera.aspect, hoehe: 1 });
     strahl.setFromCamera(new Vector2((2 * px) / kamera.aspect - 1, 1 - 2 * py), kamera);
@@ -131,7 +152,16 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
     netz.quaternion.copy(kamera.quaternion);
     // Die Breite des Bilds in dieser Entfernung sind 100 %B.
     netz.scale.setScalar((massstab * 2 * tiefe) / (kamera.projectionMatrix.elements[0]! * 100));
-    alle.add(netz);
+  }
+
+  const lage = new Object3D();
+  /** Setzt eine weitere Kopie in `viele`, wie `stelle`. */
+  function dazu(viele: InstancedMesh, ort: Ort, tiefe: number, massstab: number): void {
+    stelle(lage, ort, tiefe, massstab);
+    lage.updateMatrix();
+    viele.setMatrixAt(viele.count++, lage.matrix);
+    viele.instanceMatrix.needsUpdate = true;
+    alle.add(viele);
   }
 
   function inhalt(platz: Platz, nummer: number, gezogen: Gezogen | null): Inhalt | null {
@@ -181,18 +211,19 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
     netz!.material.opacity = zu.blass ? BLASS : 1;
     const plopp = PLOPP + (1 - PLOPP) * weich(seit / federn);
     stelle(netz!, wo.spitze, wo.tiefe, wo.massstab * plopp);
+    alle.add(netz!);
   }
 
   /** Steigen auf, solange er sich über 3 Blüten freut. */
-  function zeigeHerzen(nummer: number, platz: Platz, wo: Ueber): void {
+  function zeigeHerzen(platz: Platz, wo: Ueber): void {
     if (platz.zustand !== 'sitzt' || platz.pause?.art !== 'freut' || platz.pause.blueten < HERZEN.blueten) return;
     const { seit } = platz.pause;
     HERZEN.seiten.forEach((seite, i) => {
       const anteil = (seit - i * HERZEN.abstand) / Math.min(HERZEN.dauer, freuen);
       if (anteil <= 0 || anteil >= 1) return;
-      const netz = herzen[nummer]![i]!;
-      netz.material.opacity = Math.min(1, 4 * anteil, 3 * (1 - anteil));
-      stelle(netz, [wo.spitze[0] + seite, wo.kopf + HERZEN.ab + HERZEN.steigt * anteil], wo.tiefe);
+      // Es wächst beim Aufsteigen heran und wird am Ende wieder klein.
+      const groesse = Math.min(1, 0.3 + 3 * anteil, 4 * (1 - anteil));
+      dazu(herzen, [wo.spitze[0] + seite, wo.kopf + HERZEN.ab + HERZEN.steigt * anteil], wo.tiefe, groesse);
     });
   }
 
@@ -203,18 +234,19 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
     const bildschirm = { breite: kamera.aspect, hoehe: 1 };
     const nach = zuFlaeche(GELD.x * kamera.aspect, GELD.rand + GELD.darunter * kamera.aspect, bildschirm);
     const dauer = geldFlug - MUENZEN.abstand * (MUENZEN.zahl - 1);
-    muenzen[nummer]!.forEach((netz, i) => {
+    for (let i = 0; i < MUENZEN.zahl; i++) {
       const anteil = (seit - i * MUENZEN.abstand) / dauer;
-      if (anteil < 0 || anteil >= 1) return;
+      if (anteil < 0 || anteil >= 1) continue;
       const t = weich(anteil);
       const [x, y] = zwischen(von, nach, t);
       // Zur Seite des Gasts ausholen, damit sie nicht durch sein Gesicht fliegen.
-      stelle(netz, [x + Math.sign(von[0] || 1) * MUENZEN.bogen * Math.sin(Math.PI * t), y], wo.tiefe, 1 - 0.3 * t);
-    });
+      dazu(muenzen, [x + Math.sign(von[0] || 1) * MUENZEN.bogen * Math.sin(Math.PI * t), y], wo.tiefe, 1 - 0.3 * t);
+    }
   }
 
   return (plaetze: readonly Platz[], gezogen: Gezogen | null, ereignisse: readonly Ereignis[], sekunden: number): void => {
     alle.clear();
+    muenzen.count = herzen.count = 0;
     for (const betrag of kassiert.values()) betrag.seit += sekunden;
     for (const ereignis of ereignisse) {
       if (ereignis.art === 'abkassiert') kassiert.set(ereignis.platz, { preis: ereignis.preis, trinkgeld: ereignis.trinkgeld, seit: 0 });
@@ -226,7 +258,7 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
       if (betrag && betrag.seit >= Math.max(geldFlug, betragStehen)) kassiert.delete(nummer);
       if (!platz || !wo) return gibFrei(nummer);
       zeigeBlase(nummer, inhalt(platz, nummer, gezogen), wo, sekunden);
-      zeigeHerzen(nummer, platz, wo);
+      zeigeHerzen(platz, wo);
       if (betrag) zeigeMuenzen(nummer, betrag.seit, wo);
     });
     erstesBild = false;

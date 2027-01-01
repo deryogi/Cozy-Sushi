@@ -107,6 +107,8 @@ export function erzeugeTresen(
       }
 
       netz.rotation.set(0, 0, 0);
+      // Auf dem Brett spart das je Stück einen Zeichenaufruf, erst unterwegs über dem Lack sieht man den Schatten.
+      netz.castShadow = ankunftIn > 0;
       netz.scale.setScalar(sorte.faktor);
       netz.position.lerpVectors(weg.von, ziel, weg.von.equals(ziel) ? 1 : weich(weg.seit / absinken));
       weg.gezeigt.copy(netz.position);
