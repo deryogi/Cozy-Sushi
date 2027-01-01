@@ -209,9 +209,17 @@ test('langes Drücken öffnet kein Menü', () => {
 test('nach dem Abmelden kommt nichts mehr', () => {
   zeiger('pointerdown', 200, 560);
   meldeAb();
+  // Für den Leser ist die Geste noch offen: Jeder vergessene Zuhörer würde hier etwas melden.
   zeiger('pointermove', 240, 560);
   zeiger('pointerup', 240, 560);
+  zeiger('pointercancel', 240, 560);
+  zeiger('lostpointercapture', 240, 560);
+  flaeche.dispatchEvent(new Event('webglcontextlost'));
   fenster.dispatchEvent(new Event('blur'));
+  fenster.dispatchEvent(new Event('resize'));
+  dokument.hidden = true;
+  dokument.dispatchEvent(new Event('visibilitychange'));
   expect(zeiger('contextmenu', 200, 560).defaultPrevented).toBe(false);
+  zeiger('pointerdown', 200, 560);
   expect(arten()).toEqual(['aufsetzen']);
 });

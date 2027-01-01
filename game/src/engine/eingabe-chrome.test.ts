@@ -9,8 +9,8 @@ import type { Fingereingabe } from './eingabe.ts';
 
 /**
  * Was kommt aus echten Berührungen in Chrome an? Gemessen wird die Seite des Spiels als fertiger Build, mit allem,
- * was darin läuft. Einziger Zusatz: ein zweiter Leser auf derselben Zeichenfläche, der die Meldungen aufschreibt.
- * Das Spiel selbst zeigt noch nichts davon. Der Build entsteht hier neu, `dist` bleibt unberührt.
+ * was darin läuft. Einziger Zusatz: ein Leser auf der Zeichenfläche, der die Meldungen aufschreibt. Das Spiel selbst
+ * liest den Finger noch nicht. Der Build entsteht hier neu, `dist` bleibt unberührt.
  */
 type Fenster = { gemeldet: Fingereingabe[] };
 const MITSCHRIFT = `
@@ -68,7 +68,10 @@ async function oeffne(pixeldichte: number) {
 beforeEach(() => setzeFormat(390, 844), 30_000);
 afterEach(() => expect(fehler.splice(0)).toEqual([]));
 
-/** Jeder Punkt ist ein liegender Finger: x, y in CSS-Pixeln, dazu seine Nummer. Ohne Punkte heben alle ab. */
+/**
+ * Jeder Punkt ist ein Finger: x, y in CSS-Pixeln, dazu seine Nummer. Bei `touchEnd` heben die genannten Finger ab,
+ * nicht die übrigen; ohne Punkte heben alle ab.
+ */
 const beruehre = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', ...punkte: [number, number, number?][]) =>
   sitzung.send('Input.dispatchTouchEvent', { type, touchPoints: punkte.map(([x, y, id = 0]) => ({ x, y, id })) });
 
@@ -114,11 +117,14 @@ test('weitere Finger ändern nichts, und keiner übernimmt', { timeout: 60_000 }
   await beruehre('touchStart', [195, 600, 0], [39, 500, 1], [300, 500, 2]);
   await beruehre('touchMove', [195, 600, 0], [78, 500, 1], [310, 500, 2]);
   await beruehre('touchMove', [234, 600, 0], [78, 500, 1], [310, 500, 2]);
-  // Der erste hebt ab, die anderen ziehen weiter.
-  await beruehre('touchEnd', [78, 500, 1], [310, 500, 2]);
-  await beruehre('touchMove', [117, 500, 1], [320, 500, 2]);
-  await beruehre('touchEnd');
+  // Nur der erste hebt ab, die anderen liegen noch.
+  await beruehre('touchEnd', [234, 600, 0]);
   expect(await gemeldet()).toEqual([['aufsetzen', 0, 1.3], ['ziehen', 10, 1.3], ['absetzen']]);
+  await beruehre('touchMove', [117, 500, 1], [320, 500, 2]);
+  await wartebild();
+  expect(await gemeldet()).toEqual([]);
+  await beruehre('touchEnd');
+  expect(await gemeldet()).toEqual([]);
 });
 
 test.each<[string, () => Promise<unknown>]>([

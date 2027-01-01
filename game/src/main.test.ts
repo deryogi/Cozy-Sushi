@@ -12,10 +12,6 @@ vi.mock('./ansicht/index.ts', () => ({
 }));
 vi.mock('./ui/index.ts', () => ({ zeigeVersion() {} }));
 
-/** Das Lesen selbst prüfen `eingabe.test.ts` und `eingabe-chrome.test.ts`. */
-const leseFinger = vi.fn();
-vi.mock('./engine/eingabe.ts', () => ({ leseFinger }));
-
 /** Ein Browser, der nur dann ein Bild zeichnet, wenn der Test es sagt. Die Bildschleife ist die echte. */
 let naechstesBild: ((jetzt: number) => void) | undefined;
 function zeichneBei(millisekunden: number) {
@@ -28,8 +24,7 @@ beforeEach(async () => {
   verlauf.length = 0;
   naechstesBild = undefined;
   vi.resetModules();
-  leseFinger.mockClear();
-  vi.stubGlobal('document', { querySelector: (auswahl: string) => ({ auswahl }) });
+  vi.stubGlobal('document', { querySelector: () => ({}) });
   vi.stubGlobal('window', { addEventListener() {}, innerWidth: 390, innerHeight: 844, devicePixelRatio: 2 });
   vi.stubGlobal('performance', { now: () => 1000 });
   vi.stubGlobal('requestAnimationFrame', (bild: (jetzt: number) => void) => {
@@ -69,8 +64,4 @@ test('die Schleife ruht nicht, auch wenn längst alle sitzen', () => {
   for (let bild = 0; bild < 200; bild++) zeichneBei(1000 + bild * 100);
   expect(zeiten().at(-1)).toBeCloseTo(19.9, 6);
   expect(naechstesBild).toBeDefined();
-});
-
-test('der Finger wird genau einmal gelesen, auf der Zeichenfläche', () => {
-  expect(leseFinger.mock.calls.map(([flaeche]) => flaeche)).toEqual([{ auswahl: '#bild' }]);
 });
