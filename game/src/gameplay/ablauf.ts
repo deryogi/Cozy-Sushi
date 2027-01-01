@@ -5,18 +5,10 @@ import { TOLERANZ } from './toleranz.ts';
 
 type Art = NonNullable<Spielstand['ablauf']>['art'];
 
-/** Jeder Abschnitt heißt in den Daten wie seine Art, nur die Dauer der Blüten wird gerechnet. */
-function dauer(art: Art, { vorDemChef }: Spielstand, { ablauf }: Balancing): number {
-  return art === 'blueten' ? vorDemChef!.blueten * ablauf.bluetenAbstand + ablauf.bluetenStehen : ablauf[art];
-}
-
 /** Was sich am Ende eines Abschnitts ändert. */
 const DANACH: Record<Art, Partial<Spielstand>> = {
   uebergang: { ablauf: null },
   umlegen: { ablauf: null },
-  blueten: { ablauf: { art: 'ablageHerein', seit: 0 } },
-  ablageHerein: { ablauf: null },
-  tellerHinaus: { ablauf: null },
   regalAuf: { ablauf: null },
   regalZu: { ablauf: null },
   nachruecken: { ablauf: null },
@@ -26,7 +18,7 @@ const DANACH: Record<Art, Partial<Spielstand>> = {
 
 /** Sekunden, bis der laufende Abschnitt endet, ohne einen solchen nie. */
 function bisZumEnde(stand: Spielstand, balancing: Balancing): number {
-  return stand.ablauf ? Math.max(0, dauer(stand.ablauf.art, stand, balancing) - stand.ablauf.seit) : Infinity;
+  return stand.ablauf ? Math.max(0, balancing.ablauf[stand.ablauf.art] - stand.ablauf.seit) : Infinity;
 }
 
 /** Der laufende Abschnitt rückt `dt` vor. Läuft keiner und ist ein Handgriff offen, zählt `dt` zu seiner Dauer. */
@@ -34,7 +26,7 @@ function ruecke(stand: Spielstand, dt: number, balancing: Balancing): Spielstand
   const { ablauf, durchgang } = stand;
   if (!ablauf) return durchgang ? { ...stand, durchgang: { ...durchgang, seit: durchgang.seit + dt } } : stand;
   const seit = ablauf.seit + dt;
-  if (seit < dauer(ablauf.art, stand, balancing) - TOLERANZ) return { ...stand, ablauf: { art: ablauf.art, seit } };
+  if (seit < balancing.ablauf[ablauf.art] - TOLERANZ) return { ...stand, ablauf: { art: ablauf.art, seit } };
   return { ...stand, ...DANACH[ablauf.art] };
 }
 

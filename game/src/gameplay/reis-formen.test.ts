@@ -93,7 +93,7 @@ describe('N2 Reis formen', () => {
     expect(geladen(spiel)).toEqual(stand);
 
     spiel.eingabe({ art: 'aufsetzen', ort: lachs });
-    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: LACHS_PLATZ, ort: [lachs[0], lachs[1] + 10] });
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: LACHS_PLATZ, ort: [lachs[0], lachs[1] + 10], ziel: null });
   });
 
   // Der Abstand zur Führung bestimmt nur die Note, nie den Fortschritt.

@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { leseInhalte } from '../../tools/inhalte-lesen.ts';
-import { type Balancing, type Inhalte, lage, type Zutat } from '../schema/index.ts';
+import { type Balancing, type Inhalte, lage, type Rezept, type Zutat } from '../schema/index.ts';
 import { erzeugeSpiel } from './index.ts';
 import {
   begonnen,
   beiHandgriff,
+  beimMaki,
   bereit,
   bogen,
   fahre,
@@ -37,6 +38,11 @@ function mitZutat(id: string, aendere: (zutat: Zutat) => void): Inhalte {
   aendere(daten.zutaten.zutaten.find((zutat) => zutat.id === id)!);
   return daten;
 }
+/** Das Nigiri-Rezept verstellt: Dort steht, wo das Fertige liegt. */
+function mitNigiri(daten: Inhalte, aendere: (rezept: Rezept) => void): Inhalte {
+  aendere(daten.rezepte.find((rezept) => rezept.id === 'lachs-nigiri')!);
+  return daten;
+}
 const frisch = (daten: Inhalte) => erzeugeSpiel(daten, null, 1);
 const LACHS = schuessel(inhalte, LACHS_PLATZ);
 
@@ -47,28 +53,28 @@ describe('die Zahlen kommen aus den Daten', () => {
       gesten.ablegenGreifradius = 3;
       gesten.ablegenSchwebehoehe = 25;
     });
-    const spiel = beiHandgriff(daten, 'anrichten');
+    const spiel = beimMaki(daten, 4);
 
-    spiel.eingabe({ art: 'aufsetzen', ort: [0, -22] });
+    spiel.eingabe({ art: 'aufsetzen', ort: [11, -38] });
     expect(spiel.gezogen).toBeNull();
-    spiel.eingabe({ art: 'aufsetzen', ort: [0, -23] });
-    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [0, 2] });
+    spiel.eingabe({ art: 'aufsetzen', ort: [11, -37] });
+    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [11, -12] });
   });
 
   test('Zielradius', () => {
-    const spiel = beiHandgriff(
+    const spiel = beimMaki(
       mit(({ gesten }) => (gesten.ablegenZielradius = 5)),
-      'anrichten',
+      4,
     );
 
-    expect(zug(spiel, [0, -26], [0, 0])).toEqual([]);
-    expect(spiel.stand.durchgang?.zwischenstand).toEqual({ geste: 'ablegen', ort: [0, 10] });
+    expect(zug(spiel, [11, -34], [11, -18])).toEqual([]);
+    expect(spiel.stand.durchgang?.zwischenstand).toEqual({ geste: 'ablegen', ort: [11, -8] });
   });
 
   test('Grenzwerte und Versatz beim Ablegen', () => {
     const daten = mit((balancing) => {
       balancing.grenzwerte.ablegen = { sauber: 1, ordentlich: 2 };
-      balancing.versatz.auflegen = { ordentlich: 5, eigenwillig: 7 };
+      balancing.versatz = { ...balancing.versatz, ordentlich: 5, eigenwillig: 7 };
     });
     const spiel = beiHandgriff(daten, 'fisch-auflegen');
     legeAb(daten, spiel, LACHS, [3, 10]);
@@ -83,9 +89,9 @@ describe('die Zahlen kommen aus den Daten', () => {
     });
     const spiel = beiHandgriff(daten, 'andruecken');
 
-    expect(tippe(spiel, [-10, 3.5])).toEqual([]);
-    tippe(spiel, [-10, 3]);
-    expect(tippe(spiel, [10, 3])[1]).toMatchObject({ note: 'eigenwillig' });
+    expect(tippe(spiel, [-10, 13.5])).toEqual([]);
+    tippe(spiel, [-10, 13]);
+    expect(tippe(spiel, [10, 13])[1]).toMatchObject({ note: 'eigenwillig' });
   });
 
   test('tote Zone und Höchstabstand beim Kreisen', () => {
@@ -111,47 +117,30 @@ describe('die Zahlen kommen aus den Daten', () => {
     expect(lage(spiel.stand)).toBe('handgriff');
   });
 
-  test('Dauern nach dem Anrichten', () => {
-    const daten = mit(({ ablauf }) => {
-      ablauf.bluetenAbstand = 1;
-      ablauf.bluetenStehen = 2;
-      ablauf.ablageHerein = 4;
-    });
-    const spiel = beiHandgriff(daten, 'anrichten');
-    legeAb(daten, spiel, [0, -26], [0, 16]);
-
-    spiel.vergehen(4.9);
-    expect(lage(spiel.stand)).toBe('blueten');
-    spiel.vergehen(0.1);
-    expect(lage(spiel.stand)).toBe('ablageHerein');
-    spiel.vergehen(3.9);
-    expect(lage(spiel.stand)).toBe('ablageHerein');
-    spiel.vergehen(0.1);
-    expect(lage(spiel.stand)).toBe('bereit');
-  });
-
-  test('Ort und Größe des Tellers und Schwebehöhe beim Aufnehmen des Fertigen', () => {
-    const daten = mit(({ teller, gesten }) => {
-      teller.ort = [-20, 10];
-      teller.durchmesser = 10;
-      gesten.ablegenSchwebehoehe = 25;
-    });
+  test('Größe und Ort des Fertigen, Greifrand und Schwebehöhe beim Aufnehmen', () => {
+    const daten = mitNigiri(
+      mit(({ gesten }) => {
+        gesten.fertigesGreifrand = 2;
+        gesten.ablegenSchwebehoehe = 25;
+      }),
+      ({ fertig }) => Object.assign(fertig, { orte: [[-20, 10]], breite: 10, hoehe: 6 }),
+    );
     const spiel = bereit(daten);
 
-    spiel.eingabe({ art: 'aufsetzen', ort: [0, 16] });
-    expect(spiel.gezogen).toBeNull();
-    spiel.eingabe({ art: 'aufsetzen', ort: [-14.9, 10] });
-    expect(spiel.gezogen).toBeNull();
-    spiel.eingabe({ art: 'aufsetzen', ort: [-15, 10] });
-    expect(spiel.gezogen).toMatchObject({ was: 'fertiges', ort: [-15, 35] });
+    for (const ort of [[0, 10], [-12.9, 10], [-20, 15.1]] as [number, number][]) {
+      spiel.eingabe({ art: 'aufsetzen', ort });
+      expect(spiel.gezogen, `${ort}`).toBeNull();
+    }
+    spiel.eingabe({ art: 'aufsetzen', ort: [-13, 10] });
+    expect(spiel.gezogen).toMatchObject({ was: 'fertiges', ort: [-13, 35] });
   });
 
   test('Mindestweg beim Ablegen auf die Ablage', () => {
-    // Der Teller nah am Brettchen, damit schon ein kurzer Zug über der Ablage endet.
-    const daten = mit(({ gesten, teller }) => {
-      gesten.ablegenMindestweg = 25;
-      teller.ort = [0, -20];
-    });
+    // Das Nigiri nah am Brettchen, damit schon ein kurzer Zug über der Ablage endet.
+    const daten = mitNigiri(
+      mit(({ gesten }) => (gesten.ablegenMindestweg = 25)),
+      ({ fertig }) => (fertig.orte = [[0, -22]]),
+    );
     const spiel = bereit(daten);
 
     // 20 %B reichen mit den echten Daten, hier nicht.
@@ -166,32 +155,34 @@ describe('die Zahlen kommen aus den Daten', () => {
     });
     const spiel = bereit(daten);
 
-    expect(zug(spiel, [0, 16], [30, -26])).toEqual([]);
-    expect(zug(spiel, [0, 16], [23.5, 20])).toEqual([]);
-    expect(zug(spiel, [0, 16], [23, 20])).toMatchObject([{ art: 'abgelegt' }]);
+    expect(zug(spiel, [0, 10], [30, -26])).toEqual([]);
+    expect(zug(spiel, [0, 10], [23.5, 20])).toEqual([]);
+    expect(zug(spiel, [0, 10], [23, 20])).toMatchObject([{ art: 'abgelegt' }]);
   });
 
-  test('Breite und Höhe des Brettchens beim Anstoßen', () => {
+  test('Breite und Höhe des Brettchens beim Fassen', () => {
     const daten = mit(({ ablage }) => {
       ablage.breite = 10;
       ablage.hoehe = 6;
     });
     const spiel = bereit(daten);
-    zug(spiel, [0, 16], [30, -26]);
+    zug(spiel, [0, 10], [30, -26]);
 
-    expect(tippe(spiel, [35.5, -24])).toEqual([]);
-    expect(tippe(spiel, [30, -20.5])).toEqual([]);
-    expect(tippe(spiel, [35, -21])).toMatchObject([{ art: 'ablageWippt' }]);
+    for (const ort of [[35.5, -24], [30, -20.5]] as [number, number][]) {
+      spiel.eingabe({ art: 'aufsetzen', ort });
+      expect(spiel.gezogen, `${ort}`).toBeNull();
+    }
+    spiel.eingabe({ art: 'aufsetzen', ort: [35, -21] });
+    expect(spiel.gezogen).toMatchObject({ was: 'vorrat' });
   });
 
   test('Plätze auf der Ablage', () => {
     const daten = mit(({ ablage }) => ablage.plaetze[0]!.stuecke.push([37, -16]));
     const spiel = bereit(daten);
-    zug(spiel, [0, 16], [30, -26]);
-    spiel.vergehen(1000);
+    zug(spiel, [0, 10], [30, -26]);
     macheNigiri(daten, spiel);
 
-    expect(zug(spiel, [0, 16], [30, -26])).toMatchObject([{ art: 'abgelegt' }]);
+    expect(zug(spiel, [0, 10], [30, -26])).toMatchObject([{ art: 'abgelegt' }]);
     expect(spiel.stand.ablage).toHaveLength(2);
   });
 
@@ -326,6 +317,6 @@ describe('die Zahlen kommen aus den Daten', () => {
     spiel.eingabe({ art: 'aufsetzen', ort: [25.1, -20] });
     expect(spiel.gezogen).toBeNull();
     spiel.eingabe({ art: 'aufsetzen', ort: [25, -20] });
-    expect(spiel.gezogen).toEqual({ was: 'geholtes', ort: [25, -10] });
+    expect(spiel.gezogen).toEqual({ was: 'geholtes', ort: [25, -10], ziel: null });
   });
 });

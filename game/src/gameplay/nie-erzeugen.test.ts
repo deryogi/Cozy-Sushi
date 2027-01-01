@@ -12,12 +12,12 @@ import {
   sortenhandgriff,
   type Spiel,
   Spielstand,
-  sitztFest,
+  tellerorte,
 } from '../schema/index.ts';
 import { erzeugeSpiel, neuerSpielstand } from './index.ts';
 import {
-  beimGast,
   hole,
+  inDenMuell,
   LACHS_PLATZ,
   macheMaki,
   macheNigiri,
@@ -27,10 +27,11 @@ import {
   NIGIRI,
   NORI_PLATZ,
   raeumeEin,
+  raeumeTellerAb,
   REIS_PLATZ,
   schneideFertig,
+  stelleTeller,
   tippeGast,
-  zug,
 } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
@@ -61,6 +62,8 @@ type Aufnahme = {
   lage: Lage;
   gemacht: Stueck[];
   beimGast: Stueck[];
+  /** Jedes fertige Stück, das bisher im Müll gelandet ist. */
+  weg: Stueck[];
 };
 
 /**
@@ -75,6 +78,8 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
   const spiel: Spiel = erzeugeSpiel(daten, vorher, start);
   let gemacht: Stueck[] = [];
   let beimGast: Stueck[] = [];
+  let weg: Stueck[] = [];
+  let davor = spiel.stand;
   let plaetze = spiel.stand.plaetze;
   const aufnahmen: Aufnahme[] = [];
   const merke = (ereignisse: Ereignis[], eingabe: Eingabe['art'] | null = null) => {
@@ -91,7 +96,19 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
       if (neue.length) beimGast = [...beimGast, ...neue.map(({ rezept, qualitaet }) => ({ rezept, qualitaet }))];
     });
     plaetze = spiel.stand.plaetze;
-    aufnahmen.push({ spiel: start, eingabe, ereignisse, stand: spiel.stand, lage: lage(spiel.stand), gemacht, beimGast });
+    for (const e of ereignisse) {
+      if (e.art !== 'weggeworfen') continue;
+      if (e.was === 'fertiges') {
+        const { rezept, stuecke, qualitaet } = davor.vorDemChef!;
+        weg = [...weg, ...Array.from({ length: stuecke }, () => ({ rezept, qualitaet }))];
+      }
+      if (e.was === 'vorrat') {
+        const bleiben = new Set(spiel.stand.ablage);
+        weg = [...weg, ...davor.ablage.filter((stueck) => !bleiben.has(stueck))];
+      }
+    }
+    davor = spiel.stand;
+    aufnahmen.push({ spiel: start, eingabe, ereignisse, stand: spiel.stand, lage: lage(spiel.stand), gemacht, beimGast, weg });
   };
   const gib = (eingabe: Eingabe) => merke(spiel.eingabe(eingabe), eingabe.art);
   const warte = (sekunden: number) => merke(spiel.vergehen(sekunden));
@@ -99,7 +116,11 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
   const irgendwo = (): Ort => [zufall() * 140 - 70, zufall() * 120 - 60];
   const nahe = ([x, y]: Ort): Ort => [x + zufall() * 16 - 8, y + zufall() * 16 - 8];
 
-  const { teller, lager, zutatenreihe, gesten, ablage } = daten.balancing;
+  const { lager, zutatenreihe, gesten, ablage, muell } = daten.balancing;
+  const { hocker, stapel } = daten.balancing.gaeste;
+  /** Wo das erste Stück vor dem Chef liegt, je Rezept. */
+  const vorn = daten.rezepte.map((r) => r.fertig.orte[0]!);
+  const ablageOrte = ablage.plaetze.flatMap((p) => p.stuecke);
   const unter = ([x, y]: Ort): Ort => [x, y - gesten.ablegenSchwebehoehe];
   const schuesseln = zutatenreihe.plaetze.map((p) => p.ort);
   const bretter = daten.zutaten.zutaten.map((z) => z.regal.ort);
@@ -108,21 +129,28 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
   const zuege: [Ort[], Ort[]][] = [
     [schuesseln, [unter([0, 0]), unter([0, 10])]],
     [unterlagen, schuesseln.map(unter)],
-    [[teller.ort], [unter(ablage.ort)]],
-    // Manchmal bleibt das Angerichtete unterwegs liegen.
-    [[[0, -26]], [unter(teller.ort), [0, -35]]],
+    [vorn, [unter(ablage.ort)]],
+  ];
+  /** Teller hinstellen und abräumen. */
+  const tellerzuege: [Ort[], Ort[]][] = [
+    [[stapel.ort], hocker.map((h) => unter(h.teller))],
+    [hocker.map((h) => h.teller), [unter(stapel.ort)]],
   ];
   const makiZiele = [
     unter(makiHandgriff(daten, 'ablegen', 'noriblatt-legen').ziel),
     unter(makiHandgriff(daten, 'ablegen', 'lachs-hinlegen').ziel),
     unter([11, 1]),
   ];
-  zuege.push([schuesseln, makiZiele]);
+  // Doppelt, sonst kommt das wilde Spielen selten bis zum fertigen Maki.
+  zuege.push([schuesseln, makiZiele], [schuesseln, makiZiele]);
   // Die Lachsstreifen von vor der Matte auf den Reis.
   const streifen = makiHandgriff(daten, 'ablegen', 'lachs-einlegen');
-  zuege.push([[streifen.start as Ort], [unter(streifen.ziel)]]);
+  const einlegen: [Ort[], Ort[]] = [[streifen.start as Ort], [unter(streifen.ziel)]];
+  zuege.push(einlegen, einlegen);
+  // Wo etwas liegt, das in den Müll kann.
+  const wegwerfbar: Ort[] = [...schuesseln, ...unterlagen, ...vorn, ...ablageOrte, streifen.start as Ort, [0, 0], [0, 10], [0, -26], [0, 20]];
   const ziel = (): Ort =>
-    nahe(wuerfel<Ort>([...schuesseln, ...bretter, ...unterlagen, teller.ort, lager.tuer.ort, [0, -26], [0, 0], [-10, 0], [10, 0], unter(ablage.ort), irgendwo()]));
+    nahe(wuerfel<Ort>([...schuesseln, ...bretter, ...unterlagen, ...vorn, stapel.ort, lager.tuer.ort, [0, -26], [0, 0], [-10, 10], [10, 10], unter(ablage.ort), irgendwo()]));
 
   const linien = [
     ...daten.zutaten.zutaten.flatMap((z) => (z.schneiden ? [z.schneiden.linie] : [])),
@@ -130,12 +158,19 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
   ];
   const feld = kaestchen(makiHandgriff(daten, 'ausstreichen'));
 
-  /** Ein Strich quer über eine Reihe des Reisfelds, manchmal weit daneben. */
+  /** Mit dem Reis aus seiner Schüssel über ein paar Reihen des Felds, manchmal weit daneben, manchmal über alle. */
+  const reihen = [...new Set(feld.map(([, y]) => y))];
+  const [links, rechts] = [Math.min(...feld.map(([x]) => x)), Math.max(...feld.map(([x]) => x))];
   const verreibe = () => {
-    const [, y] = wuerfel(feld);
-    const versetzt = wuerfel([0, 0, 0, 15, -30]);
-    gib({ art: 'aufsetzen', ort: [-20, y + versetzt] });
-    for (let i = 1; i <= 4; i++) gib({ art: 'ziehen', ort: [-20 + 15 * i, y + versetzt + (zufall() - 0.5) * 8] });
+    gib({ art: 'aufsetzen', ort: nahe(schuesseln[REIS_PLATZ]!) });
+    const ueberAlle = zufall() < 0.5;
+    const strich = ueberAlle ? reihen : Array.from({ length: 1 + Math.floor(zufall() * 5) }, () => wuerfel(reihen) + wuerfel([0, 0, 0, 15, -30]));
+    strich.forEach((y, reihe) => {
+      for (let i = 0; i <= 4; i++) {
+        const x = links + ((rechts - links) * (reihe % 2 ? 4 - i : i)) / 4;
+        gib({ art: 'ziehen', ort: [x, y + (zufall() - 0.5) * 4] });
+      }
+    });
     gib({ art: wuerfel(['absetzen', 'absetzen', 'abbrechen']) });
   };
 
@@ -160,12 +195,10 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
     for (let i = 1; i <= 4; i++) gib({ art: 'ziehen', ort: punkt(von + ((bis - von) * i) / 4) });
   };
 
-  const { hocker } = daten.balancing.gaeste;
-  /** Ein Zug vom Teller oder von der Ablage zu einem Gast, manchmal zu kurz, in die Mitte oder abgebrochen. */
+  /** Ein Zug von vor dem Chef oder von der Ablage zu einem Gast, manchmal zu kurz, in die Mitte oder abgebrochen. */
   const bediene = () => {
-    const orte = ablage.plaetze.flatMap((p) => p.stuecke);
-    const von = wuerfel<Ort>([teller.ort, teller.ort, ...orte]);
-    const x = wuerfel([...hocker.map((h) => h.brett[0]), 0, zufall() * 80 - 40]);
+    const von = wuerfel<Ort>([...vorn, ...vorn, ...ablageOrte]);
+    const x = wuerfel([...hocker.map((h) => h.teller[0]), 0, zufall() * 80 - 40]);
     gib({ art: 'aufsetzen', ort: nahe(von) });
     gib({ art: 'ziehen', ort: [x + zufall() * 10 - 5, von[1] + wuerfel([8, 20, 30, 45])] });
     // Während der Finger liegt, essen und gehen die Gäste weiter.
@@ -173,7 +206,7 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
     gib({ art: wuerfel(['absetzen', 'absetzen', 'absetzen', 'abbrechen']) });
   };
   const tippeEinenGast = () => {
-    const ort = nahe([wuerfel(hocker).brett[0], wuerfel([47, 60, 90])]);
+    const ort = nahe([wuerfel(hocker).teller[0], wuerfel([47, 60, 90])]);
     gib({ art: 'aufsetzen', ort });
     if (zufall() < 0.2) gib({ art: 'ziehen', ort: nahe(ort) });
     gib({ art: 'absetzen' });
@@ -203,7 +236,7 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
   /** Ein ganzes Nigiri oder Maki, mit Nachschub aus dem Lager, wenn eine Schüssel zur Neige geht. */
   const koche = () => {
     if (lage(spiel.stand) !== 'frei') return;
-    for (const [zutat, platz, noetig] of [['reis', REIS_PLATZ, 4], ['lachs', LACHS_PLATZ, 1], ['nori', NORI_PLATZ, 1]] as const) {
+    for (const [zutat, platz, noetig] of [['reis', REIS_PLATZ, 3], ['lachs', LACHS_PLATZ, 1], ['nori', NORI_PLATZ, 1]] as const) {
       const inhalt = spiel.stand.zutatenreihe[platz];
       if (inhalt && (inhalt.zutat !== zutat || inhalt.menge >= noetig)) continue;
       hole(daten, mitschrift, zutat);
@@ -225,6 +258,16 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
     if (amTisch < 0.1) bediene();
     else if (amTisch < 0.13) tippeEinenGast();
     else if (amTisch < 0.16) warte(wuerfel([0.5, 1, 3, 3, 10]));
+    else if (amTisch < 0.163) {
+      gib({ art: 'aufsetzen', ort: nahe(wuerfel(wegwerfbar)) });
+      gib({ art: 'ziehen', ort: nahe(muell.ort) });
+      gib({ art: 'absetzen' });
+    } else if (amTisch < 0.18) {
+      const [von, nach] = wuerfel(tellerzuege);
+      gib({ art: 'aufsetzen', ort: nahe(wuerfel(von)) });
+      gib({ art: 'ziehen', ort: nahe(wuerfel(nach)) });
+      gib({ art: 'absetzen' });
+    }
     else if (wurf < 0.2) warte(wuerfel([0, 0.016, 0.1, 0.4, 1, 5]));
     else if (wurf < 0.3) gib({ art: 'aufsetzen', ort: ziel() });
     else if (wurf < 0.36) gib({ art: 'absetzen' });
@@ -243,7 +286,7 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
       const laenge = Math.floor(zufall() * 60);
       for (let i = 1; i < laenge; i++) gib({ art: 'ziehen', ort: kreis(i) });
     } else if (wurf < 0.72) {
-      for (const markierung of [[-10, 0], [10, 0]] as Ort[]) {
+      for (const markierung of [[-10, 10], [10, 10]] as Ort[]) {
         gib({ art: 'aufsetzen', ort: nahe(markierung) });
         gib({ art: 'absetzen' });
       }
@@ -260,7 +303,7 @@ function wildesSpielen(daten: Inhalte, start: number, schritte: number, kocht = 
   return aufnahmen;
 }
 
-const spieleMit = (daten: Inhalte) => [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(daten, start, 30000));
+const spieleMit = (daten: Inhalte) => [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(daten, start, 50000));
 const aufnahmen = spieleMit(inhalte);
 const gastSpiele = [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(inhalte, start + 10, 20000, true));
 
@@ -313,10 +356,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
         'uebergang',
         'umlegen',
         'handgriff',
-        'blueten',
-        'ablageHerein',
         'bereit',
-        'tellerHinaus',
       ]),
     );
     const ereignisse = aufnahmen.flatMap((a) => a.ereignisse);
@@ -333,16 +373,21 @@ describe('was die Regeln nie erzeugen dürfen', () => {
       'fertigesWippt',
     ] as const;
     for (const art of arten) expect(ereignisse.filter((e) => e.art === art).length, art).toBeGreaterThan(5);
+    const alle = [...aufnahmen, ...gastSpiele].flatMap((a) => a.ereignisse);
+    for (const was of ['fertiges', 'vorrat', 'zutat', 'geholtes', 'angefangenes'] as const) {
+      expect(alle.filter((e) => e.art === 'weggeworfen' && e.was === was).length, was).toBeGreaterThan(5);
+    }
   });
 
   test('mit Gästen: richtiges und falsches Essen, Abwinken, Zahlen und Nachkommen', () => {
     const ereignisse = gastSpiele.flatMap((a) => a.ereignisse);
-    for (const art of ['gastKommt', 'bestellt', 'gegeben', 'serviert', 'bedient', 'aufgegessen', 'moechteZahlen', 'abkassiert'] as const) {
+    const arten = ['gastKommt', 'bestellt', 'gegeben', 'serviert', 'bedient', 'aufgegessen', 'moechteZahlen', 'abkassiert'] as const;
+    for (const art of [...arten, 'tellerHingestellt', 'tellerAbgeraeumt', 'tellerFehlt'] as const) {
       expect(ereignisse.filter((e) => e.art === art).length, art).toBeGreaterThan(5);
     }
-    // Vom Teller und von der Ablage, und auch abgewinkt wird.
+    // Von vor dem Chef und von der Ablage, und auch abgewinkt wird.
     const gegeben = new Set(ereignisse.flatMap((e) => (e.art === 'gegeben' ? [`${e.von} ${e.falsch}`] : [])));
-    expect(gegeben).toEqual(new Set(['teller false', 'teller true', 'ablage false', 'ablage true']));
+    expect(gegeben).toEqual(new Set(['vorDemChef false', 'vorDemChef true', 'ablage false', 'ablage true']));
     expect(ereignisse.filter((e) => e.art === 'winktAb').length).toBeGreaterThan(0);
     // Beide Hocker werden mehr als einmal neu besetzt.
     for (const platz of [0, 1]) {
@@ -363,7 +408,7 @@ describe('was die Regeln nie erzeugen dürfen', () => {
     const nummern = new Set(
       aufnahmen.flatMap(({ stand: { durchgang } }) => (durchgang?.zwischenstand ? [`${durchgang.sushi} ${durchgang.handgriffe.length}`] : [])),
     );
-    expect(nummern).toEqual(new Set(['nigiri 0', 'nigiri 2', 'nigiri 3', 'maki 1', 'maki 3', 'maki 4', 'maki 5', 'maki 6', 'maki 7']));
+    expect(nummern).toEqual(new Set(['nigiri 0', 'nigiri 2', 'maki 1', 'maki 3', 'maki 4', 'maki 5', 'maki 6']));
     for (const rezept of [NIGIRI, MAKI]) {
       expect(ereignisse.filter((e) => e.art === 'durchgangFertig' && e.rezept === rezept).length, rezept).toBeGreaterThan(5);
       const noten = new Set(aufnahmen.flatMap(({ stand }) => (fertige(stand)?.rezept === rezept ? fertige(stand)!.handgriffe.map((h) => h.note) : [])));
@@ -407,20 +452,20 @@ describe('was die Regeln nie erzeugen dürfen', () => {
   });
 
   // Gezählt wird jedes Stück mit Sorte und Qualität, von der Herstellung bis zum Gast.
-  test('ein Stück, das zwischen Teller, Ablage und Gast verschwindet oder doppelt ist', () => {
+  test('ein Stück, das zwischen Chef, Ablage, Gast und Müll verschwindet oder doppelt ist', () => {
     const sortiert = (stuecke: Stueck[]) => stuecke.map(({ rezept, qualitaet }) => `${rezept} ${qualitaet}`).sort();
     for (const aufnahmen of [...ablageSpiele.map((s) => s.aufnahmen), gastSpiele]) {
       let geprueft: Aufnahme | null = null;
       for (const aufnahme of aufnahmen) {
-        const { stand, gemacht, beimGast } = aufnahme;
+        const { stand, gemacht, beimGast, weg } = aufnahme;
         // Nur wenn sich etwas getan hat, sonst stimmt es wie davor.
         if (geprueft?.stand === stand && geprueft.gemacht === gemacht) continue;
         geprueft = aufnahme;
         const vorDemChef = stand.vorDemChef
           ? Array.from({ length: stand.vorDemChef.stuecke }, () => ({ rezept: stand.vorDemChef!.rezept, qualitaet: stand.vorDemChef!.qualitaet }))
           : [];
-        expect(stand.ablage.length + vorDemChef.length + beimGast.length).toBe(gemacht.length);
-        expect(sortiert([...stand.ablage, ...vorDemChef, ...beimGast])).toEqual(sortiert(gemacht));
+        expect(stand.ablage.length + vorDemChef.length + beimGast.length + weg.length).toBe(gemacht.length);
+        expect(sortiert([...stand.ablage, ...vorDemChef, ...beimGast, ...weg])).toEqual(sortiert(gemacht));
       }
     }
   }, 60_000);
@@ -464,27 +509,18 @@ describe('was die Regeln nie erzeugen dürfen', () => {
     }
   }, 60_000);
 
-  test('mehr Stücke einer Art auf einem Servierbrett, als es Orte hat, und mehr Falsches, als ein Gast nimmt', () => {
-    const { servierbrett, falsches } = balancing.gaeste;
-    for (const { stand } of [...aufnahmen, ...gastSpiele]) {
+  test('ein Stück ohne Platz auf dem Teller, und mehr Falsches, als ein Gast nimmt', () => {
+    const { falsches } = balancing.gaeste;
+    for (const stand of new Set([...aufnahmen, ...gastSpiele].map((a) => a.stand))) {
       for (const platz of stand.plaetze) {
         if (platz.zustand !== 'sitzt') continue;
-        for (const { sushi, stuecke } of servierbrett.plaetze) {
-          const liegen = platz.stuecke.filter((s) => !s.gegessen && rezeptVon(s.rezept)!.sushi === sushi).length;
-          expect(liegen).toBeLessThanOrEqual(stuecke.length);
-        }
+        expect(platz.teller !== null || platz.stuecke.length === 0).toBe(true);
+        const liegend = platz.stuecke.filter((s) => !s.gegessen).map((s) => s.rezept);
+        expect(tellerorte(liegend, inhalte)).not.toContain(null);
+        expect(platz.stuecke.filter((s) => s.anteil !== null).length).toBeLessThanOrEqual(falsches.hoechstens);
       }
     }
-    // Über das Höchste hinaus geht es nur, wenn der Spieler sonst festsäße.
-    for (const [vorher, jetzt] of [...schritte, ...gastSchritte]) {
-      for (const e of jetzt.ereignisse) {
-        if (e.art !== 'gegeben' || !e.falsch) continue;
-        const alt = vorher.stand.plaetze[e.platz]!;
-        const bisher = alt.zustand === 'sitzt' ? alt.stuecke.filter((s) => s.anteil !== null).length : 0;
-        if (bisher >= falsches.hoechstens) expect(sitztFest(vorher.stand, inhalte)).toBe(true);
-      }
-    }
-  });
+  }, 60_000);
 
   test('Geld, das ohne Abkassieren kommt oder je weniger wird', () => {
     for (const [vorher, jetzt] of [...schritte, ...gastSchritte]) {
@@ -593,9 +629,6 @@ describe('was die Regeln nie erzeugen dürfen', () => {
       const dauer = {
         uebergang: ablauf.uebergang,
         umlegen: ablauf.umlegen,
-        blueten: (stand.vorDemChef?.blueten ?? 0) * ablauf.bluetenAbstand + ablauf.bluetenStehen,
-        ablageHerein: ablauf.ablageHerein,
-        tellerHinaus: ablauf.tellerHinaus,
         regalAuf: ablauf.regalAuf,
         regalZu: ablauf.regalZu,
         nachruecken: ablauf.nachruecken,
@@ -635,17 +668,18 @@ describe('was die Regeln nie erzeugen dürfen', () => {
     }
   });
 
-  // Gebucht wird nach den Ereignissen: Herein kommt, was eingeräumt wurde, hinaus geht, was ein Sushi braucht. Nur der
-  // Haufen Reis beim Maki meldet keines, er zählt, sobald er auf dem Blatt liegt.
+  // Gebucht wird nach den Ereignissen: Herein kommt, was eingeräumt wurde, hinaus geht, was ein Sushi braucht oder im
+  // Müll landet. Reis, der beim Wegwerfen schon auf dem Blatt liegt, ist ganz verbraucht.
   test('eine Zutat, die verloren geht oder doppelt entsteht', () => {
     for (const { daten, aufnahmen } of vorratsSpiele) {
       const rezept = (id: string) => daten.rezepte.find((r) => r.id === id)!;
       const bedarf = (id: string, zutat: string) => rezept(id).zutaten.find((b) => b.zutat === zutat)!.menge;
       let spiel = -1;
       let soll: Record<string, number> = {};
-      let haufenLag = false;
+      let davor: Spielstand | null = null;
+      let reisWeg = 0;
       for (const aufnahme of aufnahmen) {
-        if (aufnahme.spiel !== spiel) [spiel, soll, haufenLag] = [aufnahme.spiel, { reis: 0, lachs: 0, nori: 0 }, false];
+        if (aufnahme.spiel !== spiel) [spiel, soll, davor] = [aufnahme.spiel, { reis: 0, lachs: 0, nori: 0 }, null];
         for (const e of aufnahme.ereignisse) {
           if (e.art === 'eingeraeumt') soll[e.zutat] = Math.min(soll[e.zutat]! + zutatVon(e.zutat)!.holen, zutatVon(e.zutat)!.fasst);
           if (e.art === 'durchgangBegonnen') {
@@ -653,25 +687,37 @@ describe('was die Regeln nie erzeugen dürfen', () => {
             soll[erste.zutat]! -= erste.menge;
           }
           if (e.art === 'handgriffFertig' && e.handgriff === 'fisch-auflegen') soll.lachs! -= bedarf(NIGIRI, 'lachs');
+          if (e.art === 'handgriffFertig' && e.handgriff === 'reis-verteilen') soll.reis! -= bedarf(MAKI, 'reis');
           if (e.art === 'handgriffFertig' && e.handgriff === 'lachs-hinlegen') soll.lachs! -= bedarf(MAKI, 'lachs');
+          if (e.art === 'weggeworfen' && e.was === 'zutat') {
+            const geleert = davor!.zutatenreihe.find((p, i) => p && !aufnahme.stand.zutatenreihe[i])!;
+            soll[geleert.zutat] = 0;
+          }
+          const blatt = davor?.durchgang?.zwischenstand;
+          if (e.art === 'weggeworfen' && e.was === 'angefangenes' && blatt?.geste === 'ausstreichen' && blatt.bedeckt.length) {
+            soll.reis! -= bedarf(MAKI, 'reis');
+            reisWeg++;
+          }
         }
-        const haufenLiegt = aufnahme.stand.durchgang?.zwischenstand?.geste === 'ausstreichen';
-        if (haufenLiegt && !haufenLag) soll.reis! -= bedarf(MAKI, 'reis');
-        haufenLag = haufenLiegt;
+        davor = aufnahme.stand;
         for (const [zutat, menge] of Object.entries(soll)) {
           expect(aufnahme.stand.zutatenreihe.find((p) => p?.zutat === zutat)?.menge ?? 0, zutat).toBe(menge);
         }
       }
+      expect(reisWeg).toBeGreaterThan(0);
     }
   });
 
-  test('eine geholte Zutat verschwindet ohne Einräumen, ein Durchgang ohne fertiges Sushi', () => {
+  test('eine geholte Zutat verschwindet ohne Einräumen, ein Durchgang ohne fertiges Sushi, beides ohne Müll', () => {
     for (const [vorher, jetzt] of schritte) {
+      const imMuell = (was: string) => jetzt.ereignisse.some((e) => e.art === 'weggeworfen' && e.was === was);
       if (vorher.stand.geholt && jetzt.stand.geholt?.zutat !== vorher.stand.geholt.zutat) {
-        expect(vorher.lage).toBe('eingeraeumt');
+        if (!imMuell('geholtes')) expect(vorher.lage).toBe('eingeraeumt');
         expect(jetzt.stand.geholt).toBeNull();
       }
-      if (vorher.stand.durchgang && !jetzt.stand.durchgang) expect(jetzt.stand.vorDemChef).not.toBeNull();
+      if (vorher.stand.durchgang && !jetzt.stand.durchgang && !imMuell('angefangenes')) {
+        expect(jetzt.stand.vorDemChef).not.toBeNull();
+      }
     }
   });
 
@@ -732,41 +778,60 @@ describe('was die Regeln nie erzeugen dürfen', () => {
   });
 });
 
-/**
- * Spielt von `stand` aus wie jemand, der nur den Platz vor sich frei bekommen will: ablegen, allen Gästen hinschieben,
- * was da ist, zahlen lassen, warten. null, wenn das nach `hoechstens` Sekunden nicht gelungen ist, sonst die Sekunden.
- */
-function machtFrei(daten: Inhalte, stand: Spielstand, hoechstens: number): number | null {
-  const spiel = erzeugeSpiel(daten, stand, 1);
-  const { teller, ablage, gesten, gaeste } = daten.balancing;
-  const aufDieAblage: Ort = [ablage.ort[0], ablage.ort[1] - gesten.ablegenSchwebehoehe];
-  const orte = [teller.ort, ...ablage.plaetze.flatMap((p) => p.stuecke)];
-  for (let sekunden = 0; sekunden <= hoechstens; sekunden++) {
-    spiel.eingabe({ art: 'abbrechen' });
-    spiel.stand.plaetze.forEach((platz, i) => {
-      if (platz.zustand === 'zahlt') tippeGast(daten, spiel, i);
-    });
-    if (spiel.stand.vorDemChef) zug(spiel, teller.ort, aufDieAblage);
-    for (const von of orte) for (let i = 0; i < gaeste.hocker.length; i++) zug(spiel, von, beimGast(daten, i));
-    if (!spiel.stand.vorDemChef) return sekunden;
-    spiel.vergehen(1);
-  }
-  return null;
-}
+/** Punkte im Raster über die Arbeitsfläche, an denen ein Finger aufsetzt. */
+const raster: Ort[] = Array.from({ length: 13 }, (_, i) => i * 5 - 30).flatMap((x) =>
+  Array.from({ length: 15 }, (_, j): Ort => [x, j * 5 - 35]),
+);
 
 describe('man sitzt nie fest', () => {
-  // Nachkommen (höchstens 15 Sekunden), essen und Blockaden: reichlich bemessen.
-  test('aus jedem erreichten Stand mit Fertigem vor dem Chef wird der Platz wieder frei', () => {
-    let eng = 0;
-    for (const { daten, aufnahmen } of [...ablageSpiele, { daten: inhalte, aufnahmen: gastSpiele }]) {
-      const mitFertigem = [...new Set(aufnahmen.map((a) => a.stand))].filter((stand) => stand.vorDemChef);
-      // Jeden Stand zu spielen dauert zu lange: jeder dreißigste, und jeder, in dem der Spieler gerade festsitzt.
-      const probe = mitFertigem.filter((stand, i) => i % 30 === 0 || (i % 5 === 0 && sitztFest(stand, daten)));
-      for (const stand of probe) {
-        if (sitztFest(stand, daten)) eng++;
-        expect(machtFrei(daten, stand, 120), JSON.stringify(stand)).not.toBeNull();
+  test('aus jedem erreichten Stand mit etwas vor dem Chef macht ein einziger Zug in den Müll den Platz frei', () => {
+    const lagen = new Set<Lage>();
+    for (const liste of [aufnahmen, gastSpiele]) {
+      const belegt = [...new Set(liste.map((a) => a.stand))].filter((stand) => ['handgriff', 'geholt', 'bereit'].includes(lage(stand)));
+      for (const stand of belegt.filter((_, i) => i % 25 === 0)) {
+        const frei = raster.some((von) => {
+          const spiel = erzeugeSpiel(inhalte, stand, 1);
+          inDenMuell(inhalte, spiel, von);
+          return lage(spiel.stand) === 'frei';
+        });
+        expect(frei, JSON.stringify(stand)).toBe(true);
+        lagen.add(lage(stand));
       }
     }
-    expect(eng).toBeGreaterThan(5);
+    expect(lagen).toEqual(new Set(['handgriff', 'geholt', 'bereit']));
   }, 120_000);
+
+  test('in jeder Lage lässt sich ein benutzter Teller abräumen und ein fehlender hinstellen', () => {
+    const staende = [...new Set(gastSpiele.map((a) => a.stand))].filter((_, i) => i % 20 === 0);
+    const lagen = { abgeraeumt: new Set<Lage>(), hingestellt: new Set<Lage>() };
+    for (const stand of staende) {
+      stand.plaetze.forEach(({ teller }, platz) => {
+        const spiel = erzeugeSpiel(inhalte, stand, 1);
+        if (teller === 'benutzt') {
+          expect(raeumeTellerAb(inhalte, spiel, platz)).toEqual([{ art: 'tellerAbgeraeumt', platz }]);
+          lagen.abgeraeumt.add(lage(stand));
+        } else if (teller === null) {
+          expect(stelleTeller(inhalte, spiel, platz)).toEqual([{ art: 'tellerHingestellt', platz }]);
+          lagen.hingestellt.add(lage(stand));
+        }
+      });
+    }
+    for (const welche of Object.values(lagen)) {
+      expect([...welche]).toEqual(expect.arrayContaining(['frei', 'handgriff', 'uebergang', 'bereit']));
+    }
+  });
+
+  test('Zeit in einem großen und in vielen kleinen Schritten ergibt dasselbe', () => {
+    /** Auf sechs Stellen: Viele kleine Schritte summieren sich anders als ein großer. */
+    const gerundet = (wert: unknown) => JSON.parse(JSON.stringify(wert, (_, v) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
+    const staende = [...new Set(gastSpiele.map((a) => a.stand))].filter((_, i) => i % 100 === 0);
+    for (const stand of staende) {
+      const gross = erzeugeSpiel(inhalte, stand, 1);
+      const klein = erzeugeSpiel(inhalte, stand, 1);
+      const inEinem = gross.vergehen(20);
+      const nachUndNach = Array.from({ length: 200 }, () => klein.vergehen(0.1)).flat();
+      expect(gerundet(nachUndNach)).toEqual(gerundet(inEinem));
+      expect(gerundet(klein.stand)).toEqual(gerundet(gross.stand));
+    }
+  }, 60_000);
 });

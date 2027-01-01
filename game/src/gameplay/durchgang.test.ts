@@ -20,17 +20,17 @@ import {
 } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
-const { uebergang, bluetenAbstand, bluetenStehen, ablageHerein, tellerHinaus, regalAuf, regalZu, nachruecken, faechern, eingeraeumt } =
-  inhalte.balancing.ablauf;
+const { uebergang, regalAuf, regalZu, nachruecken, faechern, eingeraeumt } = inhalte.balancing.ablauf;
 const neu = () => erzeugeSpiel(inhalte, null, 7);
 const LACHS = schuessel(inhalte, LACHS_PLATZ);
-const TELLER = inhalte.balancing.teller.ort;
+const FERTIG: Ort = [0, 10];
 const TUER = inhalte.balancing.lager.tuer.ort;
 
-/** Ein fertiges Nigiri, direkt nach dem Loslassen. */
-function angerichtet(daten = inhalte): Spiel {
-  const spiel = beiHandgriff(daten, 'anrichten');
-  legeAb(daten, spiel, [0, -26], [0, 16]);
+/** Ein fertiges Nigiri, direkt nach dem letzten Tipp. */
+function fertigesNigiri(daten = inhalte): Spiel {
+  const spiel = beiHandgriff(daten, 'andruecken');
+  tippe(spiel, [-10, 10]);
+  tippe(spiel, [10, 10]);
   return spiel;
 }
 
@@ -65,13 +65,9 @@ describe('ein ganzer Durchgang, Ereignis für Ereignis', () => {
     warte(uebergang);
     ziehe([LACHS, [0, -10], [1, 0]]);
     warte(uebergang);
-    ziehe([[-10, 1]]);
-    ziehe([[-10, 1]]);
-    ziehe([[10, -1]]);
-    warte(uebergang);
-    ziehe([[0, -26], [0, 6]]);
-    warte(3 * bluetenAbstand + bluetenStehen);
-    warte(ablageHerein);
+    ziehe([[-10, 11]]);
+    ziehe([[-10, 11]]);
+    ziehe([[10, 9]]);
 
     expect(verlauf).toEqual([
       ['frei', []],
@@ -83,11 +79,7 @@ describe('ein ganzer Durchgang, Ereignis für Ereignis', () => {
       ['handgriff', []],
       ['handgriff', ['teilschritt']],
       ['handgriff', ['federt']],
-      ['uebergang', ['teilschritt', 'handgriffFertig']],
-      ['handgriff', []],
-      ['blueten', ['handgriffFertig', 'durchgangFertig']],
-      ['ablageHerein', []],
-      ['bereit', []],
+      ['bereit', ['teilschritt', 'handgriffFertig', 'durchgangFertig']],
     ]);
     expect(spiel.stand).toMatchObject({
       durchgang: null,
@@ -96,31 +88,35 @@ describe('ein ganzer Durchgang, Ereignis für Ereignis', () => {
       kenntAblage: false,
       bekannteRezepte: [NIGIRI],
       zufall: 1,
-      vorDemChef: { rezept: NIGIRI, stuecke: 1, qualitaet: 100, stufe: 'prachtstueck', blueten: 3 },
+      vorDemChef: { rezept: NIGIRI, stuecke: 1, qualitaet: 100 },
     });
-    expect(spiel.stand.vorDemChef?.handgriffe.map((h) => h.note)).toEqual(['sauber', 'sauber', 'sauber', 'sauber']);
+    expect(spiel.stand.vorDemChef?.handgriffe.map((h) => h.note)).toEqual(['sauber', 'sauber', 'sauber']);
   });
 
-  test('durchgangFertig nennt Rezept, Qualität, Stufe und Blüten', () => {
-    const spiel = beiHandgriff(inhalte, 'anrichten');
+  test('durchgangFertig nennt Rezept, Qualität, Stufe und Blüten, im Spielstand bleibt nur die Qualität', () => {
+    const spiel = beiHandgriff(inhalte, 'fisch-auflegen');
+    // 15 %B daneben ist Eigenwillig: (100 + 50 + 100) / 3 = 83,3.
+    legeAb(inhalte, spiel, LACHS, [0, 25]);
+    spiel.vergehen(uebergang);
+    tippe(spiel, [-10, 10]);
 
-    // Dreimal Sauber, einmal Eigenwillig: 350 / 4 = 87,5, gerundet 88.
-    expect(legeAb(inhalte, spiel, [0, -26], [0, 31])[1]).toEqual({
+    expect(tippe(spiel, [10, 10]).at(-1)).toEqual({
       art: 'durchgangFertig',
       rezept: NIGIRI,
-      qualitaet: 88,
+      qualitaet: 83,
       stufe: 'schoener-teller',
       blueten: 2,
     });
-    expect(spiel.stand.vorDemChef).toMatchObject({ qualitaet: 88, stufe: 'schoener-teller', blueten: 2 });
+    expect(Object.keys(spiel.stand.vorDemChef!).sort()).toEqual(['handgriffe', 'qualitaet', 'rezept', 'stuecke']);
+    expect(spiel.stand.vorDemChef).toMatchObject({ qualitaet: 83 });
   });
 
   test('ein Durchgang ergibt so viele Stücke, wie das Rezept sagt', () => {
-    expect(angerichtet().stand.vorDemChef?.stuecke).toBe(1);
+    expect(fertigesNigiri().stand.vorDemChef?.stuecke).toBe(1);
 
     const drei = structuredClone(inhalte);
     drei.rezepte.find((r) => r.id === NIGIRI)!.ergibt.stuecke = 3;
-    expect(angerichtet(drei).stand.vorDemChef?.stuecke).toBe(3);
+    expect(fertigesNigiri(drei).stand.vorDemChef?.stuecke).toBe(3);
   });
 
   test('das Rezept wird nur einmal als bekannt vermerkt, der Zufall bleibt unberührt', () => {
@@ -132,10 +128,8 @@ describe('ein ganzer Durchgang, Ereignis für Ereignis', () => {
     spiel.vergehen(uebergang);
     legeAb(inhalte, spiel, LACHS, [0, 10]);
     spiel.vergehen(uebergang);
-    tippe(spiel, [-10, 0]);
-    tippe(spiel, [10, 0]);
-    spiel.vergehen(uebergang);
-    legeAb(inhalte, spiel, [0, -26], [0, 16]);
+    tippe(spiel, [-10, 10]);
+    tippe(spiel, [10, 10]);
 
     expect(spiel.stand.bekannteRezepte).toEqual([NIGIRI]);
     expect(spiel.stand.zufall).toBe(1);
@@ -195,14 +189,8 @@ describe('Beginnen', () => {
     const uebergangs = mitVorrat(inhalte);
     nimmReis(inhalte, uebergangs);
     pruefe(uebergangs);
-    pruefe(beiHandgriff(inhalte, 'anrichten'));
-    const fertig = angerichtet();
-    pruefe(fertig);
-    fertig.vergehen(3 * bluetenAbstand + bluetenStehen);
-    pruefe(fertig);
-    fertig.vergehen(ablageHerein);
-    pruefe(fertig);
-    pruefe(imAblauf('tellerHinaus'));
+    pruefe(beiHandgriff(inhalte, 'andruecken'));
+    pruefe(fertigesNigiri());
 
     expect(lagen).toEqual([
       'regalAuf',
@@ -212,10 +200,7 @@ describe('Beginnen', () => {
       'eingeraeumt',
       'uebergang',
       'handgriff',
-      'blueten',
-      'ablageHerein',
       'bereit',
-      'tellerHinaus',
     ]);
   });
 });
@@ -245,12 +230,12 @@ describe('Übergang', () => {
     expect(spiel.stand.durchgang?.zwischenstand).toBeNull();
   });
 
-  test.each(['fisch-auflegen', 'andruecken', 'anrichten'])('vor %s bewirkt ein Finger nichts', (handgriff) => {
+  test.each(['fisch-auflegen', 'andruecken'])('vor %s bewirkt ein Finger nichts', (handgriff) => {
     // Denselben Stand noch einmal in den Übergang versetzen.
     const stand: Spielstand = { ...beiHandgriff(inhalte, handgriff).stand, ablauf: { art: 'uebergang', seit: 0 } };
     const gesperrt = erzeugeSpiel(inhalte, Spielstand.parse(stand), 1);
 
-    for (const ort of [LACHS, [0, -26], [-10, 0], [10, 0]] as Ort[]) {
+    for (const ort of [LACHS, FERTIG, [-10, 10], [10, 10]] as Ort[]) {
       expect(gesperrt.eingabe({ art: 'aufsetzen', ort })).toEqual([]);
       expect(gesperrt.gezogen).toBeNull();
       gesperrt.eingabe({ art: 'absetzen' });
@@ -289,33 +274,16 @@ describe('Zeit', () => {
     expect(spiel.stand.ablauf).toBeNull();
   });
 
-  test('Blüten, dann kommt die Ablage herein, dann bereit, mit den Dauern aus den Daten', () => {
-    const spiel = angerichtet();
-    expect(spiel.stand.ablauf).toEqual({ art: 'blueten', seit: 0 });
-
-    spiel.vergehen(3 * bluetenAbstand + bluetenStehen - 0.01);
-    expect(lage(spiel.stand)).toBe('blueten');
-    spiel.vergehen(0.01);
-    expect(spiel.stand.ablauf?.art).toBe('ablageHerein');
-    expect(spiel.stand.ablauf?.seit).toBeCloseTo(0);
-    spiel.vergehen(ablageHerein - 0.01);
-    expect(lage(spiel.stand)).toBe('ablageHerein');
-    spiel.vergehen(0.01);
+  test('nach dem letzten Handgriff ist es ohne vergangene Zeit bereit und lässt sich greifen', () => {
+    const spiel = fertigesNigiri();
+    expect(geladen(spiel).ablauf).toBeNull();
     expect(lage(spiel.stand)).toBe('bereit');
-    spiel.vergehen(1000);
-    expect(lage(spiel.stand)).toBe('bereit');
-  });
 
-  test('mit weniger Blüten kommt die Ablage früher herein', () => {
-    const spiel = beiHandgriff(inhalte, 'anrichten');
-    legeAb(inhalte, spiel, [0, -26], [0, 31]);
-    spiel.vergehen(2 * bluetenAbstand + bluetenStehen);
-
-    expect(lage(spiel.stand)).toBe('ablageHerein');
+    spiel.eingabe({ art: 'aufsetzen', ort: FERTIG });
+    expect(spiel.gezogen).toMatchObject({ was: 'fertiges', stuecke: 1 });
   });
 
   test.each([
-    ['tellerHinaus', {}, tellerHinaus, 'frei'],
     ['regalAuf', { regalOffen: true }, regalAuf, 'regal'],
     ['regalZu', {}, regalZu, 'frei'],
     ['regalZu', { geholt: geholterReis }, regalZu, 'geholt'],
@@ -332,7 +300,7 @@ describe('Zeit', () => {
 
   test.each([
     ['nach dem Beginnen', () => { const s = mitVorrat(inhalte); nimmReis(inhalte, s); return s; }],
-    ['nach dem Anrichten', () => angerichtet()],
+    ['nach dem letzten Handgriff', () => fertigesNigiri()],
     ['nach dem Einräumen', () => imAblauf('eingeraeumt', { geholt: geholterReis })],
   ])('%s: ein großer Schritt ergibt dasselbe wie hundert kleine', (_, vorbereitet) => {
     const gross: Spiel = vorbereitet();
@@ -348,7 +316,7 @@ describe('Zeit', () => {
   });
 
   test('auch ein riesiger Zeitschritt lässt keinen Ablauf überlaufen', () => {
-    const spiel = angerichtet();
+    const spiel = fertigesNigiri();
     spiel.vergehen(1e9);
 
     expect(lage(spiel.stand)).toBe('bereit');
@@ -383,16 +351,10 @@ describe('Unterbrechen', () => {
     brichAb(imAblauf('eingeraeumt', { geholt: geholterReis }), [0, 0]);
     const uebergangs = mitVorrat(inhalte);
     nimmReis(inhalte, uebergangs);
-    brichAb(uebergangs, [0, -26]);
+    brichAb(uebergangs, FERTIG);
     brichAb(beiHandgriff(inhalte, 'fisch-auflegen'), LACHS);
-    brichAb(beiHandgriff(inhalte, 'anrichten'), [0, -26]);
-    const fertig = angerichtet();
-    brichAb(fertig, TELLER);
-    fertig.vergehen(3 * bluetenAbstand + bluetenStehen);
-    brichAb(fertig, TELLER);
-    fertig.vergehen(ablageHerein);
-    brichAb(fertig, TELLER);
-    brichAb(imAblauf('tellerHinaus'), TELLER);
+    brichAb(beiHandgriff(inhalte, 'andruecken'), [0, 30]);
+    brichAb(fertigesNigiri(), FERTIG);
 
     expect(lagen).toEqual([
       'frei',
@@ -406,10 +368,7 @@ describe('Unterbrechen', () => {
       'uebergang',
       'handgriff',
       'handgriff',
-      'blueten',
-      'ablageHerein',
       'bereit',
-      'tellerHinaus',
     ]);
   });
 });

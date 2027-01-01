@@ -6,7 +6,7 @@ export function sushiVon(id: string, rezepte: readonly Rezept[]): Sushi {
   return rezepte.find((rezept) => rezept.id === id)!.sushi;
 }
 
-/** So viele Stücke vom Teller haben auf dem Platz ihrer Art noch Platz. Vor dem Chef muss etwas liegen. */
+/** So viele Stücke von vor dem Chef haben auf dem Platz ihrer Art noch Platz. Vor dem Chef muss etwas liegen. */
 export function passendeStuecke({ vorDemChef, ablage }: Spielstand, { rezepte, balancing }: Pick<Inhalte, 'rezepte' | 'balancing'>): number {
   const { rezept, stuecke } = vorDemChef!;
   const art = sushiVon(rezept, rezepte);
@@ -29,23 +29,19 @@ export function naechsteSorte({ ablage }: Spielstand, ort: Ort, { rezepte, balan
   return liegende.sort((a, b) => a.weit - b.weit)[0]?.rezept ?? null;
 }
 
-/** `anzahl` Stücke wandern vom Teller auf die Ablage. */
+/** `anzahl` Stücke wandern von vor dem Chef auf die Ablage. */
 export function nachDemAblegen(stand: Spielstand, anzahl: number): Spielstand {
   const { rezept, qualitaet } = stand.vorDemChef!;
   return {
-    ...vomTeller(stand, anzahl),
+    ...vonVorDemChef(stand, anzahl),
     ablage: [...stand.ablage, ...Array.from({ length: anzahl }, () => ({ rezept, qualitaet }))],
     kenntAblage: true,
   };
 }
 
-/** `anzahl` Stücke verlassen den Teller. War es alles, gleitet der leere Teller hinaus. */
-export function vomTeller(stand: Spielstand, anzahl: number): Spielstand {
+/** `anzahl` Stücke verlassen den Platz vor dem Chef. War es alles, ist er sofort frei. */
+export function vonVorDemChef(stand: Spielstand, anzahl: number): Spielstand {
   const vorDemChef = stand.vorDemChef!;
   const rest = vorDemChef.stuecke - anzahl;
-  return {
-    ...stand,
-    vorDemChef: rest ? { ...vorDemChef, stuecke: rest } : null,
-    ablauf: rest ? null : { art: 'tellerHinaus', seit: 0 },
-  };
+  return { ...stand, vorDemChef: rest ? { ...vorDemChef, stuecke: rest } : null };
 }

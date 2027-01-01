@@ -12,6 +12,7 @@ export function neuerSpielstand({ balancing }: Inhalte, zufall: number): Spielst
     geld: 0,
     plaetze: balancing.gaeste.hocker.map((_, platz) => ({
       zustand: 'leer',
+      teller: null,
       gastIn: platz === 0 ? balancing.gaeste.ersterGastNach : null,
     })),
     eingangFreiIn: 0,
@@ -29,5 +30,7 @@ export function neuerSpielstand({ balancing }: Inhalte, zufall: number): Spielst
     kenntAblage: false,
     kenntServieren: false,
     kenntAbkassieren: false,
+    kenntHinstellen: false,
+    kenntAbraeumen: false,
   };
 }

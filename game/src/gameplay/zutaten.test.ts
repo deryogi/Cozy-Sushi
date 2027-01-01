@@ -247,7 +247,7 @@ describe('Einräumen', () => {
     spiel.eingabe({ art: 'aufsetzen', ort: [BRETT[0] + 17.1, BRETT[1]] });
     expect(spiel.gezogen).toBeNull();
     spiel.eingabe({ art: 'aufsetzen', ort: [BRETT[0] + 17, BRETT[1]] });
-    expect(spiel.gezogen).toEqual({ was: 'geholtes', ort: [BRETT[0] + 17, BRETT[1] + 10] });
+    expect(spiel.gezogen).toEqual({ was: 'geholtes', ort: [BRETT[0] + 17, BRETT[1] + 10], ziel: null });
   });
 
   test('passen mehrere Schüsseln, gilt die nächste', () => {
@@ -318,12 +318,12 @@ describe('Einräumen', () => {
 });
 
 describe('die erste Zutat', () => {
-  test('Lachs zuerst federt nur', () => {
+  test('Lachs zuerst lässt sich nur für den Müll greifen, anderswo losgelassen federt seine Schüssel', () => {
     const spiel = mitVorrat(inhalte);
     const stand = geladen(spiel);
-    spiel.eingabe({ art: 'aufsetzen', ort: schuessel(inhalte, LACHS_PLATZ) });
+    expect(spiel.eingabe({ art: 'aufsetzen', ort: schuessel(inhalte, LACHS_PLATZ) })).toEqual([]);
 
-    expect(spiel.gezogen).toBeNull();
+    expect(spiel.gezogen).toMatchObject({ was: 'zutat', platz: LACHS_PLATZ, ziel: null });
     expect(zug(spiel, schuessel(inhalte, LACHS_PLATZ), [0, 0])).toEqual([{ art: 'platzWippt', platz: LACHS_PLATZ }]);
     expect(geladen(spiel)).toEqual(stand);
   });
@@ -333,7 +333,7 @@ describe('die erste Zutat', () => {
     const stand = geladen(spiel);
     fahre(spiel, [schuessel(inhalte, REIS_PLATZ), [0, -10]]);
 
-    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: REIS_PLATZ, ort: [0, 0] });
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: REIS_PLATZ, ort: [0, 0], ziel: null });
     expect(geladen(spiel)).toEqual(stand);
   });
 
