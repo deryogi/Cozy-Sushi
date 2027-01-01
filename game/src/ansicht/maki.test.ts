@@ -98,27 +98,31 @@ describe('was laut Stand daliegt', () => {
   test('schneiden: 1, 2 und 4 Teile an den Orten aus dem Rezept, jedes heißt wie sein linkes Stück', () => {
     expect(teile(MAKI.schneiden()).map((teil) => teil.id)).toEqual(['lachs-maki-0']);
     expect(teile(MAKI.schneiden(1)).map((teil) => [teil.id, teil.versatz])).toEqual([
-      ['lachs-maki-0', [0, -5.5]],
-      ['lachs-maki-4', [0, 5.5]],
+      ['lachs-maki-0', [0, -7]],
+      ['lachs-maki-4', [0, 7]],
     ]);
     expect(teile(MAKI.schneiden(2)).map((teil) => teil.id)).toEqual(['lachs-maki-0', 'lachs-maki-2', 'lachs-maki-4', 'lachs-maki-6']);
     for (const teil of teile(MAKI.schneiden(2))) expect([Math.abs(teil.mal), Math.abs(teil.dazu)]).toEqual([0, 0]);
   });
 
   test('umlegen: getrennt, wo geschnitten wurde, dann nach hinten oder vorn, dann zur Mitte', () => {
+    // Die Reihen liegen mit ihren Fugen von 3 %B bei ±7 und bei ±7 und ±21.
     const bei = (seit: number) => teile(MAKI.umlegen(1, seit));
+    // Im Moment des Schnitts noch ein Ganzes, ein Viertel der Zeit später steht die Fuge offen.
     expect(bei(0)).toMatchObject([
-      { versatz: [0, 0], mal: -0.5, dazu: -0.5 },
-      { versatz: [0, 0], mal: 0.5, dazu: 0.5 },
+      { versatz: [0, 0], mal: -0.5 },
+      { versatz: [0, 0], mal: 0.5 },
     ]);
+    nah(bei(0).map((teil) => teil.dazu), [0, 0]);
+    nah(bei(ablauf.umlegen / 4).map((teil) => teil.dazu), [-1.5, 1.5]);
     expect(bei(ablauf.umlegen / 2)).toMatchObject([
-      { versatz: [0, -5.5], mal: -0.5 },
-      { versatz: [0, 5.5], mal: 0.5 },
+      { versatz: [0, -7], mal: -0.5, dazu: -1.5 },
+      { versatz: [0, 7], mal: 0.5, dazu: 1.5 },
     ]);
     nah(bei(ablauf.umlegen).map((teil) => teil.mal), [0, 0]);
     // Nach dem zweiten Schnitt warten die linken Viertel, die rechten gehen nach außen.
-    expect(teile(MAKI.umlegen(2, ablauf.umlegen / 2)).map((teil) => teil.versatz[1])).toEqual([-5.5, -16.5, 5.5, 16.5]);
-    expect(teile(MAKI.umlegen(2, 0)).map((teil) => teil.versatz[1])).toEqual([-5.5, -5.5, 5.5, 5.5]);
+    expect(teile(MAKI.umlegen(2, ablauf.umlegen / 2)).map((teil) => teil.versatz[1])).toEqual([-7, -21, 7, 21]);
+    expect(teile(MAKI.umlegen(2, 0)).map((teil) => teil.versatz[1])).toEqual([-7, -7, 7, 7]);
   });
 
   test('nach dem dritten Schnitt gleiten 8 Stücke vom Brett in die Blüte und kippen auf die Schnittfläche', () => {
@@ -128,7 +132,7 @@ describe('was laut Stand daliegt', () => {
     expect(anfang.teile).toHaveLength(8);
     expect(anfang.teile.map((teil) => teil.kipp).sort()).toEqual([-90, -90, -90, -90, 90, 90, 90, 90].sort());
     // Je zwei beginnen auf einem Viertel.
-    expect(anfang.teile.map((teil) => teil.versatz[1]).sort((a, b) => a - b)).toEqual([-16.5, -16.5, -5.5, -5.5, 5.5, 5.5, 16.5, 16.5]);
+    expect(anfang.teile.map((teil) => teil.versatz[1]).sort((a, b) => a - b)).toEqual([-21, -21, -7, -7, 7, 7, 21, 21]);
     const ende = bluete(U);
     const ruhe = stueck(MAKI.anrichten(), 'maki-bluete')!;
     expect(ende.ort).toEqual([0, -26]);
@@ -273,6 +277,40 @@ describe('in der Szene', () => {
     expect(netze('lachsstreifen')[0]!.visible).toBe(false);
     zeige(MAKI.rollen());
     expect(netze('lachsstreifen')[0]!.visible).toBe(true);
+  });
+
+  /** Was zwischen Nachbarn entlang einer Achse frei bleibt, in %B. `mass` ist die Länge eines Netzes dort. */
+  const fugen = (netze: Mesh[], achse: 'x' | 'z', mass: number) => {
+    const kaesten = netze.map((netz) => kasten(netz)).sort((a, b) => a.min[achse] - b.min[achse]);
+    return kaesten.slice(1).map((k, i) => (k.min[achse] - kaesten[i]!.max[achse]) / ((k.max[achse] - k.min[achse]) / mass));
+  };
+
+  test('nach jedem Schnitt liegt zwischen den Teilen eine Fuge, auch frisch aus dem Stand aufgebaut', () => {
+    const alt = baue();
+    alt.zeige(MAKI.schneiden());
+    for (const [schnitte, anzahl] of [[1, 2], [2, 4]] as const) {
+      const frisch = baue();
+      for (const { zeige, netze } of [alt, frisch]) {
+        zeige(MAKI.schneiden(schnitte), 1);
+        const luecken = fugen(netze('teile'), 'z', 11);
+        expect(luecken, `nach Schnitt ${schnitte}`).toHaveLength(anzahl - 1);
+        for (const luecke of luecken) {
+          expect(luecke, `nach Schnitt ${schnitte}`).toBeGreaterThan(2);
+          expect(luecke, `nach Schnitt ${schnitte}`).toBeLessThan(3.5);
+        }
+      }
+    }
+    // Nach dem dritten Schnitt rücken die 8 im ersten Viertel des Übergangs auseinander, ehe sie losgleiten.
+    alt.zeige(MAKI.uebergang(MAKI.anrichten(), U / 4), 1);
+    const reihen = new Map<string, Mesh[]>();
+    for (const netz of alt.netze('maki-bluete')) {
+      const reihe = netz.getWorldPosition(new Vector3()).z.toFixed(0);
+      reihen.set(reihe, [...(reihen.get(reihe) ?? []), netz]);
+    }
+    expect([...reihen.values()].map((netze) => netze.length)).toEqual([2, 2, 2, 2]);
+    // Auf der Seite liegt ein Stück: 7 breit, 11 tief.
+    for (const netze of reihen.values()) expect(fugen(netze, 'x', 7)[0]).toBeGreaterThan(2);
+    for (const luecke of fugen([...reihen.values()].map((netze) => netze[0]!), 'z', 11)) expect(luecke).toBeGreaterThan(2);
   });
 
   test('die Teile liegen auf dem Brett, die Stücke auf Teller und in der Mulde', () => {
