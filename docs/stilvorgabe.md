@@ -23,7 +23,7 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 
 | Name | Wert | Verwendung |
 |---|---|---|
-| nacht | `#1d1512` | Hintergrund am Abend, Augen, Schrift auf hellen Karten, Zwinge am Messer, Dunkel hinter der Tür |
+| nacht | `#1d1512` | Hintergrund am Abend, Augen, Schrift auf hellen Karten, Zwinge am Messer, Dunkel hinter der Tür, Saum der Hinweise |
 | holz-nacht | `#33211a` | Rückwand, Korpus der Theke, Boden hinter der Theke |
 | holz-dunkel | `#5a3522` | Latten, Stange, Thekenkante, Brett über der Tür, Fußring der Hocker, Schaltflächen |
 | holz-hell | `#b57a48` | helles Holz (Hocker, Türrahmen, Beispielmodelle, Wandlatten am Tag) |
@@ -44,7 +44,7 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 | stahl | `#c3c9d0` | Messerklinge (Metall) |
 | porzellan | `#2f5d73` | Teller, Schalen |
 | porzellan-hell | `#5d8c9c` | Glasurring und Sprenkel |
-| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster an `noren` und `tuer`, Schneide des Messers, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag |
+| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster an `noren` und `tuer`, Schneide des Messers, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag, Hinweise auf der Theke |
 | stoff-creme | `#e6d8bd` | heller Stoff ohne Glanz: Saum und Fisch am Vorhang der Theke (`noren-eingang`). Der glasierte Ton warf dort im Lack einen Lichtfleck |
 | stoff-indigo | `#2c3a60` | Vorhang, Halstuch des Froschs |
 | wange | `#e8837a` | Wangen, Katzennase, Herzen |
@@ -101,6 +101,7 @@ Regeln:
 - Teller haben einen hellen Rand und einen Glasurring.
 
 **Gebaut werden Modelle** mit `node game/assets/erzeuger/baue-modelle.mjs`. Die erzeugten JSON-Dateien nicht von Hand ändern.
+Ausnahme ist `hilfe-hand`: eine einzige Lage, von Hand gezeichnet. Ihre Zeilen sind das Bild.
 
 ## Theke, Hocker und Sitzordnung
 
@@ -244,7 +245,32 @@ Gebaut ist bisher nur der Abend. **Die Spalte Tag ist ein Vorschlag, noch ohne R
 
 - **Kamera Nahansicht:** Bildwinkel 30°, rund 52° von oben, fest (`theke`, ebenso `stil-referenz`).
 - **Partikel:** einzelne Würfel mit `voxel` 1 in `laterne`, `porzellan-rand` oder `wange`. Für Funken, Herzen, Dampf.
-- **Nicht benutzt:** Unschärfe nach Tiefe, Bewegungsunschärfe, Filmkorn, Randabdunklung, Umrisslinien.
+- **Nicht benutzt:** Unschärfe nach Tiefe, Bewegungsunschärfe, Filmkorn, Randabdunklung, Umrisslinien um Gegenstände (der Zielumriss ist ein Hinweis, siehe „Hinweise auf der Theke“).
+
+## Hinweise auf der Theke
+
+Führung, Zielumriss, Markierungen und Hilfe-Hand sagen dem Spieler, was zu tun ist (Design-Dokument 2.2 bis 2.4, 2.7). Gebaut in `game/src/grafik/hinweise.ts` (B-135). **Der Stakeholder hat sie noch nicht gesehen.**
+
+**Hinweise sind keine Gegenstände.** So sind sie von der Szene zu unterscheiden:
+
+- flach, aus kleinen Quadraten auf dem Raster, ohne Höhe. Sie schweben in Höhe des Werkstücks, das bearbeitet wird
+- unbeleuchtet, ohne Schatten, ohne Glanz
+- kein Leuchten und kein Lichtschein. „Heller Zielumriss“ und „der Umriss leuchtet“ heißen: Er ist hell da
+- kein Spiegelbild im Lack, sonst läge dort eine zweite, versetzte Linie
+- ruhig: Sie blinken und pulsieren nicht
+
+**Farben.** Hell in `porzellan-rand`, darum ein Saum in `nacht`. Der Saum trägt sie auch auf Reis, Lachs, hellem Holz und den Spiegelbildern der Laternen.
+
+| Hinweis | Form (Maße in %B) | Deckung hell / Saum |
+|---|---|---|
+| Führungsellipse | 20 Striche, 1,5 dick, Saum 0,5. Die Mitte des Strichs liegt auf der Ellipse aus dem Rezept (44 × 34), an jedem Scheitel die Mitte eines Strichs | 0,9 / 0,7 |
+| Zielumriss | durchgezogen, 1 breit, Saum 0,5, rings um die Grundfläche dessen, was dorthin gehört, auch verkleinert auf der Ablage | 0,9 / 0,7 |
+| Markierung | wie eine Fingerkuppe: ovaler Ring 8 × 10 mit Punkt in der Mitte, Saum 0,5 | 0,9 / 0,7 |
+| Hilfe-Hand | zeigende Hand, 18 × 22, Zeigefinger nach oben. Saum 1. Liegt über allem, auch über den anderen Hinweisen | 0,6 / 0,75 |
+
+- Gestrichelt ist eine Bahn, durchgezogen ein Platz, ein Ring mit Punkt ein Ziel zum Antippen.
+- Das Raster der Hinweise ist 0,5 (Hand 1). Das ist die eine Ausnahme von den Feinheiten unter „Formen und Maße“.
+- Die Hand ist durchscheinend: Was unter ihr liegt, bleibt zu erkennen. Der Ursprung ist die Fingerkuppe, der Rest hängt darunter.
 
 ## Animation
 
