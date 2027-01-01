@@ -72,16 +72,27 @@ Sammelzweig `s5` (vom Stand `s4` mit den Lachsstreifen). Reihenfolge laut archit
 
 ## Hier geht es weiter (Stand Ende der Sitzung vom 2027-01-01)
 
-Der Stakeholder hat die Sitzung mit Etappe 2 beendet (Tokens für Montag). Nichts läuft mehr, alles ist im Hauptzweig und gepusht. Online: 0.5.0-probe.2.
+Der Stakeholder hat die Sitzung beendet (Tokens für Montag). Nichts läuft mehr, alles ist im Hauptzweig und gepusht. Online: 0.5.0-probe.2. **Etappe 2 ist abgenommen** (E-081). **Etappe 3 „Feinschliff am Bedienen" ist startklar:** Er will nur noch „Start" sagen.
 
-1. **Sein Urteil zu 0.5.0-probe.2 liegt vor (E-080), noch nicht einsortiert:** Reis beim Maki zurück wie vorher (von links herüberholen, ablegen, verstreichen; nimmt E-068 zurück); benutzte Teller brauchen einen eigenen Ort (wohin, mit ihm klären); Abkassieren per Tipp auf Gast **und** Teller; Gäste zeigen Rückmeldung als Smiley in einer Sprechblase. Zuerst: product-owner sortiert E-077 bis E-080 ein, game-designer zieht das Design nach, dann Vertrag. Eingang ab E-081.
-   **Etappe 2 ist abgenommen** (E-081: „Sonst war alles gut! Test und Etappe abgenommen!"); B-171 bis B-177 auf erledigt setzen. Aus E-081 außerdem: Tiere sollen zufällig auf den Hockern sitzen, nicht immer Katze links und Frosch rechts (klein, nächste Etappe); seine Reihenfolge danach: mehr Sushi-Sorten, Upgrades, Inventar; später mehr Tiere mit mehr Vorlieben.
-2. **Etappe 3 beginnt mit zwei kleinen Dingen aus E-077 bis E-079** (der product-owner vergibt die IDs, ab B-187): Mülleimer weg, stattdessen wegwerfen durch Hinausziehen nach unten über den Rand der Arbeitsfläche (Design 2.7 „Der Müll", Entscheidung 0016, Daten `muell`, Modelle `muell`/`muell-offen` löschen, Tests `inDenMuell` in `tests/spieler.ts`, `wirfWeg`/`MUELL` in `bedienen.browser.ts`, `MUELL` in `start.browser.ts`); Prachtstück kräftiger mit Funken. Dazu die beiden unschönen Stellen: Hilfe-Hand und Blüten übereinander nach dem ersten Nigiri; mittlere Maki-Blüte stößt an den Tellerstapel.
-3. **Dann Inventar mit Nachkaufen** (B-178 bis B-184; Design 2.9 „Inventar mit Anzahlen", vom Stakeholder bestätigt in E-076; Vorgriff in Entscheidung 0016: Feld `lager`, `geholt.menge`). Regal zeigt den Bestand, Reissäcke entfallen (E-074).
-4. Danach Version 0.5.0 und Sprintbericht (Ergebnis, Für den Stakeholder, Für das Team); Vergleich mit Sprint 3 und 4 für FA-007/FA-008 und Vorschlag, ob sie in die Vorlage gehen (`/factory-rueckmelden`).
-5. Offen beim Stakeholder: Gurke und Avocado in Sprint 6 (Vorschlag des product-owner)? Ältere Fragen stehen im Backlog unter „Wartet auf den Stakeholder".
-6. Aufräumen am Sprintende: `docs/sprints/sprint-005b-datenvorlage.md` löschen; alter Name „Pfötchen" in `vision.md`, `roadmap.md`, `architektur*.md`; `docs/architektur.md` teilen; Browsertests kürzen (voller Lauf 22 Minuten); `docs/architektur-bedienen.md` in `docs/team/rollen.md` beim architekt nachtragen.
-7. Arbeitsweise, die sich bewährt hat: Vertrag und Datenvorlage zuerst; ein Paket je Rolle in eigenem Arbeitsbaum vom Sammelzweig; Hinweise zwischen Rollen direkt weitergeben; neue Browsertests einzeln grün, dann genau ein voller Lauf nach dem letzten Zusammenführen.
+**Schon erledigt für Etappe 3:** Eingang E-077 bis E-083 festgehalten; Backlog geschnitten (product-owner): B-187 Vertrag, B-188 Design/Daten, B-189 Regeln, B-190 Ansicht, B-191 Modelle, B-192 Oberfläche, B-193 Verbinden und Spieltest; Design nachgezogen (game-designer, Abschnitte 2.5 bis 2.10, 4, 5, 6).
+
+**Inhalt von Etappe 3 (Design steht):** Reis beim Maki wieder als Häufchen herüberholen und dann verstreichen (nimmt E-068 zurück); Mülleimer weg, wegwerfen durch Loslassen unter y = −46 und mindestens 8 %B tiefer als aufgesetzt, über die ganze Breite; benutzte Teller in eine Wanne bei (42, 46) rechts neben dem rechten Gast (Annahme, wartet auf sein Ja); Abkassieren per Tipp auf Gast, Blase, Schale oder Teller; vier freundliche Smileys nach jedem Stück und beim Zahlen; Tiere zufällig je Gast; Prachtstück 1,2 s kräftig mit 12 Funken; Hilfe-Hand wartet auf die Blüten, Maki-Blüten 4 %B tiefer.
+
+**Bei „Start", in dieser Reihenfolge:**
+1. Sammelzweig `s5c` vom Hauptzweig, Arbeitsbaum `/home/claude/wt/s5c`, `npm --prefix game ci`.
+2. **B-187 Vertrag** (architekt): Entscheidung 0017 (überholt Teile von 0016: Müll als Eimer, Reis am Finger), Schema und Tests, `docs/architektur-bedienen.md`, Datenvorlage `docs/sprints/sprint-005c-datenvorlage.md` mit Auftrag je Rolle. Vom Designer für ihn: neu im Stand Tellerzahl der Wanne und die letzten zwei Tiere je Hocker, Tierwahl aus `stand.zufall`; Ereignis „Stück aufgegessen" (Platz, Stufe, falsch); Tellertipp mitten im Handgriff entscheidet sich beim Abheben oder ab 5 %B; abgebrochene Berührung wirft nie weg; auf 360×640 zählt das Bild von Teller und Wanne, nicht feste y; Funken als ein Netz; Zeichenaufrufe zuletzt 139 bis 145 von 150.
+3. **B-188 Daten** (game-designer, der Lead prüft mit `npx vitest run src/schema` und `npm run inhalte` und committet), gleichzeitig **B-191 Modelle** (Wanne, vier Smileys, Funken; `muell`, `muell-offen` löschen) und „Inhalte prüfen" (engine, Teil 1).
+4. Gleichzeitig in eigenen Arbeitsbäumen: **B-189 Regeln**, **B-190 Ansicht**, **B-192 Oberfläche**.
+5. **B-193** Verbinden und Spieltest (Tests `inDenMuell` in `tests/spieler.ts`, `wirfWeg`/`MUELL` in `bedienen.browser.ts`, `MUELL` in `start.browser.ts` ändern sich): Dateien einzeln grün, dann genau ein voller Lauf.
+6. Zusammenführen, build-release: Probierstand `0.5.0-probe.3`; nach seinem Urteil Version 0.5.0 und Sprintbericht (Ergebnis, Für den Stakeholder, Für das Team; Vergleich mit Sprint 3 und 4 für FA-007/FA-008, Vorschlag zu `/factory-rueckmelden`).
+
+**Danach, von ihm bestätigt (E-082, E-083), vom product-owner noch einzutragen:** Sprint 6: Gurke und Avocado mit Sorten (B-155, B-158, B-157), dazu Schüsseln kaufen und größere Ablage (Upgrades; B-041, B-142, B-069, B-043 prüfen). Sprint 7: Inventar mit Nachkaufen (B-178 bis B-184, im Backlog noch „Etappe 4"). Später: mehr Tiere mit mehr Vorlieben (B-194), Spülen (B-185), Geschirr-Inventar (B-186), Speichern (B-027, B-028).
+
+**Offene Geschmacksfragen an ihn (keine blockiert den Start):** Holzwanne mit Schaum rechts neben dem rechten Gast, immer sichtbar (Vorschlag: ja)? Dürfen zwei gleiche Tiere nebeneinander sitzen (Vorschlag: ja, bis es vier Arten gibt)? Smiley nach jedem Stück oder nur beim Zahlen (Vorschlag: nach jedem)?
+
+**Aufräumen am Sprintende:** `docs/sprints/sprint-005b-datenvorlage.md` löschen; alter Name „Pfötchen" in `vision.md`, `roadmap.md`, `architektur*.md`; `docs/architektur.md` teilen; Browsertests kürzen (voller Lauf 22 Minuten); `docs/architektur-bedienen.md` in `docs/team/rollen.md` beim architekt nachtragen.
+
+**Arbeitsweise, die sich bewährt hat:** Vertrag und Datenvorlage zuerst; ein Paket je Rolle in eigenem Arbeitsbaum vom Sammelzweig; Hinweise zwischen Rollen direkt weitergeben; neue Browsertests einzeln grün, dann genau ein voller Lauf nach dem letzten Zusammenführen; Etappe 2 brauchte so rund dreieinhalb Stunden.
 
 ## Ergebnis
 

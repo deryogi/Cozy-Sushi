@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053, E-057 bis E-063, E-065, E-066 und E-068 bis E-076. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053, E-057 bis E-063, E-065, E-066 und E-068 bis E-081. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -8,7 +8,7 @@
 > **(V)** = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt.
 > Alle Zahlen sind Startwerte des Teams und werden am Prototyp überprüft. Ausnahmen: Die Obergrenze der Automatik in Abschnitt 3 ist fest, ebenso der Ertrag, 8 Maki je Rolle und 1 Nigiri je Durchgang (E-035).
 
-**Begriffe (E-034, E-035, E-044, E-045, E-060, E-062, E-065, E-069, E-072)**
+**Begriffe (E-034, E-035, E-044, E-045, E-060, E-062, E-065, E-069, E-072, E-077 bis E-080)**
 
 | Begriff | Bedeutung |
 |---|---|
@@ -23,7 +23,8 @@
 | Bestellung | die Stückzahlen, die ein Gast möchte, eine Sorte oder beide |
 | Teller | der quadratische Keramikteller, den der Spieler einem Gast hinstellt (E-065). Einen Teller vor dem Chef gibt es nicht mehr |
 | Tellerstapel | die frischen Teller, zwischen den beiden Gästen (2.7) |
-| Müll | der kleine Holzeimer unten auf der Theke, direkt unter der Arbeitsfläche. Was hineinkommt, ist weg (2.7, E-069) |
+| Wanne | die kleine Holzwanne mit Schaum ganz rechts neben den Gästen. Hierhin kommen benutzte Teller (2.7, E-080, **Annahme, wartet auf den Stakeholder**) |
+| Wegwerfen | etwas nach unten aus der Arbeitsfläche hinausziehen und dort loslassen. Es ist dann weg. Einen Mülleimer gibt es nicht (2.7, E-077 bis E-079) |
 | Pfotentaler | die Währung der Tiere, auch die einzelne runde Münze. Einzahl und Mehrzahl sind gleich: 40 Pfotentaler. Ihr Zeichen ist ein normales P mit einem senkrechten Strich von oben nach unten, wie beim Dollarzeichen (E-062). Es wird gezeichnet und nicht aus der Schrift genommen (V). Interne Namen in Daten und Code, etwa das Bild `bild-pfoetchen`, bleiben, sie sind nie zu sehen |
 
 ## 1. Kernschleife
@@ -61,7 +62,7 @@ Ein Durchgang hat drei Handgriffe beim Nigiri und sieben beim Maki (E-065).
 | Sorte | Handgriffe | Dauer pro Durchgang | Ertrag (E-035) |
 |---|---|---|---|
 | Lachs-Nigiri | Reis formen, Fisch auflegen, andrücken (E-065) | 10 bis 16 Sekunden | 1 Stück |
-| Lachs-Maki | Noriblatt legen, Reis verteilen (E-068), Lachs hinlegen, Lachs schneiden, Lachs einlegen (E-057), rollen, schneiden (E-065) | 22 bis 35 Sekunden | 8 Stücke |
+| Lachs-Maki | Noriblatt legen, Reis verteilen (E-080), Lachs hinlegen, Lachs schneiden, Lachs einlegen (E-057), rollen, schneiden (E-065) | 22 bis 35 Sekunden | 8 Stücke |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
 
@@ -70,7 +71,7 @@ Jeder Durchgang gelingt. Die Qualität entscheidet über die letzten 10 Prozent 
 
 ### Alle paar Minuten: die Runde
 
-**In der ersten Version [V1] (E-033, E-034, E-058, E-065):** Gast hoppelt herein und bestellt ein paar Stücke → der Spieler stellt ihm einen frischen Teller hin → er macht die Stücke oder hat sie schon bereitliegen → er schiebt sie hinüber, direkt von seinem Platz oder von der kleinen Ablage rechts (E-044) → der Gast freut sich, isst und möchte zahlen → der Spieler kassiert ab, samt Trinkgeld → der Gast hoppelt hinaus → der Spieler räumt den Teller ab → nach einer Weile kommt der nächste.
+**In der ersten Version [V1] (E-033, E-034, E-058, E-065):** Gast hoppelt herein und bestellt ein paar Stücke → der Spieler stellt ihm einen frischen Teller hin → er macht die Stücke oder hat sie schon bereitliegen → er schiebt sie hinüber, direkt von seinem Platz oder von der kleinen Ablage rechts (E-044) → der Gast freut sich, isst und möchte zahlen → der Spieler kassiert ab, samt Trinkgeld → der Gast hoppelt hinaus → der Spieler räumt den Teller in die Wanne (E-080) → nach einer Weile kommt der nächste.
 Das wiederholt sich ohne Ende und ohne Abschluss. Der Spieler entscheidet nach jedem Durchgang selbst, was er als Nächstes macht, für eine Bestellung oder auf Vorrat.
 Alle zwei bis drei Minuten geht eine Zutat zur Neige. Dann holt er neue aus dem Lager und schneidet sie, rund 20 Sekunden (2.9).
 Zehn Durchgänge dauern rund vier bis fünf Minuten und machen rund acht Gäste satt.
@@ -148,7 +149,7 @@ Ohne eigene Arbeit an der Theke kommen Geld und Erfahrung nur sehr langsam, ohne
 
 ## 2. Mechaniken
 
-Dieser Abschnitt beschreibt nur die erste spielbare Version [V1]. Was mit E-065 bis E-076 wegfällt, steht gesammelt in 2.10.
+Dieser Abschnitt beschreibt nur die erste spielbare Version [V1]. Was mit E-065 bis E-081 wegfällt, steht gesammelt in 2.10.
 
 ### 2.1 Maße und Koordinaten
 
@@ -222,7 +223,7 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7, bei den Zutaten in 2.9.
 
 - Die Richtung des Versatzes ist die, in der die Mitte des Gegenstands beim Loslassen neben der Zielmitte lag. Dorthin gleitet er beim Absinken in 0,2 Sekunden. Der Versatz gehört mit Richtung zum Stand des Durchgangs, damit er nach einer Unterbrechung gleich aussieht.
 - Das Noriblatt rückt im Übergang zu M2 genau in die Mitte, damit Reisfeld und Linie passen. Was beim Nigiri vom Versatz bleibt, steht in 2.4.
-- Dieselbe Geste bringt fertiges Sushi auf die Ablage und Teller zu den Gästen und zurück (2.7), dort ohne Note und mit zwei Abweichungen: Der Gegenstand rückt immer genau auf seinen Platz, und daneben losgelassen gleitet er in 0,2 Sekunden dorthin zurück, wo er lag. Der Mindestweg gilt auch dort.
+- Dieselbe Geste bringt fertiges Sushi auf die Ablage, frische Teller zu den Gästen und benutzte in die Wanne (2.7), dort ohne Note und mit zwei Abweichungen: Der Gegenstand rückt immer genau auf seinen Platz, und daneben losgelassen gleitet er in 0,2 Sekunden dorthin zurück, wo er lag. Der Mindestweg gilt auch dort.
 - **Zutaten aus der Zutatenreihe (V):** Sie lassen sich greifen, wenn der Finger höchstens 10 %B neben der Mitte ihrer Schüssel oder ihres Platzes aufsetzt. Zu weit vom Ziel losgelassen, gleiten sie in 0,2 Sekunden dorthin zurück, statt liegen zu bleiben. Das gilt auch bei N3, M1 und M3a. So liegt nie etwas lose herum.
 - **Kommt mehr als eines in Frage (V),** greift der Finger das, dessen Mitte ihm am nächsten ist. Das gilt für alles, was sich zwischen zwei Durchgängen und in der Reihe der Gäste greifen oder antippen lässt.
 
@@ -343,16 +344,19 @@ Bei M1 bis M3c liegt alles um 11 %B nach rechts versetzt, damit die Zutatenreihe
 - Geste: das oberste Blatt vom Nori-Platz ziehen. Es wächst dabei in 0,2 Sekunden auf 60 breit, 48 hoch.
 - Erledigt: Das Blatt legt sich flach hin. Im Übergang gleitet die Bambusmatte, 72 breit, 60 hoch, von rechts darunter (V).
 
-**M2 Reis verteilen** (ausstreichen, direkt aus der Schüssel, E-068)
-- Aufbau: Noriblatt auf der Matte bei (11, 6). Reisfeld darauf 60 breit, von x = −19 bis 41 und von y = −18 bis 20. Der Streifen darüber bis y = 30 bleibt frei. Die Schüssel mit dem Reis leuchtet sanft.
-- Geste: Reis in der Schüssel greifen (höchstens 10 %B neben ihrer Mitte), aufs Blatt fahren und ohne abzusetzen weiterstreichen. Wo der Finger entlangfährt, liegt Reis. Einen Klumpen in die Mitte zu legen entfällt.
-- Der Reis sitzt als kleiner Klumpen, 12 breit, direkt unter dem Finger. Er schwebt hier nicht 10 %B darüber, denn der Spieler streicht ja mit ihm.
-- **Absetzen ist erlaubt.** Der ausgestrichene Reis bleibt liegen, der Klumpen gleitet in 0,2 Sekunden in die Schüssel zurück. Zum Weitermachen greift der Spieler neu in die Schüssel. Setzt er stattdessen auf dem Blatt auf, federt die Reisschüssel einmal, und er kann das Angefangene in den Müll ziehen (2.7). Sonst geschieht nichts.
-- **Ein Griff reicht fürs ganze Blatt (V).** Der Reis am Finger wird nie alle. Niemand muss öfter greifen, als er selbst absetzt.
-- **Verbrauch (E-072):** 3 Portionen je Rolle, egal wie oft er greift. Sie werden auf einmal abgezogen, wenn der Handgriff erledigt ist oder wenn der Spieler ein Blatt wegwirft, auf dem schon Reis liegt (2.7). So ist die Schüssel nie leer, solange das Blatt noch nicht voll ist. Dass 3 Portionen da sind, steht seit dem Noriblatt fest (2.9).
-- Zählweise: Das Reisfeld hat 60 Kästchen, 10 nebeneinander und 6 übereinander. Ein Kästchen ist bedeckt, sobald der Finger mit Reis seiner Mitte auf 8 %B nahe kommt.
+**M2 Reis verteilen** (erst herüberholen, dann ausstreichen, E-080)
+
+Wieder so wie vor E-068. Der Stakeholder: „Also das mit dem Reis muss zurück, fand das vorher doch intuitiver. Reis von links rüber holen".
+- Aufbau: Noriblatt auf der Matte bei (11, 6). Reisfeld darauf 60 breit, von x = −19 bis 41 und von y = −18 bis 20, Mitte (11, 1). Der Streifen darüber bis y = 30 bleibt frei. Die Schüssel mit dem Reis leuchtet sanft, bis er auf dem Blatt liegt.
+- **1. Herüberholen, ein einziger Griff:** Reis in der Schüssel greifen (höchstens 10 %B neben ihrer Mitte) und aufs Blatt ziehen. Er schwebt dabei 10 %B über dem Finger, wie jede Zutat.
+  - Losgelassen höchstens 30 %B neben der Mitte des Reisfelds, gleitet er in 0,2 Sekunden genau in dessen Mitte und liegt dort als lockeres Häufchen, 34 breit, 30 hoch. Weiter daneben oder unter dem Mindestweg (2.3) gleitet er in die Schüssel zurück.
+  - Das Herüberholen hat keine Note. Danach gibt es keinen Übergang, der Spieler darf sofort streichen.
+- **2. Ausstreichen:** mit dem Finger über das Blatt streichen. Wo er entlangfährt, liegt Reis. Er darf überall in der Arbeitsfläche aufsetzen, auch auf den Schüsseln. Das Häufchen wird im selben Maß kleiner, wie Kästchen bedeckt sind, und ist am Ende weg.
+- **Absetzen ist erlaubt.** Alles bleibt liegen, der Spieler streicht irgendwo weiter. In die Schüssel greift er nicht noch einmal.
+- **Verbrauch (E-072):** 3 Portionen je Rolle, auf einmal abgezogen, sobald das Häufchen auf dem Blatt liegt. Dass sie da sind, steht seit dem Noriblatt fest (2.9).
+- Zählweise: Das Reisfeld hat 60 Kästchen, 10 nebeneinander und 6 übereinander. Ein Kästchen ist bedeckt, sobald der streichende Finger seiner Mitte auf 8 %B nahe kommt.
 - Erledigt bei 57 bedeckten Kästchen, auch mitten im Zug. Die restlichen drei füllen sich von selbst.
-- Messung: Anteil des Fingerwegs, der mehr als 3 %B außerhalb des Reisfelds liegt. Gemessen wird bei jedem Griff erst ab dem Moment, in dem der Finger dem Reisfeld zum ersten Mal auf 3 %B nahe ist. Der Weg von der Schüssel zum Blatt zählt also nie.
+- Messung: Anteil des Fingerwegs beim Ausstreichen, der mehr als 3 %B außerhalb des Reisfelds liegt. Das Herüberholen zählt nicht mit.
 - Noten: Sauber bis 10 Prozent, Ordentlich bis 25 Prozent, sonst Eigenwillig. Der Reisrand ist bei jeder Note glatt.
 
 **M3 Lachs in Streifen** (E-057): eine Scheibe wie beim Nigiri vor die Matte legen, einmal längs schneiden, beide Streifen zusammen auf den Reis schieben. Matte, Blatt und Reis liegen dabei wie nach M2.
@@ -431,7 +435,7 @@ Die Ausrüstung kommt später obendrauf, ohne Deckel bei 100. So lohnt sie sich 
 |---|---|---|
 | 50 bis 69 | Hausgemacht | 1 Blüte |
 | 70 bis 89 | Schöner Teller | 2 Blüten |
-| ab 90 | Prachtstück | 3 Blüten, das Sushi selbst leuchtet 1 Sekunde warm auf, von der dritten Blüte an (bestätigt, E-076). Bisher leuchtete der Teller |
+| ab 90 | Prachtstück | 3 Blüten, das Sushi selbst leuchtet von der dritten Blüte an kräftig und warm auf (E-076, E-077), dazu Funken (unten) |
 
 *Das Spiel liest diese Werte aus `qualitaetsstufen` in `balancing.json`.*
 
@@ -448,10 +452,14 @@ Das Schneiden des Lachsblocks (N1) zählt nicht zur Qualität (E-053, 2.9). Der 
 
 **Anzeige (E-065), Einzelheiten (V):** Bewertet wird mit dem letzten echten Handgriff: beim Nigiri mit dem zweiten gezählten Tipp, beim Maki mit dem dritten Schnitt.
 - **Sofort:** In diesem Moment erscheinen die erste Blüte und der Name der Stufe, die nächsten Blüten je 0,3 Sekunden später.
-- **Ort:** Die Blüten stehen nebeneinander über dem Sushi, beim Nigiri bei y = 24, bei den Maki bei y = 29. Der Name steht darunter, bei y = −2 und y = −27. So bleibt das Sushi dazwischen frei.
+- **Ort:** Die Blüten, je 8 groß, stehen nebeneinander über dem Sushi. Die Unterkante der Reihe liegt beim Nigiri bei y = 24, bei den Maki bei y = 25 (bisher 29, da stieß die mittlere an den Tellerstapel). Der Name steht unter dem Sushi, Oberkante bei y = −2 und y = −27.
+- **Abstand zum Stapel:** Im Bild bleiben immer mindestens 2 %B frei. Ist es auf einem kurzen Bildschirm enger, rückt die ganze Reihe so weit herunter. Sie darf dann die hinterste Reihe Maki um bis zu 3 %B überdecken. Der Stapel bleibt, wo er ist.
+- **Abstand zur Hilfe-Hand:** Die Hand weicht den Blüten. Solange Blüten oder Name zu sehen sind, erscheint sie nicht, auch nicht beim ersten Mal. Sie kommt, sobald beide verblasst sind, also höchstens 2,2 Sekunden nach dem letzten Handgriff, und zeigt dann „sofort" oder nach 4 Sekunden ohne Finger wie sonst (2.7). Die 4 Sekunden laufen schon ab dem letzten Handgriff. Der Spieler darf die ganze Zeit greifen.
 - **Der Spieler wartet nie darauf:** Die Anzeige sperrt nichts und fängt keinen Finger ab. Nimmt er das Sushi gleich weg, laufen die Blüten an ihrer Stelle zu Ende. Beginnt er schon den nächsten Durchgang oder öffnet das Lager, verblassen sie in 0,2 Sekunden.
 - 1 Sekunde nach der letzten Blüte verblassen Blüten und Name in 0,6 Sekunden. Später erscheinen sie nicht wieder, weder vor dem Spieler noch auf der Ablage.
-- Das Leuchten beim Prachtstück bleibt am Sushi, auch wenn es gerade am Finger hängt. Ist es schon beim Gast oder auf der Ablage, endet es dort.
+- **Leuchten beim Prachtstück (E-077):** Der Stakeholder: „Ja darf kräftig leuchten, vllt ein kleiner Partikeleffekt dazu?" Mit der dritten Blüte leuchtet das ganze Sushi goldwarm auf: 0,2 Sekunden heller werden, 0,6 halten, 0,4 ausklingen. Am hellsten Punkt ist der Unterschied auf dem Handy auf den ersten Blick zu sehen, auch am weißen Reis, und Lachs und Nori bleiben zu erkennen. Ringsum liegt ein weicher Schein, 4 %B breit.
+- **Funken (E-077):** zugleich steigen 12 kleine goldene Funken vom Rand des Sushi auf, je rund 1 %B groß, 8 bis 14 %B hoch, leicht nach außen. Sie starten über 0,3 Sekunden verteilt und verblassen je nach 0,8 Sekunden. Bei acht Maki sind es auch 12 zusammen. Einmal, ohne Wiederholung, ohne eigenen Klang.
+- Leuchten und Funken sperren nichts. Das Leuchten bleibt am Sushi, auch wenn es gerade am Finger hängt. Ist es schon beim Gast oder auf der Ablage, endet es dort. Funken, die schon fliegen, fliegen an ihrer Stelle zu Ende.
 - Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken gezeigt.
 
 **Qualität einer Bestellung (V):** Durchschnitt aller bestellten Stücke, die der Gast bekommen hat, kaufmännisch gerundet. Falsches Essen (2.7) zählt nicht mit. Danach richten sich nach denselben Stufen seine Freude und ein Teil des Trinkgelds (2.7).
@@ -464,7 +472,7 @@ Beispiel: 2 Nigiri mit 92 und 75, dazu 2 Maki mit je 89, sind 345 / 4 = 86,25, g
 **Leitgedanke (E-037):** Sich einen kleinen Vorrat aufzubauen und daraus zu bedienen soll sich befriedigend anfühlen. Die Handgriffe bleiben realistisch, beim Vorrat geht der Spaß vor. Kleine Portionen passen dazu, denn Tiere essen keine Menschenportionen.
 Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich einen kleinen Vorrat zu bauen und aus dem dann zu bedienen, das könnte sehr befriedigend sein."
 
-**Ablauf in Kürze (E-044, E-065):** Jeder Gast bekommt einen frischen Teller. Der Spieler macht Sushi. Dann gibt er es direkt einem Gast, oder er legt es selbst nach rechts auf die Ablage und macht das nächste. Verteilt wird von beiden Orten aus. Ist der Gast gegangen, räumt der Spieler den Teller ab.
+**Ablauf in Kürze (E-044, E-065):** Jeder Gast bekommt einen frischen Teller. Der Spieler macht Sushi. Dann gibt er es direkt einem Gast, oder er legt es selbst nach rechts auf die Ablage und macht das nächste. Verteilt wird von beiden Orten aus. Hat der Gast gezahlt, räumt der Spieler den Teller in die Wanne.
 
 #### Die Ablage rechts [V1, E-044, E-045]
 
@@ -481,7 +489,7 @@ Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich
 
 - Nach dem letzten Handgriff bleibt das fertige Sushi vor dem Spieler auf dem Lack liegen, genau dort, wo es fertig wurde (E-065): das Nigiri bei (0, 10), die acht Maki um (0, 0) (2.4, 2.5). Nichts gleitet von selbst auf die Ablage.
 - **Kein Warten (E-065), Einzelheiten (V):** Mit dem letzten Handgriff gleiten Ablage und Lagergriff in 0,4 Sekunden herein, nach einem Maki auch die Zutatenreihe. Das sperrt keine Eingabe. Was hereingleitet, zählt vom ersten Moment an so, als stünde es schon an seinem Platz. Der Spieler darf das Sushi also sofort greifen und loslassen, wo er will.
-- **Der Spieler hat die Wahl:** einem Gast geben (unten, „Servieren"), auf die Ablage legen, in den Müll werfen oder liegen lassen. Liegen bleiben darf es, so lange er mag.
+- **Der Spieler hat die Wahl:** einem Gast geben (unten, „Servieren"), auf die Ablage legen, wegwerfen oder liegen lassen. Liegen bleiben darf es, so lange er mag.
 - **Solange dort etwas liegt, beginnt kein neuer Durchgang,** auch wenn es nur ein Rest Maki ist.
 - **Daran merkt er es (V):** Zieht er trotzdem eine Zutat vor sich hin, gleitet sie zurück, und das fertige Sushi wippt einmal. Dasselbe Wippen kommt beim Tipp auf den Lagergriff. Sonst geschieht nichts. Es gibt keinen Hinweistext und keinen Fehlerton.
 - Ist das letzte Stück weg, ist der Platz sofort frei. Der Spieler muss nicht warten, bis die Stücke beim Gast angekommen sind.
@@ -498,22 +506,37 @@ Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich
 | Maki-Platz ist teilweise belegt | Es gleiten so viele Stücke hinüber, wie Platz haben. Der Rest gleitet vor den Chef zurück. Erst wenn auch der weg ist, ist der Platz vor dem Chef frei |
 | Maki-Platz ist voll | wie beim belegten Nigiri-Platz |
 | Nur angetippt oder weniger als 5 %B neben dem Aufsetzpunkt losgelassen (Mindestweg, 2.3) | Alles gleitet in 0,2 Sekunden zurück. Das wird vor allen anderen Zeilen geprüft |
-| Weder über der Ablage noch über dem Müll noch weit genug nach oben losgelassen | Alles gleitet in 0,2 Sekunden an seine Stelle vor dem Chef zurück und sieht dort wieder aus wie vorher, in voller Größe |
+| Weder über der Ablage noch unten hinaus noch weit genug nach oben losgelassen | Alles gleitet in 0,2 Sekunden an seine Stelle vor dem Chef zurück und sieht dort wieder aus wie vorher, in voller Größe |
 | Von der Ablage zurück vor den Chef | Das gibt es nicht und ist nie nötig |
 
 Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 **Alles belegt (E-046, geändert mit E-066):** Liegt vor dem Chef etwas und passt es nicht auf die Ablage, geht nichts Neues, bis ein Gast etwas abnimmt oder der Spieler etwas wegwirft. Der Stakeholder: „Wenn's Brett voll ist, ist's voll". Nichts blinkt, nichts mahnt, kein Text erscheint.
-**Festsetzen kann sich der Spieler nicht:** Was vor ihm liegt, angefangen oder fertig, kann er immer in den Müll ziehen, ohne auf einen Gast zu warten (E-076). Zwischen zwei Durchgängen gilt das auch für die Ablage und die Schüsseln. Frische Teller gibt es immer, und Zutaten bekommt er auch ohne Geld (2.9).
+**Festsetzen kann sich der Spieler nicht:** Was vor ihm liegt, angefangen oder fertig, kann er immer wegwerfen, ohne auf einen Gast zu warten (E-076). Zwischen zwei Durchgängen gilt das auch für die Ablage und die Schüsseln. Frische Teller gibt es immer, und Zutaten bekommt er auch ohne Geld (2.9).
 
-#### Der Müll [V1, E-066, E-069, E-076], Einzelheiten (V)
+#### Wegwerfen [V1, E-066, E-069, E-076 bis E-079], Einzelheiten (V)
 
 **Zweck:** Der Spieler macht jederzeit selbst Platz. Wegwerfen kostet nichts außer der Zutat. Es ersetzt den Deckel und das Zurückräumen ins Lager (E-059).
+**Ohne Eimer:** Im Bild steht nichts dafür, kein Eimer und kein Zeichen. Der Stakeholder zum Eimer: „den finde ich störend", und zum Wegwischen „zum Betrachter": „Muss man nur bisschen drauf aufpassen, dass es nicht aus Versehen trihgert".
 
-- **Ort und Aussehen:** ein kleiner Holzeimer mit Deckel, Mitte (−6, −50), 16 breit, 14 hoch, direkt unter der Arbeitsfläche. Er steht **immer** dort, auch mitten im Durchgang. Der frühere Ort (−6, −36) geht nicht mehr: Dort liegen bei M3a bis M3c Scheibe und Streifen.
-- **Was hinein darf:** alles, was vor dem Chef liegt, angefangen oder fertig, in jedem Handgriff (bestätigt, E-076), dazu Ablage und Zutatenreihe:
+**Die Geste:** greifen, nach unten aus der Arbeitsfläche hinausziehen, dort loslassen. Es zählt der Finger, nicht der Gegenstand, der 10 %B darüber schwebt. Weg ist etwas nur, wenn beim Loslassen alle drei Punkte stimmen:
+1. Der Finger ist tiefer als y = −46, also mehr als 2 %B unter der Unterkante der Arbeitsfläche. Das gilt über die ganze Breite und hinunter bis zum Bildschirmrand.
+2. Er ist dort mindestens 8 %B tiefer als beim Aufsetzen. Wer ohnehin schon ganz unten greift, wirft also nicht durch ein kleines Abrutschen weg.
+3. Unter dem Gegenstand leuchtet kein Ziel, das ihn aufnimmt (unten, „Vorrang").
 
-| Der Spieler zieht | Wann | In den Müll kommt |
+Das Tempo zählt nie. Wer schwungvoll nach unten wischt, aber noch in der Arbeitsfläche abhebt, wirft nichts weg, der Gegenstand gleitet zurück wie bei jedem Zug daneben.
+
+- **Kurze Bildschirme:** Unter der Grenze bleiben bei 390 × 844 rund 15 %B, bei 360 × 640 rund 12 %B bis zum Bildschirmrand. Ist der Streifen unter der Arbeitsfläche einmal schmaler als 12 %B, liegt die Grenze genau auf ihrer Unterkante (y = −44). Rutscht der Finger unten vom Bildschirm, gilt das als dort losgelassen. Bricht dagegen das Handy die Berührung ab, etwa durch seine eigene Wischgeste oder einen Anruf, ist nichts weg (2.8).
+- **Der Spieler sieht es vorher:** Sobald Loslassen wegwerfen würde, kippt der Gegenstand in 0,1 Sekunden um 20 Grad zum Betrachter, schrumpft auf 80 Prozent und wird halb durchsichtig. Alles Übrige von derselben Stelle springt dabei mit an den Finger. Fährt er wieder hoch, wird alles in 0,1 Sekunden wie vorher.
+- **Loslassen:** Alles rutscht in 0,2 Sekunden nach unten aus dem Bild und verblasst, mit einem leisen, weichen Wischen. Keine Nachfrage, kein Abzug, kein trauriger Ton, kein Zähler. Zurückholen geht nicht. Kein Gast reagiert.
+- **Danach:** Der Platz ist sofort frei. Eine geleerte Schüssel bleibt stehen und nimmt jede Zutat auf (2.9).
+- **Vorrang beim Loslassen:** zuerst ein leuchtendes Ziel, dann das Wegwerfen, dann der Gast. Das betrifft nur zwei Stellen:
+  - **Rechts unten, etwa ab x = 14:** Ist auf der Ablage Platz für das fertige Sushi vor dem Chef, legt der Spieler es dort ab, statt es wegzuwerfen. Ist kein Platz, leuchtet nichts, und er wirft es auch dort weg.
+  - **Links unten, etwa bis x = −15:** Passt eine geholte Zutat in die unterste Schüssel, räumt er sie ein. Weiter rechts wirft er sie weg.
+
+**Was weg darf:** alles, was vor dem Chef liegt, angefangen oder fertig, in jedem Handgriff (bestätigt, E-076), dazu Ablage und Zutatenreihe:
+
+| Der Spieler zieht | Wann | Weg ist |
 |---|---|---|
 | das fertige Sushi vor dem Chef | zwischen zwei Durchgängen | alles, was dort liegt |
 | ein angefangenes Sushi | in jedem Handgriff | alles, was dazugehört, auch Scheibe und Streifen vor der Matte |
@@ -522,41 +545,38 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 | Reis oder Lachs aus einer Schüssel | zwischen zwei Durchgängen | der ganze Inhalt der Schüssel, mit einem Zug (bestätigt, E-076) |
 | ein Blatt vom Nori-Platz | zwischen zwei Durchgängen | der ganze Stapel |
 
-- **Was nicht hinein kommt:** Teller und was schon beim Gast liegt. Zutaten aus der Zutatenreihe gleiten während eines Durchgangs zurück, auch wenn der Spieler sie über dem Müll loslässt. Liegt eine geholte Zutat da oder ist das Regal offen, lassen sich Ablage und Zutatenreihe nicht leeren.
-- **Geste:** hinziehen und loslassen. Hier zählt der Finger und nicht der Gegenstand, der 10 %B darüber schwebt: Der Müll gilt, wenn der Finger höchstens 10 %B neben seiner Mitte loslässt. Das beginnt bei y = −40, der Finger muss die Arbeitsfläche also nicht verlassen, darf es aber. Der Mindestweg (2.3) gilt auch hier. Setzt der Finger schon in diesem Bereich auf, zählt der Müll erst, wenn er ihn einmal verlassen hat.
-- **Der Spieler sieht es vorher:** Ist der Finger über dem Müll, klappt der Deckel auf, und alles Übrige von derselben Stelle springt in 0,1 Sekunden mit an den Finger. Fährt er wieder weg, geht der Deckel zu, und es springt zurück.
-- **Loslassen:** Alles fällt in 0,2 Sekunden hinein, der Deckel klappt mit leisem Klacken zu. Keine Nachfrage, kein Abzug, kein trauriger Ton, kein Zähler. Zurückholen geht nicht. Niemand sieht es, kein Gast reagiert.
-- **Danach:** Der Platz ist sofort frei. Eine geleerte Schüssel bleibt stehen und nimmt jede Zutat auf (2.9).
-- **Vorrang beim Loslassen:** zuerst der Müll, dann die Ablage, dann der Gast. Die Bereiche von Müll und Ablage überschneiden sich nicht.
-- **Auch wenn fertiges Sushi** vor dem Chef liegt, lassen sich Schüsseln und Ablage leeren.
+- **Was sich nicht wegwerfen lässt:** Teller und was schon beim Gast liegt. Sie gleiten zurück.
+- **Eine Zutat, die der Spieler während eines Durchgangs aus der Zutatenreihe zieht,** lässt sich auch nicht wegwerfen. Für sie gibt es unten keine Grenze und kein Kippen, beim Loslassen gilt allein der Handgriff. Wichtig ist das bei M3a: Dort ist der Finger für „Sauber" schon bei y = −44 und darf tiefer sein.
+- Liegt eine geholte Zutat da oder ist das Regal offen, lassen sich Ablage und Zutatenreihe nicht leeren. Liegt fertiges Sushi vor dem Chef, geht es.
 
 **Angefangenes wegwerfen (E-076), Einzelheiten (V)**
 
 Der Stakeholder: „das Zeug was aufm Tisch liegt nicht wegräumen zu können wäre unnatürlich".
 
 1. **Greifen:** an der Sache selbst, höchstens 28 %B neben der Mitte eines Teils, das vor dem Chef liegt: Ballen, Blatt, Scheibe, Streifen, Rolle oder geschnittene Teile. Das ist der Greifradius vom Ablegen (2.3). Einen Knopf dafür gibt es nicht.
-2. **Das Ende des Zugs entscheidet:** Weggeworfen wird nur, wenn der Finger über dem Müll loslässt. Bis er dort ist, gilt der Zug ganz normal für den Handgriff, der gerade dran ist. Über dem Müll ruht der Handgriff. Fährt der Finger wieder heraus, geht er weiter, und was schon geschafft war, bleibt.
-3. **Der Handgriff geht vor:** Wird er im selben Zug erledigt, etwa weil ein Schnitt durch ist, endet der Zug dort wie immer (2.2, Regel 5). Wer beim Schneiden über das Ende hinauswischt, wirft also nie etwas weg. Zum Wegwerfen setzt der Spieler neu auf.
+2. **Das Ende des Zugs entscheidet:** Weggeworfen wird nur beim Loslassen unter der Grenze. Bis der Finger dort ist, gilt der Zug ganz normal für den Handgriff, der gerade dran ist. Unter der Grenze ruht der Handgriff. Fährt der Finger wieder hinauf, geht er weiter, und was schon geschafft war, bleibt.
+3. **Der Handgriff geht vor:** Wird er im selben Zug erledigt, endet der Zug dort wie immer (2.2, Regel 5). Zum Wegwerfen setzt der Spieler neu auf.
+4. **Ein Zug, der schneidet, wirft nie weg,** auch wenn der Schnitt noch nicht durch ist. So darf jeder Wisch nach unten über das Brett hinauslaufen. Zum Wegwerfen greift der Spieler mehr als 15 %B neben der Linie.
 
-| Handgriff | Was der Zug bis zum Müll tut |
+| Handgriff | Was der Zug auf dem Weg nach unten tut |
 |---|---|
-| N2, M4 | N2 zählt den gekreisten Winkel, M4 nur Weg nach oben, auf dem Weg nach unten also nichts |
+| N2, M4 und M2, wenn der Reis schon liegt | N2 zählt den gekreisten Winkel, M2 den gestrichenen Weg, M4 nur Weg nach oben, also nichts |
 | N4 | Der Tipp zählt beim Aufsetzen. War es der letzte, ist das Nigiri fertig, und der Spieler wirft es mit einem neuen Zug weg |
-| M3b, M5 und N1 | Höchstens 15 %B neben der Linie aufgesetzt, schneidet der Finger. Sonst trägt er |
+| M3b, M5 und N1 | Höchstens 15 %B neben der Linie aufgesetzt, schneidet der Finger. Sonst trägt er. Zu greifen ist das Werkstück bei N1 links am Filet, bei M3b am Blatt, bei M5 links oder rechts der Linie an Rolle oder Brett |
 | M3c | An den Streifen gegriffen, schweben sie mit wie beim Einlegen. Am Blatt gegriffen, trägt er |
-| N3, M2, M3a | Der Finger trägt, denn der Handgriff selbst beginnt in der Schüssel |
+| N3, M3a und M2, solange der Reis noch in der Schüssel ist | Der Finger trägt, denn der Handgriff selbst beginnt in der Schüssel |
 
-- **Trägt** heißt: Ab 5 %B Weg schwebt alles, was dazugehört, 10 %B über dem Finger mit. Woanders losgelassen, gleitet es in 0,2 Sekunden an seine Stelle zurück, und der Handgriff steht, wie er war. In den übrigen Fällen springt es erst über dem Müll an den Finger.
-- **Geholte Zutat:** Für sie gelten dieselben Regeln. Der Reiszuber, der Nori-Stapel und fertig geschnittener Lachs lassen sich überall greifen wie beim Einräumen (2.9). Ein noch nicht fertig geschnittenes Filet kann nur in den Müll.
-- **Verbraucht ist verbraucht:** Was schon verarbeitet oder geholt war, ist weg und wird nicht erstattet. Liegt bei M2 schon Reis auf dem Blatt, sind das die vollen 3 Portionen, sonst keine. Was noch in den Schüsseln liegt, bleibt dort.
+- **Trägt** heißt: Ab 5 %B Weg schwebt alles, was dazugehört, 10 %B über dem Finger mit. Woanders losgelassen, gleitet es in 0,2 Sekunden an seine Stelle zurück, und der Handgriff steht, wie er war. In den übrigen Fällen springt es erst unter der Grenze an den Finger.
+- **Geholte Zutat:** Für sie gelten dieselben Regeln. Der Reiszuber, der Nori-Stapel und fertig geschnittener Lachs lassen sich überall greifen wie beim Einräumen (2.9). Ein noch nicht fertig geschnittenes Filet lässt sich nur wegwerfen.
+- **Verbraucht ist verbraucht:** Was schon verarbeitet oder geholt war, ist weg und wird nicht erstattet. Liegt bei M2 schon Reis auf dem Blatt, gehören die vollen 3 Portionen dazu. Was noch in den Schüsseln liegt, bleibt dort.
 - **Danach** ist der Platz sofort frei. Matte oder Schneidebrett gleiten nach rechts hinaus, Ablage und Lagergriff herein, nach M4 und M5 auch die Zutatenreihe (0,4 Sekunden, ohne zu sperren). Die Handgriffleiste verschwindet. Es gibt keine Blüten und keine Qualität, und der Durchgang zählt nirgends als gemacht.
-- **Hilfe-Hand:** Sie zeigt den Müll nie von sich aus, außer wenn sonst nichts mehr geht (unten, Fall 6, und 2.9, Fall 4). Bei Angefangenem und Geholtem geht es immer weiter, dort zeigt sie also nur den Handgriff oder das Einräumen.
+- **Hilfe-Hand:** Sie zeigt das Wegwerfen nie von sich aus, außer wenn sonst nichts mehr geht (unten, Fall 6, und 2.9, Fall 4). Dann greift sie die Sache, zieht sie gerade nach unten bis y = −52 und lässt dort los. Ein blasses Abbild der Sache geht mit und kippt unten, so wie beim echten Zug. Bei Angefangenem und Geholtem geht es immer weiter, dort zeigt sie nur den Handgriff oder das Einräumen.
 
 #### Einen Durchgang beginnen [V1]
 
 - Die erste Zutat bestimmt das Sushi, es gibt keinen Knopf (E-050). Die Regeln stehen in 2.9.
 - Der Durchgang gehört zu keiner Bestellung. Der Spieler darf vorarbeiten, auch ohne Gast und auch, wenn der Platz der Sorte auf der Ablage belegt ist. Dann bleibt das Neue eben vor ihm liegen.
-- Während der Arbeit sind Ablage und Lagergriff ausgeblendet. Müll, Tellerstapel, Teller und Sprechblasen der Gäste bleiben zu sehen.
+- Während der Arbeit sind Ablage und Lagergriff ausgeblendet. Tellerstapel, Wanne, Teller und Sprechblasen der Gäste bleiben zu sehen.
 
 #### Bestellung [V1, E-033, E-034]
 
@@ -566,7 +586,7 @@ Der Stakeholder: „das Zeug was aufm Tisch liegt nicht wegräumen zu können w�
 - **Warum so:** Die Mengen passen zur kleinen Ablage. Mehr als 4 Maki möchte niemand, eine Rolle reicht also immer für beide Gäste. Mehr als 2 Nigiri auch nicht, das sind eines auf der Ablage und eines vor dem Chef.
 - Im Mittel sind das 0,9 Nigiri und 2,5 Maki je Gast, rund 25 Sekunden Arbeit. Auf eine Rolle kommen knapp drei Nigiri, die Handgriffe wechseln sich also ab.
 - Zwei Bestellungen, die nacheinander entstehen, sind nie genau gleich (V).
-- **Die ersten beiden Bestellungen sind fest (V):** zuerst 2 Nigiri für die Katze, dann 2 Maki für den Frosch. So lernt der Spieler zuerst eine Sorte und dann die andere, und nach der ersten Rolle bleiben 6 Maki übrig: Er sieht von selbst, wozu die Ablage gut ist.
+- **Die ersten beiden Bestellungen sind fest (V):** zuerst 2 Nigiri, dann 2 Maki, egal welches Tier kommt (E-081). So lernt der Spieler zuerst eine Sorte und dann die andere, und nach der ersten Rolle bleiben 6 Maki übrig: Er sieht von selbst, wozu die Ablage gut ist.
 - Die Bestellung steht in dem Moment fest, in dem der Gast sitzt. Danach ändert sie sich nur noch durch das, was der Spieler hinüberreicht. Dann erscheint über ihm die Sprechblase.
 - Sie zeigt je Sorte ein Bild und die Zahl der Stücke, die **noch fehlen**. Hat der Gast alles von einer Sorte, entfällt die Zeile. Eigene Bestellkarten gibt es nicht (V).
 - Ein Gast ist **hungrig**, solange in seiner Sprechblase etwas fehlt.
@@ -582,7 +602,7 @@ Der Stakeholder: „das Zeug was aufm Tisch liegt nicht wegräumen zu können w�
 3. Die Stücke gleiten in 0,6 Sekunden auf den Teller des Gasts. Mit der Ankunft gelten sie als serviert.
 
 **Wie viele schweben (V):**
-- **Von der Ablage** heben sich gleich nur so viele, wie dem Gast fehlen. Zuerst gehen die, die am längsten liegen. Die Sorte bestimmt das Stück, das dem Finger am nächsten liegt. Ist niemand hungrig, hebt sich ein Stück, denn es könnte in den Müll sollen.
+- **Von der Ablage** heben sich gleich nur so viele, wie dem Gast fehlen. Zuerst gehen die, die am längsten liegen. Die Sorte bestimmt das Stück, das dem Finger am nächsten liegt. Ist niemand hungrig, hebt sich ein Stück, denn der Spieler könnte es wegwerfen wollen.
 - **Vom Platz vor dem Chef** heben sich zuerst alle, denn der Spieler könnte sie auch auf die Ablage legen wollen. Ist der Finger 12 %B nach oben gekommen und die Gruppe nicht über der Ablage, schweben nur noch die fehlenden weiter. Der Rest gleitet in 0,1 Sekunden zurück. Ist niemand hungrig, schweben weiter alle.
 - **Hat der Gast die Sorte nicht bestellt** oder schon alles davon bekommen, schwebt von beiden Orten genau ein Stück (unten, „Falsches Essen").
 
@@ -610,13 +630,13 @@ Festgesessen hat er trotzdem, aus seiner Sicht zu Recht:
 - Sind beide Gäste blockiert, geht in dieser Zeit gar nichts, und auch die Hilfe-Hand schweigt.
 - Dass ein Gast gerade dann mehr nimmt als sonst, steht nirgends, und niemand käme darauf.
 
-Mit dem Müll macht der Spieler in einer Sekunde selbst Platz. Darum ist der fünfte Punkt gestrichen: eine Regel weniger, und der satte Gast meint, was er zeigt.
-Beispiel: 8 Maki vor dem Chef, 8 auf der Ablage, beide Gäste wünschen nur Nigiri. Der Spieler zieht die Maki vor sich in den Müll und macht Nigiri. Die 8 auf der Ablage behält er für die nächsten Gäste.
+Mit dem Wegwerfen macht der Spieler in einer Sekunde selbst Platz. Darum ist der fünfte Punkt gestrichen: eine Regel weniger, und der satte Gast meint, was er zeigt.
+Beispiel: 8 Maki vor dem Chef, 8 auf der Ablage, beide Gäste wünschen nur Nigiri. Der Spieler wirft die Maki vor sich weg und macht Nigiri. Die 8 auf der Ablage behält er für die nächsten Gäste.
 
 #### Die Teller der Gäste [V1, E-065]
 
 Ein quadratischer Keramikteller ersetzt das Servierbrett, das bisher von selbst erschien. Der Spieler stellt ihn hin und räumt ihn wieder ab.
-**Stapel, Annehmen erst mit Teller und Abräumen: zum Ausprobieren bestätigt (E-071), sein Urteil am Probierstand.** Einzelheiten (V):
+**Stapel, Annehmen erst mit Teller und Abräumen: am Probierstand abgenommen (E-081), geändert nur der Ort für benutzte Teller (E-080).** Einzelheiten (V):
 
 **Der Tellerstapel**
 - Mitte (0, 45,5), 16 breit, 13 hoch, am oberen Rand der Arbeitsfläche genau zwischen den beiden Gästetellern. Dort steht er keiner Schüssel, keinem Regal und keiner Matte im Weg und bleibt darum **immer stehen,** auch während der Arbeit.
@@ -642,24 +662,32 @@ Ein quadratischer Keramikteller ersetzt das Servierbrett, das bisher von selbst 
 - Die Stücke dürfen das Halstuch des Gasts leicht verdecken, Augen und Mund bleiben frei (E-063).
 - **Zahlschale:** Sie steht wie bisher zum Zahlen auf dem leergegessenen Teller. Mit dem Tipp verschwindet sie, der Teller bleibt.
 
+**Die Wanne für benutzte Teller (E-080). Annahme, wartet auf den Stakeholder**
+
+Der Stakeholder: „Die dreckigen Teller müssen irgendwo hin". Auf den sauberen Stapel kommen sie nicht mehr.
+- **Lage und Größe:** Mitte (42, 46), 14 breit, 11 hoch im Bild, am rechten Rand neben dem rechten Gast auf derselben Holzleiste wie Teller und Stapel. Der Platz ist heute leer, nichts muss weichen: zum rechten Gästeteller bleiben 4 %B, zum offenen Regal 2, zum Lagergriff 12, zum Bildrand 1.
+- **Aussehen:** eine kleine eckige Holzwanne mit weißem Schaum. Sie steht **immer** da, auch während der Arbeit, und reagiert nicht auf Antippen.
+- **Inhalt:** Sie zeigt 0 bis 3 benutzte Teller, die schräg aus dem Schaum schauen, jeder auf 11 breit verkleinert. Kommt ein vierter dazu, sinken die drei in 0,4 Sekunden in den Schaum, und nur der neue ist zu sehen. So leert sie sich von selbst und ist nie voll. Saubere Teller gehen trotzdem nie aus.
+- **Später, mit dem Spülen (B-185):** Die Wanne ist dann der Ort, an dem gespült wird, und ihre Teller fehlen auf dem sauberen Stapel, bis der Spieler sie gespült hat.
+
 **Abräumen**
 1. Mit dem Tipp zum Abkassieren ist der Teller benutzt: Ein paar Reiskörner liegen darauf. Ab da darf der Spieler ihn nehmen, er muss nicht warten, bis der Gast draußen ist.
-2. Er zieht ihn zurück auf den Stapel. Greifen: höchstens 14 %B links oder rechts der Gastmitte, y von 37 bis 60. Loslassen: höchstens 20 %B neben der Mitte des Stapels, sonst gleitet der Teller zurück. Auf dem Stapel blinkt er einmal kurz und ist frisch.
+2. Er zieht ihn in die Wanne. Greifen: höchstens 14 %B links oder rechts der Gastmitte, in y von der Unterkante des Tellers, so wie er auf diesem Bildschirm zu sehen ist, bis y = 60. Solange er zieht, leuchtet der Rand der Wanne. Losgelassen, wenn die Mitte des Tellers höchstens 20 %B neben der Mitte der Wanne ist, schrumpft er und taucht in 0,2 Sekunden mit leisem Platschen ein, 3 kleine Schaumblasen steigen auf. Sonst gleitet er zurück. Mindestweg wie in 2.3.
 3. **Erst dann kommt ein neuer Gast.** Die Pause am freien Platz (5 bis 15 Sekunden) läuft trotzdem schon, sobald der Gast draußen ist. Ist sie beim Abräumen vorbei, tritt der nächste 1 Sekunde später ein. Wer den Teller stehen lässt, verliert also nichts, es bleibt nur ruhig.
 
-**Jederzeit:** Hinstellen und Abräumen gehen auch mitten in einem Durchgang und im Übergang, wie das Abkassieren. Am laufenden Handgriff ändert das nichts. Dann zählt aber nur ein Finger, der oberhalb der Arbeitsfläche aufsetzt (y über 44), damit nichts mit dem Handgriff verwechselt wird. Bei offenem Lager und solange eine geholte Zutat vor dem Chef liegt, gilt dasselbe. Es zählt weiter nur ein Finger (2.2).
+**Jederzeit:** Hinstellen und Abräumen gehen auch mitten in einem Durchgang und im Übergang. Am laufenden Handgriff ändert das nichts. Dann zählt aber nur ein Finger, der oberhalb der Arbeitsfläche aufsetzt (y über 44), damit nichts mit dem Handgriff verwechselt wird. Bei offenem Lager und solange eine geholte Zutat vor dem Chef liegt, gilt dasselbe. Es zählt weiter nur ein Finger (2.2).
 
-**Hilfe-Hand zwischen zwei Durchgängen (V).** Es gilt der erste Fall, der zutrifft:
-1. Ein Gast möchte zahlen: Sie tippt auf seine Zahlschale.
+**Hilfe-Hand zwischen zwei Durchgängen (V).** Solange Blüten oder Name zu sehen sind, wartet sie (2.6). Sonst gilt der erste Fall, der zutrifft:
+1. Ein Gast möchte zahlen: Sie tippt auf ihn, mitten auf die Brust.
 2. Ein Gast sitzt ohne Teller da: Sie zieht einen vom Stapel zu ihm.
 3. Vor dem Chef oder auf der Ablage liegt etwas, das einem Gast fehlt, der nicht blockiert ist: Sie macht das Hinüberschieben zu ihm vor, zuerst vom Platz vor dem Chef.
-4. Ein benutzter Teller steht da, und sein Gast ist draußen: Sie zieht ihn auf den Stapel.
+4. Ein benutzter Teller steht da, und sein Gast ist draußen: Sie zieht ihn in die Wanne.
 5. Vor dem Chef liegt etwas, das auf die Ablage passt: Sie macht das Ablegen nach rechts vor.
-6. Vor dem Chef liegt etwas, das nicht auf die Ablage passt und keinem Gast fehlt: Sie zieht es in den Müll. Falsches Essen zeigt sie nie.
+6. Vor dem Chef liegt etwas, das nicht auf die Ablage passt und keinem Gast fehlt: Sie zieht es nach unten hinaus (oben, „Wegwerfen"). Falsches Essen zeigt sie nie.
 7. Der Platz vor dem Chef ist frei: Sie zeigt den nächsten Schritt mit den Zutaten (2.9).
 8. Sonst erscheint sie nicht.
 
-Beim ersten Mal (Abkassieren, Teller hinstellen, Schub, Abräumen, Ablegen) erscheint sie sofort, danach und beim Müll immer nach 4 Sekunden ohne Finger (2.2).
+Beim ersten Mal (Abkassieren, Teller hinstellen, Schub, Abräumen, Ablegen) erscheint sie sofort, danach und beim Wegwerfen immer nach 4 Sekunden ohne Finger (2.2).
 
 #### Direkt am Tresen [V1, E-032]
 
@@ -669,11 +697,11 @@ Beim ersten Mal (Abkassieren, Teller hinstellen, Schub, Abräumen, Ablegen) ersc
 
 #### Ablauf [V1]
 
-1. Beim allerersten Start sitzt noch niemand (E-033). 0,5 Sekunden nach dem ersten Bild tritt die Katze durch den Eingang, nach 3 Sekunden sitzt sie links und bestellt. Der Spieler darf schon vorher anfangen.
-2. 1 Sekunde nachdem das allererste Stück serviert ist, tritt der Frosch für den rechten Hocker ein. Die Bestellung der Katze muss dafür noch nicht vollständig sein.
+1. Beim allerersten Start sitzt noch niemand (E-033). 0,5 Sekunden nach dem ersten Bild tritt der erste Gast durch den Eingang, nach 3 Sekunden sitzt er links und bestellt. Der Spieler darf schon vorher anfangen.
+2. 1 Sekunde nachdem das allererste Stück serviert ist, tritt der zweite Gast für den rechten Hocker ein. Die Bestellung des ersten muss dafür noch nicht vollständig sein.
    Grund: So hat der Spieler am Anfang nur eine Bestellung vor sich und lernt in Ruhe.
 3. Jeder Gast durchläuft dieselben Schritte: hereinhoppeln, hinsetzen, bestellen, einen Teller und Stücke bekommen und essen, sich freuen, aufessen, zahlen, hinaushoppeln.
-4. Ist er draußen, beginnt die Pause dieses Platzes, zufällig 5 bis 15 Sekunden (V). Danach tritt der nächste Gast ein (E-058), aber erst, wenn der benutzte Teller abgeräumt ist (E-071, oben „Abräumen"). Jeder Platz hat seine eigene Pause.
+4. Ist er draußen, beginnt die Pause dieses Platzes, zufällig 5 bis 15 Sekunden (V). Danach tritt der nächste Gast ein (E-058), aber erst, wenn der benutzte Teller in der Wanne ist (E-071, E-080, oben „Abräumen"). Jeder Platz hat seine eigene Pause.
 
 #### Hereinkommen und Hinsetzen [V1, E-032, E-033]
 
@@ -694,31 +722,57 @@ Beim ersten Mal (Abkassieren, Teller hinstellen, Schub, Abräumen, Ablegen) ersc
 **Gangart [V1, E-032]:** Gäste hoppeln. Ein Schritt dauert 0,5 Sekunden, der Weg zum Hocker hat also 4 Schritte. Der Schrittrhythmus ist immer gleich: gemütlich und freundlich, nie eilig, niemand rennt.
 Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvorgabe.
 
-#### Welches Tier sich setzt (E-005)
+#### Welches Tier sich setzt (E-005, geändert mit E-081), Einzelheiten (V)
 
-| Hocker | Tier | Modell | Kommt zum ersten Mal | Erste Bestellung |
+Der Stakeholder: „Es sollten auch zufällige Tiere kommen nicht immer gleich links und rechts".
+
+| Gast | Hocker | Tier | Kommt | Bestellung |
 |---|---|---|---|---|
-| 1, links | Katze | `gast-katze` | tritt 0,5 Sekunden nach dem ersten Bild ein, sitzt nach 3 Sekunden | 2 Lachs-Nigiri |
-| 2, rechts | Frosch | `gast-frosch` | tritt 1 Sekunde nach dem allerersten Servieren ein, sitzt nach 3,5 Sekunden | 2 Lachs-Maki |
+| der allererste | links | Katze (`gast-katze`) oder Frosch (`gast-frosch`), zufällig | tritt 0,5 Sekunden nach dem ersten Bild ein, sitzt nach 3 Sekunden | 2 Lachs-Nigiri |
+| der zweite | rechts | die andere Art, so lernt der Spieler gleich beide kennen | tritt 1 Sekunde nach dem allerersten Servieren ein, sitzt nach 3,5 Sekunden | 2 Lachs-Maki |
+| alle weiteren | der frei gewordene | zufällig, jede Art gleich wahrscheinlich | nach der Pause | zufällig |
 
-- Jeder Hocker behält sein Tier: Links setzt sich immer eine Katze, rechts immer ein Frosch. So sitzen nie zwei gleiche Tiere nebeneinander.
-- Die Zuordnung folgt der Reihenfolge der Liste: Hocker 1 bekommt die erste Tierart, Hocker 2 die zweite. Gibt es mehr Hocker als Arten, beginnt die Liste von vorn.
-- Das Tier bestimmt nicht, was bestellt wird. Nach den ersten beiden Bestellungen entscheidet der Zufall.
+- **Nie dreimal hintereinander dasselbe Tier auf demselben Hocker:** Saß dort zweimal nacheinander dieselbe Art, kommt beim dritten Mal eine andere.
+- **Zwei gleiche Tiere zugleich sind erlaubt.** Grund: Solange einer der beiden Gäste sitzt, stünde mit nur zwei Arten sonst immer fest, wer als Nächster kommt, und es bliebe auf Dauer bei Katze links und Frosch rechts. Ab vier Arten gilt: nie zwei gleiche zugleich.
+- Gewählt wird einmal, wenn der Gast eintritt.
+- Das Tier bestimmt nicht, was bestellt wird.
+- Winkt ein Gast, hebt er die Pfote an der Außenseite. Sitzt das Tier auf der anderen Seite als bisher, wird es dafür gespiegelt.
 - Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz. War es gerade unterwegs, geht es an derselben Stelle weiter (2.8).
 
 #### Essen, freuen, zahlen, gehen [V1, E-033, E-058]
 
 - **Essen (E-037):** Der Gast isst, was ihm hinübergereicht wird. Er beginnt, sobald das erste Stück auf seinem Teller liegt, auch wenn der Rest noch fehlt. Er isst eins nach dem anderen, 3 Sekunden je Stück (V). Das Stück, das er gerade isst, wird in drei sichtbaren Bissen kleiner, einer nach jedem Drittel der Essdauer: voll, zwei Drittel, ein Drittel, weg (E-063). Ist der Teller leer und fehlt noch etwas, sitzt er zufrieden da und wartet.
-- **Freuen:** Ist die Bestellung bedient, reagiert er 1,5 Sekunden lang, immer erfreut: bei 1 Blüte lächelt er, bei 2 Blüten nickt er und strahlt, bei 3 Blüten hüpft er und 5 Herzen steigen auf. Die Blüten kommen aus der Qualität der Bestellung (2.6). Das Essen macht so lange Pause und geht danach weiter. Bei einem Teil der Bestellung lächelt er nur kurz und isst.
-- **Zahlen (E-058), Einzelheiten (V):** Ist die Bestellung bedient und alles aufgegessen, steht auf seinem Teller eine kleine Zahlschale mit Pfotentalern, und die Sprechblase kommt mit dem Bild eines Pfotentalers zurück. Sie ploppt einmal auf und bleibt dann ruhig, nichts blinkt. Schale und Münze tragen das Zeichen (E-060, E-062).
-- **Abkassieren:** ein Tipp auf den Gast, seine Sprechblase oder die Schale. Das ist die einfachste Form, später wird daraus ein eigenes gemütliches Minispiel (E-058).
-  - Es zählt ein Finger, der höchstens 16 %B links oder rechts der Gastmitte aufsetzt, von der Oberkante der Arbeitsfläche (y über 44) bis zur Oberkante der Sprechblase, und weniger als 5 %B daneben wieder abhebt.
-  - Das geht jederzeit, auch mitten in einem Durchgang und in einem Übergang, in dem andere Eingaben ignoriert werden. Am laufenden Handgriff ändert es nichts.
+- **Freuen:** Ist die Bestellung bedient, reagiert er 1,5 Sekunden lang, immer erfreut: bei 1 Blüte lächelt er, bei 2 Blüten nickt er und strahlt, bei 3 Blüten hüpft er und 5 Herzen steigen auf. Die Herzen gibt es nur hier, die Smileys (unten) ergänzen sie und ersetzen sie nicht. Die Blüten kommen aus der Qualität der Bestellung (2.6). Das Essen macht so lange Pause und geht danach weiter. Bei einem Teil der Bestellung lächelt er nur kurz und isst.
+- **Zahlen (E-058), Einzelheiten (V):** Ist die Bestellung bedient und alles aufgegessen, steht auf seinem Teller eine kleine Zahlschale mit Pfotentalern, und die Sprechblase kommt zurück, darin links das Smiley für die ganze Bestellung und rechts ein Pfotentaler (E-080). Sie ploppt einmal auf und bleibt dann ruhig, nichts blinkt. Schale und Münze tragen das Zeichen (E-060, E-062).
+- **Abkassieren (E-080):** ein Tipp auf den Gast, seine Sprechblase, seinen Teller oder die Zahlschale, auf jedem Bildschirm. Der Stakeholder: „Zum Bezahlen sollte alles klickbar sein, der Kunde und sein Teller". Das ist die einfachste Form, später wird daraus ein eigenes gemütliches Minispiel (E-058).
+  - **Zwei Flächen, beide zählen gleich (V).** Gast: höchstens 16 %B links oder rechts seiner Mitte, von y = 44 bis zur Oberkante der Sprechblase. Teller: sein Bild samt Schale, so wie er auf diesem Bildschirm zu sehen ist, und 2 %B ringsum, auch wenn er in die Arbeitsfläche hineinreicht. Auf kurzen Bildschirmen liegt er tiefer, darum zählt das Bild und keine feste Höhe.
+  - **Tipp oder Zug:** Ein Tipp hebt weniger als 5 %B neben dem Aufsetzpunkt wieder ab und kassiert. Ab 5 %B ist es ein Zug und kassiert nie. Vor dem Abkassieren lässt sich der Teller nicht wegziehen, danach lässt er sich nur noch ziehen („Abräumen"), und ein Tipp darauf bewirkt nichts. So hat jede Berührung nur eine Bedeutung.
+  - Das geht jederzeit, auch mitten in einem Durchgang, in einem Übergang, mit einer geholten Zutat und bei offenem Regal (wo das Regal den Teller verdeckt, gilt das Regal). Am laufenden Handgriff ändert es nichts.
+  - Setzt der Finger während eines Handgriffs auf einem Teller auf, der in die Arbeitsfläche reicht, und wird daraus ein Zug, gehört er dem Handgriff, vom Aufsetzpunkt an, als wäre der Teller nicht da.
   - Ein Finger, der schon zählt, behält Vorrang (2.2): Zieht der Spieler gerade etwas, wird ein zweiter Finger auf dem Gast überhört. Der Gast wartet, es geht nichts verloren.
   - Ob der Finger zählt, entscheidet sich einmal beim Aufsetzen. Wer auf einem Gast aufsetzt, der noch isst, kassiert nicht ab, auch wenn der Gast inzwischen zahlen möchte. Er tippt dann neu.
   - Mit dem Tipp wird das Geld gutgeschrieben. Die Pfotentaler fliegen in 0,6 Sekunden zur Geldanzeige, und diese zählt hoch. Statt der Sprechblase stehen 1 Sekunde lang zwei Zeilen: Pfotentaler-Zeichen und Preis, Herz und Trinkgeld.
 - **Kassiert der Spieler nicht,** bleibt der Gast zufrieden sitzen, so lange es dauert. Sein Platz bleibt belegt, sonst geschieht nichts. Preis und Trinkgeld stehen fest und sinken nicht.
-- **Gehen, 2,5 Sekunden:** Mit dem Tipp winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033): 0,5 Sekunden für den Hüpfer vom Hocker, dann 3 Schritte, etwas länger als beim Kommen. Die Schale verschwindet mit dem Tipp, der Teller bleibt stehen, bis der Spieler ihn abräumt (E-065).
+- **Gehen, 2,5 Sekunden:** Mit dem Tipp winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033): 0,5 Sekunden für den Hüpfer vom Hocker, dann 3 Schritte, etwas länger als beim Kommen. Die Schale verschwindet mit dem Tipp, der Teller bleibt stehen, bis der Spieler ihn in die Wanne räumt (E-065, E-080).
+
+#### Rückmeldung der Gäste: Smileys [V1, E-080], Einzelheiten (V)
+
+**Zweck:** Der Spieler sieht an jedem Stück, dass es geschmeckt hat. Der Stakeholder: „Die sollen außerdem Feedback geben zb ein süßes Smiley emoji überm Kopf in einer Sprechblase".
+
+| Bild | Wann | Aussehen |
+|---|---|---|
+| `bild-smiley-froh` | Stück mit 1 Blüte (2.6) | lächelt freundlich |
+| `bild-smiley-strahlt` | Stück mit 2 Blüten | lacht mit offenem Mund, rosa Wangen |
+| `bild-smiley-verliebt` | Stück mit 3 Blüten | lacht, Herzen als Augen |
+| `bild-smiley-neugierig` | falsches Stück, egal mit wie vielen Blüten | runde große Augen, kleines Schmunzeln: „Oh, das kannte ich noch gar nicht!" |
+
+- **Alle vier sind freundlich.** Es gibt kein trauriges, kein grünes und kein böses Gesicht, keine Zahl und keinen Text.
+- **Nach jedem Stück:** Ist es aufgegessen, ploppt in 0,15 Sekunden eine kleine Sprechblase auf, bleibt 1 Sekunde und verblasst in 0,2. Dazu kommt ein leiser, heller Ton, bei allen vieren derselbe. Der Gast isst dabei weiter, keine Zeit im Ablauf ändert sich.
+- **Größe und Ort:** 10 breit, 10 hoch samt Zipfel, das Gesicht darin 7 × 7. Steht über dem Gast keine Bestellung mehr, sitzt sie mittig über seinem Kopf. Steht dort noch eine, bleibt diese unverändert zu lesen, und das Smiley sitzt außen daneben: Mitte 14 %B neben der Gastmitte, links beim linken und rechts beim rechten Gast, der Zipfel zeigt zum Kopf.
+- **Am Ende:** Nach dem letzten Stück kommt kein einzelnes Smiley mehr, sondern gleich die Sprechblase zum Zahlen mit dem Smiley für die ganze Bestellung, nach deren Blüten (2.6). Das neugierige kommt dort nie vor, denn Falsches zählt nicht zur Bestellung. Es bleibt, bis der Spieler abkassiert.
+- **Bestellt oder nicht** entscheidet, ob das Stück beim Loslassen als falsch galt („Falsches Essen").
+- Es ist immer höchstens ein Smiley je Gast zu sehen. Ein neues ersetzt das alte.
+- Smileys lassen sich nicht antippen und sperren nichts. Nach dem Schließen und Öffnen des Spiels kommt ein kurzes Smiley nicht noch einmal, das in der Sprechblase zum Zahlen steht wieder da.
 
 #### Preis und Trinkgeld [V1, E-058, E-060], Zahlen (V)
 
@@ -756,9 +810,12 @@ Grundpreis: **Nigiri 40, ein Maki 10 Pfotentaler.**
 | Blüten bleiben nach der letzten stehen, ohne zu sperren (V) | 1 Sekunde |
 | Ablage und Lagergriff gleiten herein, ohne zu sperren (V) | 0,4 Sekunden |
 | Weg zum Gast | 0,6 Sekunden |
-| Aufsetzen auf der Ablage, auf dem Tellerplatz und im Müll, Zurückgleiten (V) | je 0,2 Sekunden |
-| Fangbereich des Mülls, gemessen am Finger (V) | bis 10 %B neben seiner Mitte |
-| Fangbereich für Teller, beim Gast und am Stapel (V) | bis 20 %B neben der Mitte |
+| Aufsetzen auf der Ablage, auf dem Tellerplatz und in der Wanne, Hinausrutschen beim Wegwerfen, Zurückgleiten (V) | je 0,2 Sekunden |
+| Grenze beim Wegwerfen, gemessen am Finger (V) | tiefer als y = −46 und mindestens 8 %B tiefer als beim Aufsetzen |
+| Fangbereich für Teller, beim Gast und an der Wanne (V) | bis 20 %B neben der Mitte |
+| Smiley nach einem Stück: aufploppen, bleiben, verblassen (V) | 0,15 / 1 / 0,2 Sekunden |
+| Leuchten beim Prachtstück: heller, halten, ausklingen (V) | 0,2 / 0,6 / 0,4 Sekunden |
+| Funken beim Prachtstück (V) | 12, je 0,8 Sekunden |
 | Nächster Gast nach spätem Abräumen (V) | 1 Sekunde |
 | Fangbereich der Ablage beim Ablegen (V) | bis 20 %B neben ihrer Mitte |
 | Erster Gast tritt ein, nach dem ersten Bild (V) | 0,5 Sekunden |
@@ -773,7 +830,7 @@ Grundpreis: **Nigiri 40, ein Maki 10 Pfotentaler.**
 | Abwinken (V) | 0,5 Sekunden |
 | Gehen | 2,5 Sekunden, davon 0,5 Winken (V) |
 
-*Das Spiel liest diese Werte aus `balancing.json`. Die Felder für Gästeteller, Stapel und Müll legt der Architekt fest. Wie bisher kommen die Ablage aus `ablage`, `ablauf` und `bewegung`, das Schieben aus `gesten` (`servierenWeg`, `servierenMitte`), alles zu Gästen, Bestellungen, falschem Essen und Tippbereich aus `gaeste`, Preis und Trinkgeld aus `geld`. Stücke je Durchgang, Bild und Grundpreis stehen in `ergibt` im Rezept.*
+*Das Spiel liest diese Werte aus `balancing.json`. Die Felder für Wegwerfen, Wanne, Smileys, Leuchten und Funken legt der Architekt fest. Wie bisher kommen die Ablage aus `ablage`, `ablauf` und `bewegung`, das Schieben aus `gesten` (`servierenWeg`, `servierenMitte`), alles zu Gästen, Bestellungen, falschem Essen und Tippbereich aus `gaeste`, Preis und Trinkgeld aus `geld`. Stücke je Durchgang, Bild und Grundpreis stehen in `ergibt` im Rezept.*
 
 **Zeitrechnung [V1]:** Wird alles auf einmal serviert, vergehen vom letzten Stück bis zur nächsten Bestellung am selben Hocker rund 20 bis 40 Sekunden: Reaktion 1,5, Essen 6 bis 15, Abkassieren rund 2, Gehen 2,5, Pause 5 bis 15, Hereinkommen und Hinsetzen 2,5. Das Abräumen geht währenddessen.
 Eine Bestellung macht rund 25 Sekunden Arbeit, samt Teller und Hinüberschieben, meist wartet also schon der andere Gast.
@@ -781,9 +838,9 @@ Wirkt der Weg im Bild zu eilig, dürfen Hereinkommen und Hinausgehen auf je 2,5 
 
 **Sonderfall:** Hat der Spieler beide Gäste bedient, ist einen Moment lang keine Bestellung da. Er sieht den Gästen beim Essen zu oder macht in Ruhe Nachschub. Das ist eine Belohnung fürs Vorarbeiten und kein Leerlauf.
 
-#### Zufall [V1, E-033, E-058, E-060]
+#### Zufall [V1, E-033, E-058, E-060, E-081]
 
-Zufällig sind nur vier Dinge: die Bestellungen ab der dritten, die Pause, bis ein freier Platz wieder besetzt wird, ein kleiner Teil des Trinkgelds und was ein Gast für ein falsches Stück zahlt. Nicht zufällig sind Tier, Platz, Wege, alle anderen Zeiten, Noten, Qualität und der Preis bestellter Stücke: Was der Spieler mit der Hand macht, hängt allein von ihm ab.
+Zufällig sind nur fünf Dinge: welches Tier kommt, die Bestellungen ab der dritten, die Pause, bis ein freier Platz wieder besetzt wird, ein kleiner Teil des Trinkgelds und was ein Gast für ein falsches Stück zahlt. Nicht zufällig sind Platz, Wege, alle anderen Zeiten, Noten, Qualität und der Preis bestellter Stücke: Was der Spieler mit der Hand macht, hängt allein von ihm ab.
 Aller Zufall folgt aus dem Zufallsstart des Spiels, die Regeln haben keinen eigenen. Gleicher Start und gleiche Eingaben ergeben dasselbe Spiel.
 
 **Die Pause** wird einmal gewählt, wenn der Gast draußen ist, jede Dauer zwischen 5 und 15 Sekunden gleich wahrscheinlich.
@@ -802,8 +859,8 @@ Aus Sicht des Spielers muss gelten:
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
-- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M3b und M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten und sichtbarer Versatz des laufenden Durchgangs, was auf der Ablage und was vor dem Chef liegt, jeweils mit Qualität und Reihenfolge der Stücke, der Inhalt der Zutatenreihe, der Bestand im Lager, eine gerade geholte Zutat samt fertigen Schnitten (2.9), Gäste, Bestellungen samt schon servierter Stücke, je Platz der Teller (keiner, frisch oder benutzt) und was darauf liegt, offene Preise und Trinkgelder, das Geld. Bei Gästen gehört dazu, wer gerade kommt, isst, blockiert ist, zahlen möchte oder geht und wie weit er ist, dazu seine falschen Stücke und was er für sie zahlt.
-- Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder dort, wo der Spieler ihn zuletzt aufgenommen hat. Hatte er ihn vorher schon einmal daneben losgelassen, ist das diese Stelle und nicht der Platz aus dem Aufbau. Stücke, die der Spieler gerade schiebt, liegen wieder dort, wo er sie aufgenommen hat, vor ihm oder auf der Ablage. Dasselbe gilt für einen Teller und für alles, was er gerade über den Müll hält. Stücke, die schon von selbst gleiten, gelten als angekommen.
+- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M3b und M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten und sichtbarer Versatz des laufenden Durchgangs, was auf der Ablage und was vor dem Chef liegt, jeweils mit Qualität und Reihenfolge der Stücke, der Inhalt der Zutatenreihe, der Bestand im Lager, eine gerade geholte Zutat samt fertigen Schnitten (2.9), Gäste, Bestellungen samt schon servierter Stücke, je Platz der Teller (keiner, frisch oder benutzt) und was darauf liegt, wie viele Teller die Wanne zeigt, je Hocker die letzten beiden Tiere, offene Preise und Trinkgelder, das Geld. Bei Gästen gehört dazu, wer gerade kommt, isst, blockiert ist, zahlen möchte oder geht und wie weit er ist, dazu seine falschen Stücke und was er für sie zahlt.
+- Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder dort, wo der Spieler ihn zuletzt aufgenommen hat. Hatte er ihn vorher schon einmal daneben losgelassen, ist das diese Stelle und nicht der Platz aus dem Aufbau. Stücke, die der Spieler gerade schiebt, liegen wieder dort, wo er sie aufgenommen hat, vor ihm oder auf der Ablage. Dasselbe gilt für einen Teller und für alles, was er gerade unten hinaushält: Eine Unterbrechung wirft nie etwas weg. Stücke, die schon von selbst gleiten, gelten als angekommen.
 - Kommt die Unterbrechung während der Blüten, hängt es davon ab, ob das Spiel offen geblieben ist:
   - **App gewechselt oder Anruf, ohne neu zu laden:** Die Blüten machen dort weiter, wo sie waren. So verpasst der Spieler sie nicht.
   - **Geschlossen und neu geöffnet:** Das fertige Sushi liegt vor dem Spieler. Die Blüten kommen nicht noch einmal.
@@ -841,7 +898,7 @@ Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf d
 
 - Der Spieler zieht die Zutat in eine Schüssel: Geste „Ablegen" (2.3) ohne Note. Greifen darf er sie überall. Passende Schüsseln, bei Nori sein Platz, leuchten, sobald die Zutat fertig vor dem Chef liegt, beim Lachs also gleich nach dem letzten Schnitt und nicht erst beim Ziehen.
 - Losgelassen höchstens 20 %B neben der Mitte einer passenden Schüssel, gleitet die Zutat in 0,2 Sekunden hinein. Passen mehrere, gilt die nächste. Sonst gleitet sie zurück. Danach gehen Brett oder Zuber nach rechts hinaus, Ablage und Griff kommen wieder (0,4 Sekunden).
-- **Welche passt?** Der Spieler wählt frei unter den leeren Schüsseln (E-050). Liegt von der Zutat schon etwas in einer Schüssel, passt nur diese. So blockiert nie eine Zutat zwei Schüsseln. Braucht er eine Schüssel für etwas anderes, leert er sie in den Müll (2.7, E-069).
+- **Welche passt?** Der Spieler wählt frei unter den leeren Schüsseln (E-050). Liegt von der Zutat schon etwas in einer Schüssel, passt nur diese. So blockiert nie eine Zutat zwei Schüsseln. Braucht er eine Schüssel für etwas anderes, leert er sie durch Wegwerfen (2.7, E-069).
 - Nori kommt ungeschnitten auf seinen quadratischen Platz (E-050), nie in eine Schüssel. Dort liegt auch nie etwas anderes.
 
 #### Mengen
@@ -855,7 +912,7 @@ Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf d
 - **Warum so:** Eine Portion Reis entspricht rund 20 bis 25 Gramm, eine Scheibe Lachs rund 15, eine Rolle braucht rund 70 Gramm Reis. Das sind übliche Größenordnungen (Erfahrungswerte, nicht nachgeschlagen). In eine Rolle kämen eigentlich rund 30 Gramm Lachs. Hier genügt eine Scheibe, so wollte es der Stakeholder (E-057). Ein Filet, der bisherige Lachsblock, hält bei Nigiri rund zweieinhalb Minuten, das Schneiden dauert rund 15 Sekunden.
 - Lachs lässt sich nur holen, solange höchstens 8 Scheiben daliegen, Nori, solange es höchstens 4 Blätter sind. Reis geht, solange die Schüssel nicht voll ist.
 - **Die Schüssel zeigt ihren Füllstand** in vier Stufen und leer, ohne Zahl: Reis 1 bis 6, 7 bis 20, 21 bis 35, 36 bis 50 Portionen. Lachs 1 bis 2, 3 bis 5, 6 bis 8, 9 bis 16 Scheiben. In der untersten Stufe reichen Reis und Lachs höchstens noch für zwei Rollen. Der Nori-Stapel wird mit jedem Blatt niedriger.
-- **Leer** heißt: Die Schüssel bleibt stehen und ist wieder für jede Zutat frei, ob aufgebraucht oder in den Müll geleert. Nichts verdirbt.
+- **Leer** heißt: Die Schüssel bleibt stehen und ist wieder für jede Zutat frei, ob aufgebraucht oder weggeworfen. Nichts verdirbt.
 
 #### Inventar mit Anzahlen [V1, E-072 bis E-075]
 
@@ -872,7 +929,7 @@ Die Zahlen des Stakeholders waren Vorschläge, entscheiden soll der Designer (E-
 - **Ein Filet hat 8 Scheiben,** damit es bei den sieben Schnitten bleibt (N1). **Der Nori-Platz fasst 8 statt 10 Blätter,** damit genau zwei Packungen daraufpassen.
 - **Am Anfang** sind Schüsseln und Nori-Platz leer, alles steht im Lager.
 - **Abgezogen** wird mit dem Tipp auf die Zutat: eine Packung, ein Filet oder so viel Reis, wie in der Schüssel bis 50 fehlt. Ist weniger Reis da, kommt der ganze Rest. Das Geholte gehört ab dann zum Arbeitsplatz und wird nie zurückgeräumt (E-069).
-- **Müll (E-066, E-069):** Weggeworfenes ist weg. Es kommt nicht ins Lager zurück und wird nicht erstattet.
+- **Wegwerfen (E-066, E-069):** Weggeworfenes ist weg. Es kommt nicht ins Lager zurück und wird nicht erstattet.
 - **Später:** Eine California Roll braucht 4 Portionen Reis (E-072). Auch Teller und Gläser kommen in dieses Inventar (E-065, Abschnitt 3).
 
 **Was das Regal zeigt (E-074):** den echten Bestand als Dinge, die man zählen kann, und dazu eine Zahl (V).
@@ -901,14 +958,14 @@ Die Zahlen des Stakeholders waren Vorschläge, entscheiden soll der Designer (E-
 |---|---|---|
 | Reis | ein Nigiri | Der Belag, den er bei N3 nimmt, bestimmt die Sorte |
 | ein Noriblatt | ein Maki | Die Füllung, die er bei M3a nimmt, bestimmt die Sorte |
-| Lachs | nichts | Eine Scheibe hebt sich, denn sie könnte in den Müll sollen (2.7). Überall sonst losgelassen, gleitet sie zurück, und die Schüssel federt einmal |
+| Lachs | nichts | Eine Scheibe hebt sich, denn der Spieler könnte sie wegwerfen wollen (2.7). Überall sonst losgelassen, gleitet sie zurück, und die Schüssel federt einmal |
 
 - **Nehmen heißt:** Er zieht die Zutat vor sich hin und lässt sie los. Reis zählt, wenn seine Mitte höchstens 30 %B neben (0, 0) ist, Nori nach M1 (2.5). Erst mit dem Loslassen beginnt der Durchgang und wird die Zutat abgezogen. Davor gleitet sie einfach zurück.
 - **Beim Nigiri** gibt es für dieses Ziehen keine Note. Im Übergang wird der Reis bei (0, 0) zum lockeren Häufchen, Ablage und Griff gleiten nach rechts hinaus, und N2 beginnt.
 - **Es beginnt nur, was sich fertig machen lässt:** Es muss alles für mindestens eine Sorte daliegen, mit den Mengen aus der Tabelle. Sonst gleitet die Zutat zurück, und der Lagergriff wippt einmal, denn dort gibt es, was fehlt. Mitten im Sushi fehlt also nie etwas.
-- **Belag und Füllung:** Bei N3 und M3a leuchten nur Schüsseln, deren Inhalt mit dem Begonnenen ein Rezept ergibt und reicht. Alle anderen federn bei Berührung nur. Abgezogen wird, wenn der Handgriff erledigt ist.
-- **Abbrechen heißt wegwerfen (E-076).** Ein begonnener Durchgang wartet unbegrenzt. Mag der Spieler ihn nicht zu Ende machen, zieht er das Angefangene in den Müll (2.7). Zurück in die Schüsseln geht nichts.
-- Liegt fertiges Sushi vor dem Chef, geht weder Nehmen noch Holen (2.7). In den Müll leeren darf er Schüsseln auch dann.
+- **Belag und Füllung:** Bei N3 und M3a leuchten nur Schüsseln, deren Inhalt mit dem Begonnenen ein Rezept ergibt und reicht. Alle anderen federn bei Berührung nur. Abgezogen wird, wenn der Handgriff erledigt ist, der Reis beim Maki schon, sobald er auf dem Blatt liegt (2.5, M2).
+- **Abbrechen heißt wegwerfen (E-076).** Ein begonnener Durchgang wartet unbegrenzt. Mag der Spieler ihn nicht zu Ende machen, zieht er das Angefangene nach unten hinaus (2.7). Zurück in die Schüsseln geht nichts.
+- Liegt fertiges Sushi vor dem Chef, geht weder Nehmen noch Holen (2.7). Schüsseln durch Wegwerfen leeren darf er auch dann.
 
 #### Hilfe-Hand bei den Zutaten
 
@@ -917,19 +974,33 @@ Es gilt der erste Fall, der zutrifft. Beim ersten Mal erscheint sie sofort, dana
 1. Vor dem Chef liegt eine geholte Zutat: Sie macht den Schnitt vor, danach das Ziehen in die unterste passende Schüssel oder auf den Nori-Platz.
 2. Für ein Nigiri liegt alles da, und der Nigiri-Platz der Ablage ist frei: Sie zieht Reis nach rechts vor den Chef.
 3. Für ein Maki liegt alles da: Sie zieht ein Noriblatt nach rechts vor den Chef.
-4. Von einer Zutat aus dem Regal liegt zu wenig da: Sie tippt auf den Lagergriff und im offenen Regal auf diese Zutat. Fehlen mehrere, zuerst Reis, dann Lachs, dann Nori. Ist davon auch im Lager nichts mehr, tippt sie im offenen Regal zuerst auf das Preisschild. Ist keine Schüssel dafür frei, zieht sie vorher die Schüssel mit dem kleinsten Inhalt in den Müll. Das kommt erst mit mehr als drei Zutaten für Schüsseln vor.
+4. Von einer Zutat aus dem Regal liegt zu wenig da: Sie tippt auf den Lagergriff und im offenen Regal auf diese Zutat. Fehlen mehrere, zuerst Reis, dann Lachs, dann Nori. Ist davon auch im Lager nichts mehr, tippt sie im offenen Regal zuerst auf das Preisschild. Ist keine Schüssel dafür frei, zieht sie vorher die Schüssel mit dem kleinsten Inhalt nach unten hinaus. Das kommt erst mit mehr als drei Zutaten für Schüsseln vor.
 5. Sonst zieht sie Reis nach rechts vor den Chef.
 
-### 2.10 Entfällt mit E-065 bis E-076 (Liste für den Architekten)
+### 2.10 Entfällt mit E-065 bis E-081 (Liste für den Architekten)
+
+**Neu mit E-077 bis E-081,** das steht noch in Probierstand 0.5.0-probe.2:
+
+| Bereich | Fällt weg | Stattdessen |
+|---|---|---|
+| Wegwerfen | der Eimer: Modelle `muell` und `muell-offen`, sein Ort, sein Fangbereich von 10 %B, der Deckel | nach unten hinausziehen, Grenze y = −46 über die ganze Breite (2.7) |
+| Wegwerfen | „zuerst der Müll, dann die Ablage" | ein leuchtendes Ziel geht vor |
+| Handgriffe | M2 mit Reis direkt am Finger: der Klumpen, 12 breit, das neue Greifen nach jedem Absetzen, Abziehen erst am Ende | Häufchen mit einem Griff in die Mitte, dann überall streichen, 3 Portionen sofort abgezogen (2.5) |
+| Teller | Abräumen auf den sauberen Stapel, sein Blinken | Abräumen in die Wanne (Annahme, 2.7) |
+| Abkassieren | nur Finger oberhalb von y = 44 | auch das ganze Bild des Tellers |
+| Gäste | feste Zuordnung: links Katze, rechts Frosch | zufällig je Gast |
+| Sprechblase | beim Zahlen nur ein Pfotentaler | Smiley und Pfotentaler |
+| Darstellung | Hilfe-Hand „sofort", während noch Blüten zu sehen sind | erst nach den Blüten (2.6) |
+
+**Schon mit E-065 bis E-076 entfallen und gebaut,** bis auf Inventar und Regal. Wo hier „Müll" steht, heißt es jetzt „Wegwerfen":
 
 | Bereich | Fällt weg | Stattdessen |
 |---|---|---|
 | Handgriffe | `anrichten` in beiden Rezepten (N5 und M6) | letzter Handgriff ist `andruecken` oder `schneiden`. Nigiri drei, Maki sieben Handgriffe |
-| Handgriffe | beim Ausstreichen: der Haufen, das Ziehen in die Mitte und sein Zielradius | Reis aus der Schüssel, direkt unter dem Finger (M2) |
 | Regel im Schema | „Der letzte Handgriff ist immer `ablegen` und endet bei `teller.ort`" | das Fertige bleibt, wo es fertig wurde |
 | Lagen im Ablauf | `blueten` und `ablageHerein` als Zeiten, in denen keine Eingabe zählt, dazu `tellerHinaus` ganz | Blüten und Hereingleiten sind nur noch Bild. Fertig heißt sofort greifbar |
 | Daten | `teller` (Ort, Durchmesser), `versatz.anrichten`, `ablauf.tellerHinaus`, Werkstück `maki-bluete` | Orte des Fertigen: Nigiri (0, 10), Maki zwei mal vier um (0, 0) |
-| Modelle | `teller` (rund), `servierbrett`, die beiden Reissäcke in `regal-reis` | Gästeteller, Tellerstapel, Müll mit Deckel offen und zu, zählbarer Bestand im Regal, Zahl- und Preisschilder |
+| Modelle | `teller` (rund), `servierbrett`, die beiden Reissäcke in `regal-reis` | Gästeteller, Tellerstapel, zählbarer Bestand im Regal, Zahl- und Preisschilder |
 | Darstellung | leuchtender Teller beim Prachtstück | das Sushi leuchtet (E-076) |
 | Bedienen | Servierbrett, das von selbst kommt und geht | Teller je Platz: keiner, frisch, benutzt |
 | Bedienen | „Falsches Essen" Punkt 5 samt der Prüfung `sitztFest` und dem Fall in der Hilfe-Hand | Müll |
@@ -937,7 +1008,6 @@ Es gilt der erste Fall, der zutrifft. Beim ersten Mal erscheint sie sofort, dana
 | Zutaten | „Das Lager ist nie leer", 4 Portionen je Rolle, 20 Portionen je Schüssel, 10 Blätter Nori je Holen | Inventar mit Anzahlen, 3 Portionen, 50 Portionen, Packung mit 4 Blättern |
 | Bedienen | „Abbrechen gibt es nicht": Ein Durchgang und eine geholte Zutat ließen sich nur zu Ende bringen | beides lässt sich in jedem Handgriff in den Müll ziehen (2.7, E-076) |
 | Geplant gewesen | Schüssel mit Deckel zurück ins Lager (E-059, B-156) | Müll |
-| Geplant gewesen | Müll bei (−6, −36), nur zwischen zwei Durchgängen | Müll bei (−6, −50), immer da |
 
 ## 3. Progression
 
@@ -1201,7 +1271,7 @@ Kaufbare Ausrüstung und Einrichtung kommen später.
 **Mehr Zutaten, mehr Sorten, mehr Wünsche (E-051, E-058, E-059), nach dem Bedienen mit Lachs, Einzelheiten (V):**
 
 - **Zuerst Gurke und Avocado,** daraus Gurken-Maki und Avocado-Maki. Sie kosten so viel wie Lachs-Maki. Schneiden und Mengen werden vorher in 2.9 ergänzt. Paprika und mehr folgen danach.
-- **Platz für andere Zutaten (E-069, ersetzt E-059):** Es bleibt bei drei Schüsseln. Was der Spieler nicht mehr braucht, leert er in den Müll (2.7). Einen Deckel und ein Zurückräumen ins Lager gibt es nicht, so liegen dort nur ganze Zutaten.
+- **Platz für andere Zutaten (E-069, ersetzt E-059):** Es bleibt bei drei Schüsseln. Was der Spieler nicht mehr braucht, wirft er weg (2.7). Einen Deckel und ein Zurückräumen ins Lager gibt es nicht, so liegen dort nur ganze Zutaten.
 - **Ablage:** Der Maki-Platz fasst 8 Stücke, auch gemischt. Für Abwechslung liegt eine Rolle dort und eine vor dem Chef.
 - **Viele Gäste wünschen eine bestimmte Sorte:** Die Liste der Bestellungen bleibt. Welche Maki es sind, entscheidet der Zufall, jede Sorte gleich oft, je Gast nur eine Sorte Maki.
 - **Manche wünschen nur „Maki":** die Hälfte der Bestellungen mit 3 oder 4 Maki, also rund jeder vierte Gast. Die Sprechblase zeigt eine Rolle ohne Füllung. Jede Sorte Maki gilt als gewünscht.
@@ -1235,7 +1305,7 @@ Für alle gelten die Regeln der Automatik aus Abschnitt 3. Der Chef gehört dem 
 
 Preise und Tempo folgen, wenn die Phase ansteht.
 
-**Gäste (E-005).** Alle Gäste sind Tiere, keine Menschen. In der ersten Version sind es Katze und Frosch, ihre Plätze stehen in 2.7.
+**Gäste (E-005).** Alle Gäste sind Tiere, keine Menschen. In der ersten Version sind es Katze und Frosch, wer wann kommt, steht in 2.7. Später kommen mehr Tiere mit mehr Vorlieben dazu, nach mehr Sushi-Sorten, Upgrades und Inventar (E-081) [Später].
 
 **Lichtstimmung (E-005) [Später, Phase 3].** Sie folgt der Uhrzeit des Handys: tagsüber hell, abends Abendatmosphäre. Sie ändert nur das Aussehen, keine Regel. Umschaltzeiten folgen, wenn die Phase ansteht.
 
@@ -1252,7 +1322,7 @@ Beschreibt die erste spielbare Version [V1].
 
 **Grundsätze**
 - Nur Hochformat. Dreht der Spieler das Handy, dreht sich das Bild nicht mit.
-- Alles geht mit einem Daumen. Alles, was der Spieler tun muss, liegt in der Arbeitsfläche, also in den unteren 60 Prozent des Bildschirms. Nur das Abkassieren und die Teller liegen direkt an ihrer Oberkante oder knapp darüber. Abkassiert wird mit einem großen Ziel: dem ganzen Gast. Der Müll steht knapp unter der Arbeitsfläche, sein Fangbereich reicht in sie hinein (2.7).
+- Alles geht mit einem Daumen. Alles, was der Spieler tun muss, liegt in der Arbeitsfläche, also in den unteren 60 Prozent des Bildschirms. Nur das Abkassieren und die Teller liegen direkt an ihrer Oberkante oder knapp darüber. Abkassiert wird mit einem großen Ziel: dem ganzen Gast und seinem Teller. Zum Wegwerfen zieht der Spieler nach unten aus der Arbeitsfläche hinaus (2.7).
 - Rechts- und Linkshänder spielen dieselbe Anordnung. Links steht die Zutatenreihe (E-050), in der Mitte wird gearbeitet, rechts liegt die Ablage (E-044).
 - Gesten: wischen, ziehen, tippen. Kein Doppeltipp, kein langes Drücken, keine Zweifingergeste.
 
@@ -1262,9 +1332,9 @@ Beschreibt die erste spielbare Version [V1].
 |---|---|---|
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
 | Obere Leiste | 14 %B hoch, direkt unter dem freien Rand | links frei für den Avatar mit Level [Später, E-060], in der Mitte die Handgriffleiste (V), rechts die Geldanzeige (E-060) |
-| Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen ihre Teller, dazwischen der Tellerstapel. Ein Hocker ist bis auf einen schmalen Rand an den Seiten verdeckt, solange ein Gast darauf sitzt |
+| Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen ihre Teller, dazwischen der Tellerstapel, ganz rechts die Wanne. Ein Hocker ist bis auf einen schmalen Rand an den Seiten verdeckt, solange ein Gast darauf sitzt |
 | Arbeitsfläche | 88 %B hoch | Lack der Theke, links die Zutatenreihe, in der Mitte der Platz vor dem Chef, zwischen zwei Durchgängen rechts der Lagergriff und die Ablage |
-| Freier Rand | unterste 8 %H | nur der Müll (V, E-076), sonst nichts. Hier setzt nie ein Finger auf, so bleibt Platz für die Wischgesten des Handys |
+| Freier Rand | unterste 8 %H | nichts (E-078). Hier setzt nie ein Finger auf, so bleibt Platz für die Wischgesten des Handys. Zum Wegwerfen lässt er hier los (2.7) |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
 
@@ -1280,7 +1350,7 @@ Beschreibt die erste spielbare Version [V1].
 | fertige Maki, zwei Spalten, vier Reihen (E-065) | (0, 0) | zusammen 22,5 breit, 45,5 hoch | −11 bis 11 | −23 bis 23 | bis alle weg sind |
 | Tellerstapel (E-071) | (0, 45,5) | 16 breit, 13 hoch | −8 bis 8 | 39 bis 52 | immer |
 | Teller der Gäste (E-065) | (−20, 45,5) und (20, 45,5) | 22 breit, 17 hoch | −31 bis −9 und 9 bis 31 | 37 bis 54 | vom Hinstellen bis zum Abräumen |
-| Müll (E-069, E-076), unter der Arbeitsfläche | (−6, −50) | 16 breit, 14 hoch | −14 bis 2 | −57 bis −43 | immer |
+| Wanne für benutzte Teller (E-080, Annahme, wartet auf den Stakeholder) | (42, 46) | 14 breit, 11 hoch | 35 bis 49 | 40,5 bis 51,5 | immer |
 | Lagergriff, eine kleine Holztür mit dem Wort „Lager" | (38, 16) | 18 breit, 24 hoch | 29 bis 47 | 4 bis 28 | zwischen zwei Durchgängen |
 | Ablage | (30, −24) | 32 breit, 30 hoch | 14 bis 46 | −39 bis −9 | zwischen zwei Durchgängen |
 | darauf der Nigiri-Platz, hinten | (30, −16) | 1 Nigiri, 14 breit, 7 hoch | 23 bis 37 | −19,5 bis −12,5 | wie die Ablage |
@@ -1291,7 +1361,8 @@ Beschreibt die erste spielbare Version [V1].
 
 *Das Spiel liest die Orte aus `balancing.json`.*
 
-- **Abstände in %B:** Regal zu Schüsseln 2, Schneidebrett zu Schüsseln 1. Fertiges Nigiri zu Schüsseln 9, zur Ablage 11, zum Lagergriff 12. Fertige Maki zu Schüsseln 15, zur Ablage knapp 3, zum Müll 20, zu Tellern und Stapel mindestens 14. Müll zu Schüsseln 14, zur Ablage 12, zum Regal 5, zum Schneidebrett bei M5 13, zu Scheibe und Streifen bei M3 1, zum unteren Bildschirmrand 4 (bei 390 × 844) oder 1 (bei 360 × 640). Gästeteller zum Stapel 1, zur Bambusmatte 1.
+- **Abstände in %B:** Regal zu Schüsseln 2, Schneidebrett zu Schüsseln 1. Fertiges Nigiri zu Schüsseln 9, zur Ablage 11, zum Lagergriff 12. Fertige Maki zu Schüsseln 15, zur Ablage knapp 3, zu Tellern und Stapel mindestens 14. Gästeteller zum Stapel 1, zur Bambusmatte 1. Wanne zum rechten Gästeteller 4, zum Regal 2, zur Bambusmatte 4, zum Lagergriff 12, zum Bildrand 1.
+- **Kurze Bildschirme:** Teller, Stapel und Wanne stehen auf der Holzleiste vor den Gästen und rücken mit ihr im Bild tiefer als hier genannt. Fürs Greifen, Antippen und Loslassen zählt dort, wo sie zu sehen sind.
 - **Linker Rand:** Die Mitte der Schüsseln liegt 15 %B vom Bildrand, das sind 54 bis 59 Pixel bei 360 bis 390 Pixeln Breite, ihre linke Kante 6 %B, 22 bis 23 Pixel. Die Zurück-Geste von Android greift in einer Randzone von etwa 18 bis 40 Pixeln. Wer die Mitte trifft, löst sie nicht aus, am linken Rand einer Schüssel kann es noch geschehen (am Handy zu prüfen). Weiter rechts ist kein Platz, denn dort liegt beim Schneiden das Brett.
 - **Daumenweg:** Alles, was der Spieler oft greift, liegt unter y = 28. Der Nori-Platz liegt am weitesten oben, denn ihn braucht er nur einmal je Rolle.
 - Fertiges Sushi bleibt, wo es fertig wurde (E-065).
@@ -1300,7 +1371,7 @@ Beschreibt die erste spielbare Version [V1].
 - Maki werden von hinten links nach vorn rechts gelegt. Werden Stücke entnommen, rücken die übrigen in 0,2 Sekunden auf.
 - Das Schieben zum Gast beginnt immer auf dem fertigen Sushi vor dem Chef oder auf der Ablage.
 - Losgelassen wird überall ab 12 %B weiter oben, der Spieler muss den Gast nicht treffen. Links oder rechts der Mitte entscheidet, wer es bekommt (2.7).
-- Gäste und Sprechblasen anzutippen bewirkt nur etwas, wenn der Gast zahlen möchte.
+- Gäste, Sprechblasen und Teller anzutippen bewirkt nur etwas, wenn der Gast zahlen möchte (E-080).
 
 **Gäste im Bild [V1, E-032]**
 
@@ -1336,7 +1407,7 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
   **Lage [V1, E-032] (V):** in der oberen Leiste, 60 breit, Mitte bei x = 0, auf eigenem dunklem Grund. Bisher lag sie direkt über der Arbeitsfläche. Dort säßen jetzt die Gäste dahinter, und sie verdeckte Halstuch, Brust und Teller. Oben verdeckt sie nur Rückwand und Laternen.
   Der Spieler muss sie zum Spielen nicht lesen: Was zu tun ist, zeigt die Hilfe-Hand, und die Note zeigt sich sofort am Werkstück.
 - **Ablage, Teller und Schüsseln [V1, E-044, E-050]:** siehe Tabelle oben. Der Inhalt liegt sichtbar da, eine Zahl gibt es nicht (V). Zahlen stehen nur im Regal (2.9, E-072).
-- **Sprechblasen [V1, E-032, E-034]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen je Sorte eine Zeile mit der Zahl der noch fehlenden Stücke und dem Bild, sonst keinen Text. Höchstens sind das zwei Zeilen. Möchte der Gast zahlen, zeigt sie nur einen Pfotentaler, nach dem Tipp 1 Sekunde lang Preis und Trinkgeld.
+- **Sprechblasen [V1, E-032, E-034]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen je Sorte eine Zeile mit der Zahl der noch fehlenden Stücke und dem Bild, sonst keinen Text. Höchstens sind das zwei Zeilen. Möchte der Gast zahlen, zeigt sie Smiley und Pfotentaler nebeneinander, nach dem Tipp 1 Sekunde lang Preis und Trinkgeld. Die kleine Blase fürs Smiley nach jedem Stück ist 10 breit und 10 hoch und sitzt über dem Kopf oder außen neben der Bestellung (2.7, E-080).
   Sie bleiben unter der oberen Leiste und überdecken weder ein Gesicht noch eine Laterne. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch.
 - **Qualität:** 1 bis 3 Blüten über dem fertigen Sushi, sofort mit dem letzten Handgriff, der Name der Stufe darunter. Sie sperren nichts, siehe 2.6.
 - **Zahlschale (V):** 12 breit, 8 hoch, hinten auf dem Teller des Gasts, Mitte bei y = 49. So bleiben Gesicht und Halstuch frei, und die Schale liegt ganz im Tippbereich.
@@ -1346,7 +1417,7 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 **Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht, und sie rückt auch beim Schneiden nicht heran (2.5).
 Die Sicht schräg von oben kommt später.
 
-**Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab. Beim allerersten Start sind beide Hocker, die Ablage, die Zutatenreihe und der Platz vor dem Chef leer, der Tellerstapel steht bereit, die Hilfe-Hand tippt auf den Lagergriff, und die Katze hoppelt herein (E-033, 2.7).
+**Start:** Das Spiel öffnet direkt an der Theke, ohne Titelbild und ohne Text vorab. Beim allerersten Start sind beide Hocker, die Ablage, die Zutatenreihe und der Platz vor dem Chef leer, Tellerstapel und leere Wanne stehen bereit, die Hilfe-Hand tippt auf den Lagergriff, und der erste Gast hoppelt herein (E-033, 2.7).
 
 ## 6. Balancing-Zielwerte
 
@@ -1381,7 +1452,7 @@ Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff 
 - Nr. 7 folgt aus der Liste der Bestellungen in 2.7: Ein Gast braucht im Mittel 0,9 Nigiri und 2,5 Maki, also rund 1,2 Durchgänge.
 - Ohne Bestellungen lassen sich nur Nr. 1 und das Urteil zu den Handgriffen prüfen, alles andere ab dem Bedienen.
 
-Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als schöner Moment oder als Warten wirkt. Wirkt es als Warten, tritt die Katze sofort ein statt nach 0,5 Sekunden.
+Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als schöner Moment oder als Warten wirkt. Wirkt es als Warten, tritt er sofort ein statt nach 0,5 Sekunden.
 
 **Am Handy zu prüfen.** Diese Stellen bleiben vorerst, wie sie sind. Ändern wir etwas, dann möglichst nur Zahlen. Am wichtigsten ist die erste Zeile, denn daran liegt dem Stakeholder besonders (E-037). Die Spalte „Ab" sagt, mit welchem Schritt aus Abschnitt 1, „Reihenfolge der Inhalte", die Frage dran ist:
 
@@ -1400,9 +1471,11 @@ Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als s
 | Welcher Finger zählt | Nigiri | Reagiert das Spiel manchmal nicht, weil der Haltedaumen oder der Handballen in der Arbeitsfläche aufliegt? Oder geht bei N4 der zweite Tipp verloren, weil der erste Finger noch liegt? | Setzt ein neuer Finger auf, übernimmt er, solange der bisherige noch keine 5 %B von seinem Aufsetzpunkt entfernt war |
 | Hinüberschieben | Bedienen | Landen Stücke beim anderen Gast als gedacht? | Der Gast wechselt erst, wenn der Finger 8 %B über die Mitte hinaus ist |
 | M2 Reis verteilen | Maki | Sucht der Spieler am Ende die letzten Lücken? | Erledigt schon ab 50 statt 57 Kästchen |
-| M2 Reis neu greifen (E-068) | Maki | Nervt es, nach dem Absetzen wieder in die Schüssel zu greifen? | Wer auf schon ausgestrichenem Reis aufsetzt, streicht von dort weiter |
+| Smileys (E-080) | Bedienen | Wird es mit einem Smiley nach jedem Stück unruhig? | Nur nach dem ersten Stück jeder Sorte und beim Zahlen |
+| Zufällige Tiere (E-081) | Bedienen | Stören zwei gleiche Tiere nebeneinander? | Mehr Tierarten vorziehen |
 | Teller hinstellen und abräumen (E-071) | Bedienen | Fühlt es sich wie eine Pflicht an statt wie Gastgeben? Das beurteilt der Stakeholder am Probierstand | Abräumen per Tipp statt per Ziehen |
-| Müll (E-069) | Bedienen | Landet etwas im Müll, das dort nicht hinsollte, vor allem Reis aus der unteren Schüssel? | Der Fangbereich schrumpft von 10 auf 8 %B |
+| Wegwerfen (E-077) | Bedienen | Fliegt etwas weg, das bleiben sollte? | 12 statt 8 %B tiefer als beim Aufsetzen |
+| Wegwerfen (E-077) | Bedienen | Findet der Spieler es ohne Eimer nicht? | Solange er etwas Wegwerfbares zieht, zeigt die Unterkante der Arbeitsfläche einen schmalen, blassen Streifen |
 | Inventar (E-072) | Zutaten | Wirkt das Nachkaufen wie Mangel oder wie ein lästiger Extraweg? | Ein Filet mehr am Anfang, dann zwei Filets je Kauf |
 | M3a Lachs hinlegen | Maki | Der Finger muss für „Sauber" bis nahe an den unteren Rand der Arbeitsfläche (y = −44). Lässt der Spieler die Scheibe deshalb oft zu hoch los? | Matte, Blatt, Reis und Scheibe rücken bei M1 bis M3c 2 %B nach oben |
 | M3c Lachs einlegen | Maki | Der Weg ist kurz (32 %B). Schiebt der Spieler die Streifen nur an, und sie liegen schon, mit „Eigenwillig"? Das geschieht, wenn er sie in der Mitte greift und 5 bis 12 %B nach oben schiebt | Ein eigener Mindestweg von 13 %B nur für diesen Handgriff. Dafür braucht das Rezept ein neues Feld |
