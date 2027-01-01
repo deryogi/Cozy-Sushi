@@ -131,6 +131,20 @@ describe('N2 Reis formen', () => {
     expect(fertig?.art === 'handgriffFertig' && fertig.abweichung).toBeCloseTo(erwartet, 0);
   });
 
+  test('auch das letzte Stück zählt für die Note, wenn es grob ist', () => {
+    const spiel = begonnen(inhalte);
+    // Gut 4 %B außerhalb der Führung, bis kurz vor dem Ziel: So wäre es sauber.
+    fahre(spiel, bogen(0, 710, 26, 21, 5));
+    const bisher = kreisstand(spiel)!;
+    expect(bisher.abstandssumme / bisher.strecke).toBeLessThanOrEqual(inhalte.balancing.grenzwerte.kreisen.sauber);
+
+    // Ein einziger weiter Satz nach außen beendet den Kreis.
+    const [fertig] = spiel.eingabe({ art: 'ziehen', ort: [-45, 40] });
+
+    expect(fertig).toMatchObject({ art: 'handgriffFertig', note: 'ordentlich' });
+    expect(note(spiel)).toBe('ordentlich');
+  });
+
   test('ein Kreis neben der Mitte bringt Fortschritt, nur weniger', () => {
     const spiel = begonnen(inhalte);
     fahre(spiel, bogen(0, 360, 10, 10).map(([x, y]): Ort => [x + 30, y]));
