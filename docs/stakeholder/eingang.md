@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-075**.
+Die nächste freie Nummer ist **E-076**.
 
 ## Einträge
+
+### E-075 · 2027-01-01 · Antwort
+Zu seinen Zahlen fürs Inventar (E-072, E-073).
+
+> Meine Zahlen sind alles Vorschläge, lass das gerne vom designer final entscheiden und balancen
+
+- Status: offen
+- Daraus wurde: (offen; geht mit E-072 ins Design 2.9)
+- Anmerkung: Startbestand, Verbrauch, Fassungsvermögen und Packungsgrößen sind Richtwerte; der game-designer legt sie fest und begründet Abweichungen.
 
 ### E-074 · 2027-01-01 · Feedback
 Frage beim Ansehen des Lagers, im Zusammenhang mit dem Inventar (E-072).
