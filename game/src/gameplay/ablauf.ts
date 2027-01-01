@@ -1,5 +1,6 @@
-/** Was von selbst abläuft (Architektur, „Der Spielstand"). Nur hierüber vergeht Spielzeit. */
-import type { Balancing, Spielstand } from '../schema/index.ts';
+/** Was von selbst geschieht (Architektur, „Der Spielstand"). Nur hierüber vergeht Spielzeit. */
+import type { Balancing, Ereignis, Inhalte, Spielstand } from '../schema/index.ts';
+import { bisZumNaechsten, type Schritt, weiter } from './gaeste.ts';
 import { TOLERANZ } from './toleranz.ts';
 
 type Art = NonNullable<Spielstand['ablauf']>['art'];
@@ -23,21 +24,36 @@ const DANACH: Record<Art, Partial<Spielstand>> = {
   eingeraeumt: { ablauf: null, geholt: null },
 };
 
+/** Sekunden, bis der laufende Abschnitt endet, ohne einen solchen nie. */
+function bisZumEnde(stand: Spielstand, balancing: Balancing): number {
+  return stand.ablauf ? Math.max(0, dauer(stand.ablauf.art, stand, balancing) - stand.ablauf.seit) : Infinity;
+}
+
+/** Der laufende Abschnitt rückt `dt` vor. Läuft keiner und ist ein Handgriff offen, zählt `dt` zu seiner Dauer. */
+function ruecke(stand: Spielstand, dt: number, balancing: Balancing): Spielstand {
+  const { ablauf, durchgang } = stand;
+  if (!ablauf) return durchgang ? { ...stand, durchgang: { ...durchgang, seit: durchgang.seit + dt } } : stand;
+  const seit = ablauf.seit + dt;
+  if (seit < dauer(ablauf.art, stand, balancing) - TOLERANZ) return { ...stand, ablauf: { art: ablauf.art, seit } };
+  return { ...stand, ...DANACH[ablauf.art] };
+}
+
 /**
- * Der Stand, nachdem `sekunden` vergangen sind. Was ein Abschnitt übrig lässt, zählt für den nächsten. Läuft nichts
- * mehr und ist ein Handgriff offen, zählt der Rest zu seiner Dauer.
+ * Der Stand, nachdem `sekunden` vergangen sind, und was dabei geschehen ist. Es geht von einem Zeitpunkt zum nächsten,
+ * an dem etwas geschieht, im selben Moment zuerst der Abschnitt, dann die Gäste. Was ein Abschnitt übrig lässt, zählt
+ * für den nächsten.
  */
-export function vergangen(stand: Spielstand, sekunden: number, balancing: Balancing): Spielstand {
-  let rest = sekunden;
+export function vergangen(stand: Spielstand, sekunden: number, inhalte: Inhalte): Schritt {
+  const { balancing } = inhalte;
   let jetzt = stand;
-  while (jetzt.ablauf) {
-    const { art } = jetzt.ablauf;
-    const seit = jetzt.ablauf.seit + rest;
-    const ende = dauer(art, jetzt, balancing);
-    if (seit < ende - TOLERANZ) return { ...jetzt, ablauf: { art, seit } };
-    rest = Math.max(0, seit - ende);
-    jetzt = { ...jetzt, ...DANACH[art] };
+  let rest = sekunden;
+  const ereignisse: Ereignis[] = [];
+  while (rest > 0) {
+    const dt = Math.min(rest, bisZumEnde(jetzt, balancing), bisZumNaechsten(jetzt, inhalte));
+    const schritt = weiter(ruecke(jetzt, dt, balancing), dt, inhalte);
+    jetzt = schritt.stand;
+    ereignisse.push(...schritt.ereignisse);
+    rest -= dt;
   }
-  const { durchgang } = jetzt;
-  return durchgang ? { ...jetzt, durchgang: { ...durchgang, seit: durchgang.seit + rest } } : jetzt;
+  return { stand: jetzt, ereignisse };
 }

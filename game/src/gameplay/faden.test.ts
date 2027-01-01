@@ -3,6 +3,7 @@ import { leseInhalte } from '../../tools/inhalte-lesen.ts';
 import { type Ereignis, lage, type Spiel } from '../schema/index.ts';
 import { erzeugeSpiel } from './index.ts';
 import {
+  bisErSitzt,
   bogen,
   fahre,
   geladen,
@@ -14,6 +15,8 @@ import {
   legeNori,
   legeScheibe,
   legeStreifen,
+  macheNigiri,
+  mitGaesten,
   MAKI,
   NORI_PLATZ,
   NIGIRI,
@@ -26,7 +29,10 @@ import {
   schneideLachs,
   schuessel,
   tippe,
+  tippeGast,
   verstreiche,
+  vomTellerZu,
+  vonDerAblageZu,
   zug,
 } from './spielen.probe.ts';
 
@@ -169,5 +175,56 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
       durchgang: null,
       vorDemChef: null,
     });
+  });
+});
+
+// Design 2.7: der ganze Besuch, vom leeren Hocker bis zum nächsten Gast, nur mit Fingereingaben und Zeit.
+describe('vom ersten Gast bis zum nächsten', () => {
+  test('er kommt, bestellt, bekommt seine zwei Nigiri, isst, zahlt, geht, und ein neuer kommt', () => {
+    const { gaeste, geld } = inhalte.balancing;
+    const spiel = mitGaesten(inhalte);
+    const ereignisse: Ereignis[] = [];
+    const merke = (neue: Ereignis[]) => {
+      ereignisse.push(...neue);
+      expect(geladen(spiel)).toEqual(spiel.stand);
+    };
+
+    merke(bisErSitzt(inhalte, spiel));
+    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'sitzt', gast: gaeste.arten[0], bestellung: gaeste.ersteBestellungen[0] });
+    // Das erste Nigiri wartet auf der Ablage, das zweite liegt auf dem Teller.
+    macheNigiri(inhalte, spiel);
+    merke(zug(spiel, teller.ort, [ablage.ort[0], ablage.ort[1] - inhalte.balancing.gesten.ablegenSchwebehoehe]));
+    spiel.vergehen(ablauf.tellerHinaus);
+    macheNigiri(inhalte, spiel);
+    merke(vomTellerZu(inhalte, spiel, 0));
+    merke(spiel.vergehen(gaeste.hinuebergleiten));
+    merke(vonDerAblageZu(inhalte, spiel, ablage.ort, 0));
+    merke(spiel.vergehen(gaeste.hinuebergleiten));
+    merke(spiel.vergehen(gaeste.freuen + 2 * gaeste.essen));
+    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'zahlt' });
+    expect(spiel.stand.geld).toBe(0);
+    merke(tippeGast(inhalte, spiel, 0));
+    const { grundpreis } = inhalte.rezepte.find((rezept) => rezept.id === NIGIRI)!.ergibt;
+    expect(spiel.stand.geld).toBeGreaterThanOrEqual(2 * Math.round((grundpreis * (geld.sockel + (100 - geld.sockel))) / 100));
+    merke(spiel.vergehen(gaeste.winken + gaeste.hinausgehen));
+    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'leer' });
+    merke(bisErSitzt(inhalte, spiel));
+
+    const amErsten = ereignisse.filter((e) => 'platz' in e && e.platz === 0).map((e) => e.art);
+    expect(amErsten).toEqual([
+      'gastKommt',
+      'bestellt',
+      'gegeben',
+      'serviert',
+      'gegeben',
+      'serviert',
+      'bedient',
+      'aufgegessen',
+      'aufgegessen',
+      'moechteZahlen',
+      'abkassiert',
+      'gastKommt',
+      'bestellt',
+    ]);
   });
 });

@@ -16,26 +16,35 @@ export function passendeStuecke({ vorDemChef, ablage }: Spielstand, { rezepte, b
 }
 
 /**
- * Die Art des Stücks auf der Ablage, das `ort` am nächsten liegt, null wenn sie leer ist. Das i-te Stück einer Art liegt
- * am i-ten Ort ihres Platzes.
+ * Das Rezept des Stücks auf der Ablage, das `ort` am nächsten liegt, null wenn sie leer ist. Das i-te Stück einer Art
+ * liegt am i-ten Ort ihres Platzes.
  */
-export function naechsteArt({ ablage }: Spielstand, ort: Ort, { rezepte, balancing }: Pick<Inhalte, 'rezepte' | 'balancing'>): Sushi | null {
-  const liegende = balancing.ablage.plaetze.flatMap(({ sushi, stuecke }) => {
-    const anzahl = ablage.filter((stueck) => sushiVon(stueck.rezept, rezepte) === sushi).length;
-    return stuecke.slice(0, anzahl).map((liegt) => ({ sushi, weit: abstand(ort, liegt) }));
-  });
-  return liegende.sort((a, b) => a.weit - b.weit)[0]?.sushi ?? null;
+export function naechsteSorte({ ablage }: Spielstand, ort: Ort, { rezepte, balancing }: Pick<Inhalte, 'rezepte' | 'balancing'>): string | null {
+  const liegende = balancing.ablage.plaetze.flatMap(({ sushi, stuecke }) =>
+    ablage
+      .filter((stueck) => sushiVon(stueck.rezept, rezepte) === sushi)
+      .slice(0, stuecke.length)
+      .map(({ rezept }, i) => ({ rezept, weit: abstand(ort, stuecke[i]!) })),
+  );
+  return liegende.sort((a, b) => a.weit - b.weit)[0]?.rezept ?? null;
 }
 
-/** `anzahl` Stücke wandern vom Teller auf die Ablage. War es alles, gleitet der leere Teller hinaus. */
+/** `anzahl` Stücke wandern vom Teller auf die Ablage. */
 export function nachDemAblegen(stand: Spielstand, anzahl: number): Spielstand {
+  const { rezept, qualitaet } = stand.vorDemChef!;
+  return {
+    ...vomTeller(stand, anzahl),
+    ablage: [...stand.ablage, ...Array.from({ length: anzahl }, () => ({ rezept, qualitaet }))],
+    kenntAblage: true,
+  };
+}
+
+/** `anzahl` Stücke verlassen den Teller. War es alles, gleitet der leere Teller hinaus. */
+export function vomTeller(stand: Spielstand, anzahl: number): Spielstand {
   const vorDemChef = stand.vorDemChef!;
-  const { rezept, qualitaet } = vorDemChef;
   const rest = vorDemChef.stuecke - anzahl;
   return {
     ...stand,
-    ablage: [...stand.ablage, ...Array.from({ length: anzahl }, () => ({ rezept, qualitaet }))],
-    kenntAblage: true,
     vorDemChef: rest ? { ...vorDemChef, stuecke: rest } : null,
     ablauf: rest ? null : { art: 'tellerHinaus', seit: 0 },
   };
