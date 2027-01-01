@@ -25,6 +25,10 @@ Auf die Rückfragen zu E-050 (1: Maki startet mit Lachs, Gurke später als weite
 > 1. Genau und weitere: Gurke, avocado, paprika und was uns noch einfällt
 > Gäste können sich auch unspezifisch maki wünschen und geben bonus wenn man dann verschiedene Sorten rüber reicht (bonus wegen Abwechslung oder für kreativität)
 
+Nachtrag, kurz danach:
+
+> Viele Gäste wünschen aber einen bestimmte sorte
+
 - Status: offen
 - Daraus wurde:
 - Anmerkung: Punkt 1 bestätigt (Lachs-Maki zum Start; weitere Zutaten später: Gurke, Avocado, Paprika und mehr). Neuer Wunsch fürs Bedienen: Gäste wünschen sich auch unbestimmt „Maki" und geben einen Bonus für Abwechslung. Zu 2 und 3 keine ausdrückliche Antwort; der Lead hat Sprint 4 auf seine Bitte so geschnitten und ihm vorgelegt: Etappe 1 Zutaten (Lager, Lachs schneiden, drei Schüsseln, Reis fertig aus dem Lager, Start des Nigiri über den Reis statt über den Knopf), Probierstand; Etappe 2 das erste Maki mit Lachs (Nori-Platz, Reis verteilen, einlegen, rollen, dreimal halbieren), Probierstand; Testplan Stufe 1. Start von Sprint 4 erst auf sein Wort.
