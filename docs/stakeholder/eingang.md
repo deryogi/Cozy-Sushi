@@ -26,8 +26,8 @@ Nach E-080, zu Probierstand 0.5.0-probe.2.
 >
 > Wäre schön mehr Tiere mit mehr Vorlieben zu haben. Aber erstmal mehr Sushis, upgrades, Inventarisierung etc. Es sollten auch zufällige Tiere kommen nicht immer gleich links und rechts
 
-- Status: offen
-- Daraus wurde: (offen; der product-owner sortiert zu Beginn der nächsten Sitzung ein)
+- Status: eingeplant
+- Daraus wurde: B-171 bis B-177 erledigt; zufällige Tiere B-187 bis B-189 (B-068 angepasst); mehr Tiere B-194; Reihenfolge Sorten, Upgrades, Inventar als Vorschlag im Backlog (Frage 13, 14)
 - Anmerkung: (1) Etappe 2 von Sprint 5 ist bis auf die Punkte aus E-077 bis E-080 abgenommen; keine höhere Teststufe. B-171 bis B-177 können auf erledigt. (2) Wunsch für später: mehr Tiere mit mehr Vorlieben. (3) Seine Reihenfolge davor: mehr Sushi-Sorten, Upgrades, Inventar. (4) Wunsch: Welches Tier auf welchem Hocker sitzt, soll zufällig sein, nicht immer Katze links und Frosch rechts (heute fest je Hocker, Design 2.7 „Welches Tier sich setzt", E-005); klein, passt in die nächste Etappe.
 
 ### E-080 · 2027-01-01 · Feedback
@@ -43,8 +43,8 @@ Nach dem Anspielen von Probierstand 0.5.0-probe.2 (ohne Teller, Gästeteller, M�
 >
 > Nimm das Feedback bitte in die nächste Etappe auf wir starten heute nichts mehr
 
-- Status: offen
-- Daraus wurde: (offen; nächste Etappe, der product-owner sortiert zu Beginn der nächsten Sitzung ein)
+- Status: eingeplant
+- Daraus wurde: Sprint 5, Etappe 3 (B-187 bis B-193); offen nur der Ort der Teller (Frage 12)
 - Anmerkung: Vier Punkte. (1) Reis beim Maki zurück wie vorher: Reis aus der Schüssel links herüberholen und ablegen, dann verstreichen; nimmt E-068 zurück (Design 2.5, Rezept `lachs-maki.json`, Regeln, Ansicht; der Verbrauch von 3 Portionen aus E-072 bleibt). (2) Benutzte Teller brauchen einen eigenen Ort statt zurück auf den sauberen Stapel; wohin, ist mit ihm zu klären (passt zum späteren Spülen, B-185, und zum Geschirr-Inventar, B-186). (3) Abkassieren: Tipp auf den Gast **und** auf seinen Teller zählt (heute zählt der Teller auf niedrigen Bildschirmen nicht sicher). (4) Gäste geben Rückmeldung, z. B. ein süßes Smiley in einer Sprechblase über dem Kopf (wann und wofür, legt der game-designer vor: etwa nach dem Essen je nach Qualität und erfüllten Wünschen). Heute wird auf seinen Wunsch nichts mehr gestartet.
 
 ### E-079 · 2027-01-01 · Antwort
@@ -53,7 +53,7 @@ Zum Vorschlag des Leads, den Probierstand heute noch mit Mülleimer zu veröffen
 > Wegen Test läuft schon: okay, wir nehmen es in die nächste Etappe - heute soll machen wir das nicht mehr
 
 - Status: eingeplant
-- Daraus wurde: nächste Etappe (Sprint 5, Etappe 3), zu Beginn: Müll ohne Eimer durch Wegwischen nach unten (E-077, E-078), Prachtstück kräftiger mit Funken (E-077); der product-owner vergibt die IDs beim Einsortieren
+- Daraus wurde: Sprint 5, Etappe 3 (B-187 bis B-193): Müll ohne Eimer durch Wegziehen nach unten (E-077, E-078), Prachtstück kräftiger mit Funken (E-077)
 - Anmerkung: Der Probierstand 0.5.0-probe.2 erscheint mit Eimer.
 
 ### E-078 · 2027-01-01 · Feedback
@@ -61,8 +61,8 @@ Direkt nach E-077, zum Mülleimer im Bild „Ohne Teller Schritt fuer Schritt".
 
 > Und denn Mülleimer selbst dann wieder weg, den finde ich störend
 
-- Status: offen
-- Daraus wurde: (offen)
+- Status: eingeplant
+- Daraus wurde: B-187 bis B-191, B-193 (Sprint 5, Etappe 3)
 - Anmerkung: Zusammen mit E-077: kein Mülleimer im Bild, stattdessen wegwischen. Ändert E-066/E-069 in der Form (Müll ja, Eimer nein) und Design 2.7 „Der Müll", Entscheidung 0016, Modelle `muell`/`muell-offen`. Der Spieltest von Etappe 2 läuft gerade mit Eimer. Vorschlag des Leads an ihn: Probierstand heute mit Eimer (alles andere testbar), Eimer weg und Wegwischen nach unten als erster Schritt der nächsten Sitzung.
 
 ### E-077 · 2027-01-01 · Antwort
@@ -72,8 +72,8 @@ Zu zwei Geschmacksfragen des Leads aus der Ansicht von Etappe 2 (Bild „Ohne Te
 >
 > Vielleicht machen wir es ohne Mülleimer und stattdessen kann man es kräftig zur Seite wischen? Das schmeißt es wortwörtlich weg? Oder besser nach hinten also zum Betrachter? Muss man nur bisschen drauf aufpassen, dass es nicht aus Versehen trihgert weil man was durch die Gegend zieht
 
-- Status: Rückfrage
-- Daraus wurde: (offen)
+- Status: eingeplant
+- Daraus wurde: B-188, B-190, B-191 (Leuchten mit Funken), B-187 bis B-193 (Wegwerfen ohne Eimer); Rückfrage durch E-078, E-079 beantwortet
 - Anmerkung: Leuchten: kräftiger, ja; Partikel entscheidet das Team (Lead: kleiner Funkeneffekt, als kleines Paket zu Beginn der nächsten Etappe, nicht mehr in den laufenden Spieltest). Müll: Idee, statt des Eimers wegzuwischen; gebaut und im Test ist der Eimer unten (also schon „zum Betrachter"). Vorschlag des Leads an ihn: Eimer am Probierstand ausprobieren, danach entscheiden; falls Wischen, dann nach unten aus dem Bild (einzige freie Richtung: oben Gäste, rechts Brettchen, links Schüsseln) und über „unten hinausgezogen" statt über Tempo, damit nichts versehentlich auslöst.
 
 ### E-076 · 2027-01-01 · Antwort

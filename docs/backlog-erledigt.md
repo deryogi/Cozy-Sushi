@@ -6,6 +6,13 @@ Gepflegt vom product-owner. Offenes steht in `docs/backlog.md`. Die vollen Krite
 
 | ID | Titel | Version | Ergebnis |
 |---|---|---|---|
+| B-171 | Vertrag: fertig ohne Teller, Gästeteller, Müll | 0.5.0-probe.2 | Entscheidung 0016. |
+| B-172 | Daten: Rezepte, Maße und Zeiten ohne Teller | 0.5.0-probe.2 | Abgenommen (E-081). |
+| B-173 | Regeln: fertig, Gästeteller, Müll | 0.5.0-probe.2 | Auch Angefangenes darf weg (E-076). |
+| B-174 | Ansicht: Teller, Müll, Reis streichen | 0.5.0-probe.2 | Reis und Eimer ändert Etappe 3 (E-077, E-080). |
+| B-175 | Modelle: Keramikteller, Tellerstapel, Mülleimer | 0.5.0-probe.2 | Eimer entfällt in B-191. |
+| B-176 | Oberfläche: Anpassungen ohne Teller | 0.5.0-probe.2 | Rest der Überlappungen in B-192. |
+| B-177 | Verbinden und Spieltest: Ohne Teller | 0.5.0-probe.2 | Abgenommen (E-081). |
 | B-144 | Vertrag: Lager, Vorrat, Schneiden, erste Zutat | v0.4.0 | Entscheidung 0013. |
 | B-145 | Daten: Zutaten, Mengen, Lage, Texte | v0.4.0 | Drei Schüsseln, Reis und Lachs im Lager. |
 | B-146 | Regeln: Holen, Schneiden, Schüsseln, erste Zutat | v0.4.0 | Samt Baustein „Linie folgen". |

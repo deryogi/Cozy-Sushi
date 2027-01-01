@@ -8,7 +8,7 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
-**Stand Phase 1:** v0.4.0 ist abgenommen (E-061), Bedienen ist bis auf zwei Punkte abgenommen (E-067). Als Nächstes der Rest von Sprint 5.
+**Stand Phase 1:** v0.4.0 ist abgenommen (E-061), Sprint 5, Etappe 2 ist abgenommen (E-081). Als Nächstes Etappe 3.
 
 **Reihenfolge der Inhalte (jede Etappe endet mit einem Probierstand):**
 
@@ -16,10 +16,12 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 2. **Sprint 4: Zutaten, Maki, Lachsstreifen** (v0.4.0).
 3. **Sprint 5, Etappe 1: Bedienen.** Bestellen, rüberschieben, essen, abkassieren mit Pfötchen, neue Gäste.
 4. **Sprint 5, Etappe 2: Ohne Teller.** Sushi ist sofort fertig, Teller für die Gäste, Reis direkt aufs Blatt, Müll.
-5. **Sprint 5, Etappe 3: Inventar** mit Anzahlen und Nachkaufen *(Nachkaufen V)*.
-6. **Sprint 6: mehr Zutaten** *(V: Zeitpunkt)* (Gurke, Avocado, Sortenwünsche).
-7. **Speichern und Laden** *(V)*.
-8. **Erfahrung, Level und Avatar; Reiszubereitung; Beilagen** (Ingwer, Wasabi, Sojasauce).
+5. **Sprint 5, Etappe 3: Feinschliff am Bedienen.** Reis wie vorher, Wegwerfen ohne Eimer, Ort für benutzte Teller, Smileys, zufällige Tiere.
+6. **Mehr Sushi-Sorten** *(V: Zeitpunkt)* (Gurke, Avocado, Sortenwünsche).
+7. **Upgrades** *(V: Zuschnitt)*.
+8. **Inventar** mit Anzahlen und Nachkaufen (E-076).
+9. **Speichern und Laden** *(V)*.
+10. **Erfahrung, Level und Avatar; Reiszubereitung; Beilagen** (Ingwer, Wasabi, Sojasauce).
 
 | Phase | Ziel | Status |
 |---|---|---|
