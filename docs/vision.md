@@ -1,6 +1,6 @@
 # Vision
 
-> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039, E-042, E-044 und E-045.**
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039, E-042, E-044, E-045 und E-049 bis E-051.**
 > Jede spätere Entscheidung wird an diesem Dokument gemessen.
 > *(A)* = Annahme des Teams. *(V)* = Vorschlag des Teams. *(vielleicht)* = Idee des Stakeholders, noch nicht fest.
 
@@ -31,7 +31,7 @@ Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt
 
 ## Wie es wächst
 
-- **Zuerst gebaut wird das Sushi-Machen:** Dort steckt der meiste Aufwand. Erst Nigiri machen und Gäste bedienen, dann Maki mit Rollen und Schneiden. Später bereitest du auch die Zutaten selbst vor: Lachs schneiden, Reis waschen, kochen, würzen und abkühlen lassen.
+- **Zuerst gebaut wird das Sushi-Machen:** Dort steckt der meiste Aufwand. Erst Nigiri, dann holst du die Zutaten aus dem Lager, schneidest sie und legst sie dir in Schüsseln bereit, dann Maki mit Rollen und Schneiden, dann Gäste bedienen. Was du zuerst nimmst, bestimmt das Sushi. Später kommen mehr Zutaten und Sorten, und du bereitest auch den Reis zu: waschen, kochen, würzen und abkühlen lassen.
 - **Lange ein einziges Restaurant zur Zeit,** das richtig schön und cozy wird. Das Lager ist anfangs klein, das Kühlhaus baust du später aus.
 - **Das erste ist klein und liegt an der Straße.** Es wächst genau um einen dritten Hocker: dein erster Kauf beim Planen, an dem du das Aufstellen lernst. Danach kommt Deko dazu. Mehr gibt es dort nicht, arbeiten kann dort nur der Sushi-Chef.
 - **Später hocharbeiten statt anbauen:** Du mietest andere Restaurants, jedes mit eigenen Gegebenheiten und etwas mehr Platz. Frei werden sie mit der Stufe deines Sushi-Chefs *(vielleicht)*. Was du freigeschaltet hast, nimmst du mit und stellst es dort auf, auch die Küchengeräte *(vielleicht)*.
@@ -56,7 +56,7 @@ Nur Handy, per Touch. Hochformat, mit einer Hand spielbar, jederzeit unterbrechb
 
 Die Frage: **Macht das Sushi-Machen von Hand Spaß?**
 
-- Drin: Theke mit zwei Hockern, zuerst Lachs-Nigiri, danach Gurken-Maki, eine kleine Ablage für Fertiges, Bestellungen in Stückzahlen, eine Anzeige, wie schön das Sushi wurde. Die Zutaten liegen fertig bereit. Platzhaltergrafik, rund fünf Minuten.
+- Drin: Theke mit zwei Hockern, zuerst Lachs-Nigiri, danach Lachs-Maki, Zutaten aus dem Lager in drei Schüsseln, eine kleine Ablage für Fertiges, Bestellungen in Stückzahlen, eine Anzeige, wie schön das Sushi wurde. Platzhaltergrafik, rund fünf Minuten.
 - Noch nicht drin: alles andere.
 - Gelungen, wenn du nach zehn Durchgängen, also zehn Nigiri oder Rollen, freiwillig weitermachst *(A)*.
 
