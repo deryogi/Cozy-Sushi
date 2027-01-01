@@ -19,7 +19,7 @@ Den Backlog-Eintrag mit Akzeptanzkriterien, `docs/architektur.md`, `docs/team/ar
 1. **Tut es, was der Eintrag verlangt?** Jedes Akzeptanzkriterium einzeln abhaken. Nicht mehr und nicht weniger als verlangt.
 2. **Ist es korrekt?** Randfälle, Fehlerbehandlung, Zustände, die übrig bleiben können.
 3. **Hält es die Modulgrenzen?** Keine Zugriffe an öffentlichen Schnittstellen vorbei, keine Dateien außerhalb des Bereichs der Rolle.
-4. **Sind die Tests echt?** Sie müssen fehlschlagen, wenn die Funktion kaputt ist. Führe sie aus.
+4. **Sind die Tests echt?** Sie müssen fehlschlagen, wenn die Funktion kaputt ist. Führe die betroffenen Tests aus, nicht den vollen Lauf: Den hat der Entwickler vor der Übergabe gemacht, und der Lead wiederholt ihn nach dem Zusammenführen. Eigene Gegenproben (Fehler einbauen, Test muss rot werden) machst du bei der Stufe „gründlich" breit, bei „normal" nur an heiklen Stellen; die Stufe steht im Auftrag.
 5. **Ist es so einfach wie möglich?** Doppelter Code, tote Pfade, Abstraktionen ohne zweiten Nutzer.
 6. **Stehen Zahlenwerte und Texte in den Datendateien?**
 

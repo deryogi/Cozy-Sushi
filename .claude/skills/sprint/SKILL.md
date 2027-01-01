@@ -15,7 +15,7 @@ Ein Sprint liefert einen lauffähigen, getesteten Stand und einen Bericht. Liebe
 
 ## 1. Planen
 
-1. **product-owner:** offene Einträge im Eingang einsortieren, Sprintziel und Einträge vorschlagen.
+1. **product-owner:** offene Einträge im Eingang einsortieren, Sprintziel und Einträge vorschlagen. Der Zuschnitt: ein Paket je Rolle und Sprintziel (siehe `docs/team/arbeitsregeln.md`, „Aufträge und Berichte").
 2. Prüfe den Vorschlag: Passt er in einen Durchgang? Berühren Einträge mehrere Bereiche, dann **architekt** die Schnittstellen vorab klären lassen.
 3. Lege `docs/sprints/sprint-<NNN>.md` nach der Vorlage an: Ziel, Einträge, wer was macht, was parallel läuft.
 4. Nenne dem Stakeholder das Sprintziel in einem Satz. Warte nicht auf Freigabe, außer der Plan enthält eine Richtungsänderung.
@@ -26,6 +26,10 @@ Was die Entwickler brauchen, entsteht zuerst: Spezifikation (**game-designer**),
 
 ## 3. Bauen
 
+- **Zuerst der durchgehende Faden:** Der erste Schritt verbindet die Teile dünn, sodass das Neue im laufenden Spiel zu sehen ist. Erst danach wird gefüllt.
+- Jeder Auftrag nennt die Prüfstufe (gründlich, normal, leicht, ohne) und die Abschnitte der Dokumente, die zu lesen sind.
+- Während der Arbeit laufen nur die betroffenen Tests, der volle Lauf einmal vor der Übergabe.
+
 - Verteile die Einträge an die zuständigen Rollen. Verschiedene Dateibereiche parallel, derselbe Bereich nacheinander.
 - Jeder Auftrag enthält: Backlog-ID, Ziel, Akzeptanzkriterien, zu lesende Dokumente, betroffene Dateien, erwartete Rückmeldung.
 - Setze den Status der Einträge im Backlog auf „in Arbeit".
@@ -34,7 +38,7 @@ Was die Entwickler brauchen, entsteht zuerst: Spezifikation (**game-designer**),
 
 Für jede fertige Entwickleraufgabe:
 
-1. **code-reviewer** prüft die Änderung.
+1. Prüfung nach der Stufe des Pakets (`docs/team/arbeitsregeln.md`, „Prüfen nach Risiko"): gründlich und normal durch den **code-reviewer**, leicht durch Tests und den Blick des Leads aufs Bild, reine Dokumente ohne Prüfung.
 2. Bei „Nachbessern": zurück an denselben Entwickler mit der Liste. Höchstens zwei Runden, danach den Eintrag kleiner schneiden lassen.
 3. Bei „Freigegeben": zusammenführen, alle Tests ausführen.
 
@@ -52,6 +56,8 @@ Für jede fertige Entwickleraufgabe:
 
 ## 7. Bericht
 
+Vor dem Bericht: **architekt** gleicht die Architektur einmal an das Gebaute an, **product-owner** lagert erledigte Einträge nach `docs/backlog-erledigt.md` aus.
+
 Vervollständige `docs/sprints/sprint-<NNN>.md`: was fertig wurde, was nicht und warum, Befunde, Modell-Eskalationen, Lehren für das Team.
 Folgt aus einer Lehre eine dauerhafte Regel, trage sie in `docs/team/arbeitsregeln.md` oder die Rollendatei ein.
 
@@ -61,6 +67,10 @@ Sage dem Stakeholder dann, kurz und ohne Fachjargon:
 - wie er den Build startet,
 - worauf er beim Anspielen achten soll (Hinweise des Analysten),
 - was als Nächstes geplant ist.
+
+## Meldungen an den Stakeholder während des Sprints
+
+Nur, wenn es etwas zu sehen gibt (Bild, spielbarer Zwischenstand), wenn eine Entscheidung von ihm gebraucht wird, und am Sprintende. Zwischenschritte stehen in den Notizen des Sprintberichts.
 
 ## Wenn etwas schiefgeht
 
