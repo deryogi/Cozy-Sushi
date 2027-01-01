@@ -47,7 +47,7 @@ export const NIGIRI = {
   id: 'lachs-nigiri',
   sushi: 'nigiri',
   zutaten: [{ zutat: 'reis', menge: 1 }, { zutat: 'lachs', menge: 1 }],
-  ergibt: { stuecke: 1, modell: 'lachs-nigiri', breite: 14 },
+  ergibt: { stuecke: 1, modell: 'lachs-nigiri', breite: 14, bild: 'bild-lachs-nigiri', grundpreis: 40 },
   werkstuecke: { reisballen: [ballen], nigiri: [ballen, scheibe] },
   handgriffe: [kreisen, auflegen, andruecken, anrichten] as const,
 };
@@ -150,7 +150,7 @@ export const MAKI = {
   id: 'lachs-maki',
   sushi: 'maki',
   zutaten: [{ zutat: 'nori', menge: 1 }, { zutat: 'reis', menge: 4 }, { zutat: 'lachs', menge: 1 }],
-  ergibt: { stuecke: 8, modell: 'lachs-maki', breite: 6 },
+  ergibt: { stuecke: 8, modell: 'lachs-maki', breite: 6, bild: 'bild-lachs-maki', grundpreis: 10 },
   werkstuecke: {
     'lachsstreifen-paar': [{ modell: 'lachsstreifen-vorn', neben: [11, -4] }, { modell: 'lachsstreifen-hinten', neben: [-11, 4] }],
     'maki-bluete': RINGSUM.map((neben) => ({ modell: 'lachs-maki', neben })),
@@ -203,3 +203,44 @@ export const LACHS = {
   durchmesser: 34,
   fuellstaende: [{ ab: 1, modell: 'schuessel-lachs-1' }, { ab: 3, modell: 'schuessel-lachs-2' }],
 };
+
+const mengen = (nigiri: number, maki: number) =>
+  [{ rezept: 'lachs-nigiri', stuecke: nigiri }, { rezept: 'lachs-maki', stuecke: maki }].filter(({ stuecke }) => stuecke > 0);
+
+/** Werte aus dem Design-Dokument 2.7 und 5. */
+export const GAESTE = {
+  hocker: [-20, 20].map((x) => ({ brett: [x, 46] as [number, number] })),
+  arten: ['gast-katze', 'gast-frosch'],
+  ersterGastNach: 0.5,
+  eingangAbstand: 1,
+  hereinkommen: 2,
+  hinsetzen: 0.5,
+  schritt: 0.5,
+  ersterNachbarNach: 1,
+  neuerGastNach: { von: 5, bis: 15 },
+  ersteBestellungen: [mengen(2, 0), mengen(0, 2)],
+  bestellungen: [mengen(1, 2), mengen(1, 3), mengen(1, 4), mengen(2, 2), mengen(0, 2), mengen(0, 3), mengen(0, 4), mengen(2, 0)],
+  hinuebergleiten: 0.6,
+  essen: 3,
+  freuen: 1.5,
+  falsches: { hoechstens: 2, anteil: { von: 10, bis: 30 }, blockade: 10 },
+  winken: 0.5,
+  hinausgehen: 2,
+  servierbrett: {
+    modell: 'servierbrett',
+    breite: 30,
+    hoehe: 16,
+    plaetze: [
+      { sushi: 'nigiri', stuecke: [[-7, 4], [-7, -4]] },
+      { sushi: 'maki', stuecke: [[4, 3.5], [11, 3.5], [4, -3.5], [11, -3.5], [-3, 3.5], [-3, -3.5]] },
+    ],
+    schale: { modell: 'zahlschale', ort: [0, 3] },
+  },
+  abkassieren: { breite: 32, bis: 97, tippweg: 5 },
+};
+export const GELD = { sockel: 90, trinkgeld: { wuensche: 10, zufall: { von: 0, bis: 10 } } };
+export const STUFEN = [
+  { id: 'hausgemacht', ab: 0, blueten: 1, trinkgeld: 0 },
+  { id: 'schoener-teller', ab: 70, blueten: 2, trinkgeld: 5 },
+  { id: 'prachtstueck', ab: 90, blueten: 3, trinkgeld: 10 },
+];

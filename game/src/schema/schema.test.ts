@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import balancingDatei from '../../content/balancing/balancing.json';
 import { Balancing, Handgriff, inArbeitsflaeche, kaestchen, type Ort, Palette, Rezept, sortenhandgriff, Szene, Zutaten } from './index.ts';
-import { LACHS, MAKI, NIGIRI, NORI, PLAETZE, REIS } from './beispiele.probe.ts';
+import { GAESTE, GELD, LACHS, MAKI, NIGIRI, NORI, PLAETZE, REIS, STUFEN } from './beispiele.probe.ts';
 
-const { ablage, ablauf, gaeste, gesten, versatz, zutatenreihe } = Balancing.shape;
+const { ablage, ablauf, gaeste, geld, gesten, versatz, zutatenreihe } = Balancing.shape;
 
 const nigiri = NIGIRI;
 const [kreisen, auflegen, andruecken, anrichten] = nigiri.handgriffe;
@@ -22,23 +22,8 @@ const gestenwerte = {
   ausstreichenFingerradius: 8,
   ausstreichenRand: 3,
   servierenWeg: 12,
+  servierenMitte: 10,
 };
-
-const auftritt = { ersterGastNach: 0.5, eingangAbstand: 1, hereinkommen: 2, hinsetzen: 0.5, schritt: 0.5 };
-
-const gaestewerte = {
-  arten: ['gast-katze'],
-  ...auftritt,
-  ersterNachbarNach: 1,
-  neuerGastNach: 3,
-  reaktion: 1.5,
-  essen: 6,
-  gehen: 1,
-};
-
-function hocker(anzahl: number) {
-  return Array.from({ length: anzahl }, (_, i) => ({ karte: [i * 10, -10] }));
-}
 
 const szene = {
   id: 'probe',
@@ -72,45 +57,6 @@ test('der Rand gehört zur Arbeitsfläche, alles dahinter nicht', () => {
   const draussen: Ort[] = [[50.01, 0], [-50.01, 0], [0, 44.01], [0, -44.01], [-48, 60]];
   for (const ort of drinnen) expect(inArbeitsflaeche(ort), `${ort}`).toBe(true);
   for (const ort of draussen) expect(inArbeitsflaeche(ort), `${ort}`).toBe(false);
-});
-
-test('die Zahl der Hocker ist frei, mindestens einer muss da sein', () => {
-  for (const anzahl of [1, 2, 3, 5, 12]) {
-    expect(gaeste.safeParse({ ...gaestewerte, hocker: hocker(anzahl) }).success, `${anzahl} Hocker`).toBe(true);
-  }
-  expect(gaeste.safeParse({ ...gaestewerte, hocker: [] }).success).toBe(false);
-  expect(gaeste.safeParse(gaestewerte).success).toBe(false);
-});
-
-test('mindestens eine Gast-Art ist angegeben', () => {
-  const { arten, ...rest } = { ...gaestewerte, hocker: hocker(2) };
-  expect(gaeste.safeParse({ ...rest, arten }).success).toBe(true);
-  expect(gaeste.safeParse({ ...rest, arten: [] }).success).toBe(false);
-  expect(gaeste.safeParse(rest).success).toBe(false);
-});
-
-test('der Auftritt braucht alle fünf Zeiten, jede größer als 0', () => {
-  const vollstaendig = { ...gaestewerte, hocker: hocker(2) };
-  expect(gaeste.safeParse(vollstaendig).success).toBe(true);
-  for (const feld of Object.keys(auftritt)) {
-    const { [feld]: _, ...ohne } = vollstaendig as Record<string, unknown>;
-    expect(gaeste.safeParse(ohne).success, `ohne ${feld}`).toBe(false);
-    for (const wert of [0, -1, '0.5']) {
-      expect(gaeste.safeParse({ ...vollstaendig, [feld]: wert }).success, `${feld}: ${wert}`).toBe(false);
-    }
-  }
-});
-
-test('das Hereinkommen besteht aus ganzen Schritten', () => {
-  const mit = (hereinkommen: number, schritt: number) =>
-    gaeste.safeParse({ ...gaestewerte, hocker: hocker(2), hereinkommen, schritt });
-  for (const [weg, schritt] of [[2, 0.5], [2.5, 0.5], [0.6, 0.2], [2.1, 0.7], [0.5, 0.5]] as const) {
-    expect(mit(weg, schritt).success, `${weg} in Schritten zu ${schritt}`).toBe(true);
-  }
-  for (const [weg, schritt] of [[2, 0.6], [2, 0.45], [2, 0.51], [0.5, 1], [0.5, 2]] as const) {
-    expect(mit(weg, schritt).success, `${weg} in Schritten zu ${schritt}`).toBe(false);
-  }
-  expect(mit(2, 0.6).error!.issues[0]!.path).toEqual(['schritt']);
 });
 
 test('eine Farbe ohne Angabe ist nicht gewölbt', () => {
@@ -167,6 +113,12 @@ describe('Rezept', () => {
     for (const stuecke of [0, -1, 1.5]) {
       expect(fehlerBei(Rezept, { ...nigiri, ergibt: { ...ergibt, stuecke } }), `${stuecke}`).toEqual(['ergibt.stuecke']);
     }
+  });
+
+  test('jede Sorte bringt Bild und Grundpreis selbst mit, der Preis ist eine ganze Zahl ab 1', () => {
+    const mit = (aenderung: object) => fehlerBei(Rezept, { ...nigiri, ergibt: { ...nigiri.ergibt, ...aenderung } });
+    expect(mit({ bild: undefined })).toEqual(['ergibt.bild']);
+    for (const grundpreis of [undefined, 0, 9.5]) expect(mit({ grundpreis }), `${grundpreis}`).toEqual(['ergibt.grundpreis']);
   });
 
   test('ohne zusammengesetzte Werkstücke bleibt das Feld weg', () => {
@@ -382,6 +334,72 @@ describe('Zutaten im Lager', () => {
   });
 });
 
+describe('Balancing: Gäste und Geld', () => {
+  const mit = (aenderung: object) => fehlerBei(gaeste, { ...GAESTE, ...aenderung });
+
+  test('die Werte aus dem Design-Dokument sind gültig, jedes Feld ist nötig', () => {
+    expect(mit({})).toBeUndefined();
+    for (const feld of Object.keys(GAESTE)) {
+      const { [feld]: _, ...ohne } = GAESTE as Record<string, unknown>;
+      expect(fehlerBei(gaeste, ohne), `ohne ${feld}`).toEqual([feld]);
+    }
+    for (const alt of ['gehen', 'reaktion']) expect(mit({ [alt]: 1 }), alt).toEqual(['']);
+    expect(mit({ neuerGastNach: 3 })).toEqual(['neuerGastNach']);
+  });
+
+  test('die Zahl der Hocker ist frei, mindestens einer muss da sein, Karten gibt es nicht mehr', () => {
+    for (const anzahl of [1, 2, 3, 12]) expect(mit({ hocker: Array(anzahl).fill({ brett: [0, 46] }) }), `${anzahl}`).toBeUndefined();
+    expect(mit({ hocker: [] })).toEqual(['hocker']);
+    expect(mit({ hocker: [{ karte: [-20, -10] }] })).toContain('hocker.0.brett');
+    expect(mit({ arten: [] })).toEqual(['arten']);
+  });
+
+  test('jede Zeit ist größer als 0', () => {
+    for (const feld of ['ersterGastNach', 'eingangAbstand', 'hereinkommen', 'hinsetzen', 'schritt', 'hinuebergleiten', 'essen', 'freuen', 'winken', 'hinausgehen']) {
+      for (const wert of [0, -1, '0.5']) expect(mit({ [feld]: wert }), `${feld}: ${wert}`).toContain(feld);
+    }
+  });
+
+  test('Hereinkommen und Hinausgehen bestehen aus ganzen Schritten, hinaus nach dem Hüpfer vom Hocker', () => {
+    for (const [hereinkommen, schritt] of [[2, 0.5], [2.5, 0.5], [0.6, 0.2], [2.1, 0.7], [0.5, 0.5]] as const) {
+      expect(mit({ hereinkommen, schritt, hinausgehen: 0.5 + schritt }), `${hereinkommen} zu ${schritt}`).toBeUndefined();
+    }
+    for (const [hereinkommen, schritt] of [[2, 0.6], [2, 0.45], [2, 0.51], [0.5, 1]] as const) {
+      expect(mit({ hereinkommen, schritt, hinausgehen: 0.5 + schritt }), `${hereinkommen} zu ${schritt}`).toEqual(['schritt']);
+    }
+    for (const hinausgehen of [1, 1.5, 2.5]) expect(mit({ hinausgehen }), `${hinausgehen}`).toBeUndefined();
+    for (const hinausgehen of [0.4, 0.5, 2.2]) expect(mit({ hinausgehen }), `${hinausgehen}`).toEqual(['hinausgehen']);
+  });
+
+  test('jede Bestellung gibt es einmal, mit ganzen Stückzahlen ab 1 und jeder Sorte höchstens einmal', () => {
+    const eine = (stuecke: number, rezept = 'lachs-maki') => [{ rezept, stuecke }];
+    expect(mit({ bestellungen: [eine(1), eine(2)], ersteBestellungen: [] })).toBeUndefined();
+    expect(mit({ bestellungen: [eine(1)] })).toEqual(['bestellungen']);
+    expect(mit({ bestellungen: [eine(1), eine(2), eine(1)] })).toEqual(['bestellungen']);
+    expect(mit({ bestellungen: [eine(1), []] })).toEqual(['bestellungen.1']);
+    expect(mit({ bestellungen: [eine(1), eine(0)] })).toEqual(['bestellungen.1.0.stuecke']);
+    expect(mit({ ersteBestellungen: [[...eine(1), ...eine(2)]] })).toEqual(['ersteBestellungen.0']);
+  });
+
+  test('Spannen laufen von klein nach groß, der Anteil für Falsches in ganzen Prozent ab 1', () => {
+    expect(mit({ neuerGastNach: { von: 7.5, bis: 7.5 } })).toBeUndefined();
+    expect(mit({ neuerGastNach: { von: 15, bis: 5 } })).toEqual(['neuerGastNach']);
+    for (const anteil of [{ von: 0, bis: 30 }, { von: 10, bis: 101 }, { von: 10.5, bis: 30 }, { von: 30, bis: 10 }]) {
+      expect(mit({ falsches: { ...GAESTE.falsches, anteil } }), JSON.stringify(anteil)).toContain('falsches.anteil');
+    }
+  });
+
+  test('abkassiert wird über der Arbeitsfläche', () => {
+    expect(mit({ abkassieren: { ...GAESTE.abkassieren, bis: 44 } })).toEqual(['abkassieren.bis']);
+  });
+
+  test('Preis und Trinkgeld rechnen in ganzen Prozent', () => {
+    expect(fehlerBei(geld, GELD)).toBeUndefined();
+    for (const sockel of [-1, 101, 90.5]) expect(fehlerBei(geld, { ...GELD, sockel }), `${sockel}`).toEqual(['sockel']);
+    expect(fehlerBei(geld, { ...GELD, trinkgeld: { ...GELD.trinkgeld, kreativitaet: 15 } })).toEqual(['trinkgeld']);
+  });
+});
+
 describe('Balancing: Teller, Zutatenreihe, Lager und Ablage', () => {
   const nigiriPlatz = { sushi: 'nigiri', stuecke: [[30, -16]] };
   const makiPlatz = {
@@ -411,7 +429,7 @@ describe('Balancing: Teller, Zutatenreihe, Lager und Ablage', () => {
     eingeraeumt: 0.4,
     umlegen: 0.4,
   };
-  const { noten, gaeste, qualitaetsstufen } = balancingDatei;
+  const { noten } = balancingDatei;
   const grenzwert = { sauber: 4, ordentlich: 9 };
   const grenzwerte = Object.fromEntries(
     ['ablegen', 'schnitt', 'tippen', 'kreisen', 'ausstreichen', 'rollen'].map((geste) => [geste, grenzwert]),
@@ -419,12 +437,13 @@ describe('Balancing: Teller, Zutatenreihe, Lager und Ablage', () => {
   const gesamt = {
     noten,
     grenzwerte,
-    gaeste,
-    qualitaetsstufen,
+    gaeste: GAESTE,
+    geld: GELD,
+    qualitaetsstufen: STUFEN,
     gesten: gestenwerte,
     versatz: { auflegen: { ordentlich: 2, eigenwillig: 4 }, anrichten: { ordentlich: 1, eigenwillig: 2 }, jeTipp: 0.25 },
     ablauf: zeiten,
-    bewegung: { aufnehmen: 0.1, wachsen: 0.2, einrasten: 0.1, absinken: 0.2, federn: 0.2, stufenwechsel: 0.15, glanzstreifen: 0.5, wackeln: 0.3 },
+    bewegung: { aufnehmen: 0.1, wachsen: 0.2, einrasten: 0.1, absinken: 0.2, federn: 0.2, stufenwechsel: 0.15, glanzstreifen: 0.5, wackeln: 0.3, abwinken: 0.5, geldFlug: 0.6, betragStehen: 1 },
     teller: { modell: 'teller', durchmesser: 44, ort: [0, 16] },
     zutatenreihe: reihenwerte,
     lager: {
@@ -475,7 +494,7 @@ describe('Balancing: Teller, Zutatenreihe, Lager und Ablage', () => {
   });
 
   test('die Qualitätsstufen beginnen bei 0 und steigen', () => {
-    const mit = (ab: number[]) => fehlerBei(Balancing, { ...gesamt, qualitaetsstufen: ab.map((x) => ({ id: 'probe', ab: x, blueten: 1 })) });
+    const mit = (ab: number[]) => fehlerBei(Balancing, { ...gesamt, qualitaetsstufen: ab.map((x) => ({ id: 'probe', ab: x, blueten: 1, trinkgeld: 0 })) });
     expect(mit([0, 70, 90])).toBeUndefined();
     for (const falsch of [[], [50, 70], [0, 90, 70]]) expect(mit(falsch), `${falsch}`).toEqual(['qualitaetsstufen']);
   });

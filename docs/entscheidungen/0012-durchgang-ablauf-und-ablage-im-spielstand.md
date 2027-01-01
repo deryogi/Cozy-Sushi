@@ -1,7 +1,7 @@
 # 0012 Durchgang, Ablaufzeit und fertiges Sushi stehen im Spielstand, der Vertrag dazu im Schema
 
 - Datum: 2027-01-01
-- Status: gültig, Knöpfe, Ruheplatz und Lagen abgelöst durch [0013](0013-zutaten-im-spielstand.md)
+- Status: gültig, Knöpfe, Ruheplatz und Lagen abgelöst durch [0013](0013-zutaten-im-spielstand.md), die alten Felder zu Gästen durch [0015](0015-gaeste-und-geld-im-spielstand.md)
 - Entschieden von: architekt
 
 ## Kontext

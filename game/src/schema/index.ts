@@ -1,3 +1,4 @@
+export * from './gaeste.ts';
 export * from './grafik.ts';
 export * from './inhalte.ts';
 export * from './spielstand.ts';

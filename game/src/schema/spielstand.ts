@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Kennung } from './grafik.ts';
-import { Note, Ort, Sushi } from './inhalte.ts';
+import { Bestellung, Note, Ort, Sushi } from './inhalte.ts';
 
 const Zahl = z.number();
 const Sekunden = z.number().min(0);
@@ -112,35 +112,108 @@ type Ablaufart = keyof typeof GEHOERT_ZU;
 /** Was gerade von selbst abläuft, und seit wann. */
 const Ablauf = z.strictObject({ art: z.enum(Object.keys(GEHOERT_ZU) as [Ablaufart, ...Ablaufart[]]), seit: Sekunden });
 
-/** Stammt aus der Zeit vor den Bestellungen in Stückzahlen. Keine Regel benutzt es, B-103 ersetzt es. */
+/** Ein fertiges Stück Sushi. Es trägt die Qualität seines Durchgangs. */
+const Stueck = z.strictObject({ rezept: Kennung, qualitaet: z.int().min(0) });
+
+/** Ein Stück, das der Spieler einem Gast gegeben hat. Es bleibt bis zum Zahlen stehen, daraus entsteht der Preis. */
+const GegebenesStueck = Stueck.extend({
+  /** null, wenn er es bestellt hat. Falsches nennt hier den Anteil in Prozent, den er dafür zahlt, gewählt beim Loslassen. */
+  anteil: z.int().min(1).max(100).nullable(),
+  /** So lange gleitet es noch zu ihm. 0 heißt: Es ist angekommen. */
+  ankunftIn: Sekunden,
+  gegessen: z.boolean(),
+});
+
+/** Das Modell des Gasts, damit nach dem Laden derselbe dasitzt. */
+const gast = Kennung;
+
+const Sitzt = z
+  .strictObject({
+    zustand: z.literal('sitzt'),
+    gast,
+    /** Ändert sich nie. Was davon noch fehlt, sagt `offeneWuensche`. */
+    bestellung: Bestellung,
+    /** Alles, was er bekommen hat, in der Reihenfolge des Loslassens. */
+    stuecke: z.array(GegebenesStueck),
+    /** Das Stück, an dem er gerade isst, mit seiner Nummer in `stuecke`. null, wenn er keines angefangen hat. */
+    isst: z.strictObject({ stueck: z.int().min(0), seit: Sekunden }).nullable(),
+    /** Solange isst er nicht. Nach dem Freuen isst er das angefangene Stück weiter. */
+    pause: z
+      .discriminatedUnion('art', [
+        /** Alles Bestellte ist da. Die Blüten der Bestellung sagen, wie sehr er sich freut. */
+        z.strictObject({ art: z.literal('freut'), blueten: z.int().min(0), seit: Sekunden }),
+        /** Nach einem falschen Stück. */
+        z.strictObject({ art: z.literal('blockiert'), seit: Sekunden }),
+      ])
+      .nullable(),
+  })
+  .superRefine(({ bestellung, stuecke, isst, pause }, ctx) => {
+    const melde = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+    const bestellt = stuecke.filter(({ anteil }) => anteil === null);
+    for (const rezept of new Set(bestellt.map((stueck) => stueck.rezept))) {
+      const gewuenscht = bestellung.find((wunsch) => wunsch.rezept === rezept)?.stuecke ?? 0;
+      if (bestellt.filter((stueck) => stueck.rezept === rezept).length > gewuenscht) {
+        melde(['stuecke'], `mehr "${rezept}" als bestellt, das Übrige braucht einen anteil`);
+      }
+    }
+    stuecke.forEach(({ ankunftIn, gegessen }, nummer) => {
+      if (gegessen && ankunftIn > 0) melde(['stuecke', nummer], 'gegessen, bevor es angekommen ist');
+    });
+    if (stuecke.filter(({ anteil, gegessen }) => anteil !== null && !gegessen).length > 1) {
+      melde(['stuecke'], 'nach einem falschen Stück nimmt er nichts an, bis er es gegessen hat');
+    }
+    const angefangen = isst && stuecke[isst.stueck];
+    if (isst && (!angefangen || angefangen.gegessen || angefangen.ankunftIn > 0)) {
+      melde(['isst', 'stueck'], 'dieses Stück liegt nicht vor ihm');
+    }
+    if (pause?.art === 'blockiert' && (isst || !stuecke.some(({ anteil, gegessen }) => anteil !== null && gegessen))) {
+      melde(['pause'], 'blockiert ist er erst, wenn er etwas Falsches aufgegessen hat, und dann isst er nicht');
+    }
+    const angekommen = bestellt.filter(({ ankunftIn }) => ankunftIn === 0).length;
+    if (pause?.art === 'freut' && angekommen < bestellung.reduce((summe, wunsch) => summe + wunsch.stuecke, 0)) {
+      melde(['pause'], 'er freut sich erst, wenn alles Bestellte da ist');
+    }
+  });
+
+/** Ein Hocker und wer dort ist. Die Dauern stehen unter `gaeste` in den Balancing-Daten. */
 const Platz = z.discriminatedUnion('zustand', [
-  /** `gastIn` zählt in Sekunden herunter. null heißt: Hier kommt noch niemand. */
-  z.strictObject({ zustand: z.literal('leer'), gastIn: Zahl.nullable() }),
-  /** `gast` nennt das Modell des Gasts, damit nach dem Laden derselbe dasitzt. */
-  z.strictObject({ zustand: z.literal('wartet'), rezept: Kennung, gast: Kennung }),
-  /** Reagiert, isst und geht. `seit` zählt die Sekunden ab dem Servieren. */
-  z.strictObject({
-    zustand: z.literal('bedient'),
-    rezept: Kennung,
-    gast: Kennung,
-    qualitaet: z.int(),
-    blueten: z.int().min(0),
-    seit: Zahl,
-  }),
+  /**
+   * So lange noch, bis der nächste Gast eintritt. Bei 0 wartet er nur noch, bis der Eingang frei ist. null heißt: Hier
+   * kommt jemand, sobald der Spieler das allererste Stück serviert hat.
+   */
+  z.strictObject({ zustand: z.literal('leer'), gastIn: Sekunden.nullable() }),
+  /** Vom Eingang bis auf den Hocker. */
+  z.strictObject({ zustand: z.literal('kommt'), gast, seit: Sekunden }),
+  Sitzt,
+  /** Er hat aufgegessen und wartet auf den Tipp. Beide Beträge stehen fest, in ganzen Pfötchen. */
+  z.strictObject({ zustand: z.literal('zahlt'), gast, preis: z.int().min(0), trinkgeld: z.int().min(0) }),
+  /**
+   * Seit dem Tipp, das Geld ist schon gutgeschrieben. `aufstehenNach` ist die Dauer des Winkens oder mehr, wenn sonst
+   * zwei Gäste zugleich im Eingang stünden. Es steht mit dem Tipp fest.
+   */
+  z.strictObject({ zustand: z.literal('geht'), gast, seit: Sekunden, aufstehenNach: Sekunden }),
 ]);
+export type Platz = z.infer<typeof Platz>;
 
 /** Vollständiger Zustand des Spiels. Genau dieses Objekt wird gespeichert, es gibt keinen zweiten. */
 export const Spielstand = z
   .strictObject({
     version: z.literal(1),
-    /** Zustand des Zufallsgenerators. Gleicher Stand und gleiche Eingaben ergeben immer dasselbe Spiel. */
+    /**
+     * Zustand des Zufallsgenerators. Jede Ziehung ersetzt ihn, anderen Zufall gibt es nicht: Gleicher Stand und gleiche
+     * Eingaben ergeben immer dasselbe Spiel.
+     */
     zufall: z.int(),
-    /** Wie `plaetze` ohne Benutzer, bis B-103 es ersetzt. */
-    tellerzaehler: z.int(),
-    /** Wie `plaetze` ohne Benutzer, bis B-103 es ersetzt. */
-    zuletztServiert: Kennung.nullable(),
+    /** Pfötchen */
+    geld: z.int().min(0),
     /** Je Hocker ein Eintrag. Die Länge der Liste sagt, wie viele Hocker es gibt. */
     plaetze: z.array(Platz),
+    /** So lange darf niemand eintreten, weil gerade erst jemand durch den Eingang kam oder ging. */
+    eingangFreiIn: Sekunden,
+    /** So viele Bestellungen sind schon entstanden. Die ersten stehen fest (`ersteBestellungen` in den Balancing-Daten). */
+    bisherBestellt: z.int().min(0),
+    /** Die zuletzt entstandene, egal an welchem Platz: Die nächste ist eine andere. */
+    letzteBestellung: Bestellung.nullable(),
     /** Je Platz links, auch dem für Nori, was darin liegt, null wenn er leer ist. Die Plätze zählen wie in den Balancing-Daten. */
     zutatenreihe: z.array(z.strictObject({ zutat: Kennung, menge: z.int().positive() }).nullable()),
     /** Von diesen vier ist höchstens eines gefüllt: Solange vor dem Chef etwas geschieht oder liegt, beginnt nichts Neues. */
@@ -151,15 +224,22 @@ export const Spielstand = z
     /** null heißt: Das Spiel wartet auf den Spieler. */
     ablauf: Ablauf.nullable(),
     /** Fertige Stücke auf dem Brettchen rechts, alle Sorten in einer Liste, das am längsten liegende zuerst. */
-    ablage: z.array(z.strictObject({ rezept: Kennung, qualitaet: z.int().min(0) })),
+    ablage: z.array(Stueck),
     /** Rezepte, die schon einmal fertig wurden. Steuert, wann die Hilfe-Hand sofort erscheint. */
     bekannteRezepte: z.array(Kennung),
     /** Zutaten, die der Spieler schon einmal eingeräumt hat. Steuert ebenfalls die Hilfe-Hand. */
     bekannteZutaten: z.array(Kennung),
     /** Hat der Spieler schon einmal etwas auf die Ablage gelegt? Steuert ebenfalls die Hilfe-Hand. */
     kenntAblage: z.boolean(),
+    /** Ebenso: Hat er schon einmal einem Gast etwas gegeben? */
+    kenntServieren: z.boolean(),
+    /** Ebenso: Hat er schon einmal abkassiert? */
+    kenntAbkassieren: z.boolean(),
   })
-  .superRefine(({ zutatenreihe, ablauf, ...stand }, ctx) => {
+  .superRefine(({ zutatenreihe, ablauf, bisherBestellt, letzteBestellung, ...stand }, ctx) => {
+    if (bisherBestellt > 0 !== (letzteBestellung !== null)) {
+      ctx.addIssue({ code: 'custom', path: ['letzteBestellung'], message: `passt nicht zu ${bisherBestellt} Bestellungen` });
+    }
     const zutaten = zutatenreihe.flatMap((inhalt) => inhalt?.zutat ?? []);
     if (new Set(zutaten).size < zutaten.length) {
       ctx.addIssue({ code: 'custom', path: ['zutatenreihe'], message: 'eine Zutat liegt in zwei Schüsseln' });

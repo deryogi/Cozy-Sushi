@@ -1,13 +1,24 @@
 import { describe, expect, test } from 'vitest';
-import { type Lage, lage, Spielstand } from './index.ts';
+import { type Lage, lage, type Platz, Spielstand } from './index.ts';
 
-type Platz = Spielstand['plaetze'][number];
+type Sitzt = Extract<Platz, { zustand: 'sitzt' }>;
+type Stueck = Sitzt['stuecke'][number];
 type Durchgang = NonNullable<Spielstand['durchgang']>;
 type VorDemChef = NonNullable<Spielstand['vorDemChef']>;
 
 const leer: Platz = { zustand: 'leer', gastIn: null };
-const wartet: Platz = { zustand: 'wartet', rezept: 'lachs-nigiri', gast: 'katze' };
-const bedient: Platz = { zustand: 'bedient', rezept: 'lachs-maki', gast: 'frosch', qualitaet: 88, blueten: 2, seit: 0.5 };
+const nigiri: Stueck = { rezept: 'lachs-nigiri', qualitaet: 94, anteil: null, ankunftIn: 0, gegessen: false };
+const maki: Stueck = { ...nigiri, rezept: 'lachs-maki', qualitaet: 88 };
+const gast = 'gast-katze';
+/** Möchte 1 Nigiri und 2 Maki. */
+const sitzt: Sitzt = {
+  zustand: 'sitzt',
+  gast,
+  bestellung: [{ rezept: 'lachs-nigiri', stuecke: 1 }, { rezept: 'lachs-maki', stuecke: 2 }],
+  stuecke: [],
+  isst: null,
+  pause: null,
+};
 
 const gerade: Durchgang['handgriffe'][number] = { von: 'spieler', note: 'sauber', versatz: [0, 0] };
 const schief: Durchgang['handgriffe'][number] = { von: 'spieler', note: 'eigenwillig', versatz: [-2.4, 3.2] };
@@ -26,9 +37,11 @@ function stand(aenderung: Partial<Spielstand> = {}): Spielstand {
   return {
     version: 1,
     zufall: 1,
-    tellerzaehler: 0,
-    zuletztServiert: null,
+    geld: 0,
     plaetze: [leer, leer],
+    eingangFreiIn: 0,
+    bisherBestellt: 0,
+    letzteBestellung: null,
     zutatenreihe: [null, null, null],
     regalOffen: false,
     geholt: null,
@@ -39,6 +52,8 @@ function stand(aenderung: Partial<Spielstand> = {}): Spielstand {
     bekannteRezepte: [],
     bekannteZutaten: [],
     kenntAblage: false,
+    kenntServieren: false,
+    kenntAbkassieren: false,
     ...aenderung,
   };
 }
@@ -109,25 +124,81 @@ describe('Lage', () => {
 });
 
 describe('Plätze', () => {
-  test.each([2, 3, 4, 12])('ein Stand mit %i Hockern ist gültig und bleibt beim Speichern gleich', (anzahl) => {
-    const plaetze = Array.from({ length: anzahl }, (_, i) => [wartet, leer, bedient][i % 3]!);
-    expect(gespeichertUndGeladen(stand({ plaetze })).data).toEqual(stand({ plaetze }));
+  const gegessen = { ...nigiri, gegessen: true };
+  const gleitet = { ...maki, ankunftIn: 0.4 };
+  const falsch = { ...nigiri, anteil: 20 };
+  const staende: [string, Platz][] = [
+    ['leer, der nächste kommt bald', { zustand: 'leer', gastIn: 7.25 }],
+    ['leer, es kommt erst nach dem ersten Servieren jemand', leer],
+    ['kommt', { zustand: 'kommt', gast, seit: 1.2 }],
+    ['sitzt und hat noch nichts', sitzt],
+    ['isst, ein Stück gleitet noch', { ...sitzt, stuecke: [gegessen, maki, gleitet], isst: { stueck: 1, seit: 2.9 } }],
+    ['freut sich mitten im Stück', { ...sitzt, stuecke: [gegessen, maki, maki], isst: { stueck: 1, seit: 1 }, pause: { art: 'freut', blueten: 3, seit: 0.5 } }],
+    ['isst erst das Angefangene, dann das Falsche', { ...sitzt, stuecke: [nigiri, { ...falsch, ankunftIn: 0.1 }], isst: { stueck: 0, seit: 1 } }],
+    ['blockiert, Bestelltes liegt noch da', { ...sitzt, stuecke: [maki, { ...falsch, gegessen: true }], pause: { art: 'blockiert', seit: 9.5 } }],
+    ['zahlt', { zustand: 'zahlt', gast, preis: 60, trinkgeld: 15 }],
+    ['geht, der Eingang ist erst später frei', { zustand: 'geht', gast, seit: 0.6, aufstehenNach: 0.8 }],
+  ];
+
+  test.each(staende)('%s: gültig und beim Speichern gleich', (_, platz) => {
+    expect(gespeichertUndGeladen(stand({ plaetze: [platz, leer] })).data).toEqual(stand({ plaetze: [platz, leer] }));
   });
 
-  test.each([
-    ['wartet', wartet],
-    ['bedient', bedient],
-  ])('bei "%s" steht fest, welcher Gast dasitzt', (_, platz) => {
-    expect(laedt(mitPlatz(platz))).toBe(true);
-    expect(laedt(mitPlatz({ ...platz, gast: undefined }))).toBe(false);
-    expect(laedt(mitPlatz({ ...platz, gast: 'Die Katze' }))).toBe(false);
+  test.each([1, 3, 12])('ein Stand mit %i Hockern ist gültig', (anzahl) => {
+    expect(laedt(stand({ plaetze: Array(anzahl).fill(sitzt) }))).toBe(true);
   });
 
-  test('bei bedienten Plätzen stehen die Blüten fest, eine ganze Zahl ab 0', () => {
-    expect(laedt(mitPlatz({ ...bedient, blueten: 0 }))).toBe(true);
-    expect(laedt(mitPlatz({ ...bedient, blueten: undefined }))).toBe(false);
-    expect(laedt(mitPlatz({ ...bedient, blueten: -1 }))).toBe(false);
-    expect(laedt(mitPlatz({ ...bedient, blueten: 1.5 }))).toBe(false);
+  test('wer da ist, steht immer fest, und jedes Feld ist nötig', () => {
+    for (const [name, platz] of staende) {
+      for (const feld of Object.keys(platz)) expect(laedt(mitPlatz({ ...platz, [feld]: undefined })), `${name}, ohne ${feld}`).toBe(false);
+      if (platz.zustand !== 'leer') expect(laedt(mitPlatz({ ...platz, gast: 'Die Katze' })), name).toBe(false);
+    }
+  });
+
+  test('die alten Zustände und Felder gibt es nicht mehr', () => {
+    expect(laedt(mitPlatz({ zustand: 'wartet', rezept: 'lachs-nigiri', gast }))).toBe(false);
+    for (const alt of ['tellerzaehler', 'zuletztServiert']) expect(laedt({ ...stand(), [alt]: null }), alt).toBe(false);
+  });
+
+  const abgelehnt: [string, Partial<Sitzt>][] = [
+    ['mehr als bestellt ohne Anteil', { stuecke: [nigiri, nigiri] }],
+    ['Unbestelltes ohne Anteil', { stuecke: [{ ...maki, rezept: 'gurken-maki' }] }],
+    ['gegessen, bevor es da ist', { stuecke: [{ ...gleitet, gegessen: true }] }],
+    ['zwei Falsche zugleich', { stuecke: [falsch, falsch] }],
+    ['ein Falsches ohne Preis', { stuecke: [{ ...falsch, anteil: 0 }] }],
+    ['isst, was es nicht gibt', { stuecke: [nigiri], isst: { stueck: 1, seit: 0 } }],
+    ['isst, was noch gleitet', { stuecke: [gleitet], isst: { stueck: 0, seit: 0 } }],
+    ['isst, was schon weg ist', { stuecke: [gegessen], isst: { stueck: 0, seit: 0 } }],
+    ['blockiert ohne falsches Stück', { stuecke: [gegessen], pause: { art: 'blockiert', seit: 0 } }],
+    ['blockiert, bevor das Falsche gegessen ist', { stuecke: [falsch], pause: { art: 'blockiert', seit: 0 } }],
+    ['blockiert und isst', { stuecke: [{ ...falsch, gegessen: true }, maki], isst: { stueck: 1, seit: 0 }, pause: { art: 'blockiert', seit: 0 } }],
+    ['freut sich, obwohl etwas fehlt', { stuecke: [nigiri, maki], pause: { art: 'freut', blueten: 2, seit: 0 } }],
+    ['freut sich, obwohl etwas gleitet', { stuecke: [nigiri, maki, gleitet], pause: { art: 'freut', blueten: 2, seit: 0 } }],
+    ['keine Bestellung', { bestellung: [] }],
+  ];
+  test.each(abgelehnt)('abgelehnt: %s', (_, aenderung) => {
+    // Genau ein Grund, sonst belegt der Fall eine andere Regel als seine eigene.
+    expect(gespeichertUndGeladen(mitPlatz({ ...sitzt, ...aenderung })).error?.issues).toHaveLength(1);
+  });
+
+  test('zwei Falsche nacheinander sind erlaubt', () => {
+    expect(laedt(mitPlatz({ ...sitzt, stuecke: [{ ...falsch, gegessen: true }, falsch] }))).toBe(true);
+  });
+
+  test('Geld und Beträge sind ganze Pfötchen, nie unter 0', () => {
+    for (const geld of [-1, 0.5]) {
+      expect(laedt(stand({ geld })), `${geld}`).toBe(false);
+      for (const feld of ['preis', 'trinkgeld']) {
+        expect(laedt(mitPlatz({ zustand: 'zahlt', gast, preis: 60, trinkgeld: 15, [feld]: geld })), `${feld} ${geld}`).toBe(false);
+      }
+    }
+  });
+
+  test('die letzte Bestellung steht fest, sobald es eine gab', () => {
+    const letzteBestellung = sitzt.bestellung;
+    expect(laedt(stand({ bisherBestellt: 3, letzteBestellung }))).toBe(true);
+    expect(laedt(stand({ bisherBestellt: 3 }))).toBe(false);
+    expect(laedt(stand({ letzteBestellung }))).toBe(false);
   });
 });
 
