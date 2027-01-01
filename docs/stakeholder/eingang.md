@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-064**.
+Die nächste freie Nummer ist **E-065**.
 
 ## Einträge
+
+### E-064 · 2027-01-01 · Antwort
+Zur Frage des Leads, welche Fassung des Pfotentaler-Zeichens es sein soll (Bild „Pfotentaler Zeichen A und B": A Strich durch den Bogen, B Strich durch den Stamm).
+
+> A bitte
+
+- Status: erledigt
+- Daraus wurde: Fassung A ist eingebaut (Nachtrag zu B-140, Sammelzweig `s5`, `1a43240`)
+- Anmerkung: keine
 
 ### E-063 · 2027-01-01 · Antwort
 Zu zwei Fragen des Leads aus der Ansicht fürs Bedienen: „1. Soll das Sushi beim Essen Bissen für Bissen kleiner werden? Im Moment verschwindet ein Stück nach 3 Sekunden ganz. 2. Dürfen die Stücke auf dem Brett das Halstuch der Katze leicht verdecken?"
