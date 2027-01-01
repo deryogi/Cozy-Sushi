@@ -7,7 +7,7 @@ import { ausschnitt, HOCH, oeffneMitGestellterUhr, vergleiche } from './gebauter
  * Ein Spieler am Handy: Er spielt am fertigen Build mit echten Berührungen. Alle Orte und Zeiten kommen aus den Daten.
  * Er spielt genau, darum ist das Ergebnis immer die höchste Stufe.
  */
-const { ablauf, bewegung, gaeste, gesten, lager, zutatenreihe, qualitaetsstufen } = inhalte.balancing;
+const { ablauf, bewegung, gaeste, gesten, lager, muell, zutatenreihe, qualitaetsstufen } = inhalte.balancing;
 const { zutaten } = inhalte.zutaten;
 /** Nach dem Öffnen: Bis dahin sitzt der erste Gast und hat bestellt. */
 const AUFTRITT = 5;
@@ -37,6 +37,9 @@ export function beginnVon({ handgriffe: [erster] }: Rezept): Ort {
   throw new Error('So beginnt kein Rezept');
 }
 
+/** Hier fasst er das Fertige an: am ersten Stück, das liegen bleibt, solange noch eines da ist. */
+export const amFertigen = ({ fertig }: Rezept): Ort => fertig.orte[0]!;
+
 export const halb = ([ax, ay]: Ort, [bx, by]: Ort): Ort => [(ax + bx) / 2, (ay + by) / 2];
 export const gerade = ([ax, ay]: Ort, [bx, by]: Ort): Ort[] =>
   Array.from({ length: 9 }, (_, i) => [ax + ((bx - ax) * i) / 8, ay + ((by - ay) * i) / 8]);
@@ -51,8 +54,8 @@ export function rollstrich({ kante: [x, y], weg }: Von<'rollen'>): [Ort, Ort] {
   return [[x, beginn], [x, beginn + weg + 1]];
 }
 
-/** In drei Bahnen hin und her über das Feld, so wie es die Hilfe-Hand vormacht. */
-function bahnen({ feldVon: [links, vorn], feldBis: [rechts, hinten] }: Von<'ausstreichen'>): Ort[] {
+/** In drei Bahnen hin und her über das Feld, so wie es die Hilfe-Hand vormacht. Je Bahn sind es neun Orte. */
+export function bahnen({ feldVon: [links, vorn], feldBis: [rechts, hinten] }: Von<'ausstreichen'>): Ort[] {
   return [0, 1, 2].flatMap((bahn) => {
     const y = vorn + ((hinten - vorn) * (bahn + 0.5)) / 3;
     const weg = gerade([links + 3, y], [rechts - 3, y]);
@@ -94,15 +97,19 @@ export async function setzeDichHin(browser: Browser, adresse: string, { liegen =
   const bewege = (ort: Ort) => beruehre('touchMove', ...liegen, bei(ort));
   const hebeAb = (ort: Ort) => beruehre('touchEnd', bei(ort));
 
-  /** Setzt am ersten Ort auf, zieht gerade durch alle übrigen und lässt am letzten los. Unterwegs wird gezeichnet. */
-  const ziehe = async (...orte: Ort[]) => {
+  /**
+   * Setzt am ersten Ort auf und zieht gerade durch alle übrigen. Unterwegs wird gezeichnet. Losgelassen wird erst mit
+   * dem, was es ergibt.
+   */
+  const halte = async (...orte: Ort[]) => {
     await setzeAuf(orte[0]!);
     for (const [nummer, ort] of orte.slice(1).entries()) {
       await bewege(ort);
       if (nummer % 4 === 3) await lassVergehen(0.1);
     }
-    await hebeAb(orte.at(-1)!);
+    return async () => void (await hebeAb(orte.at(-1)!));
   };
+  const ziehe = async (...orte: Ort[]) => (await halte(...orte))();
   /** Greift bei `von` und lässt so los, dass das Gezogene mit der Mitte auf `ziel` liegt. */
   const lege = (von: Ort, ziel: Ort) => ziehe(...gerade(von, fingerFuer(ziel)));
 
@@ -153,29 +160,26 @@ export async function setzeDichHin(browser: Browser, adresse: string, { liegen =
           }),
         ];
       case 'ausstreichen':
-        return [
-          zug(`${id}-haufen`, () => lege(platzVon(zutat!), halb(handgriff.feldVon, handgriff.feldBis))),
-          zug(id, () => ziehe(...bahnen(handgriff))),
-        ];
+        return [zug(id, () => ziehe(platzVon(zutat!), ...bahnen(handgriff)))];
       case 'rollen':
         return [zug(id, () => ziehe(...gerade(...rollstrich(handgriff))))];
       case 'linie':
         return handgriff.schnitte.map(({ linie }, nummer) => zug(`${id}-${nummer + 1}`, () => ziehe(...gerade(linie.von, linie.bis))));
     }
   };
-  /** Ein Sushi aus dem, was links liegt, bis es auf dem Teller ist. */
+  /** Ein Sushi aus dem, was links liegt, bis es fertig vor ihm liegt. */
   const durchgang = (rezept: Rezept): Zug[] => [
     ...(rezept.handgriffe[0]!.geste === 'kreisen' ? [zug('nehmen', () => lege(platzVon(rezept.zutaten[0]!.zutat), beginnVon(rezept)))] : []),
     ...rezept.handgriffe.flatMap(mache),
   ];
 
-  /** Blüten und Stufenname, wie sie gerade zu sehen sind. Lässt vorher die Blüten nacheinander erscheinen. */
+  /** Direkt nach dem letzten Handgriff: Blüten und Stufenname, wenn alle Blüten da sind. */
   const ergebnis = async () => {
-    await lassVergehen(qualitaetsstufen.at(-1)!.blueten * ablauf.bluetenAbstand - ablauf.uebergang);
+    await lassVergehen(Math.max(0, qualitaetsstufen.at(-1)!.blueten * bewegung.bluetenAbstand - DANACH));
     return { blueten: await seite.locator('.bluete:visible').count(), name: await seite.locator('.stufenname:visible').allInnerTexts() };
   };
-  /** Nach `ergebnis`: Blüten weg, Brettchen und Tür wieder da. */
-  const warteBisBereit = () => lassVergehen(ablauf.bluetenStehen + ablauf.ablageHerein + 0.5);
+  /** Nach `ergebnis`, nur für den Blick auf die Theke: Der Spieler könnte gleich weitermachen. */
+  const warteBisVerblueht = () => lassVergehen(bewegung.bluetenStehen + bewegung.bluetenVerblassen + 0.1);
 
   /**
    * Macht die Hilfe-Hand gerade etwas vor? Dann bewegt sich auf der Arbeitsfläche etwas, ohne dass ein Finger aufliegt.
@@ -204,9 +208,15 @@ export async function setzeDichHin(browser: Browser, adresse: string, { liegen =
     return bild;
   };
   /** Schiebt, was bei `von` liegt, nach oben zum Gast auf diesem Hocker. */
-  const gib = (platz: number, von: Ort) => ziehe(...gerade(von, gaeste.hocker[platz]!.brett));
+  const gib = (platz: number, von: Ort) => ziehe(...gerade(von, gaeste.hocker[platz]!.teller));
+  /** Zieht einen Teller vom Stapel vor diesen Hocker. */
+  const stelleHin = (platz: number) => lege(gaeste.stapel.ort, gaeste.hocker[platz]!.teller);
+  /** Zieht den benutzten Teller von diesem Hocker zurück auf den Stapel. */
+  const raeumeAb = (platz: number) => lege(gaeste.hocker[platz]!.teller, gaeste.stapel.ort);
+  /** Der Weg des Fingers von `von` in den Müll. Hier zählt der Finger, nicht das Gezogene. */
+  const inDenMuell = (von: Ort) => gerade(von, muell.ort);
   /** Tippt auf den Gast, auf seine Brust. */
-  const kassiere = (platz: number) => ziehe([gaeste.hocker[platz]!.brett[0], 62]);
+  const kassiere = (platz: number) => ziehe([gaeste.hocker[platz]!.teller[0], 62]);
 
   const schalte = (hidden: boolean) =>
     seite.evaluate((wert) => {
@@ -239,5 +249,5 @@ export async function setzeDichHin(browser: Browser, adresse: string, { liegen =
 
   if (liegen.length > 0) await beruehre('touchStart', ...liegen);
   await lassVergehen(warten);
-  return { seite, fehler, geladen: () => geladen, last, lassVergehen, lege, schneide, ziehe, holen, durchgang, ergebnis, warteBisBereit, handWinkt, ohneHand, gib, kassiere, verlasseDieApp, unterbrich };
+  return { seite, fehler, geladen: () => geladen, last, lassVergehen, lege, schneide, halte, ziehe, holen, durchgang, ergebnis, warteBisVerblueht, handWinkt, ohneHand, gib, stelleHin, raeumeAb, inDenMuell, kassiere, verlasseDieApp, unterbrich };
 }

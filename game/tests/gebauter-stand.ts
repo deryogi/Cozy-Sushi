@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 import type { Browser, Page } from 'playwright-core';
 import { zuBildschirm } from '../src/engine/index.ts';
-import type { Ort } from '../src/schema/index.ts';
+import type { Ort, Rezept } from '../src/schema/index.ts';
 
 /** Der fertige Build in Chrome, so wie ihn das Handy bekommt. Für alle Browsertests. */
 const bau = join(import.meta.dirname, '../dist');
@@ -104,6 +104,17 @@ export function ausschnitt(mitte: Ort, breite: number, hoehe: number): Ausschnit
   const [links, oben] = zuBildschirm([mitte[0] - breite / 2, mitte[1] + hoehe / 2], schirm);
   const [rechts, unten] = zuBildschirm([mitte[0] + breite / 2, mitte[1] - hoehe / 2], schirm);
   return { links, oben, rechts, unten };
+}
+
+/** Der Ausschnitt um alle Stücke, die nach dem letzten Handgriff vor dem Chef liegen. */
+export function umFertiges({ fertig: { orte, breite, hoehe } }: Rezept): Ausschnitt {
+  const teile = orte.map((ort) => ausschnitt(ort, breite, hoehe));
+  return {
+    links: Math.min(...teile.map(({ links }) => links)),
+    oben: Math.min(...teile.map(({ oben }) => oben)),
+    rechts: Math.max(...teile.map(({ rechts }) => rechts)),
+    unten: Math.max(...teile.map(({ unten }) => unten)),
+  };
 }
 
 /**
