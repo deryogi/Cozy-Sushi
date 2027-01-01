@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-065**.
+Die nächste freie Nummer ist **E-066**.
 
 ## Einträge
+
+### E-065 · 2027-01-01 · Richtungsänderung
+Nach dem Anspielen von Probierstand 0.5.0-probe.1 (Bedienen).
+
+> Also das sushi auf'n Teller packen und von da zum gast oder ins lager fühlt sich nervig an, weil man immer auf die Animationen warten muss. Vllt streichen wir das. Das sushi is fertig und wird bewertet, wenn es komplett ist. Den Teller part sparen wir uns. Stattdessen kann man den Gästen jeweils einen frischen Teller hinstellen wenn sie kommen, so einen Keramikteller quadratisch. Aktuell erscheint ein Brett von alleine. Der Teller dem man den Gast gibt ersetzt das Tablett.
+>
+> Wenn der Gast fertig gewesen hat, räumt man den Teller ab. Später könnte es ein spül Mini Game in der Küche geben. Und ein Inventar des Restaurants mit einer gewissen Anzahl Teller (und gläser etc).. Mam startet mit wenigen, zB 4 und kann sich mehr kaufen oder muss eben hin und wieder spülen.
+
+- Status: Rückfrage
+- Daraus wurde: (offen)
+- Anmerkung: Widerspricht dem Design (letzter Handgriff „auf den Teller setzen" beim Nigiri und „anrichten" beim Maki, Teller in der Mitte, leuchtender Teller beim Prachtstück; Servierbrett erscheint von selbst, Design 2.7) und berührt Entscheidung 0012 bis 0015. Der Lead hat zurückgefragt: Woher kommen die frischen Teller, Reihenfolge Teller und Bestellung, Abräumen, Reihenfolge im Sprint. Spülen, Inventar mit Tellern und Gläsern: für später.
 
 ### E-064 · 2027-01-01 · Antwort
 Zur Frage des Leads, welche Fassung des Pfotentaler-Zeichens es sein soll (Bild „Pfotentaler Zeichen A und B": A Strich durch den Bogen, B Strich durch den Stamm).
