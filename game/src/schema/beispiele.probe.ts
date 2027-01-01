@@ -74,17 +74,40 @@ const verteilen = {
   zeilen: 6,
   noetig: 57,
 };
+const belegt = [
+  { modell: 'bambusmatte', ort: [11, 6], von: [90, 6] },
+  { modell: 'noriblatt', ort: [11, 6] },
+  { modell: 'reisfeld', ort: [11, 1] },
+];
+/** Die Scheibe kommt vor die Matte, ein Längsschnitt macht zwei Streifen daraus, beide kommen zusammen auf den Reis. */
+const hinlegen = {
+  id: 'lachs-hinlegen',
+  geste: 'ablegen',
+  aufbau: belegt,
+  gegenstand: 'lachsscheibe',
+  start: { zutat: 'lachs' },
+  ziel: [11, -34],
+  versatz: 'auflegen',
+};
+const zerteilen = {
+  id: 'lachs-schneiden',
+  geste: 'linie',
+  aufbau: belegt,
+  schnitte: [
+    {
+      linie: { von: [-14, -34], bis: [36, -34], messVon: [-6, -34], messBis: [28, -34] },
+      modell: 'lachsscheibe',
+      orte: [[11, -34]],
+    },
+  ],
+};
 const einlegen = {
   id: 'lachs-einlegen',
   geste: 'ablegen',
-  aufbau: [
-    { modell: 'bambusmatte', ort: [11, 6], von: [90, 6] },
-    { modell: 'noriblatt', ort: [11, 6] },
-    { modell: 'reisfeld', ort: [11, 1] },
-  ],
-  gegenstand: 'lachsstreifen',
-  start: { zutat: 'lachs' },
-  ziel: [11, -6],
+  aufbau: belegt,
+  gegenstand: 'lachsstreifen-paar',
+  start: [11, -34],
+  ziel: [11, -2],
   versatz: 'auflegen',
 };
 const rollen = {
@@ -95,7 +118,7 @@ const rollen = {
     { modell: 'bambusmatte', ort: [0, 6], von: [90, 6] },
     { modell: 'noriblatt', ort: [0, 6] },
     { modell: 'reisfeld', ort: [0, 1] },
-    { modell: 'lachsstreifen', ort: [0, -6] },
+    { modell: 'lachsstreifen-paar', ort: [0, -2] },
   ],
   weg: 48,
   kante: [0, -18],
@@ -126,10 +149,13 @@ const RINGSUM = [[0, 0], [9.9, -7.9], [-9.9, -7.9], [0, -12.7], [-12.4, 2.8], [1
 export const MAKI = {
   id: 'lachs-maki',
   sushi: 'maki',
-  zutaten: [{ zutat: 'nori', menge: 1 }, { zutat: 'reis', menge: 4 }, { zutat: 'lachs', menge: 2 }],
+  zutaten: [{ zutat: 'nori', menge: 1 }, { zutat: 'reis', menge: 4 }, { zutat: 'lachs', menge: 1 }],
   ergibt: { stuecke: 8, modell: 'lachs-maki', breite: 6 },
-  werkstuecke: { 'maki-bluete': RINGSUM.map((neben) => ({ modell: 'lachs-maki', neben })) },
-  handgriffe: [legen, verteilen, einlegen, rollen, schneiden, gruppeAnrichten] as const,
+  werkstuecke: {
+    'lachsstreifen-paar': [{ modell: 'lachsstreifen-vorn', neben: [11, -4] }, { modell: 'lachsstreifen-hinten', neben: [-11, 4] }],
+    'maki-bluete': RINGSUM.map((neben) => ({ modell: 'lachs-maki', neben })),
+  },
+  handgriffe: [legen, verteilen, hinlegen, zerteilen, einlegen, rollen, schneiden, gruppeAnrichten] as const,
 };
 
 /** Drei Schüsseln und dahinter der Platz, der nur Nori nimmt. */

@@ -252,7 +252,9 @@ describe('Rezept: Zutaten', () => {
 });
 
 describe('Rezept: Maki', () => {
-  const [legen, verteilen, einlegen, rollen, schneiden, gruppeAnrichten] = MAKI.handgriffe;
+  const [legen, verteilen, hinlegen, zerteilen, einlegen, rollen, schneiden, gruppeAnrichten] = MAKI.handgriffe;
+  /** Alles ab der Füllung. */
+  const abLachs = [hinlegen, zerteilen, einlegen, rollen, schneiden, gruppeAnrichten];
   const mit = (aenderung: object) => fehlerBei(Rezept, { ...MAKI, ...aenderung });
   /** Das Maki mit einem veränderten Handgriff. */
   const mitHandgriff = (nummer: number, aenderung: object) =>
@@ -264,8 +266,8 @@ describe('Rezept: Maki', () => {
 
   test('der erste Handgriff kreist oder legt die erste Zutat ab', () => {
     expect(mitHandgriff(0, { start: [0, 0] })).toContain('handgriffe.0');
-    expect(mit({ handgriffe: [verteilen, legen, einlegen, rollen, schneiden, gruppeAnrichten] })).toContain('handgriffe.0');
-    expect(mit({ handgriffe: [verteilen, einlegen, rollen, schneiden, gruppeAnrichten] })).toContain('handgriffe.0');
+    expect(mit({ handgriffe: [verteilen, legen, ...abLachs] })).toContain('handgriffe.0');
+    expect(mit({ handgriffe: [verteilen, ...abLachs] })).toContain('handgriffe.0');
   });
 
   test('jede Zutat nimmt genau ein Handgriff, auch das Ausstreichen', () => {
@@ -302,27 +304,37 @@ describe('Rezept: Maki', () => {
 
   test('was beim Ausstreichen und Rollen entsteht, liegt beim nächsten Handgriff da', () => {
     expect(mitHandgriff(1, { wird: 'reisfeldd' })).toEqual(['handgriffe.1.wird']);
-    expect(mitHandgriff(3, { wird: 'rolle' })).toEqual(['handgriffe.3.wird']);
+    expect(mitHandgriff(5, { wird: 'rolle' })).toEqual(['handgriffe.5.wird']);
   });
 
   test('jeder Schnitt halbiert alle Teile: erst 1, dann 2, dann 4, am Ende 8 Stücke', () => {
     const [ganz, haelften, viertel] = schneiden.schnitte;
-    const schnitte = (...liste: object[]) => mitHandgriff(4, { schnitte: liste });
-    expect(schnitte(ganz!, { ...haelften, orte: [[0, 0]] }, viertel!)).toEqual(['handgriffe.4.schnitte.1.orte']);
+    const schnitte = (...liste: object[]) => mitHandgriff(6, { schnitte: liste });
+    expect(schnitte(ganz!, { ...haelften, orte: [[0, 0]] }, viertel!)).toEqual(['handgriffe.6.schnitte.1.orte']);
     expect(schnitte(ganz!, haelften!)).toEqual(['ergibt.stuecke']);
-    expect(schnitte()).toContain('handgriffe.4.schnitte');
+    expect(schnitte()).toContain('handgriffe.6.schnitte');
+  });
+
+  test('was ein früherer Schnitt ergibt, legt der nächste Handgriff ab, jedes Teil neben der Mitte', () => {
+    const paar = MAKI.werkstuecke['lachsstreifen-paar'];
+    const mitPaar = (teile: object[]) => mit({ werkstuecke: { ...MAKI.werkstuecke, 'lachsstreifen-paar': teile } });
+    expect(mitPaar(paar.slice(1))).toEqual(['handgriffe.3.schnitte']);
+    expect(mitPaar(paar.map(({ modell }) => ({ modell })))).toEqual(['handgriffe.3.schnitte']);
+    expect(mitHandgriff(4, { gegenstand: 'lachsstreifen' })).toEqual(['handgriffe.3.schnitte']);
+    expect(mit({ handgriffe: [legen, verteilen, hinlegen, zerteilen, rollen, schneiden, gruppeAnrichten] })).toEqual(['handgriffe.3.schnitte']);
   });
 
   test('die Linie geht durch die Mitte jedes Teils, auch gemessen', () => {
     const [ganz, haelften, viertel] = schneiden.schnitte;
-    const mitOrten = (orte: number[][]) => mitHandgriff(4, { schnitte: [ganz, { ...haelften, orte }, viertel] });
+    const mitOrten = (orte: number[][]) => mitHandgriff(6, { schnitte: [ganz, { ...haelften, orte }, viertel] });
     expect(mitOrten([[0, -11], [0, 11]])).toBeUndefined();
-    for (const falsch of [[[1, -5.5], [0, 5.5]], [[0, -5.5], [0, 12]]]) expect(mitOrten(falsch)).toEqual(['handgriffe.4.schnitte.1.orte']);
+    for (const falsch of [[[1, -5.5], [0, 5.5]], [[0, -5.5], [0, 12]]]) expect(mitOrten(falsch)).toEqual(['handgriffe.6.schnitte.1.orte']);
   });
 
   test('ergibt ein Durchgang mehrere Stücke, liegt am Ende jedes einzeln neben der Mitte', () => {
     const bluete = MAKI.werkstuecke['maki-bluete'];
-    const falsch = (teile: object[] | undefined) => mit({ werkstuecke: teile ? { 'maki-bluete': teile } : {} });
+    const { 'maki-bluete': _, ...uebrige } = MAKI.werkstuecke;
+    const falsch = (teile: object[] | undefined) => mit({ werkstuecke: { ...uebrige, ...(teile && { 'maki-bluete': teile }) } });
     expect(falsch(undefined)).toEqual(['werkstuecke.maki-bluete']);
     expect(falsch(bluete.slice(1))).toEqual(['werkstuecke.maki-bluete']);
     expect(falsch(bluete.map((teil) => ({ ...teil, modell: 'maki' })))).toEqual(['werkstuecke.maki-bluete']);

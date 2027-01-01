@@ -303,7 +303,7 @@ Die Lagen mit Dauer stehen in `ablauf`. Ihre Dauer hat in den Balancing-Daten de
 - **Einräumen:** Die Menge steigt sofort um `holen`, höchstens bis `fasst`. Die Zutat kommt in `bekannteZutaten`, `angeschnitten` ist null. `geholt` bleibt bis zum Ende von `eingeraeumt` stehen, damit die Ansicht weiß, welche Unterlage hinausgleitet.
 - **Ein Durchgang beginnt nur aus `frei`,** mit der ersten Zutat eines Rezepts und nur, wenn für mindestens eine Sorte alles daliegt (`passendePlaetze`). Der Platz auf der Ablage spielt dabei keine Rolle.
   Das Nigiri beginnt mit `handgriffe: []`. Beim Maki ist das Hinlegen des Blatts schon der erste Handgriff, es beginnt mit einem Eintrag in `handgriffe` und `seit: 0`.
-- **Art und Sorte:** `durchgang.sushi` steht von Anfang an fest, `durchgang.rezept` ist null, bis der Handgriff `sortenhandgriff` erledigt ist, also Belag oder Füllung liegt. Der Reis beim Maki setzt es nicht. Welche Handgriffe gelten, sagt `rezeptDesDurchgangs`, nie `durchgang.rezept` selbst.
+- **Art und Sorte:** `durchgang.sushi` steht von Anfang an fest, `durchgang.rezept` ist null, bis der Handgriff `sortenhandgriff` erledigt ist, also Belag oder Füllung aus der Schüssel genommen ist und liegt. Beim Lachs-Maki ist das die Scheibe vor der Matte, noch vor dem Schnitt. Der Reis setzt es nicht. Welche Handgriffe gelten, sagt `rezeptDesDurchgangs`, nie `durchgang.rezept` selbst.
 - **Abgezogen** wird die Menge aus dem Rezept, sobald die Zutat liegt: beim Ablegen mit dem erledigten Handgriff, beim Ausstreichen schon mit dem Haufen auf dem Feld. Bei 0 wird der Platz null.
 - **Aktiver Handgriff:** der mit der Nummer `durchgang.handgriffe.length`, gezählt ab 0. Ist einer erledigt, kommt sein Eintrag dazu, `zwischenstand` wird null, `seit` wird 0 und `ablauf` steht auf `uebergang`.
 - **`zwischenstand`** stimmt auch mitten in der Geste. Beim Ablegen ändert er sich erst beim Loslassen, sonst mit jeder Fingerbewegung.
@@ -315,7 +315,7 @@ Die Lagen mit Dauer stehen in `ablauf`. Ihre Dauer hat in den Balancing-Daten de
 - **`ablage`** ist eine Liste für alle Sorten, das älteste Stück zuerst. Nigiri und Maki haben je einen Platz, egal welche Sorte. Das i-te Stück einer Art liegt am i-ten Ort ihres Platzes. Nimmt später ein Gast eines weg, rücken die übrigen dadurch von selbst auf.
 - **Ablauf der Zeit:** Ein Abschnitt ist zu Ende, sobald `seit` seine Dauer bis auf 0,000001 Sekunden erreicht. So stört kein Rundungsfehler. Was von `sekunden` übrig ist, zählt für den nächsten Abschnitt, mindestens aber 0: `seit` wird nie negativ.
 - **Kreisen** ist fertig, sobald `winkel` die nötigen Grad (`runden` × 360) bis auf 0,000001 erreicht. Diese Toleranz und die für die Zeit sind eine Konstante in `gameplay`, keine Stellschraube. Abstände und Noten werden ohne Toleranz verglichen.
-- **Reihenfolge der Ereignisse:** Schließt eine Eingabe einen Handgriff ab, kommen sie so: `teilschritt`, `handgriffFertig`, `durchgangFertig`. Was nicht zutrifft, fehlt. Ablegen, Kreisen und Ausstreichen haben keinen Teilschritt, `durchgangFertig` kommt nur nach dem letzten Handgriff. Der zweite gezählte Tipp beim Andrücken und der dritte Schnitt beim Maki ergeben also `teilschritt` und `handgriffFertig`. Das Noriblatt ergibt `durchgangBegonnen` und `handgriffFertig`.
+- **Reihenfolge der Ereignisse:** Schließt eine Eingabe einen Handgriff ab, kommen sie so: `teilschritt`, `handgriffFertig`, `durchgangFertig`. Was nicht zutrifft, fehlt. Ablegen, Kreisen und Ausstreichen haben keinen Teilschritt, `durchgangFertig` kommt nur nach dem letzten Handgriff. Der zweite gezählte Tipp beim Andrücken und der letzte Schnitt eines Handgriffs ergeben also `teilschritt` und `handgriffFertig`. Das Noriblatt ergibt `durchgangBegonnen` und `handgriffFertig`.
   Das gilt für alle Gesten. `stand` ist dann schon der neue, Ansicht und Oberfläche sehen nie den Stand zwischen zwei Ereignissen.
 - **Überbleibsel:** `plaetze`, `tellerzaehler` und `zuletztServiert` benutzt niemand, B-103 ersetzt sie.
 
@@ -448,7 +448,7 @@ Die Ansicht rechnet keine Regel nach. Je Bild stellt sie alles nach `stand`, `fi
 |---|---|
 | Kreisen | Modell bei `mitte`: die letzte Stufe mit `ab` ≤ `zwischenstand.winkel`, ohne Zwischenstand die erste. Gedreht um `zwischenstand.drehung`, links herum zählt dazu, also `rotation.y` mit demselben Vorzeichen. Fortschritt: `winkel` / (`runden` × 360). Fingerort: `Spiel.finger` |
 | Ablegen | Der Gegenstand liegt bei `gezogen.ort`, sonst bei `zwischenstand.ort`, sonst bei `start`. Nennt `start` eine Zutat, ist er nur am Finger zu sehen |
-| Linie folgen | Der Schnitt reicht von `von` bis `bis` der Messstrecke, aus `angeschnitten`. Beim Maki liegt dazu der Eintrag aus `schnitte` mit der Nummer `abstaende.length` da, ohne Zwischenstand der erste: `modell` an jedem seiner `orte` |
+| Linie folgen | Der Schnitt reicht von `von` bis `bis` der Messstrecke, aus `angeschnitten`. Im Handgriff liegt dazu der Eintrag aus `schnitte` mit der Nummer `abstaende.length` da, ohne Zwischenstand der erste: `modell` an jedem seiner `orte` |
 | Ausstreichen | Ohne Zwischenstand ist `haufen` nur am Finger zu sehen. Danach liegt er in der Mitte des Felds und wird kleiner, je mehr bedeckt ist. Von `wird` ist zu sehen, was in den Kästchen aus `bedeckt` liegt, in der Mitte des Felds |
 | Rollen | `rolle` liegt bei `kante`, um `zwischenstand.weg` nach hinten gerückt, und wächst dabei auf volle Größe. Was im `aufbau` flach daliegt, endet vorn an ihr |
 | Tippen | Markierung i ist zu sehen, solange `abstaende[i]` null ist oder es noch keinen Zwischenstand gibt |
@@ -462,7 +462,7 @@ Die Ansicht rechnet keine Regel nach. Je Bild stellt sie alles nach `stand`, `fi
 - **Nach dem Kreisen** ist die Drehung des Reises nicht mehr im Spielstand, denn `zwischenstand` ist null. Fürs Querdrehen im Übergang zählt das zuletzt gezeigte Bild. Gibt es keines, liegt der Ballen gleich quer.
 - **Werkstück oder Modell:** Ein Name aus `aufbau` oder `gegenstand` wird zuerst in `werkstuecke` des Rezepts gesucht. Steht er dort, besteht das Werkstück aus diesen Teilen, sonst ist es ein Modell dieses Namens.
   `fassungNach` hängt die Note jenes Handgriffs an den Modellnamen (`reisballen-sauber`), `versatzNach` verschiebt das Teil um dessen `versatz`. Beides steht in `durchgang.handgriffe` und danach in `vorDemChef.handgriffe`, an der Stelle, die der Handgriff im Rezept hat.
-  Teile mit `neben` liegen auf gleicher Höhe nebeneinander, jedes ist ein fertiges Stück. Vom letzten `gegenstand` sind dann nur so viele zu sehen, wie `vorDemChef.stuecke` sagt, die ersten zuerst.
+  Teile mit `neben` liegen auf gleicher Höhe nebeneinander: fertige Stücke oder Abgeschnittenes wie die Lachsstreifen. Vom letzten `gegenstand` sind dann nur so viele zu sehen, wie `vorDemChef.stuecke` sagt, die ersten zuerst.
 - **Übergänge:** Alles gleitet von dort, wo es im Bild davor stand, an seinen neuen Ort. Der Anteil ist `ablauf.seit` geteilt durch die Dauer. Dasselbe Teil erkennt sie am Modellnamen ohne Note, beim Kreisen an `wird`.
   Neues kommt von `von`, ohne Angabe vom Bildrand: bei x bis 0 von links, sonst von rechts. Was im neuen `aufbau` fehlt, geht dorthin zurück, wenn es ein `von` hat, etwa Bambusmatte und Schneidebrett. Alles andere ist im neuen Werkstück aufgegangen und verschwindet.
   Gibt es kein Bild davor, etwa nach dem Laden, steht alles gleich am neuen Ort.
@@ -667,6 +667,22 @@ Zweitens wird das Bild senkrecht versetzt, bis der Punkt (0, 0, 0) in der Mitte 
 - Alles über dem oberen Bildrand ist abgeschnitten. Wo ein Punkt des Raums erscheint, sagt der Rückweg in Regel 1.
 - Modellbilder und die Szene `symbol` haben keine Arbeitsfläche und behalten ihren Bildausschnitt.
 
+#### M3: Lachs in Streifen schneiden
+
+Drei Handgriffe mit vorhandenen Gesten, kein neues Feld im Spielstand:
+
+| Handgriff | Geste | Von, nach | Danach |
+|---|---|---|---|
+| `lachs-hinlegen` | ablegen | Lachsschüssel, (11, −34) | 1 Scheibe ist verbraucht, die Sorte steht fest |
+| `lachs-schneiden` | linie, 1 Schnitt | waagerecht bei y = −34 | zwei Streifen |
+| `lachs-einlegen` | ablegen | (11, −34), (11, −2) | beide Streifen liegen auf dem Reis |
+
+- **Ort:** Zwischen der vorderen Kante der Matte (y = −24) und dem Ende der Arbeitsfläche (−44) sind 20 frei, die Scheibe ist 16 tief. Sie liegt auf dem Lack. Der Finger ist beim Hinlegen bei y = −44. Er darf die Arbeitsfläche dabei verlassen, denn aufgesetzt hat er an der Schüssel.
+- **Die Streifen** liegen nach dem Schnitt versetzt, der vordere nach rechts, der hintere nach links. So sind sie zusammen 56 breit, und fast die ganze Rolle bekommt Lachs. Sie sind ein Werkstück mit `neben` und werden als eines gezogen.
+- **Noten:** Alle drei Handgriffe zählen wie jeder andere, auch der Schnitt. Nur das Schneiden im Lager zählt nicht, denn es gehört zu keinem Durchgang.
+- **Abbrechen:** Die Scheibe gleitet in die Schüssel zurück und ist nicht verbraucht. Ein halber Schnitt bleibt stehen, gezogene Streifen liegen wieder vor der Matte.
+- **Kein `geholt`:** Dieser Schnitt ist ein Handgriff. Darum gilt [0013](entscheidungen/0013-zutaten-im-spielstand.md) weiter.
+
 #### M5: Maki schneiden
 
 - **Was daliegt,** steht im Rezept unter `schnitte`, je Schnitt mit Linie, Modell und den Mitten der Teile. Aus Teil n wird links der Linie Teil 2n des nächsten Schnitts, rechts Teil 2n + 1. Ansicht und Regeln brauchen darum keine eigene Liste, wohin eine Hälfte geht.
@@ -820,12 +836,12 @@ Weitere Felder, deren Name allein nicht reicht:
 | `reiheWeg` | Bei diesem Handgriff ist die Zutatenreihe nicht zu sehen |
 | `stufen` (kreisen) | Aussehen je gekreistem Winkel |
 | `wird` (kreisen, ausstreichen, rollen) | Wie das Werkstück danach heißt. Der nächste Handgriff muss es nennen |
-| `schnitte` (linie) | Siehe „M5: Maki schneiden" |
+| `schnitte` (linie) | Siehe „M5: Maki schneiden". Was der letzte ergibt, legt der nächste Handgriff ab, jedes Teil mit `neben` |
 | `kante`, `rolle`, `abschnitte` (rollen) | Wo die Rolle beginnt, wie sie unterwegs aussieht, und wie oft das Blatt knistert. Das zählt nicht für die Note |
 | `versatz` (ablegen) | Welche Zeile aus `versatz` in `balancing.json` gilt: `auflegen` oder `anrichten` |
 | `rueckt` (tippen) | Der frühere Handgriff, dessen Versatz die Tipps verkleinern |
 
-Der letzte Handgriff ist immer `ablegen`, denn er bringt das Fertige auf den Teller. Das und die Verweise zwischen den Handgriffen prüft das Schema, auch dass sich das Rezept beginnen lässt, dass jeder Schnitt alle Teile halbiert und dass am Ende so viele Stücke daliegen, wie `ergibt` sagt.
+Der letzte Handgriff ist immer `ablegen`, denn er bringt das Fertige auf den Teller. Das und die Verweise zwischen den Handgriffen prüft das Schema, auch dass sich das Rezept beginnen lässt, dass jeder Schnitt alle Teile halbiert, dass der nächste Handgriff genau diese Teile ablegt und dass am Ende so viele Stücke daliegen, wie `ergibt` sagt.
 **Eine neue Sorte** muss bis vor ihrem `sortenhandgriff` dieselben Zutaten, Mengen und Handgriffe haben wie die erste Sorte ihrer Art. Das prüft „Inhalte prüfen".
 
 `aufbau` und `gegenstand` nennen Werkstücke oder Modelle. „Inhalte prüfen" listet auf, welche Modelle noch fehlen. Das ist ein Hinweis, kein Fehler.
