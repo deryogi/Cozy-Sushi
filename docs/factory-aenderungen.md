@@ -21,21 +21,31 @@ Die nächste freie Nummer ist **FA-006**.
 ### FA-005 · 2027-01-01 · für alle
 - Was: Zwei neue Regeln unter „Tests": Testläufe, die einen Browser starten, laufen nie gleichzeitig; der Lead gibt in jedem Auftrag den Befehl mit, der auf eine gemeinsame Sperre wartet (hier `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen`). Ein Test, der an einer Zeitüberschreitung scheitert, wird zuerst allein wiederholt.
 - Anlass: Sprint 2. Fünf Rollen arbeiteten gleichzeitig in eigenen Arbeitskopien und ließen jeweils alle Tests laufen. Die Umgebung hat 2 Kerne: Die Last stieg auf über 40, Browsertests scheiterten reihenweise an Wartezeiten (bis zu 9 von 12), und das System beendete wegen Speichermangel einen Chrome-Prozess. Kein einziger dieser Fehlschläge lag an einer Änderung. Der Stakeholder hat gefragt, ob das an die Factory zurückgemeldet werden soll.
-- Für die Vorlage (Vorschlag, dort zu besprechen): Die Regel gehört allgemein gefasst in `docs/team/arbeitsregeln.md` der Vorlage, der konkrete Befehl in den Kickoff (der architekt nennt ihn zusammen mit den Testbefehlen in der Architektur), und der Ablauf `sprint` sollte im Schritt „Bauen" daran erinnern, dass parallele Rollen dieselbe Maschine teilen.
+- Vorschlag für die Vorlage:
+  - In `docs/team/arbeitsregeln.md` unter „Tests": „Testläufe, die viel Rechenleistung brauchen (etwa mit Browser oder Engine), laufen nie gleichzeitig: Mehrere Rollen arbeiten zwar parallel, aber auf derselben Maschine. Der Lead gibt in jedem Auftrag den Befehl mit, der von selbst wartet, bis kein anderer Testlauf mehr läuft. Der Befehl steht in `docs/architektur.md`." und „Scheitert ein Test an einer Zeitüberschreitung, wird er zuerst allein wiederholt, bevor jemand daraus einen Fehler ableitet. Beides wird gemeldet."
+  - Im Ablauf `kickoff`: Der architekt nennt zusammen mit den Testbefehlen auch den Befehl, der Testläufe nacheinander ausführt (gemeinsame Sperre), und trägt ihn in die Architektur ein.
+  - Im Ablauf `sprint`, Schritt „Bauen": ein Satz, dass parallele Rollen dieselbe Maschine teilen und der Lead den Sperrbefehl in jeden Auftrag schreibt.
+- Reife: Die Regel ist jünger als ein Sprint; nach dem Ablauf `factory-rueckmelden` wäre sie zurückzustellen. Sie ist auf ausdrücklichen Wunsch des Stakeholders schon jetzt vorgeschlagen. Beleg bisher: Seit die Sperre gilt, liefen fünf vollständige Testläufe bei paralleler Arbeit in einem Durchgang grün (Hauptzweig zweimal, drei Arbeitskopien); davor scheiterten sechs Läufe an Wartezeiten.
 - Dateien: docs/team/arbeitsregeln.md
-- Zurückgemeldet: nein
+- Zurückgemeldet: vorgeschlagen
 
 ### FA-004 · 2026-12-31 · für alle
 - Was: Neue Regel unter „Fertig heißt": Kann ein Kriterium nur der Stakeholder an seinem eigenen Gerät belegen, bleibt der Eintrag nach der Veröffentlichung offen mit dem Vermerk „gebaut, wartet auf den Stakeholder" und hält den nächsten Sprint nicht auf. build-release führt solche Einträge im `CHANGELOG.md` in einer eigenen Zeile statt unter den erledigten.
 - Anlass: Sprint 1. B-001 und B-002 waren gebaut und veröffentlicht, aber ob die Theke auf dem Handy des Stakeholders erscheint und hochkant bleibt, konnte das Team nicht belegen. Das CHANGELOG nannte beide trotzdem als erledigt, das Backlog führte sie als offen.
+- Vorschlag für die Vorlage:
+  - In `docs/team/arbeitsregeln.md` nach der Liste „Fertig heißt": „Kann ein Kriterium nur der Stakeholder an seinem eigenen Gerät belegen, bleibt der Eintrag nach der Veröffentlichung offen, mit dem Vermerk ‚gebaut, wartet auf den Stakeholder' und der genauen Frage an ihn. Ein solcher Eintrag hält den nächsten Sprint nicht auf. In der Änderungsliste steht er getrennt von den erledigten Einträgen."
+  - In `.claude/agents/build-release.md`, beim Schritt zur Änderungsliste: „Einträge, die gebaut sind, aber noch auf die Rückmeldung des Stakeholders warten (der Lead nennt sie dir), stehen in einer eigenen Zeile ‚Gebaut, wartet auf Rückmeldung', nicht unter den erledigten."
+- Reife: einmal vollständig durchlaufen. Zwei Einträge aus Sprint 1 standen so offen und wurden geschlossen, nachdem der Stakeholder am Handy bestätigt hatte; in Sprint 2 gilt es für einen weiteren.
 - Dateien: docs/team/arbeitsregeln.md, .claude/agents/build-release.md
-- Zurückgemeldet: nein
+- Zurückgemeldet: vorgeschlagen
 
 ### FA-003 · 2026-12-31 · für alle
 - Was: Die Übersicht in `docs/team/rollen.md` nennt jetzt zwei Schreibrechte, die bisher nur in den Rollendateien standen: Der product-owner setzt im Stakeholder-Eingang Status und „Daraus wurde", der spielspass-analyst legt seine Berichte in `docs/sprints/` ab.
 - Anlass: Planrunde vor Sprint 1. Der architekt hat beim Abgleich von Architektur, Rollenübersicht und Rollendateien diese beiden Lücken gefunden. Sie stammen aus der Vorlage.
+- Vorschlag für die Vorlage: In der Tabelle von `docs/team/rollen.md` steht beim product-owner unter „Schreibt in" zusätzlich „in `docs/stakeholder/eingang.md` nur Status und ‚Daraus wurde'", beim spielspass-analyst zusätzlich „eigene Berichte in `docs/sprints/`". Beides steht in der Vorlage schon in den Rollendateien, nur nicht in der Übersicht.
+- Reife: seit der Planrunde vor Sprint 1 in Gebrauch, nicht nachgebessert.
 - Dateien: docs/team/rollen.md
-- Zurückgemeldet: nein
+- Zurückgemeldet: vorgeschlagen
 
 ### FA-002 · 2026-12-31 · nur hier
 - Was: Ablauf von build-release an Technik und Auslieferung angepasst. Die Version wird zuerst in `game/package.json` und `game/package-lock.json` eingetragen, weil das Spiel sie anzeigt. Gebaut und geprüft wird mit `npm --prefix game run pruefen`. Neu ist Schritt 6: Jede Version wird auf dem Zweig `gh-pages` veröffentlicht.
