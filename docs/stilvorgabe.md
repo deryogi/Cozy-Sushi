@@ -137,6 +137,11 @@ Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuf
 - **Vorhang darüber** (`noren-eingang`): Die mittlere Bahn mit dem Fisch endet höher als die äußeren und hat keinen Saum, darunter beginnt die Tür. Die Fugen liegen neben der Tür. `stil-referenz` behält den durchgehend gleich langen `noren`.
 - **Boden:** eine glatte Fläche in `holz-nacht` in Höhe der Hockerbeine (y = −40), `voxel` 8. Ohne ihn liefen die Gäste über das Dunkel.
 - **Wege:** `eingang` (0, −40, −184) liegt hinter der dunklen Türfläche, die Absprungpunkte (±22, −40, −106) hinter den Hockern.
+- **Aus dem Dunkel (B-126):** Wer hinten in der Türöffnung steht, ist nicht zu sehen. Nach vorn taucht zuerst ein einfarbiger Umriss im Ton `holz-hell` auf, dann kommen die eigenen Farben. Es gilt der Ort der ganzen Figur, darum erscheint nie ein Teil vor dem anderen. Das gilt für jede Figur und in beide Richtungen, hinein wie hinaus.
+  - Gerechnet wird im Material (`game/src/grafik/voxelmaterial.ts`, `OEFFNUNG`). Ab dem Ort der Tür (z = −166): bis 8 dahinter (z = −174) unsichtbar, ab 24 davor (z = −142) volle Helligkeit, eigene Farben ab gut einem Drittel des Wegs zur vollen Helligkeit.
+  - Dunkel ist nur der Raum zwischen den Pfosten, über dem Boden und unter dem Vorhang. Die Tür selbst bleibt, wie sie ist.
+  - Erkannt wird die Tür am Namen ihres Modells (`tuer`). Sie schaut nach +z, ungedreht. Wer ihre Maße ändert, ändert `OEFFNUNG` mit.
+  - Ein Gast muss durch die Öffnung passen: unter 40 breit und samt Hüpfer und Strecken unter 56 hoch. Ein Test prüft das für alle Arten aus den Daten.
 - **Sicht schräg von oben:** Tür und Vorhang blenden mit der Rückwand zusammen aus.
 
 ### Spiegelung in der Theke
@@ -261,7 +266,7 @@ Strecken und Stauchen skaliert das ganze Modell um die Mitte seiner Unterseite; 
 
 **Kommen und Gehen der Gäste (das Kommen ist Vorgabe E-032 und in der Ansicht gebaut; das Gehen ist Vorschlag des Teams (V) und noch nicht gebaut).** Wann und wie lange, legt das Design-Dokument fest; hier steht, wie es aussieht.
 
-- **Weg herein:** Der Gast taucht aus dem Dunkel der Tür auf, hoppelt hinter den Hockern entlang zu seiner Seite (Katze links, Frosch rechts) bis hinter seinen Hocker und hüpft von dort auf den Sitz. Mindestens die letzten 3 Schritte sind zu sehen. Die Wege der beiden kreuzen sich nicht.
+- **Weg herein:** Der Gast taucht aus dem Dunkel der Tür auf (siehe „Aus dem Dunkel"), hoppelt hinter den Hockern entlang zu seiner Seite (Katze links, Frosch rechts) bis hinter seinen Hocker und hüpft von dort auf den Sitz. Mindestens die letzten 3 Schritte sind zu sehen. Die Wege der beiden kreuzen sich nicht.
 - **Weg hinaus (V):** ein Hüpfer vom Hocker nach hinten, dann denselben Weg zurück ins Dunkel.
 - **Blick:** Herein schaut er zum Spieler, beim Hoppeln höchstens 15° in die Laufrichtung gedreht. Hinaus dreht er sich in 0,3 Sekunden zur Tür.
 - **Cozy:** Alle Bewegungen laufen weich an und aus. Kein Rennen, kein Zittern, kein Staub. Wirkt das Hoppeln im Spiel unruhig, werden zuerst Höhe und Strecken kleiner.
