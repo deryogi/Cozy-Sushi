@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser } from 'playwright-core';
@@ -145,9 +145,9 @@ test('von der leeren Theke bis zum nächsten Gast, mit einem falschen Stück, ei
   expect(await lachsAuf(BRETT[FROSCH]!), 'alles aufgegessen').toBe(0);
   await s.kassiere(FROSCH);
   await lassVergehen(0.3);
-  const nachTipp = await fotografiere('pfoetchen-fliegen');
+  const nachTipp = await fotografiere('muenzen-fliegen');
   expect(await unterschied(nachTipp, halbGeformt, ausschnitt(VORN, 40, 40)), 'vorn liegt alles wie vorher').toBeLessThan(0.02);
-  expect(await geldstand(), 'die Anzeige wartet auf die Pfötchen').toBe(0);
+  expect(await geldstand(), 'die Anzeige wartet auf die Münzen').toBe(0);
   await lassVergehen(bewegung.geldFlug + 1);
   await fotografiere('frosch-geht');
   const vomFrosch = await geldstand();
@@ -193,7 +193,7 @@ test('von der leeren Theke bis zum nächsten Gast, mit einem falschen Stück, ei
 
   // Grenzen für das Handy aus docs/architektur.md, über den ganzen Ablauf
   const last = await s.last();
-  console.log(`Höchstens ${last.zeichenaufrufe} Zeichenaufrufe und ${last.dreiecke} Dreiecke in einem Bild`);
+  writeFileSync(join(ordner, 'last.json'), JSON.stringify(last));
   expect(last.zeichenaufrufe).toBeLessThanOrEqual(150);
   expect(last.dreiecke).toBeLessThanOrEqual(150_000);
   expect(s.geladen()).toBe(0);
