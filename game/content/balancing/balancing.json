@@ -13,7 +13,7 @@
     "rollen": { "sauber": 15, "ordentlich": 25 }
   },
   "gesten": {
-    "ablegenGreifradius": 20,
+    "ablegenGreifradius": 28,
     "ablegenSchwebehoehe": 10,
     "ablegenZielradius": 20,
     "ablegenMindestweg": 5,
