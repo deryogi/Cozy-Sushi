@@ -23,6 +23,7 @@ Ein solcher Eintrag hält den nächsten Sprint nicht auf. Im `CHANGELOG.md` steh
 - **Inhalte sind Daten.** Level, Gegner, Gegenstände, Balancing und Texte stehen in Datendateien mit Schema, nicht im Code.
 - **Einfach vor clever.** Keine Abstraktion, bevor es einen zweiten Anwendungsfall gibt.
 - **Nichts Halbes.** Kein auskommentierter Code, keine leeren Funktionen „für später", keine abgeschalteten Tests.
+- **Nichts zum Wegwerfen.** Es wird nichts gebaut, was absehbar wieder ausgebaut werden muss, auch nicht als Übergang für eine Zwischenversion. Fehlt einer Version noch ein Teil, zeigt sie weniger, nicht etwas anderes (Stakeholder, E-046).
 - **Erst lesen, dann ändern.** Wer ein Modul anfasst, liest es vorher und folgt dem vorhandenen Stil.
 
 ## Tests

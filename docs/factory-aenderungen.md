@@ -18,6 +18,16 @@ Die nächste freie Nummer ist **FA-006**.
 
 ## Einträge
 
+### FA-006 · 2027-01-01 · für alle
+- Was: Neue Regel unter „Code": „Nichts zum Wegwerfen." Es wird nichts gebaut, was absehbar wieder ausgebaut werden muss, auch nicht als Übergang für eine Zwischenversion. Fehlt einer Version noch ein Teil, zeigt sie weniger, nicht etwas anderes.
+- Anlass: Sprint 3. In der ersten Version mit Sushi-Machen bestellt noch kein Gast; nach zwei Nigiri ist die Ablage voll. Der Lead hatte als Übergang ein Leeren per Tipp vorgeschlagen, das mit dem Bedienen im nächsten Sprint wieder entfallen wäre. Der Stakeholder hat das abgelehnt (E-046: „Du brauchst keine Funktionalität bauen, die wir dann rückbauen müssen. … Wenn's Brett voll ist, ist's voll").
+- Vorschlag für die Vorlage:
+  - In `docs/team/arbeitsregeln.md` unter „Code", nach „Nichts Halbes": „**Nichts zum Wegwerfen.** Es wird nichts gebaut, was absehbar wieder ausgebaut werden muss, auch nicht als Übergang für eine Zwischenversion. Fehlt einer Version noch ein Teil, zeigt sie weniger, nicht etwas anderes."
+  - Im Ablauf `sprint`, Schritt „Planen": Schlägt eine Rolle für eine Zwischenversion eine Übergangsregel vor, fragt der Lead, ob sie im Endstand bleibt; wenn nicht, wird sie nicht gebaut.
+- Reife: neu, noch kein Sprint damit abgeschlossen. Nicht zurückmelden, bevor Sprint 3 und 4 gezeigt haben, ob die Regel bei Zwischenständen trägt.
+- Dateien: docs/team/arbeitsregeln.md
+- Zurückgemeldet: nein
+
 ### FA-005 · 2027-01-01 · für alle
 - Was: Zwei neue Regeln unter „Tests": Testläufe, die einen Browser starten, laufen nie gleichzeitig; der Lead gibt in jedem Auftrag den Befehl mit, der auf eine gemeinsame Sperre wartet (hier `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen`). Ein Test, der an einer Zeitüberschreitung scheitert, wird zuerst allein wiederholt.
 - Anlass: Sprint 2. Fünf Rollen arbeiteten gleichzeitig in eigenen Arbeitskopien und ließen jeweils alle Tests laufen. Die Umgebung hat 2 Kerne: Die Last stieg auf über 40, Browsertests scheiterten reihenweise an Wartezeiten (bis zu 9 von 12), und das System beendete wegen Speichermangel einen Chrome-Prozess. Kein einziger dieser Fehlschläge lag an einer Änderung. Der Stakeholder hat gefragt, ob das an die Factory zurückgemeldet werden soll.
