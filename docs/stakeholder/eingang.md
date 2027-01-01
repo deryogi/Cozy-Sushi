@@ -26,8 +26,12 @@ Auf zwei Geschmacksfragen zum Maki (1: Sollen die Teile nach jedem Schnitt ein S
 >
 > Reiskante muss ich mir einmal ansehen was du meinst
 
+Nachtrag, nachdem der Lead erklärt hatte, was gemeint ist (der Reis wächst beim Verteilen in Kästchen, mit treppenartiger Kante):
+
+> Achso das mit Treppenkante beim Reis ist okay. 😊
+
 - Status: eingeplant
-- Daraus wurde: B-153 (Ansicht): Teile rücken nach jedem Schnitt leicht auseinander, noch in Etappe 2. Reiskante: sein Urteil am Probierstand.
+- Daraus wurde: B-153 (Ansicht): Teile rücken nach jedem Schnitt leicht auseinander, noch in Etappe 2. Reiskante: bleibt stufig (Nachtrag).
 - Anmerkung:
 
 ### E-055 · 2027-01-01 · Antwort
