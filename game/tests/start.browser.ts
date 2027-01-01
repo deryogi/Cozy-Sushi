@@ -17,19 +17,22 @@ const ordner = join(tmpdir(), 'cozy-sushi');
 const GLEICH = 0.002;
 
 /**
- * Brettchen, Lagertür, Schüsseln, der Nori-Platz und die Geldanzeige gehören zum Startbild des Spiels, die Szene `theke` der
+ * Brettchen, Lagertür, Schüsseln, der Nori-Platz, der Tellerstapel, der Müll und die Geldanzeige gehören zum Startbild des Spiels, die Szene `theke` der
  * Werkstatt hat sie nicht. Verglichen wird darum alles außerhalb: was auf der Theke liegt, mit 6 %B ringsum für seine
  * Spiegelung im Lack, und die obere Leiste rechts.
  */
-const { ablage, gaeste, lager, zutatenreihe } = inhalte.balancing;
+const { ablage, gaeste, lager, muell, zutatenreihe } = inhalte.balancing;
 const rings = (ort: Ort, breite: number, hoehe: number) => ausschnitt(ort, breite + 12, hoehe + 12);
 const BRETTCHEN = rings(ablage.ort, ablage.breite, ablage.hoehe);
 const TUER = rings(lager.tuer.ort, lager.tuer.breite, lager.tuer.hoehe);
 const REIHE = zutatenreihe.plaetze.map(({ ort }) => rings(ort, zutatenreihe.breite, zutatenreihe.breite));
+/** Der Stapel ist höher als alles andere, seine Spiegelung reicht darum weiter nach vorn. */
+const STAPEL = rings([gaeste.stapel.ort[0], 41], 16, 18);
+const MUELL = rings([muell.ort[0], muell.ort[1] + 2], 16, 14);
 const GELD: Ausschnitt = { links: HOCH.width * 0.8, oben: HOCH.height * 0.05, rechts: HOCH.width, unten: HOCH.height * 0.12 };
-const NUR_IM_SPIEL = [BRETTCHEN, TUER, ...REIHE, GELD];
-/** Kopf und Halstuch eines sitzenden Gasts, zwischen Servierbrett und Sprechblase. */
-const GAESTE = gaeste.hocker.map(({ brett: [x] }) => ausschnitt([x, 66], 20, 16));
+const NUR_IM_SPIEL = [BRETTCHEN, TUER, ...REIHE, STAPEL, MUELL, GELD];
+/** Kopf und Halstuch eines sitzenden Gasts, zwischen Teller und Sprechblase. */
+const GAESTE = gaeste.hocker.map(({ teller: [x] }) => ausschnitt([x, 66], 20, 16));
 
 let build: Awaited<ReturnType<typeof liefereBuildAus>>;
 let adresse: string;
@@ -84,7 +87,7 @@ async function renderInDerWerkstatt(szene: string, pixeldichte = HANDY.deviceSca
  */
 async function oeffneZumVergleich(pixeldichte: number) {
   const { seite, fehler, lassVergehen } = await oeffneMitGestellterUhr(browser, adresse, pixeldichte);
-  await seite.mouse.move(...zuBildschirm([0, 30], { breite: HOCH.width, hoehe: HOCH.height }));
+  await seite.mouse.move(...zuBildschirm([5, -40], { breite: HOCH.width, hoehe: HOCH.height }));
   await seite.mouse.down();
   let vergangen = 0;
   /** Zeichnet Bild für Bild weiter bis `sekunden` Bildzeit und fotografiert. */
@@ -109,7 +112,7 @@ describe('Startbild', () => {
 
     expect(farben).toBeGreaterThan(1000);
     expect(anteil).toBeLessThanOrEqual(0.01);
-    for (const teil of imSpiel) expect(teil, 'Brettchen, Lagertür, drei Schüsseln, der Nori-Platz und die Geldanzeige sind da').toBeGreaterThan(0.2);
+    for (const teil of imSpiel) expect(teil, 'Brettchen, Lagertür, drei Schüsseln, der Nori-Platz, der Stapel, der Müll und die Geldanzeige sind da').toBeGreaterThan(0.2);
   });
 
   test('die Referenzszene bleibt sparsam (B-003)', async () => {

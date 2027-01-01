@@ -24,18 +24,14 @@ const ROLLE_ANFANG = 0.35;
  */
 export const stueckId = ({ ergibt }: Rezept, nummer: number): string => `${ergibt.modell}-${nummer}`;
 
-/** Woran ein Teil eines Werkstücks mit `neben` wiederzuerkennen ist: ein fertiges Stück an seiner Nummer, sonst am Modell. */
-export const teilId = (rezept: Rezept, modell: string, nummer: number): string =>
-  modell === rezept.ergibt.modell ? stueckId(rezept, nummer) : modell;
-
 /**
- * Die Streifen, die dieser Schnitt ergibt: die Teile, die der Handgriff danach ablegen lässt, solange es keine fertigen
- * Stücke sind. null, wenn hier die Rolle geschnitten wird.
+ * Die Streifen, die dieser Schnitt ergibt: die Teile, die der Handgriff danach ablegen lässt. null, wenn hier die
+ * Rolle geschnitten wird.
  */
 export function streifen(rezept: Rezept, schneiden: Schneiden) {
   const danach = rezept.handgriffe[rezept.handgriffe.indexOf(schneiden) + 1];
   const teile = danach?.geste === 'ablegen' ? rezept.werkstuecke[danach.gegenstand] : undefined;
-  return teile?.every(({ modell, neben }) => neben && modell !== rezept.ergibt.modell) ? teile : null;
+  return teile?.every(({ neben }) => neben) ? teile : null;
 }
 
 /** Wer nebeneinander auf gleicher Höhe liegt, wird einzeln eingerollt: je Teil ein Stück an seinem Ort. */

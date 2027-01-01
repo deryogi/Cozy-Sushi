@@ -1,7 +1,7 @@
 # 0014 Das Maki braucht im Spielstand nur einen neuen Ablauf und Schnitte nach dem Muster der geholten Zutat
 
 - Datum: 2027-01-01
-- Status: gültig. Ergänzt [0013](0013-zutaten-im-spielstand.md).
+- Status: gültig. Ergänzt [0013](0013-zutaten-im-spielstand.md). Der Zwischenstand beim Ausstreichen und die 8 Stücke nach dem Schneiden sind durch [0016](0016-fertig-ohne-teller-gaesteteller-und-muell.md) abgelöst.
 - Entschieden von: architekt
 
 ## Kontext

@@ -79,10 +79,10 @@ describe('Ein Sushi beginnen', () => {
     expect(passt([mit('reis', 20), mit('thunfisch', 2), null])).toEqual([0]);
   });
 
-  test('ein Noriblatt beginnt das Maki, wenn vier Reis und ein Lachs daliegen', () => {
-    expect(passt([mit('reis', 4), mit('lachs', 1), null, mit('nori', 1)])).toEqual([0, 3]);
-    expect(passt([mit('reis', 3), mit('lachs', 1), null, mit('nori', 1)])).toEqual([0]);
-    expect(passt([mit('reis', 4), null, null, mit('nori', 1)])).toEqual([]);
+  test('ein Noriblatt beginnt das Maki, wenn drei Reis und ein Lachs daliegen', () => {
+    expect(passt([mit('reis', 3), mit('lachs', 1), null, mit('nori', 1)])).toEqual([0, 3]);
+    expect(passt([mit('reis', 2), mit('lachs', 1), null, mit('nori', 1)])).toEqual([0]);
+    expect(passt([mit('reis', 3), null, null, mit('nori', 1)])).toEqual([]);
   });
 
   test('nicht, solange das Regal offen ist', () => {
@@ -97,21 +97,21 @@ describe('Im Durchgang', () => {
   });
   const voll: Reihe = [mit('lachs', 1), mit('reis', 9), mit('thunfisch', 2)];
 
-  test('beim Auflegen leuchtet jeder Belag, der reicht, beim Formen und Anrichten nichts', () => {
+  test('beim Auflegen leuchtet jeder Belag, der reicht, beim Formen und Andrücken nichts', () => {
     expect(passt(voll, beim(1))).toEqual([0, 2]);
     expect(passt([mit('lachs', 1), mit('reis', 9), mit('thunfisch', 1)], beim(1))).toEqual([0]);
-    for (const handgriff of [0, 2, 3]) expect(passt(voll, beim(handgriff)), `${handgriff}`).toEqual([]);
+    for (const handgriff of [0, 2]) expect(passt(voll, beim(handgriff)), `${handgriff}`).toEqual([]);
   });
 
-  test('beim Maki nach dem Blatt der Reis, bis er auf dem Feld liegt, dann der Lachs, danach nichts', () => {
-    const reihe: Reihe = [mit('lachs', 2), mit('reis', 4), null, mit('nori', 5)];
+  test('beim Maki nach dem Blatt der Reis, bis das Feld voll ist, dann der Lachs, danach nichts', () => {
+    const reihe: Reihe = [mit('lachs', 2), mit('reis', 3), null, mit('nori', 5)];
     const maki = (fertige: number, zwischenstand: NonNullable<Spielstand['durchgang']>['zwischenstand'] = null) => ({
       durchgang: { ...beim(fertige).durchgang, sushi: 'maki' as const, zwischenstand },
     });
     expect(passt(reihe, maki(1))).toEqual([1]);
-    expect(passt(reihe, maki(1, { geste: 'ausstreichen', bedeckt: [], wegInnen: 0, wegAussen: 0 }))).toEqual([]);
+    expect(passt(reihe, maki(1, { geste: 'ausstreichen', bedeckt: [0, 1], wegInnen: 12, wegAussen: 0 }))).toEqual([1]);
     expect(passt(reihe, maki(2))).toEqual([0]);
-    for (const handgriff of [3, 4, 5, 6, 7]) expect(passt(reihe, maki(handgriff)), `${handgriff}`).toEqual([]);
+    for (const handgriff of [3, 4, 5, 6]) expect(passt(reihe, maki(handgriff)), `${handgriff}`).toEqual([]);
   });
 
   test('steht die Sorte fest, zählt nur ihr Belag', () => {

@@ -6,10 +6,10 @@ import type { Ereignis, Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { aufstellung } from './aufstellung.ts';
 import { handBei, vormachen } from './hilfe.ts';
-import { ALLE_STAENDE, aufDemBild, kameraFuer, MAKI_REIHE, REIHE, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
+import { ALLE_STAENDE, aufDemBild, GAST, gegeben, kameraFuer, MAKI_REIHE, mitGaesten, NIGIRI_WUNSCH, REIHE, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
 import { streckung } from './umrechnung.ts';
 
-const { ablauf, ablage, gesten, qualitaetsstufen, lager, zutatenreihe } = inhalte.balancing;
+const { ablauf, ablage, gaeste, gesten, muell, qualitaetsstufen, lager, zutatenreihe } = inhalte.balancing;
 const NACH = ablauf.hilfeNach;
 const NIGIRI = { rezept: 'lachs-nigiri', qualitaet: 88 };
 const bekannt = (stand: Spielstand): Spielstand => ({ ...stand, bekannteRezepte: ['lachs-nigiri'] });
@@ -33,16 +33,12 @@ describe('was die Hand vormacht', () => {
   });
 
   test('N4: auf die offenen Markierungen tippen', () => {
-    expect(vor(STAENDE.andruecken())!.geste).toEqual({ art: 'tippen', orte: [[-10, 0], [10, 0]] });
-    expect(vor(STAENDE.andruecken([0, 0], [2, null]))!.geste).toEqual({ art: 'tippen', orte: [[10, 0]] });
-  });
-
-  test('N5: vom Nigiri auf den Teller', () => {
-    expect(vor(STAENDE.anrichten())!.geste).toEqual({ art: 'ziehen', von: [0, -26], nach: [0, 16 - HOCH] });
+    expect(vor(STAENDE.andruecken())!.geste).toEqual({ art: 'tippen', orte: [[-10, 10], [10, 10]] });
+    expect(vor(STAENDE.andruecken([0, 0], [2, null]))!.geste).toEqual({ art: 'tippen', orte: [[10, 10]] });
   });
 
   test('sofort nur beim ersten Durchgang der Sorte', () => {
-    for (const stand of [STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken(), STAENDE.anrichten()]) {
+    for (const stand of [STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken()]) {
       expect(vor(stand)!.sofort).toBe(true);
       expect(vor(bekannt(stand))!.sofort).toBe(false);
     }
@@ -100,23 +96,68 @@ describe('was die Hand vormacht', () => {
     expect(vor(STAENDE.geholt('lachs', 7, null, null, REIHE))!.geste).toMatchObject({ nach: [SCHUESSEL[0]![0], SCHUESSEL[0]![1] - HOCH] });
   });
 
-  test('liegt Fertiges auf dem Teller, das Ablegen: von ihm zur Ablage, sofort nur beim ersten Mal', () => {
-    const geste = { art: 'ziehen', von: [0, 16], nach: [ablage.ort[0], ablage.ort[1] - HOCH] };
+  test('liegt Fertiges vor dem Chef, das Ablegen: von ihm zur Ablage, sofort nur beim ersten Mal', () => {
+    const geste = { art: 'ziehen', von: [0, 10], nach: [ablage.ort[0], ablage.ort[1] - HOCH] };
     expect(vor(bekannt(STAENDE.bereit()))).toMatchObject({ sofort: true, geste });
     expect(vor({ ...STAENDE.bereit(), kenntAblage: true })).toMatchObject({ sofort: false, geste });
   });
 
-  test('ist der Platz belegt, macht sie nichts vor', () => {
-    expect(vor({ ...STAENDE.bereit(), ablage: [NIGIRI] })).toBeNull();
+  test('ist der Platz belegt und fehlt es niemandem, zeigt sie den Müll, nie sofort, und der Finger selbst fährt hin', () => {
+    const geste = { art: 'ziehen', von: [0, 10], nach: muell.ort };
+    expect(vor({ ...STAENDE.bereit(), ablage: [NIGIRI] })).toMatchObject({ anlass: 'muell', sofort: false, geste });
+    // Fehlt es noch jemandem, der nur gerade nicht kann, wartet es auf ihn.
+    const wartet = mitGaesten([GAST.kommt(), GAST.sitzt({ teller: 'frisch', bestellung: [NIGIRI_WUNSCH()] })], {
+      vorDemChef: STAENDE.bereit().vorDemChef,
+      ablage: [NIGIRI],
+    });
+    const blockiert = { ...wartet, plaetze: [GAST.sitzt({ stuecke: [gegeben('lachs-maki')] }), GAST.leer] } as Spielstand;
+    expect(vor(blockiert)?.anlass).not.toBe('muell');
   });
 
   test('während etwas von selbst abläuft, macht sie nichts vor', () => {
     const laeuft = ['regalAuf', 'regalZu', 'regalZu mit Lachs', 'nachruecken', 'faechern', 'eingeraeumt'];
-    const staende = ALLE_STAENDE.filter(([name]) => [...laeuft, 'blueten', 'ablageHerein', 'tellerHinaus'].includes(name));
-    expect(staende).toHaveLength(9);
+    const staende = ALLE_STAENDE.filter(([name]) => laeuft.includes(name));
+    expect(staende).toHaveLength(6);
     for (const [name, stand] of [...staende, ['uebergang', uebergang(STAENDE.formen(), 0.1)] as const]) {
       expect(vor(stand), name).toBeNull();
     }
+  });
+});
+
+describe('was bei den Gästen ansteht, in dieser Reihenfolge', () => {
+  const [links, rechts] = gaeste.hocker.map(({ teller }) => teller);
+  const unter = ([x, y]: Ort): Ort => [x, y - HOCH];
+  const FERTIGES = STAENDE.bereit().vorDemChef;
+
+  test('erst abkassieren, dann Teller hinstellen, dann servieren, dann abräumen', () => {
+    const ohneTeller = GAST.sitzt({ teller: null });
+    const mitTeller = GAST.sitzt({ gast: 'gast-frosch' });
+    const zahlt = vor(mitGaesten([ohneTeller, GAST.zahlt('gast-frosch')], { vorDemChef: FERTIGES }))!;
+    expect(zahlt).toMatchObject({ anlass: 'abkassieren 1', sofort: true, geste: { art: 'tippen' } });
+
+    const hinstellen = vor(mitGaesten([ohneTeller, mitTeller], { vorDemChef: FERTIGES }))!;
+    expect(hinstellen).toMatchObject({ anlass: 'hinstellen 0', sofort: true, stueck: 'tellerstapel' });
+    expect(hinstellen.geste).toEqual({ art: 'ziehen', von: gaeste.stapel.ort, nach: unter(links!) });
+
+    const servieren = vor(mitGaesten([GAST.benutzt, mitTeller], { vorDemChef: FERTIGES }))!;
+    expect(servieren).toMatchObject({ anlass: 'servieren 1 fertiges', sofort: true, stueck: 'fertiges' });
+    expect(servieren.geste).toEqual({ art: 'ziehen', von: [0, 10], nach: unter(rechts!) });
+
+    const abraeumen = vor(mitGaesten([GAST.benutzt, GAST.leer]))!;
+    expect(abraeumen).toMatchObject({ anlass: 'abraeumen 0', sofort: true, stueck: 'teller-0' });
+    expect(abraeumen.geste).toEqual({ art: 'ziehen', von: links, nach: unter(gaeste.stapel.ort) });
+  });
+
+  test('von der Ablage schiebt sie das Stück, wo es dort liegt', () => {
+    const stand = mitGaesten([GAST.sitzt(), GAST.leer], { ablage: [NIGIRI] });
+    const hand = vor(stand)!;
+    expect(hand.anlass).toBe('servieren 0 ablage');
+    expect(hand.geste).toEqual({ art: 'ziehen', von: ablage.plaetze[0]!.stuecke[0], nach: unter(links!) });
+  });
+
+  test('was schon einmal getan wurde, zeigt sie nicht mehr sofort', () => {
+    expect(vor(mitGaesten([GAST.sitzt({ teller: null }), GAST.leer], { kenntHinstellen: true }))!.sofort).toBe(false);
+    expect(vor(mitGaesten([GAST.benutzt, GAST.leer], { kenntAbraeumen: true }))!.sofort).toBe(false);
   });
 });
 
@@ -191,6 +232,8 @@ describe('wann sie zu sehen ist', () => {
     ['platzWippt', STAENDE.auflegen(), { art: 'platzWippt', platz: 1 }],
     ['tuerWippt', STAENDE.anfang(), { art: 'tuerWippt' }],
     ['fertigesWippt', STAENDE.bereit(), { art: 'fertigesWippt' }],
+    ['tellerFehlt', STAENDE.bereit(), { art: 'tellerFehlt', platz: 0 }],
+    ['weggeworfen', STAENDE.formen(), { art: 'weggeworfen', was: 'vorrat' }],
   ] as [string, Spielstand, Ereignis][])('ein Tipp zwischen zwei Bildern nimmt sie auch weg: %s', (_, stand, ereignis) => {
     const { zeige } = baue();
     expect(zeige(stand)).not.toBeNull();
@@ -219,6 +262,25 @@ describe('wann sie zu sehen ist', () => {
     expect(zeige(STAENDE.auflegen(), 0.1)).not.toBeNull();
   });
 
+  // Seit Entscheidung 0016 liegt kein Ablauf dazwischen: Was den alten Anlass erledigt, kommt im selben Bild wie der neue.
+  test.each([
+    ['teilschritt', STAENDE.andruecken([0, 0], [2, null]), STAENDE.bereit(), { art: 'teilschritt', nummer: 1 }],
+    [
+      'tellerHingestellt',
+      mitGaesten([GAST.sitzt({ teller: null }), GAST.leer]),
+      mitGaesten([GAST.sitzt({ teller: 'frisch' }), GAST.leer], { vorDemChef: STAENDE.bereit().vorDemChef }),
+      { art: 'tellerHingestellt', platz: 0 },
+    ],
+  ] as [string, Spielstand, Spielstand, Ereignis][])('wechselt der Anlass mit %s im selben Bild, ist sie sofort da', (_, alt, neu, ereignis) => {
+    expect(vor(neu)!.sofort).toBe(true);
+    const { zeige } = baue();
+    zeige(alt, 0, [0, 0]);
+    expect(zeige(neu, 0.02, null, [ereignis])).not.toBeNull();
+    // Ein Finger beim neuen Anlass nimmt sie weiterhin weg.
+    expect(zeige(neu, 0.02, [0, 0])).toBeNull();
+    expect(zeige(neu, NACH - 0.1)).toBeNull();
+  });
+
   test('an der Tür vor dem ersten Holen und am Teller, danach wieder nach 4 Sekunden', () => {
     const { zeige } = baue();
     expect(zeige(STAENDE.anfang())).not.toBeNull();
@@ -244,10 +306,9 @@ describe('wo sie liegt', () => {
       [STAENDE.formen(), 10, [0, -17]],
       // In der Schüssel: der Lachs ab 1 hoch, in der dritten Füllstufe 6 hoch.
       [STAENDE.auflegen(), 7, SCHUESSEL[0]!],
-      [STAENDE.andruecken(), 14, [-10, -5]],
-      [STAENDE.anrichten(), 16, [0, -26]],
-      // Auf dem Teller: 2 hoch, darauf das Nigiri mit 14.
-      [STAENDE.bereit(), 16, [0, 16]],
+      [STAENDE.andruecken(), 14, [-10, 5]],
+      // Fertig liegt das Nigiri mit 14 auf dem Lack.
+      [STAENDE.bereit(), 14, [0, 10]],
       // Tippen beginnt 5 %B vor dem Ziel, hier auf der Lagertür.
       [STAENDE.anfang(), 3, [lager.tuer.ort[0], lager.tuer.ort[1] - 5]],
     ];

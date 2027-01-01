@@ -6,11 +6,11 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { inhalte, texte } from '../src/engine/index.ts';
 import type { Ort } from '../src/schema/index.ts';
 import { starteBrowser } from '../tools/browser.ts';
-import { ausschnitt, lachsIn, liefereBuildAus, vergleiche } from './gebauter-stand.ts';
-import { beginnVon, type Finger, fingerFuer, halb, platzVon, setzeDichHin, zutatenFuer } from './spieler.ts';
+import { ausschnitt, lachsIn, liefereBuildAus, umFertiges, vergleiche } from './gebauter-stand.ts';
+import { amFertigen, beginnVon, type Finger, fingerFuer, halb, platzVon, setzeDichHin, zutatenFuer } from './spieler.ts';
 
 /** Vom leeren Lager zum Nigiri am fertigen Build, mit echten Berührungen (B-009, B-150). */
-const { ablauf, teller, zutatenreihe, ablage, qualitaetsstufen } = inhalte.balancing;
+const { ablauf, bewegung, zutatenreihe, ablage, qualitaetsstufen } = inhalte.balancing;
 const rezept = inhalte.rezepte.find(({ id }) => id === 'lachs-nigiri')!;
 const zutaten = zutatenFuer(rezept);
 const hoechste = qualitaetsstufen.at(-1)!;
@@ -20,7 +20,8 @@ const GEDULD = { timeout: 300_000 };
 /** (-47.9, 60) in %B: am linken Rand über der Arbeitsfläche, wo ein Daumen das Handy hält. */
 const DAUMEN: Finger = { nummer: 9, x: 8, y: 371 };
 
-const TELLER = ausschnitt(teller.ort, teller.durchmesser, teller.durchmesser);
+/** Das Fertige vor dem Chef. */
+const VORN = umFertiges(rezept);
 const [platz] = ablage.plaetze.find((eintrag) => eintrag.sushi === rezept.sushi)!.stuecke;
 const AUF_DEM_BRETTCHEN = ausschnitt(platz!, rezept.ergibt.breite, rezept.ergibt.breite);
 const LACHSSCHUESSEL = ausschnitt(platzVon('lachs'), zutatenreihe.breite, zutatenreihe.breite);
@@ -49,13 +50,20 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
   const { seite, lassVergehen } = s;
   let nummer = 0;
   const fotografiere = (name: string) => seite.screenshot({ path: join(ordner, `nigiri-${String(++nummer).padStart(2, '0')}-${name}.png`) });
-  const legeAufsBrettchen = () => s.lege(teller.ort, ablage.ort);
-  const lachs = async () => ({ brettchen: (await lachsIn(seite, AUF_DEM_BRETTCHEN)).anteil, teller: (await lachsIn(seite, TELLER)).anteil });
+  const legeAufsBrettchen = () => s.lege(amFertigen(rezept), ablage.ort);
+  const lachs = async () => ({ brettchen: (await lachsIn(seite, AUF_DEM_BRETTCHEN)).anteil, vorn: (await lachsIn(seite, VORN)).anteil });
 
   // Beim ersten Mal macht die Hilfe-Hand alles vor, auch jeden Schnitt.
   let vorher = await fotografiere('anfang');
   expect((await lachsIn(seite, LACHSSCHUESSEL)).anteil, 'die Schüsseln sind leer').toBeLessThan(0.01);
-  for (const { name, tue } of alles(s)) {
+  const teller = {
+    name: 'teller',
+    tue: async () => {
+      await s.stelleHin(0);
+      await lassVergehen(0.5);
+    },
+  };
+  for (const { name, tue } of [teller, ...alles(s)]) {
     expect(await s.handWinkt(), `Hand vor ${name}`).toBe(true);
     await tue();
     const nachher = await fotografiere(name);
@@ -69,21 +77,21 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
   await fotografiere('blueten');
 
   // Danach beginnt nichts von selbst.
-  await s.warteBisBereit();
+  await s.warteBisVerblueht();
   expect(await seite.locator('.blueten').isVisible()).toBe(false);
   expect(await s.handWinkt(), 'Hand zeigt, wohin damit').toBe(true);
   await fotografiere('bereit');
   await s.ohneHand();
   const erstes = await lachs();
-  expect(erstes.teller, 'das Nigiri liegt auf dem Teller').toBeGreaterThan(0.1);
+  expect(erstes.vorn, 'das Nigiri liegt vor ihm').toBeGreaterThan(0.1);
   expect(erstes.brettchen, 'das Brettchen ist noch leer').toBeLessThan(0.01);
 
   await legeAufsBrettchen();
-  await lassVergehen(ablauf.tellerHinaus + 0.2);
+  await lassVergehen(bewegung.hereingleiten + 0.2);
   await fotografiere('brettchen');
   const abgelegt = await lachs();
   expect(abgelegt.brettchen, 'das kleine Nigiri liegt auf dem Brettchen').toBeGreaterThan(0.15);
-  expect(abgelegt.teller, 'vor ihm liegt nichts mehr').toBeLessThan(0.01);
+  expect(abgelegt.vorn, 'vor ihm liegt nichts mehr').toBeLessThan(0.01);
 
   // Für das zweite reicht, was in den Schüsseln liegt. Er kennt alles: Die Hand käme erst, wenn er eine Weile nichts tut.
   for (const { name, tue } of s.durchgang(rezept)) {
@@ -92,7 +100,7 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
     await tue();
   }
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
-  await s.warteBisBereit();
+  await s.warteBisVerblueht();
 
   // Das Brettchen ist voll: Das zweite bleibt vor ihm liegen, ohne Text, und er sieht beide.
   await legeAufsBrettchen();
@@ -100,8 +108,8 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
   await fotografiere('beide');
   const beide = await lachs();
   expect(beide.brettchen, 'das erste liegt auf dem Brettchen').toBeGreaterThan(0.15);
-  expect(beide.teller, 'das zweite liegt auf dem Teller').toBeGreaterThan(0.1);
-  // Später zeigt die Hand wieder, dass die Katze es möchte. Gemessen wird davor, denn sie liegt über dem Teller.
+  expect(beide.vorn, 'das zweite liegt vor ihm').toBeGreaterThan(0.1);
+  // Später zeigt die Hand wieder, dass die Katze es möchte. Gemessen wird davor, denn sie liegt über dem Nigiri.
   await lassVergehen(ablauf.hilfeNach);
   expect(await s.handWinkt(), 'Hand zur Katze').toBe(true);
   expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+(-[\w.]+)?\s+0$/);

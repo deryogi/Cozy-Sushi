@@ -2,11 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { leseInhalte } from '../../tools/inhalte-lesen.ts';
 import { lage, type Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeSpiel } from './index.ts';
-import { beiHandgriff, fahre, geladen, LACHS_PLATZ, legeAb, schuessel, zug } from './spielen.probe.ts';
+import { beiHandgriff, beimMaki, fahre, geladen, LACHS_PLATZ, legeAb, schuessel, zug } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
 const beimAuflegen = () => beiHandgriff(inhalte, 'fisch-auflegen');
-const beimAnrichten = () => beiHandgriff(inhalte, 'anrichten');
+/** M3c: Die Streifen liegen bei (11, −34), ihr Ziel ist (11, −2). */
+const beimEinlegen = () => beimMaki(inhalte, 4);
 type Spiel = ReturnType<typeof beimAuflegen>;
 /** Die Schüssel mit dem Lachs, aus ihr kommt bei N3 die Scheibe. */
 const LACHS = schuessel(inhalte, LACHS_PLATZ);
@@ -25,7 +26,7 @@ describe('N3 Fisch auflegen: aus der Schüssel', () => {
     const stand = geladen(spiel);
 
     expect(spiel.eingabe({ art: 'aufsetzen', ort: [LACHS[0] + 10, LACHS[1]] })).toEqual([]);
-    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: LACHS_PLATZ, ort: [LACHS[0] + 10, LACHS[1] + 10] });
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: LACHS_PLATZ, ort: [LACHS[0] + 10, LACHS[1] + 10], ziel: null });
     expect(geladen(spiel)).toEqual(stand);
   });
 
@@ -44,7 +45,7 @@ describe('N3 Fisch auflegen: aus der Schüssel', () => {
     const stand = geladen(spiel);
     fahre(spiel, [LACHS, [80, 50]]);
 
-    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: LACHS_PLATZ, ort: [80, 60] });
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: LACHS_PLATZ, ort: [80, 60], ziel: null });
     expect(geladen(spiel)).toEqual(stand);
   });
 
@@ -102,47 +103,46 @@ describe('N3 Fisch auflegen: aus der Schüssel', () => {
   });
 });
 
-describe('N5 Anrichten: greifen und ziehen', () => {
+describe('M3c Streifen einlegen: greifen und ziehen', () => {
   const radius = inhalte.balancing.gesten.ablegenGreifradius;
-  /** Das Nigiri liegt beim Anrichten bei (0, −26). */
-  const amRand = -26 + radius;
+  /** Nach vorn gemessen, dort liegt sonst nichts. */
+  const amRand = -34 - radius;
 
-  test(`wer höchstens ${radius} %B neben dem Nigiri aufsetzt, hebt es sofort 10 %B über den Finger`, () => {
-    const spiel = beimAnrichten();
-    spiel.eingabe({ art: 'aufsetzen', ort: [0, amRand] });
+  test(`wer höchstens ${radius} %B neben den Streifen aufsetzt, hebt sie sofort 10 %B über den Finger`, () => {
+    const spiel = beimEinlegen();
+    spiel.eingabe({ art: 'aufsetzen', ort: [11, amRand] });
 
-    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [0, amRand + 10] });
+    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [11, amRand + 10] });
     expect(spiel.stand.durchgang?.zwischenstand).toBeNull();
   });
 
   test('weiter daneben hebt sich nichts, auch wenn der Finger danach darüberfährt', () => {
-    const spiel = beimAnrichten();
+    const spiel = beimEinlegen();
     const stand = geladen(spiel);
-    const daneben: Ort = [0, amRand + 0.1];
-    expect(zug(spiel, daneben, [0, 0])).toEqual([]);
+    const daneben: Ort = [11, amRand - 0.1];
+    expect(zug(spiel, daneben, [11, -20])).toEqual([]);
 
-    fahre(spiel, [daneben, [0, -26], [0, 0]]);
+    fahre(spiel, [daneben, [11, -34], [11, -20]]);
     expect(spiel.gezogen).toBeNull();
     expect(geladen(spiel)).toEqual(stand);
   });
 
   test('beim Ziehen folgt nur das Gezogene, der Stand ändert sich nicht, auch außerhalb der Arbeitsfläche', () => {
-    const spiel = beimAnrichten();
+    const spiel = beimEinlegen();
     const stand = geladen(spiel);
-    fahre(spiel, [[0, -26], [80, 50]]);
+    fahre(spiel, [[11, -34], [80, 50]]);
 
     expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [80, 60] });
     expect(geladen(spiel)).toEqual(stand);
   });
 });
 
-// Design 2.3, „Beispiele zum Nachrechnen": Nigiri bei (0, −26), Ziel (0, 16).
 describe('Mindestweg beim Ablegen', () => {
   test.each([
-    ['Tipp', [0, -13], [0, -13]],
-    ['Verwackelter Tipp', [0, -13], [3, -10]],
-  ] as [string, Ort, Ort][])('%s: nichts geschehen, N5 bleibt offen', (_, auf, ab) => {
-    const spiel = beimAnrichten();
+    ['Tipp', [11, -15], [11, -15]],
+    ['Verwackelter Tipp', [11, -15], [14, -12]],
+  ] as [string, Ort, Ort][])('%s: nichts geschehen, M3c bleibt offen', (_, auf, ab) => {
+    const spiel = beimEinlegen();
     const stand = geladen(spiel);
 
     expect(zug(spiel, auf, ab)).toEqual([]);
@@ -151,35 +151,35 @@ describe('Mindestweg beim Ablegen', () => {
   });
 
   test('Genau der Mindestweg: erledigt, Eigenwillig', () => {
-    const spiel = beimAnrichten();
-    const [fertig] = zug(spiel, [0, -13], [3, -9]);
+    const spiel = beimEinlegen();
+    const [fertig] = zug(spiel, [11, -31], [14, -27]);
 
-    expect(fertig).toMatchObject({ art: 'handgriffFertig', handgriff: 'anrichten', note: 'eigenwillig' });
+    expect(fertig).toMatchObject({ art: 'handgriffFertig', handgriff: 'lachs-einlegen', note: 'eigenwillig' });
     expect(fertig?.art === 'handgriffFertig' && fertig.abweichung).toBeCloseTo(15.3, 1);
   });
 
   test('Kurzer Zug: erledigt, Ordentlich', () => {
-    const spiel = beimAnrichten();
-    expect(zug(spiel, [0, -13], [0, -2])).toMatchObject([{ note: 'ordentlich', abweichung: 8 }, { art: 'durchgangFertig' }]);
-    expect(spiel.stand.vorDemChef?.handgriffe[3]).toEqual({ von: 'spieler', note: 'ordentlich', versatz: [0, -1] });
+    const spiel = beimEinlegen();
+    expect(zug(spiel, [11, -31], [11, -20])).toMatchObject([{ note: 'ordentlich', abweichung: 8 }]);
+    expect(spiel.stand.durchgang?.handgriffe[4]).toEqual({ von: 'spieler', note: 'ordentlich', versatz: [0, -2] });
   });
 
   test('Kurzer Zug, noch zu weit weg, danach ein Tipp darauf', () => {
-    const spiel = beimAnrichten();
-    expect(zug(spiel, [0, -26], [0, -18])).toEqual([]);
-    expect(liegt(spiel)).toEqual([0, -8]);
+    const spiel = beimEinlegen();
+    expect(zug(spiel, [11, -45], [11, -37])).toEqual([]);
+    expect(liegt(spiel)).toEqual([11, -27]);
     const stand = geladen(spiel);
 
-    // Die Mitte schwebt dabei 14 %B vom Ziel, also im Zielradius. Trotzdem wandert nichts.
-    expect(zug(spiel, [0, -8], [0, -8])).toEqual([]);
+    // Die Mitte schwebt dabei 15 %B vom Ziel, also im Zielradius. Trotzdem wandert nichts.
+    expect(zug(spiel, [11, -27], [11, -27])).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
     expect(lage(spiel.stand)).toBe('handgriff');
   });
 
   test('getragen und fast am Aufsetzpunkt wieder losgelassen ist zurückgelegt, egal wie weit der Weg war', () => {
-    const spiel = beimAnrichten();
+    const spiel = beimEinlegen();
     const stand = geladen(spiel);
-    fahre(spiel, [[0, -16], [0, 0], [30, 20], [0, -13]]);
+    fahre(spiel, [[11, -24], [11, 0], [30, 20], [11, -21]]);
 
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
@@ -188,9 +188,9 @@ describe('Mindestweg beim Ablegen', () => {
   test('der Mindestweg kommt aus den Daten', () => {
     const streng = structuredClone(inhalte);
     streng.balancing.gesten.ablegenMindestweg = 12;
-    const spiel = beiHandgriff(streng, 'anrichten');
+    const spiel = beimMaki(streng, 4);
 
-    expect(zug(spiel, [0, -13], [0, -2])).toEqual([]);
+    expect(zug(spiel, [11, -31], [11, -20])).toEqual([]);
     expect(lage(spiel.stand)).toBe('handgriff');
   });
 });
@@ -220,49 +220,42 @@ describe('Loslassen', () => {
     expect(auflegen(spiel)?.versatz[1]).toBeCloseTo(3.2);
   });
 
-  test('N5 nimmt seine eigene Zeile aus den Versatzwerten', () => {
-    const spiel = beimAnrichten();
-    legeAb(inhalte, spiel, [0, -26], [0, 24]);
-
-    expect(spiel.stand.vorDemChef?.handgriffe[3]).toEqual({ von: 'spieler', note: 'ordentlich', versatz: [0, 1] });
-  });
-
-  test('weiter als 20 %B daneben bleibt das Nigiri liegen und kann neu aufgenommen werden', () => {
-    const spiel = beimAnrichten();
-    expect(legeAb(inhalte, spiel, [0, -26], [20.5, 16])).toEqual([]);
-    expect(liegt(spiel)).toEqual([20.5, 16]);
+  test('weiter als 20 %B daneben bleiben die Streifen liegen und können neu aufgenommen werden', () => {
+    const spiel = beimEinlegen();
+    expect(legeAb(inhalte, spiel, [11, -34], [31.5, -2])).toEqual([]);
+    expect(liegt(spiel)).toEqual([31.5, -2]);
     expect(lage(spiel.stand)).toBe('handgriff');
 
     // Am alten Platz ist nichts mehr.
-    spiel.eingabe({ art: 'aufsetzen', ort: [0, -26] });
+    spiel.eingabe({ art: 'aufsetzen', ort: [11, -34] });
     expect(spiel.gezogen).toBeNull();
     spiel.eingabe({ art: 'absetzen' });
 
-    expect(legeAb(inhalte, spiel, [20.5, 16], [0, 16])).toMatchObject([{ note: 'sauber' }, { art: 'durchgangFertig' }]);
+    expect(legeAb(inhalte, spiel, [31.5, -2], [11, -2])).toMatchObject([{ note: 'sauber' }]);
   });
 
-  test('außerhalb der Arbeitsfläche losgelassen gleitet es an den nächsten Rand', () => {
-    const spiel = beimAnrichten();
-    legeAb(inhalte, spiel, [0, -26], [-75, 99]);
+  test('außerhalb der Arbeitsfläche losgelassen gleiten sie an den nächsten Rand', () => {
+    const spiel = beimEinlegen();
+    legeAb(inhalte, spiel, [11, -34], [-75, 99]);
 
     expect(liegt(spiel)).toEqual([-50, 44]);
-    expect(geladen(spiel).durchgang?.handgriffe).toHaveLength(3);
+    expect(geladen(spiel).durchgang?.handgriffe).toHaveLength(4);
   });
 
   test('es zählt der zuletzt gemeldete Fingerort', () => {
-    const spiel = beimAnrichten();
-    fahre(spiel, [[0, -26], [0, 6], [0, -60]]);
+    const spiel = beimEinlegen();
+    fahre(spiel, [[11, -34], [11, 6], [11, -60]]);
 
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
-    expect(liegt(spiel)).toEqual([0, -44]);
+    expect(liegt(spiel)).toEqual([11, -44]);
   });
 });
 
-describe('Unterbrechen beim Anrichten', () => {
+describe('Unterbrechen beim Einlegen', () => {
   test('abbrechen bringt Gezogenes zurück, auch über dem Ziel', () => {
-    const spiel = beimAnrichten();
+    const spiel = beimEinlegen();
     const stand = geladen(spiel);
-    fahre(spiel, [[0, -26], [0, 6]]);
+    fahre(spiel, [[11, -34], [11, -12]]);
 
     expect(spiel.eingabe({ art: 'abbrechen' })).toEqual([]);
     expect(spiel.gezogen).toBeNull();
@@ -271,14 +264,14 @@ describe('Unterbrechen beim Anrichten', () => {
     expect(geladen(spiel)).toEqual(stand);
   });
 
-  test('zurück an die Stelle, wo das Nigiri zuletzt aufgenommen wurde', () => {
-    const spiel = beimAnrichten();
-    legeAb(inhalte, spiel, [0, -26], [30, -26]);
-    fahre(spiel, [[30, -26], [0, 0]]);
+  test('zurück an die Stelle, wo die Streifen zuletzt aufgenommen wurden', () => {
+    const spiel = beimEinlegen();
+    legeAb(inhalte, spiel, [11, -34], [41, -34]);
+    fahre(spiel, [[41, -34], [0, 0]]);
     spiel.eingabe({ art: 'abbrechen' });
 
-    expect(liegt(spiel)).toEqual([30, -26]);
-    spiel.eingabe({ art: 'aufsetzen', ort: [30, -26] });
-    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [30, -16] });
+    expect(liegt(spiel)).toEqual([41, -34]);
+    spiel.eingabe({ art: 'aufsetzen', ort: [41, -34] });
+    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [41, -24] });
   });
 });

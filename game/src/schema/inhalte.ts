@@ -129,8 +129,6 @@ export const Handgriff = z.discriminatedUnion('geste', [
     /** Wo der Gegenstand vorher liegt: an einem Ort oder in der Zutatenreihe. */
     start: z.union([Ort, AusDerReihe]),
     ziel: Ort,
-    /** Welche Zeile aus `versatz` in den Balancing-Daten sagt, wie weit daneben der Gegenstand liegen bleibt. */
-    versatz: z.enum(['auflegen', 'anrichten']),
   }),
   z.strictObject({
     ...gemeinsam,
@@ -139,7 +137,8 @@ export const Handgriff = z.discriminatedUnion('geste', [
      * Die Schnitte nacheinander. Jeder halbiert alles, was daliegt: erst 1 Teil, dann 2, dann 4. `orte` sind die Mitten
      * der Teile, durch jede geht die Linie. Aus Teil n wird links der Linie Teil 2n des nächsten Schnitts und rechts
      * Teil 2n + 1, gezählt ab 0, bei einer waagerechten Linie davor und dahinter. `modell` wie in `aufbau`. Was der
-     * letzte Schnitt ergibt, legt der nächste Handgriff ab: fertige Stücke oder Teile, mit denen es weitergeht.
+     * letzte Schnitt ergibt, legt der nächste Handgriff ab. Ist es der letzte Handgriff, sind es die fertigen Stücke, in
+     * derselben Zählung wie `fertig.orte`.
      */
     schnitte: z.array(z.strictObject({ linie: Linie, modell: Kennung, orte: z.array(Ort) })).min(1),
   }),
@@ -167,10 +166,10 @@ export const Handgriff = z.discriminatedUnion('geste', [
   z.strictObject({
     ...gemeinsam,
     geste: z.literal('ausstreichen'),
-    /** Zuerst zieht der Spieler diese Zutat auf das Feld, ohne Note. Erst dann lässt sie sich verteilen. */
+    /** Der Spieler greift diese Zutat in ihrer Schüssel und streicht sie im selben Zug aufs Feld. Nach jedem Absetzen neu. */
     start: AusDerReihe,
-    /** So sieht sie am Finger aus und danach als Haufen in der Mitte des Felds. */
-    haufen: Kennung,
+    /** So sitzt sie direkt unter dem Finger. `breite` ist die auf dem Bildschirm. */
+    klumpen: z.strictObject({ modell: Kennung, breite: Mass }),
     /** Das volle Feld. Beim Verteilen ist davon zu sehen, was bedeckt ist. */
     wird,
     /** Linke untere und rechte obere Ecke des Felds */
@@ -230,7 +229,7 @@ const Teil = z.strictObject({
   fassungNach: Kennung.optional(),
   /** Das Teil liegt so weit neben der Mitte, wie `versatz` dieses Handgriffs im Spielstand sagt. */
   versatzNach: Kennung.optional(),
-  /** Das Teil ist ein fertiges Stück oder abgeschnitten und liegt so weit neben der Mitte, auf gleicher Höhe wie die anderen. */
+  /** Das Teil ist abgeschnitten und liegt so weit neben der Mitte, auf gleicher Höhe wie die anderen. */
   neben: Ort.optional(),
 });
 
@@ -258,14 +257,22 @@ export const Rezept = z
     }),
     /**
      * Werkstücke, die mehr sind als ein Modell. Teile von unten nach oben, der Ort gilt für die Mitte des untersten.
-     * Mit `neben` liegen sie nebeneinander, dann gilt er für die Mitte der Gruppe. Ergibt ein Durchgang mehrere Stücke,
-     * ist der letzte `gegenstand` so ein Werkstück.
+     * Mit `neben` liegen sie nebeneinander, dann gilt er für die Mitte der Gruppe.
      */
     werkstuecke: z.record(Kennung, z.array(Teil).min(1)).default({}),
-    /** Der letzte Handgriff ist immer `ablegen`: Er bringt das Fertige auf den Teller. */
+    /** Mit dem letzten ist das Sushi fertig und sofort greifbar. */
     handgriffe: z.array(Handgriff).min(1),
+    /** Das Fertige vor dem Chef. Es bleibt liegen, wo es der letzte Handgriff hinterlässt. */
+    fertig: z.strictObject({
+      /** Ein einzelnes Stück, in voller Größe. `stueck` wie `modell` in `aufbau`, Breite und Höhe auf dem Bildschirm. */
+      stueck: Kennung,
+      breite: Mass,
+      hoehe: Mass,
+      /** Die Mitte jedes Stücks. Sind weniger übrig, liegen die ersten noch da. */
+      orte: z.array(Ort).min(1),
+    }),
   })
-  .superRefine(({ zutaten, ergibt, handgriffe, werkstuecke }, ctx) => {
+  .superRefine(({ zutaten, ergibt, handgriffe, werkstuecke, fertig }, ctx) => {
     const melde = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
     const nummerVon = (id: string) => handgriffe.findIndex((h) => h.id === id);
     const legtAb = (id: string) => handgriffe[nummerVon(id)]?.geste === 'ablegen';
@@ -296,11 +303,15 @@ export const Rezept = z
     }
 
     const letzter = handgriffe.at(-1)!;
-    if (letzter.geste !== 'ablegen') melde(['handgriffe'], 'der letzte Handgriff muss ablegen sein');
-    else if (ergibt.stuecke > 1) {
-      const einzeln = werkstuecke[letzter.gegenstand]?.filter(({ modell, neben }) => neben && modell === ergibt.modell) ?? [];
-      if (einzeln.length !== ergibt.stuecke) {
-        melde(['werkstuecke', letzter.gegenstand], `muss aus ${ergibt.stuecke} Teilen "${ergibt.modell}" mit neben bestehen`);
+    if (fertig.orte.length !== ergibt.stuecke) melde(['fertig', 'orte'], `nötig ist je Stück ein Ort, also ${ergibt.stuecke}`);
+    if (letzter.geste !== 'linie' && ergibt.stuecke > 1) {
+      melde(['ergibt', 'stuecke'], 'mehrere Stücke ergibt nur ein letzter Handgriff linie');
+    }
+    if (letzter.geste === 'tippen' || letzter.geste === 'ablegen') {
+      const liegt = [...letzter.aufbau, ...(letzter.geste === 'ablegen' ? [{ modell: letzter.gegenstand, ort: letzter.ziel }] : [])];
+      const [x, y] = fertig.orte[0]!;
+      if (!liegt.some(({ modell, ort }) => modell === fertig.stueck && ort[0] === x && ort[1] === y)) {
+        melde(['fertig'], `"${fertig.stueck}" liegt beim letzten Handgriff "${letzter.id}" nicht bei ${x}, ${y}`);
       }
     }
     for (const [name, teile] of Object.entries(werkstuecke)) {
@@ -335,17 +346,17 @@ export const Rezept = z
           if (!orte.every((ort) => aufDerMessstrecke(ort, linie))) melde(pfad, 'die Messstrecke muss durch die Mitte jedes Teils gehen');
         });
         const teile = 2 ** handgriff.schnitte.length;
-        if (danach === letzter) {
+        if (!danach) {
           if (ergibt.stuecke !== teile) melde(['ergibt', 'stuecke'], `${handgriff.schnitte.length} Schnitte ergeben ${teile} Stücke`);
         } else {
-          const abgelegt = danach?.geste === 'ablegen' ? werkstuecke[danach.gegenstand]?.filter(({ neben }) => neben).length : 0;
+          const abgelegt = danach.geste === 'ablegen' ? werkstuecke[danach.gegenstand]?.filter(({ neben }) => neben).length : 0;
           if (abgelegt !== teile) {
             melde(['handgriffe', nummer, 'schnitte'], `ergeben ${teile} Teile, der nächste Handgriff muss sie ablegen, jedes mit neben`);
           }
         }
       }
-      if ('wird' in handgriff && danach && !liegtBei(danach).includes(handgriff.wird)) {
-        melde(['handgriffe', nummer, 'wird'], `"${handgriff.wird}" kommt im nächsten Handgriff "${danach.id}" nicht vor`);
+      if ('wird' in handgriff && !(danach ? liegtBei(danach) : [fertig.stueck]).includes(handgriff.wird)) {
+        melde(['handgriffe', nummer, 'wird'], `"${handgriff.wird}" kommt ${danach ? `im nächsten Handgriff "${danach.id}"` : 'in fertig.stueck'} nicht vor`);
       }
       if (handgriff.geste === 'tippen' && handgriff.rueckt) {
         if (!legtAb(handgriff.rueckt) || nummerVon(handgriff.rueckt) >= nummer) {
@@ -378,9 +389,14 @@ const Grenzwert = z
   .strictObject({ sauber: z.number().positive(), ordentlich: z.number().positive() })
   .refine((g) => g.sauber < g.ordentlich, 'sauber muss kleiner sein als ordentlich');
 
-/** Sichtbarer Versatz nach dem Ablegen in %B. Bei Sauber ist er immer 0. */
+/** Wie weit ein Gegenstand nach dem Ablegen sichtbar daneben liegt, in %B. Bei Sauber ist es immer 0. Die Note richtet sich nach dem gemessenen Abstand. */
 const Versatz = z
-  .strictObject({ ordentlich: z.number().min(0), eigenwillig: z.number().min(0) })
+  .strictObject({
+    ordentlich: z.number().min(0),
+    eigenwillig: z.number().min(0),
+    /** Um diesen Anteil des ursprünglichen Versatzes rückt ein Teil mit jedem gezählten Tipp zur Mitte. Ein Tipp allein genügt nie. */
+    jeTipp: z.number().min(0).lt(1),
+  })
   .refine((v) => v.ordentlich <= v.eigenwillig, 'ordentlich darf nicht größer sein als eigenwillig');
 
 /** Fängt Rundungsfehler ab: 0.6 / 0.2 ergibt im Rechner nicht genau 3. */
@@ -394,6 +410,11 @@ const Stueckplaetze = z
   .array(z.strictObject({ sushi: Sushi, stuecke: z.array(Ort).min(1) }))
   .min(1)
   .refine((liste) => new Set(liste.map(({ sushi }) => sushi)).size === liste.length, 'ein Platz je Art Sushi');
+
+/** So breit um die Mitte und von y bis y. `bis` reicht über die Arbeitsfläche hinaus: Mitten in der Arbeit zählt nur, wer dort aufsetzt. */
+const Griffbereich = z
+  .strictObject({ breite: Mass, von: z.number(), bis: z.number().gt(ARBEITSFLAECHE.hoehe / 2) })
+  .refine(({ von, bis }) => von < bis, 'von muss unter bis liegen');
 
 /** Dazwischen ist jeder Wert gleich wahrscheinlich, beide Enden eingeschlossen. */
 const Spanne = z
@@ -424,7 +445,7 @@ export const Balancing = z.strictObject({
     ablegenMindestweg: Mass,
     /** So weit neben der Mitte ihres Platzes greift der Finger eine Zutat aus der Zutatenreihe. */
     reiheGreifradius: Mass,
-    /** So weit neben der Mitte darf beim Loslassen höchstens sein, was danach bearbeitet wird: beim Kreisen und beim Ausstreichen. */
+    /** So weit neben der Mitte darf beim Loslassen höchstens sein, was danach gekreist wird. */
     beginnenZielradius: Mass,
     linieGreifabstand: Mass,
     /** Größere Abstände zur Führung zählen als dieser Wert. */
@@ -438,24 +459,14 @@ export const Balancing = z.strictObject({
     servierenWeg: Mass,
     /** Ist der Finger höchstens so weit neben der Mitte (x), bekommt der Gast die Stücke, dem sie als Einzigem fehlen. */
     servierenMitte: Mass,
+    /** So weit neben dem Rand eines fertigen Stücks vor dem Chef greift der Finger es noch. */
+    fertigesGreifrand: Mass,
   }),
-  /** Wie weit ein Gegenstand sichtbar daneben liegen bleibt. Die Note richtet sich nach dem gemessenen Abstand. */
-  versatz: z.strictObject({
-    auflegen: Versatz,
-    anrichten: Versatz,
-    /** Um diesen Anteil des ursprünglichen Versatzes rückt ein Teil mit jedem gezählten Tipp zur Mitte. Ein Tipp allein genügt nie. */
-    jeTipp: z.number().min(0).lt(1),
-  }),
-  /** Spielzeit. Bis auf `blueten` heißt die Dauer jedes Ablaufs wie seine `art` im Spielstand. */
+  versatz: Versatz,
+  /** Spielzeit. Die Dauer jedes Ablaufs heißt wie seine `art` im Spielstand. */
   ablauf: z.strictObject({
     uebergang: Mass,
     hilfeNach: Mass,
-    /** Vom Aufsetzen auf dem Teller bis zur ersten Blüte und von Blüte zu Blüte. */
-    bluetenAbstand: Mass,
-    /** Nach der letzten Blüte, bis Ablage und Lagertür hereingleiten. */
-    bluetenStehen: Mass,
-    ablageHerein: Mass,
-    tellerHinaus: Mass,
     regalAuf: Mass,
     regalZu: Mass,
     /** Nach einem Schnitt */
@@ -466,7 +477,7 @@ export const Balancing = z.strictObject({
     /** Zwischen zwei Schnitten eines Handgriffs */
     umlegen: Mass,
   }),
-  /** Dauer kurzer Bewegungen in Bildzeit. Nur `ansicht` liest sie, keine Regel hängt daran. */
+  /** Bildzeit. Nur `ansicht` und `ui` lesen sie, keine Regel hängt daran, und nichts davon sperrt den Finger. */
   bewegung: z.strictObject({
     /** Zum Finger hinauf, bei fertigem Sushi auch das Schrumpfen */
     aufnehmen: Mass,
@@ -486,9 +497,18 @@ export const Balancing = z.strictObject({
     geldFlug: Mass,
     /** So lange stehen Preis und Trinkgeld nach dem Tipp da. */
     betragStehen: Mass,
+    /** Nach dem letzten Handgriff kommen Ablage, Lagertür und Zutatenreihe zurück. Sie zählen schon vorher als da. */
+    hereingleiten: Mass,
+    /** Von Blüte zu Blüte. Die erste erscheint sofort. */
+    bluetenAbstand: Mass,
+    /** Nach der letzten Blüte. So lange leuchtet auch das Prachtstück. */
+    bluetenStehen: Mass,
+    bluetenVerblassen: Mass,
+    /** Stattdessen, wenn der Spieler schon weitermacht. */
+    bluetenAbbruch: Mass,
+    /** So lange leuchtet der Umriss eines Tellers auf, der beim Servieren fehlt. */
+    umrissAufleuchten: Mass,
   }),
-  /** Der Anrichte-Teller. `ort` ist zugleich das Ziel des letzten Handgriffs, der Teller bleibt danach liegen. */
-  teller: z.strictObject({ modell: Kennung, durchmesser: Mass, ort: Ort }),
   /** Die Plätze links. Platz n hier ist Platz n in `zutatenreihe` im Spielstand, neue kommen ans Ende. */
   zutatenreihe: z.strictObject({
     breite: Mass,
@@ -523,13 +543,18 @@ export const Balancing = z.strictObject({
     fangbereich: Mass,
     plaetze: Stueckplaetze,
   }),
+  /**
+   * Steht immer da, knapp unter der Arbeitsfläche: Dort endet kein Handgriff. Was hier losgelassen wird, ist weg.
+   * `fangbereich` misst vom Finger bis `ort`, nicht vom Gezogenen. `offen` ist das Modell mit offenem Deckel.
+   */
+  muell: z.strictObject({ modell: Kennung, offen: Kennung, ort: Ort, fangbereich: Mass }),
   gaeste: z
     .strictObject({
       /**
-       * Die Hocker zu Beginn eines neuen Spiels, von links nach rechts. `brett` ist die Mitte des Servierbretts, sein x
-       * zugleich die Mitte des Gasts.
+       * Die Hocker zu Beginn eines neuen Spiels, von links nach rechts. `teller` ist die Mitte des Platzes für seinen
+       * Teller, sein x zugleich die Mitte des Gasts.
        */
-      hocker: z.array(z.strictObject({ brett: Ort })).min(1),
+      hocker: z.array(z.strictObject({ teller: Ort })).min(1),
       /** Modelle, die als Gast kommen können. */
       arten: z.array(Kennung).min(1),
       /** Vom ersten Bild, bis der erste Gast im Eingang steht. */
@@ -546,6 +571,8 @@ export const Balancing = z.strictObject({
       ersterNachbarNach: Mass,
       /** Vom Verlassen des Eingangs, bis für diesen Platz der nächste Gast eintritt. */
       neuerGastNach: Spanne,
+      /** Ist diese Zeit schon um, wenn der benutzte Teller abgeräumt wird, tritt der nächste Gast so viel später ein. */
+      nachAbraeumen: Mass,
       /** Die allerersten Bestellungen des Spiels, nacheinander und ohne Zufall. */
       ersteBestellungen: z.array(Bestellung),
       /** Danach wird eine hieraus gewählt, nie dieselbe zweimal hintereinander. */
@@ -553,7 +580,7 @@ export const Balancing = z.strictObject({
         .array(Bestellung)
         .refine((liste) => new Set(liste.map((eine) => JSON.stringify(eine))).size === liste.length, 'jede Bestellung nur einmal')
         .refine((liste) => liste.length > 1, 'nötig sind zwei, sonst gibt es nach der ersten keine andere'),
-      /** So lange gleiten Stücke vom Loslassen bis auf das Servierbrett. */
+      /** So lange gleiten Stücke vom Loslassen bis auf den Teller. */
       hinuebergleiten: Mass,
       /** Je Stück */
       essen: Mass,
@@ -570,14 +597,22 @@ export const Balancing = z.strictObject({
       winken: Mass,
       /** Vom Aufstehen bis zum Eingang, mit dem Hüpfer vom Hocker. Der dauert wie `hinsetzen`. */
       hinausgehen: Mass,
-      /** Orte in `plaetze` und `schale` zählen ab der Mitte des Bretts. */
-      servierbrett: z.strictObject({
+      /**
+       * Der Teller vor einem Gast, `benutzt` ist sein Modell nach dem Essen. Orte in `plaetze` und `schale` zählen ab
+       * seiner Mitte. Überdecken sich zwei Plätze, ist nur einer belegt (`tellerorte`).
+       */
+      teller: z.strictObject({
         modell: Kennung,
-        breite: Mass,
-        hoehe: Mass,
+        benutzt: Kennung,
         plaetze: Stueckplaetze,
         schale: z.strictObject({ modell: Kennung, ort: Ort }),
+        /** Hier greift der Finger einen benutzten Teller. */
+        greifen: Griffbereich,
+        /** So weit neben dem Ziel darf seine Mitte beim Loslassen höchstens sein, beim Gast und am Stapel. */
+        fangbereich: Mass,
       }),
+      /** Der Tellerstapel. Er wird nie leer. */
+      stapel: z.strictObject({ modell: Kennung, ort: Ort, greifen: Griffbereich }),
       /**
        * Hier kassiert ein Tipp ab: von der Oberkante der Arbeitsfläche bis zur Höhe `bis`, so breit um die Mitte des
        * Gasts. Hebt der Finger `tippweg` oder mehr neben dem Aufsetzpunkt ab, war es kein Tipp.
@@ -599,7 +634,7 @@ export const Balancing = z.strictObject({
     /** Trinkgeld auf bestellte Stücke. Was die Qualität bringt, steht an den Qualitätsstufen. */
     trinkgeld: z.strictObject({ wuensche: Prozent, zufall: ProzentSpanne }),
   }),
-  /** Aufsteigend nach `ab`. Die erste Stufe beginnt bei 0, damit jeder Teller eine Stufe hat. `trinkgeld` in Prozent, für ganze Bestellungen. */
+  /** Aufsteigend nach `ab`. Die erste Stufe beginnt bei 0, damit jedes Sushi eine Stufe hat. `trinkgeld` in Prozent, für ganze Bestellungen. */
   qualitaetsstufen: z
     .array(z.strictObject({ id: Kennung, ab: z.number().min(0), blueten: z.int().positive(), trinkgeld: Prozent }))
     .refine(beginntBei0UndSteigt, 'ab muss bei 0 beginnen und steigen'),

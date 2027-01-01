@@ -142,9 +142,9 @@ describe('Finger, Regeln und Anzeigen', () => {
     expect(letztes().finger).toBeNull();
   });
 
-  test('über der Arbeitsfläche kommt ein Finger nur an, wenn er auf einem Gast aufsetzt, der gerade zahlen möchte', () => {
+  test('über der Arbeitsfläche kommt ein Finger nur an, wenn er dort gerade etwas ergreift', () => {
     zeichneNach(0);
-    const aufGast: Ort = [inhalte.balancing.gaeste.hocker[0]!.brett[0], 70];
+    const aufGast: Ort = [inhalte.balancing.gaeste.hocker[0]!.teller[0], 70];
     const setzeHin = (platz: Platz) => void (letztes().stand.plaetze[0] = platz);
     const fingerNachAufsetzen = () => {
       zeiger('pointerdown', aufGast);
@@ -154,9 +154,9 @@ describe('Finger, Regeln und Anzeigen', () => {
       return finger?.map(Math.round) ?? null;
     };
     const bestellung = [{ rezept: 'lachs-nigiri', stuecke: 2 }];
-    setzeHin({ zustand: 'sitzt', gast: 'gast-katze', bestellung, stuecke: [], isst: null, pause: null });
+    setzeHin({ zustand: 'sitzt', gast: 'gast-katze', teller: 'frisch', bestellung, stuecke: [], isst: null, pause: null });
     expect(fingerNachAufsetzen()).toBeNull();
-    setzeHin({ zustand: 'zahlt', gast: 'gast-katze', preis: 80, trinkgeld: 8 });
+    setzeHin({ zustand: 'zahlt', gast: 'gast-katze', teller: 'frisch', preis: 80, trinkgeld: 8 });
     expect(fingerNachAufsetzen()).toEqual(aufGast);
   });
 

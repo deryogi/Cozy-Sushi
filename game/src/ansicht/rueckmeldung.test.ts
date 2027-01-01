@@ -2,19 +2,18 @@
 import { Box3, BoxGeometry, Group, MathUtils, Mesh, type MeshStandardMaterial, Scene, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { inhalte, ladeModell } from '../engine/index.ts';
-import type { Ereignis, Note, Spielstand } from '../schema/index.ts';
+import type { Ereignis, Gezogen, Note, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { ALLE_STAENDE, kameraFuer, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
-import { leuchtet } from './rueckmeldung.ts';
 import { kippe } from './werkstueck.ts';
 
-const { bewegung: zeiten, ablauf } = inhalte.balancing;
+const { bewegung: zeiten } = inhalte.balancing;
 
 function baue() {
   const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
-  const zeige = (stand: Spielstand, ereignisse: Ereignis[] = [], sekunden = 0) => {
-    arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen: null }, ereignisse, sekunden);
+  const zeige = (stand: Spielstand, ereignisse: Ereignis[] = [], sekunden = 0, gezogen: Gezogen | null = null) => {
+    arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen }, ereignisse, sekunden);
     buehne.szene.updateMatrixWorld(true);
     const netze = (buehne.szene.getObjectByName('arbeitsplatz')!.children as Group[]).flatMap((g) => g.children as Mesh[]);
     const zusatz = buehne.szene.getObjectByName('rueckmeldung')!.children as Mesh[];
@@ -35,8 +34,7 @@ const fertig = (handgriff: string, note: Note): Ereignis[] => [{ art: 'handgriff
 const HANDGRIFFE: [string, Spielstand, string[]][] = [
   ['reis-formen', uebergang(STAENDE.auflegen(), 0.05), ['reisballen-sauber']],
   ['fisch-auflegen', uebergang(STAENDE.andruecken(), 0.05), ['reisballen-sauber', 'lachsscheibe']],
-  ['andruecken', uebergang(STAENDE.anrichten(), 0.05), ['reisballen-sauber', 'lachsscheibe']],
-  ['anrichten', { ...STAENDE.blueten(), ablauf: { art: 'blueten', seit: 0 } }, ['reisballen-sauber', 'lachsscheibe']],
+  ['andruecken', STAENDE.bereit(), ['reisballen-sauber', 'lachsscheibe']],
 ];
 
 describe.each(HANDGRIFFE)('%s', (handgriff, stand, teile) => {
@@ -157,7 +155,7 @@ describe('Wippen, wenn gerade nichts zu holen ist (Design 2.9)', () => {
   test.each([
     ['nur die angetippte Schüssel', STAENDE.frei(), { art: 'platzWippt', platz: 1 }, ['schuessel', 'schuessel-reis-4']],
     ['die Lagertür', STAENDE.bereit(), { art: 'tuerWippt' }, ['lagertuer']],
-    ['das Fertige auf dem Teller', STAENDE.bereit(), { art: 'fertigesWippt' }, ['reisballen-sauber', 'lachsscheibe']],
+    ['das Fertige vor dem Chef', STAENDE.bereit(), { art: 'fertigesWippt' }, ['reisballen-sauber', 'lachsscheibe']],
   ] as [string, Spielstand, Ereignis, string[]][])('es wippt %s, einmal und kurz', (_, stand, ereignis, teile) => {
     const { zeige } = baue();
     zeige(stand);
@@ -192,38 +190,42 @@ describe('ein Schnitt (Design 2.2)', () => {
 });
 
 describe('Leuchten beim Prachtstück', () => {
-  const pracht = (seit: number, art: 'blueten' | 'ablageHerein' = 'blueten'): Spielstand => {
-    const stand = STAENDE.blueten();
-    return { ...stand, vorDemChef: { ...stand.vorDemChef!, qualitaet: 94, stufe: 'prachtstueck', blueten: 3 }, ablauf: { art, seit } };
-  };
-  const ab = 3 * ablauf.bluetenAbstand;
+  const pracht: Ereignis = { art: 'durchgangFertig', rezept: 'lachs-nigiri', qualitaet: 94, stufe: 'prachtstueck', blueten: 3 };
+  /** Mit der dritten Blüte, nach Bildzeit seit dem Fertigen. */
+  const ab = 2 * zeiten.bluetenAbstand;
+  const emissiv = (netz: Mesh) => (netz.material as MeshStandardMaterial).emissive.r;
 
-  test('von der dritten Blüte an, bis die Blüten verblassen', () => {
-    const an = (stand: Spielstand) => leuchtet(stand, inhalte);
-    expect([an(pracht(0)), an(pracht(ab - 0.01)), an(pracht(ab)), an(pracht(ab + 0.9))]).toEqual([false, false, true, true]);
-    expect(an(pracht(0, 'ablageHerein'))).toBe(false);
-    expect(an(pracht(5, 'ablageHerein'))).toBe(false);
-    // Nur die beste Stufe, auch wenn die Zeit reicht.
-    expect(an({ ...STAENDE.blueten(), ablauf: { art: 'blueten', seit: ab + 0.5 } })).toBe(false);
-    expect(an({ ...pracht(ab), ablauf: null })).toBe(false);
+  test('von der dritten Blüte an 1 Sekunde, am Sushi selbst, mit einer eigenen Kopie des Materials', () => {
+    const { zeige } = baue();
+    const stand = STAENDE.bereit();
+    const bild = (sekunden: number, ereignisse: Ereignis[] = []) => zeige(stand, ereignisse, sekunden);
+    const fisch = () => bild(0).netz('lachsscheibe');
+    const dunkel = bild(0, [pracht]).netz('lachsscheibe').material;
+    bild(ab - 0.05);
+    expect(emissiv(fisch())).toBe(0);
+    bild(0.1);
+    const hell = fisch().material;
+    expect(emissiv(fisch())).toBeGreaterThan(0.1);
+    expect(emissiv(bild(0).netz('reisballen-sauber'))).toBeGreaterThan(0.1);
+    // Nichts sonst leuchtet.
+    expect(emissiv(bild(0).netz('schuessel'))).toBe(0);
+    bild(zeiten.bluetenStehen - 0.2);
+    expect(fisch().material).toBe(hell);
+    bild(0.3);
+    expect(fisch().material).toBe(dunkel);
   });
 
-  test('nur der Teller wechselt auf eine eigene, leuchtende Kopie des Materials', () => {
+  test('es leuchtet auch am Finger', () => {
     const { zeige } = baue();
-    const materialien = (stand: Spielstand) => {
-      const { netz } = zeige(stand);
-      return [netz('teller'), netz('lachsscheibe')].map((ding) => ding.material as MeshStandardMaterial);
-    };
-    const [dunkel, fisch] = materialien(pracht(0));
-    expect(dunkel).toBe(fisch);
-    const [hell, fischDanach] = materialien(pracht(ab));
-    expect(hell).not.toBe(dunkel);
-    expect(fischDanach).toBe(fisch);
-    expect(hell!.emissive.r * hell!.emissiveIntensity).toBeGreaterThan(0.1);
-    expect(fisch!.emissive.r).toBe(0);
-    // Dieselbe Kopie jedes Mal, und danach wieder das gemeinsame Material.
-    expect(materialien(pracht(ab + 0.5))[0]).toBe(hell);
-    expect(materialien(pracht(0, 'ablageHerein'))[0]).toBe(dunkel);
-    expect(materialien(STAENDE.bereit())[0]).toBe(dunkel);
+    const gezogen: Gezogen = { was: 'fertiges', ort: [10, -5], stuecke: 1, ziel: null };
+    zeige(STAENDE.bereit(), [pracht]);
+    const { netz } = zeige(STAENDE.bereit(), [], ab + 0.1, gezogen);
+    expect(emissiv(netz('lachs-nigiri'))).toBeGreaterThan(0.1);
+  });
+
+  test('nur die beste Stufe leuchtet', () => {
+    const { zeige } = baue();
+    zeige(STAENDE.bereit(), [{ ...pracht, stufe: 'fein' } as Ereignis]);
+    expect(emissiv(zeige(STAENDE.bereit(), [], ab + 0.1).netz('lachsscheibe'))).toBe(0);
   });
 });

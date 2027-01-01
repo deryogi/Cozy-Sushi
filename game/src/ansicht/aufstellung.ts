@@ -1,6 +1,7 @@
 /**
  * Was laut Spielstand auf der Arbeitsfläche liegt (Architektur „Was die Ansicht zeigt"). Nur gelesen und
- * zusammengestellt, gerechnet wird keine Regel. Was vom Lager kommt, steht in `lager`.
+ * zusammengestellt, gerechnet wird keine Regel. Was vom Lager kommt, steht in `lager`, die Teller der Gäste und was
+ * darauf liegt in `tresen`.
  */
 import {
   type Gezogen,
@@ -12,23 +13,24 @@ import {
   type Rezept,
   rezeptDesDurchgangs,
   type Spielstand,
+  zwischenDurchgaengen,
 } from '../schema/index.ts';
-import { inhaltId, lager } from './lager.ts';
-import { auseinander, geschnittene, rollend, streifen, teilId, vomBrett } from './maki.ts';
+import { fuellmodell, GANZ_DA, type Herein, IM_MUELL, inhaltId, lager, ueberDemMuell, zutatVon } from './lager.ts';
+import { auseinander, geschnittene, rollend, streifen, stueckId, vomBrett } from './maki.ts';
 import type { Stueck, Teil } from './stueck.ts';
-import { unterDemRand, weich, zwischen } from './weg.ts';
+import { weich, zwischen } from './weg.ts';
 
 export type { Stueck, Teil } from './stueck.ts';
 
-/** So heißt das fertige Sushi, das der Spieler in der Hand hat: Aus ihm wird, was danach auf Teller oder Ablage liegt. */
+/** So heißt das fertige Sushi, das vor dem Chef liegt. */
+export const FERTIGES = 'fertiges';
+/** So heißt, was der Spieler von Fertigem in der Hand hat: Aus ihm wird, was danach auf Teller oder Ablage liegt. */
 export const AM_FINGER = 'am-finger';
-/** Der Reishaufen, am Finger und danach auf dem Feld. */
-export const HAUFEN = 'haufen';
-/** So viel kleiner ist der Haufen, wenn fast alles verteilt ist. */
-const HAUFEN_SCHWINDET = 0.7;
+/** Der Reis am Finger, mit dem ausgestrichen wird. */
+export const KLUMPEN = 'klumpen';
 
 type Ausstreichen = Extract<Handgriff, { geste: 'ausstreichen' }>;
-type Ablegen = Extract<Handgriff, { geste: 'ablegen' }>;
+type Klumpen = Ausstreichen['klumpen'];
 type Fertige = NonNullable<Spielstand['durchgang']>['handgriffe'];
 
 const einfach = (name: string, ort: Ort, modell = name): Stueck => ({
@@ -42,8 +44,7 @@ function benannt(rezept: Rezept, fertige: Fertige, name: string, ort: Ort): Stue
   const teile = rezept.werkstuecke[name];
   if (!teile) return einfach(name, ort);
   if (teile[0]!.neben) {
-    const einzelne = teile.map(({ modell, neben }, i) => ({ id: teilId(rezept, modell, i), modell, versatz: neben! }));
-    return { name, ort, teile: einzelne, flach: true };
+    return { name, ort, teile: teile.map(({ modell, neben }) => ({ id: modell, modell, versatz: neben! })), flach: true };
   }
   const handgriff = (id: string) => fertige[rezept.handgriffe.findIndex((eintrag) => eintrag.id === id)];
   return {
@@ -84,29 +85,49 @@ export function gegenstand(stand: Readonly<Spielstand>, inhalte: Inhalte, ort: O
   return benannt(jetzt.rezept, stand.durchgang!.handgriffe, jetzt.handgriff.gegenstand, ort);
 }
 
+const klumpen = ({ modell, breite }: Klumpen, ort: Ort): Stueck => ({
+  name: KLUMPEN,
+  ort,
+  teile: [{ id: KLUMPEN, modell, versatz: [0, 0] }],
+  breite,
+});
+
 /**
- * Was der Spieler aus dieser Schüssel zieht, an diesem Ort: ohne Durchgang die erste Zutat, so wie sie im ersten
- * Handgriff ihres Rezepts aussieht, sonst der Gegenstand des Handgriffs. Es ist schon dasselbe Teil wie danach.
+ * So sieht diese Zutat aus, wenn sie zwischen zwei Durchgängen gezogen wird: wie am Anfang eines Rezepts, das mit ihr
+ * beginnt, sonst wie dort, wo ein Rezept sie braucht. Denn greifen lässt sich jede, sie könnte in den Müll sollen.
+ */
+function zwischendurch(inhalte: Inhalte, zutat: string, ort: Ort): Stueck | null {
+  const erster = inhalte.rezepte.find((eintrag) => eintrag.zutaten[0]!.zutat === zutat)?.handgriffe[0];
+  if (erster?.geste === 'kreisen') {
+    return { name: erster.wird, ort, teile: [{ id: erster.wird, modell: erster.stufen[0]!.modell, versatz: [0, 0], drehung: 0 }] };
+  }
+  const ablage = ersteAblage(inhalte, zutat);
+  if (ablage) return { ...ablage.stueck, ort };
+  for (const rezept of inhalte.rezepte) {
+    for (const handgriff of rezept.handgriffe) {
+      if (nimmtZutat(handgriff) !== zutat) continue;
+      if (handgriff.geste === 'ablegen') return benannt(rezept, [], handgriff.gegenstand, ort);
+      if (handgriff.geste === 'ausstreichen') return klumpen(handgriff.klumpen, ort);
+    }
+  }
+  return null;
+}
+
+/**
+ * Was der Spieler aus dieser Schüssel zieht, an diesem Ort: im Handgriff sein Gegenstand, beim Ausstreichen der
+ * Klumpen Reis. Es ist schon dasselbe Teil wie danach.
  */
 export function ausSchuessel(stand: Readonly<Spielstand>, inhalte: Inhalte, platz: number, ort: Ort): Stueck | null {
   const zutat = stand.zutatenreihe[platz]?.zutat;
   if (zutat === undefined) return null;
   let stueck: Stueck | null = null;
-  if (lage(stand) === 'frei') {
-    const rezept = inhalte.rezepte.find((eintrag) => eintrag.zutaten[0]!.zutat === zutat);
-    const erster = rezept?.handgriffe[0];
-    if (erster?.geste === 'kreisen') {
-      const teile: Teil[] = [{ id: erster.wird, modell: erster.stufen[0]!.modell, versatz: [0, 0], drehung: 0 }];
-      stueck = { name: erster.wird, ort, teile };
-    } else {
-      const ablage = ersteAblage(inhalte, zutat);
-      stueck = ablage && { ...ablage.stueck, ort };
-    }
+  if (zwischenDurchgaengen(stand)) {
+    stueck = zwischendurch(inhalte, zutat, ort);
   } else if (lage(stand) === 'handgriff') {
     const handgriff = offen(stand, inhalte)?.handgriff;
     if (handgriff && nimmtZutat(handgriff) === zutat) {
       if (handgriff.geste === 'ablegen') stueck = gegenstand(stand, inhalte, ort);
-      if (handgriff.geste === 'ausstreichen' && !stand.durchgang!.zwischenstand) stueck = einfach(HAUFEN, ort, handgriff.haufen);
+      if (handgriff.geste === 'ausstreichen') stueck = klumpen(handgriff.klumpen, ort);
     }
   }
   return stueck && { ...stueck, teile: stueck.teile.map((teil) => ({ ...teil, aus: inhaltId(platz), wachsend: true })) };
@@ -114,14 +135,14 @@ export function ausSchuessel(stand: Readonly<Spielstand>, inhalte: Inhalte, plat
 
 /**
  * Welches Teil unter einem Tipp nachgibt: das oberste des angetippten Werkstücks. Das gilt auch nach dem letzten
- * Tipp, mit dem der Stand schon beim nächsten Handgriff ist. null, wenn gerade nicht getippt wird.
+ * Tipp, mit dem der Stand schon beim nächsten Handgriff oder beim Fertigen ist. null, wenn gerade nicht getippt wird.
  */
 export function angetippt(stand: Readonly<Spielstand>, inhalte: Inhalte): string | null {
   const jetzt = offen(stand, inhalte);
-  if (!jetzt) return null;
-  const { rezept, handgriff } = jetzt;
-  const davor = rezept.handgriffe[stand.durchgang!.handgriffe.length - 1];
-  const tippen = handgriff.geste === 'tippen' ? handgriff : davor?.geste === 'tippen' ? davor : null;
+  const rezept = jetzt?.rezept ?? inhalte.rezepte.find((eintrag) => eintrag.id === stand.vorDemChef?.rezept);
+  if (!rezept) return null;
+  const davor = jetzt ? rezept.handgriffe[stand.durchgang!.handgriffe.length - 1] : rezept.handgriffe.at(-1);
+  const tippen = jetzt?.handgriff.geste === 'tippen' ? jetzt.handgriff : davor?.geste === 'tippen' ? davor : null;
   if (!tippen) return null;
   const name = tippen.aufbau[0]!.modell;
   return rezept.werkstuecke[name]?.at(-1)!.modell ?? name;
@@ -147,7 +168,7 @@ function werkstuecke(
     // Beim Rollen liegt die Füllung noch da, wo der Spieler sie hingelegt hat. Erst die Rolle macht sie gerade.
     const gelegt = handgriff.geste === 'rollen' && davor?.geste === 'ablegen' && davor.gegenstand === modell;
     const [dx, dy] = gelegt ? handgriffe.at(-1)!.versatz : [0, 0];
-    const stueck = { ...benannt(rezept, handgriffe, modell, [x + dx, y + dy]), von };
+    const stueck = { ...benannt(rezept, handgriffe, modell, [x + dx, y + dy]), von, hinaus: von };
     return nummer === 0 ? { ...stueck, auf: null } : stueck;
   });
   // Was nicht mehr gebraucht wird und ein `von` hat, geht dorthin zurück, in der ersten Hälfte: So ist es fort,
@@ -176,22 +197,15 @@ function werkstuecke(
       const liegenGeblieben = zwischenstand?.geste === 'ablegen' ? zwischenstand.ort : handgriff.start;
       const stueck = benannt(rezept, handgriffe, handgriff.gegenstand, amFinger ?? liegenGeblieben);
       const ruht: Stueck = { ...stueck, von: undefined, ...(amFinger && { schwebt: true }) };
-      // Nach einem Schnitt kommt das Abzulegende von dort, wo geschnitten wurde.
-      if (davor?.geste !== 'linie') liegt.push(ruht);
       // Streifen haben ihre Fuge, solange sie unberührt daliegen. Am Finger sind sie so, wie ihr Umriss sie zeigt.
-      else if (streifen(rezept, davor)) liegt.push(amFinger || zwischenstand ? ruht : auseinander(davor, ruht, uebergang));
-      else liegt.push(wo === 'uebergang' ? vomBrett(davor, ruht, uebergang) : ruht);
+      const geschnitten = davor?.geste === 'linie' && streifen(rezept, davor) ? davor : null;
+      liegt.push(geschnitten && !amFinger && !zwischenstand ? auseinander(geschnitten, ruht, uebergang) : ruht);
       break;
     }
     case 'ausstreichen': {
       if (zwischenstand?.geste !== 'ausstreichen') break;
-      const ort = feldMitte(handgriff);
       const unten = liegt.at(-1);
-      const auf = unten && { auf: unten.name };
-      const verteilt = Math.min(1, zwischenstand.bedeckt.length / handgriff.noetig);
-      const rest = 1 - HAUFEN_SCHWINDET * verteilt;
-      const haufen: Teil = { id: HAUFEN, modell: handgriff.haufen, versatz: [0, 0], masse: [rest, rest, rest] };
-      liegt.push({ ...einfach(handgriff.wird, ort), ...auf, fest: true }, { name: HAUFEN, ort, teile: [haufen], ...auf });
+      liegt.push({ ...einfach(handgriff.wird, feldMitte(handgriff)), ...(unten && { auf: unten.name }), fest: true });
       break;
     }
     case 'rollen':
@@ -217,7 +231,13 @@ function mittig(teile: readonly Teil[]): Teil[] {
   return teile.map((teil) => ({ ...teil, versatz: [teil.versatz[0] - mitte[0]!, teil.versatz[1] - mitte[1]!] }));
 }
 
-/** Was von der Ablage am Finger schwebt: die ältesten Stücke dieser Sorte, angeordnet wie auf dem Teller. */
+/** Mehrere Stücke am Finger, jedes `breite` breit. Über dem Müll schrumpft der ganze Haufen, damit er hineinpasst. */
+function gruppeAmFinger(gezogen: Extract<Gezogen, { ort: Ort; ziel: unknown }>, teile: readonly Teil[], breite: number): Stueck {
+  const groesse = ueberDemMuell(gezogen) && teile.length > 1 ? { hoechstens: IM_MUELL } : { jeStueck: breite };
+  return { name: AM_FINGER, ort: gezogen.ort, teile: mittig(teile), ...groesse, flach: true, schwebt: true };
+}
+
+/** Was von der Ablage am Finger schwebt: die ältesten Stücke dieser Sorte, über dem Müll alles von ihrem Platz. */
 function vomBrettchen(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Extract<Gezogen, { was: 'vorrat' }>): Stueck | null {
   const rezept = inhalte.rezepte.find((eintrag) => eintrag.id === gezogen.rezept);
   if (!rezept) return null;
@@ -225,81 +245,111 @@ function vomBrettchen(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Ex
   const artVon = (id: string) => inhalte.rezepte.find((eintrag) => eintrag.id === id)?.sushi;
   /** Alle Stücke dieser Art auf der Ablage mit ihrer Nummer dort, das älteste zuerst. */
   const derArt = stand.ablage.flatMap((stueck, nummer) => (artVon(stueck.rezept) === rezept.sushi ? [{ ...stueck, nummer }] : []));
-  // Wie auf dem Teller, wenn dort mehrere einzelne liegen.
-  const anrichten = rezept.handgriffe.at(-1) as Ablegen;
-  const lagen = rezept.werkstuecke[anrichten.gegenstand];
+  const muell = ueberDemMuell(gezogen);
   const teile = derArt
-    .flatMap((stueck, davor) => (stueck.rezept === rezept.id ? [davor] : []))
+    .flatMap((stueck, davor) => (muell || stueck.rezept === rezept.id ? [davor] : []))
     .slice(0, gezogen.stuecke)
     .map((davor, i): Teil => {
       // Derselbe Name, unter dem die Ablage das Stück zurücknimmt, und von dort kommt es.
       const id = stuecke > 1 ? `${AM_FINGER}-${derArt.length - 1 - davor}` : AM_FINGER;
-      return { id, modell, versatz: lagen?.[i]?.neben ?? [0, 0], aus: `ablage-${derArt[davor]!.nummer}`, eigen: true };
+      // Mehrere einzelne schweben so angeordnet, wie sie vor dem Chef liegen.
+      const versatz: Ort = (stuecke > 1 ? rezept.fertig.orte[i] : undefined) ?? [0, 0];
+      return { id, modell, versatz, aus: `ablage-${derArt[davor]!.nummer}`, eigen: true };
     });
   if (teile.length === 0) return null;
-  return { name: AM_FINGER, ort: gezogen.ort, teile: mittig(teile), jeStueck: breite, flach: true, schwebt: true };
+  return gruppeAmFinger(gezogen, teile, breite);
 }
 
-/** Fertiges auf dem Teller. Beide bleiben, wo angerichtet wurde. */
-function fertiges(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezogen | null): Stueck[] {
-  const { teller, ablauf } = inhalte.balancing;
-  const wo = lage(stand);
-  if (wo === 'tellerHinaus') {
-    const draussen: Ort = [teller.ort[0], unterDemRand(teller.durchmesser)];
-    const ort = zwischen(teller.ort, draussen, weich(stand.ablauf!.seit / ablauf.tellerHinaus));
-    return [{ ...einfach(teller.modell, ort), fest: true }];
-  }
+/** Die Stücke vor dem Chef, wie sie liegen: die ersten `stuecke` an den Orten aus `fertig`. */
+function liegend(rezept: Rezept, handgriffe: Fertige, stuecke: number): Stueck {
+  const { stueck, orte } = rezept.fertig;
+  // Ein einzelnes Werkstück behält Fassung und Versatz, solange es vor dem Chef liegt.
+  if (orte.length === 1) return { ...benannt(rezept, handgriffe, stueck, orte[0]!), name: FERTIGES, auf: null };
+  // Die Mitte aller Orte bleibt, auch wenn schon Stücke fort sind.
+  const mitte = ([0, 1] as const).map((achse) => {
+    const werte = orte.map((ort) => ort[achse]);
+    return (Math.min(...werte) + Math.max(...werte)) / 2;
+  });
+  const teile = orte.slice(0, stuecke).map(
+    ([x, y], i): Teil => ({ id: stueckId(rezept, i), modell: stueck, versatz: [x - mitte[0]!, y - mitte[1]!] }),
+  );
+  return { name: FERTIGES, ort: [mitte[0]!, mitte[1]!], teile, flach: true, auf: null };
+}
+
+/**
+ * Das Fertige vor dem Chef. `gekippt` (0 bis 1) sagt, wie weit sich die Stücke nach dem letzten Schnitt von dort, wo
+ * sie geschnitten wurden, an ihre Orte gelegt haben.
+ */
+function fertiges(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezogen | null, gekippt: number): Stueck[] {
   const { vorDemChef } = stand;
   const rezept = inhalte.rezepte.find((eintrag) => eintrag.id === vorDemChef?.rezept);
   if (!vorDemChef || !rezept) return [];
-  // Das Schema verlangt: Der letzte Handgriff ist immer `ablegen`.
-  const anrichten = rezept.handgriffe.at(-1) as Ablegen;
-  const [x, y] = anrichten.ziel;
-  const [vx, vy] = vorDemChef.handgriffe.at(-1)!.versatz;
-  const darunter = einfach(teller.modell, teller.ort);
-  const ganz = benannt(rezept, vorDemChef.handgriffe, anrichten.gegenstand, [x + vx, y + vy]);
-  // Mehrere einzelne Stücke: So viele, wie noch daliegen, die ersten zuerst.
-  const einzelne = rezept.ergibt.stuecke > 1;
-  const sushi = einzelne ? { ...ganz, teile: ganz.teile.slice(0, vorDemChef.stuecke) } : ganz;
-  if (wo !== 'bereit') return [darunter, sushi];
+  const sushi = liegend(rezept, vorDemChef.handgriffe, vorDemChef.stuecke);
+  const einzelne = rezept.fertig.orte.length > 1;
   /** Wie ein Teil heißt, solange es der Spieler in der Hand hat. */
   const inDerHand = (i: number) => (einzelne ? `${AM_FINGER}-${i}` : AM_FINGER);
+  const greifbar = (teile: readonly Teil[]) => teile.map((teil, i) => ({ ...teil, aus: inDerHand(i), eigen: einzelne }));
   if (gezogen?.was !== 'fertiges') {
-    return [darunter, { ...sushi, teile: sushi.teile.map((teil, i) => ({ ...teil, aus: inDerHand(i), eigen: einzelne })) }];
+    const letzter = rezept.handgriffe.at(-1)!;
+    if (gekippt < 1 && letzter.geste === 'linie') return [{ ...vomBrett(letzter, sushi, gekippt), auf: null }];
+    return [{ ...sushi, teile: greifbar(sushi.teile) }];
   }
   const { modell, breite } = rezept.ergibt;
   if (einzelne) {
     // Es schweben so viele, wie `gezogen` sagt, die letzten zuerst. Klein, die Abstände schrumpfen mit.
     const bleiben = Math.max(0, sushi.teile.length - gezogen.stuecke);
     const teile = sushi.teile.slice(bleiben).map((teil, i) => ({ ...teil, id: inDerHand(bleiben + i), aus: teil.id, eigen: true }));
-    const amFinger: Stueck = { name: AM_FINGER, ort: gezogen.ort, teile, jeStueck: breite, flach: true, schwebt: true };
-    if (bleiben === 0) return [darunter, amFinger];
-    const rest = sushi.teile.slice(0, bleiben).map((teil, i) => ({ ...teil, aus: inDerHand(i), eigen: true }));
-    return [darunter, { ...sushi, teile: rest }, { ...amFinger, teile: mittig(teile) }];
+    const amFinger = gruppeAmFinger(gezogen, teile, breite);
+    if (bleiben === 0) return [amFinger];
+    return [{ ...sushi, teile: greifbar(sushi.teile.slice(0, bleiben)) }, amFinger];
   }
-  // Vom Teller genommen ist es das fertige Modell: gerade, ohne Fassung und Versatz, so klein wie auf der Ablage.
+  // Vom Lack genommen ist es das fertige Modell: gerade, ohne Fassung und Versatz, so klein wie auf der Ablage.
   const teile: Teil[] = [{ id: AM_FINGER, modell, versatz: [0, 0], aus: sushi.teile[0]!.id }];
-  return [darunter, { name: AM_FINGER, ort: gezogen.ort, teile, breite, schwebt: true }];
+  return [{ name: AM_FINGER, ort: gezogen.ort, teile, breite, schwebt: true }];
 }
 
+/** Über dem Müll hängt der ganze Inhalt der Schüssel am Finger, so wie er in ihr lag. */
+function inhaltAmFinger(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Extract<Gezogen, { was: 'zutat' }>): Stueck | null {
+  const inhalt = stand.zutatenreihe[gezogen.platz];
+  const zutat = inhalt ? zutatVon(inhalte, inhalt.zutat) : undefined;
+  if (!zutat) return null;
+  const teile: Teil[] = [{ id: inhaltId(gezogen.platz), modell: fuellmodell(zutat, inhalt!.menge), versatz: [0, 0] }];
+  return { name: AM_FINGER, ort: gezogen.ort, teile, hoechstens: IM_MUELL, schwebt: true };
+}
+
+/** Was die Ansicht in Bildzeit dazutut: wie weit etwas hereingeglitten ist und sich die Stücke gelegt haben. */
+export type Bildzeit = Herein & { gekippt: number };
+const RUHIG: Bildzeit = { ...GANZ_DA, gekippt: 1 };
+
 /**
- * Alles, was daliegt, in der Reihenfolge, in der eines auf dem anderen liegen kann. Während eines Handgriffs und am
- * Teller steht das, was bearbeitet wird, zuletzt. `vorhanden` sagt, welche Modelle es gibt.
+ * Alles, was daliegt, in der Reihenfolge, in der eines auf dem anderen liegen kann. Während eines Handgriffs und beim
+ * Fertigen steht das, was bearbeitet wird, zuletzt. `vorhanden` sagt, welche Modelle es gibt.
  */
 export function aufstellung(
   stand: Readonly<Spielstand>,
   inhalte: Inhalte,
   gezogen: Gezogen | null = null,
   vorhanden: (modell: string) => boolean = () => true,
+  bild: Bildzeit = RUHIG,
 ): Stueck[] {
+  const durchgang = werkstuecke(stand, inhalte, gezogen, vorhanden);
   const liegt = [
-    ...lager(stand, inhalte, gezogen),
-    ...werkstuecke(stand, inhalte, gezogen, vorhanden),
-    ...fertiges(stand, inhalte, gezogen),
+    ...lager(stand, inhalte, gezogen, bild),
+    // Alles Angefangene hängt zusammen am Finger, nur die Unterlagen bleiben liegen.
+    ...(gezogen?.was === 'angefangenes'
+      ? durchgang.map((stueck) => (stueck.hinaus ? stueck : { ...stueck, haengt: true, fest: false }))
+      : durchgang),
+    ...fertiges(stand, inhalte, gezogen, bild.gekippt),
   ];
   if (gezogen?.was === 'zutat') {
-    const amFinger = ausSchuessel(stand, inhalte, gezogen.platz, gezogen.ort);
-    if (amFinger) liegt.push({ ...amFinger, schwebt: true });
+    if (ueberDemMuell(gezogen)) {
+      const inhalt = inhaltAmFinger(stand, inhalte, gezogen);
+      if (inhalt) liegt.push(inhalt);
+    } else {
+      const amFinger = ausSchuessel(stand, inhalte, gezogen.platz, gezogen.ort);
+      // Mit dem Klumpen streicht der Spieler: Er sitzt unter dem Finger, statt darüber zu schweben.
+      if (amFinger) liegt.push(amFinger.name === KLUMPEN ? amFinger : { ...amFinger, schwebt: true });
+    }
   }
   if (gezogen?.was === 'vorrat') {
     const amFinger = vomBrettchen(stand, inhalte, gezogen);

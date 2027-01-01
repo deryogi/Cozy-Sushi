@@ -3,15 +3,17 @@ import { leseInhalte } from '../../tools/inhalte-lesen.ts';
 import { type Ereignis, lage, type Spiel } from '../schema/index.ts';
 import { erzeugeSpiel } from './index.ts';
 import {
+  amFertigen,
+  aufDieAblage,
   bisErSitzt,
   bogen,
   fahre,
   geladen,
   halbiere,
   hole,
+  inDenMuell,
   LACHS_PLATZ,
   legeAb,
-  legeHaufen,
   legeNori,
   legeScheibe,
   legeStreifen,
@@ -22,22 +24,84 @@ import {
   NIGIRI,
   nimmReis,
   raeumeEin,
+  raeumeTellerAb,
   REIS_PLATZ,
-  richteAn,
   rolle,
   schneideFertig,
   schneideLachs,
   schuessel,
+  stelleTeller,
   tippe,
   tippeGast,
   verstreiche,
-  vomTellerZu,
-  vonDerAblageZu,
-  zug,
+  vomChefZu,
 } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
-const { ablauf, teller, ablage } = inhalte.balancing;
+const { ablauf, gaeste } = inhalte.balancing;
+
+// Der Faden aus Sprint 5, Etappe 2 (Design 2.4 und 2.7), nur mit Fingereingaben und Zeit.
+describe('Teller hin, Nigiri zum Gast, kassieren, abräumen, Rest in den Müll', () => {
+  test('der ganze Besuch, und danach sind ein Rest und ein angefangenes Nigiri weg', () => {
+    const spiel = mitGaesten(inhalte);
+    const ereignisse: Ereignis[] = [];
+    const merke = (neue: Ereignis[]) => {
+      ereignisse.push(...neue);
+      expect(geladen(spiel)).toEqual(spiel.stand);
+    };
+    /** Bringt dem Gast ein Nigiri: machen, ohne Zeit hinüberschieben, ankommen lassen. */
+    const bringeNigiri = () => {
+      macheNigiri(inhalte, spiel);
+      expect(lage(spiel.stand)).toBe('bereit');
+      merke(vomChefZu(inhalte, spiel, 0));
+      expect(lage(spiel.stand)).toBe('frei');
+      merke(spiel.vergehen(gaeste.hinuebergleiten));
+    };
+
+    merke(bisErSitzt(inhalte, spiel));
+    merke(stelleTeller(inhalte, spiel, 0));
+    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'sitzt', teller: 'frisch', bestellung: gaeste.ersteBestellungen[0] });
+    bringeNigiri();
+    bringeNigiri();
+    merke(spiel.vergehen(gaeste.freuen + 2 * gaeste.essen));
+    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'zahlt', teller: 'frisch' });
+    merke(tippeGast(inhalte, spiel, 0));
+    expect(spiel.stand.geld).toBeGreaterThan(0);
+    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'geht', teller: 'benutzt' });
+    merke(raeumeTellerAb(inhalte, spiel, 0));
+    expect(spiel.stand.plaetze[0]).toMatchObject({ teller: null });
+
+    macheNigiri(inhalte, spiel);
+    merke(inDenMuell(inhalte, spiel, amFertigen(inhalte, spiel)));
+    expect(lage(spiel.stand)).toBe('frei');
+    nimmReis(inhalte, spiel);
+    spiel.vergehen(ablauf.uebergang);
+    merke(inDenMuell(inhalte, spiel, [0, 0]));
+
+    expect(spiel.stand).toMatchObject({ durchgang: null, vorDemChef: null, ablauf: null, ablage: [] });
+    expect(spiel.stand).toMatchObject({ kenntHinstellen: true, kenntServieren: true, kenntAbkassieren: true, kenntAbraeumen: true });
+    const anDenGaesten = ereignisse.filter((e) => ('platz' in e && e.platz === 0) || e.art === 'weggeworfen');
+    expect(anDenGaesten.map((e) => (e.art === 'weggeworfen' ? `${e.art} ${e.was}` : e.art))).toEqual([
+      'gastKommt',
+      'bestellt',
+      'tellerHingestellt',
+      'gegeben',
+      'serviert',
+      'gegeben',
+      'serviert',
+      'bedient',
+      'aufgegessen',
+      'aufgegessen',
+      'moechteZahlen',
+      'abkassiert',
+      'tellerAbgeraeumt',
+      'weggeworfen fertiges',
+      'weggeworfen angefangenes',
+    ]);
+    merke(bisErSitzt(inhalte, spiel));
+    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'sitzt', teller: null });
+  });
+});
 
 // Der ganze Weg aus Design 2.9 und 2.4, vom ersten Öffnen bis aufs Brettchen, nur mit Fingereingaben und Zeit.
 describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
@@ -65,13 +129,9 @@ describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
     spiel.vergehen(ablauf.uebergang);
     merke(legeAb(inhalte, spiel, schuessel(inhalte, LACHS_PLATZ), [0, 10]));
     spiel.vergehen(ablauf.uebergang);
-    merke(tippe(spiel, [-10, 0]));
-    merke(tippe(spiel, [10, 0]));
-    spiel.vergehen(ablauf.uebergang);
-    merke(legeAb(inhalte, spiel, [0, -26], teller.ort));
-    spiel.vergehen(100);
-    merke(zug(spiel, teller.ort, [ablage.ort[0], ablage.ort[1] - inhalte.balancing.gesten.ablegenSchwebehoehe]));
-    spiel.vergehen(ablauf.tellerHinaus);
+    merke(tippe(spiel, [-10, 10]));
+    merke(tippe(spiel, [10, 10]));
+    merke(aufDieAblage(inhalte, spiel));
 
     expect(ereignisse).toEqual([
       'regalGeoeffnet',
@@ -87,7 +147,6 @@ describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
       'teilschritt',
       'teilschritt',
       'handgriffFertig',
-      'handgriffFertig',
       'durchgangFertig',
       'abgelegt',
     ]);
@@ -102,7 +161,7 @@ describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
   });
 });
 
-// Design 2.5, M1 bis M6: vom leeren Spiel bis zu den 8 Maki auf der Ablage.
+// Design 2.5, M1 bis M5: vom leeren Spiel bis zu den 8 Maki auf der Ablage.
 describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
   test('Nori holen, hinlegen, Reis verteilen, Lachs hinlegen, schneiden, einlegen, rollen, dreimal halbieren, ablegen', () => {
     const spiel: Spiel = erzeugeSpiel(inhalte, null, 1);
@@ -124,7 +183,6 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
 
     merke(legeNori(inhalte, spiel));
     weiter();
-    merke(legeHaufen(inhalte, spiel));
     merke(verstreiche(inhalte, spiel));
     weiter();
     merke(legeScheibe(inhalte, spiel));
@@ -138,12 +196,8 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
     merke(halbiere(inhalte, spiel));
     merke(halbiere(inhalte, spiel));
     merke(halbiere(inhalte, spiel));
-    weiter();
-    merke(richteAn(inhalte, spiel));
-    spiel.vergehen(100);
     expect(spiel.stand.vorDemChef).toMatchObject({ rezept: MAKI, stuecke: 8, qualitaet: 100 });
-    merke(zug(spiel, teller.ort, [ablage.ort[0], ablage.ort[1] - inhalte.balancing.gesten.ablegenSchwebehoehe]));
-    spiel.vergehen(ablauf.tellerHinaus);
+    merke(aufDieAblage(inhalte, spiel));
 
     expect(ereignisse).toEqual([
       'regalGeoeffnet',
@@ -164,13 +218,12 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
       'teilschritt',
       'teilschritt',
       'handgriffFertig',
-      'handgriffFertig',
       'durchgangFertig',
       'abgelegt',
     ]);
     expect(lage(spiel.stand)).toBe('frei');
     expect(spiel.stand).toMatchObject({
-      zutatenreihe: [{ zutat: 'reis', menge: 16 }, { zutat: 'lachs', menge: 7 }, null, { zutat: 'nori', menge: 9 }],
+      zutatenreihe: [{ zutat: 'reis', menge: 17 }, { zutat: 'lachs', menge: 7 }, null, { zutat: 'nori', menge: 9 }],
       ablage: Array(8).fill({ rezept: MAKI, qualitaet: 100 }),
       durchgang: null,
       vorDemChef: null,
@@ -178,53 +231,3 @@ describe('vom leeren Spiel bis zum Maki auf dem Brettchen', () => {
   });
 });
 
-// Design 2.7: der ganze Besuch, vom leeren Hocker bis zum nächsten Gast, nur mit Fingereingaben und Zeit.
-describe('vom ersten Gast bis zum nächsten', () => {
-  test('er kommt, bestellt, bekommt seine zwei Nigiri, isst, zahlt, geht, und ein neuer kommt', () => {
-    const { gaeste, geld } = inhalte.balancing;
-    const spiel = mitGaesten(inhalte);
-    const ereignisse: Ereignis[] = [];
-    const merke = (neue: Ereignis[]) => {
-      ereignisse.push(...neue);
-      expect(geladen(spiel)).toEqual(spiel.stand);
-    };
-
-    merke(bisErSitzt(inhalte, spiel));
-    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'sitzt', gast: gaeste.arten[0], bestellung: gaeste.ersteBestellungen[0] });
-    // Das erste Nigiri wartet auf der Ablage, das zweite liegt auf dem Teller.
-    macheNigiri(inhalte, spiel);
-    merke(zug(spiel, teller.ort, [ablage.ort[0], ablage.ort[1] - inhalte.balancing.gesten.ablegenSchwebehoehe]));
-    spiel.vergehen(ablauf.tellerHinaus);
-    macheNigiri(inhalte, spiel);
-    merke(vomTellerZu(inhalte, spiel, 0));
-    merke(spiel.vergehen(gaeste.hinuebergleiten));
-    merke(vonDerAblageZu(inhalte, spiel, ablage.ort, 0));
-    merke(spiel.vergehen(gaeste.hinuebergleiten));
-    merke(spiel.vergehen(gaeste.freuen + 2 * gaeste.essen));
-    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'zahlt' });
-    expect(spiel.stand.geld).toBe(0);
-    merke(tippeGast(inhalte, spiel, 0));
-    const { grundpreis } = inhalte.rezepte.find((rezept) => rezept.id === NIGIRI)!.ergibt;
-    expect(spiel.stand.geld).toBeGreaterThanOrEqual(2 * Math.round((grundpreis * (geld.sockel + (100 - geld.sockel))) / 100));
-    merke(spiel.vergehen(gaeste.winken + gaeste.hinausgehen));
-    expect(spiel.stand.plaetze[0]).toMatchObject({ zustand: 'leer' });
-    merke(bisErSitzt(inhalte, spiel));
-
-    const amErsten = ereignisse.filter((e) => 'platz' in e && e.platz === 0).map((e) => e.art);
-    expect(amErsten).toEqual([
-      'gastKommt',
-      'bestellt',
-      'gegeben',
-      'serviert',
-      'gegeben',
-      'serviert',
-      'bedient',
-      'aufgegessen',
-      'aufgegessen',
-      'moechteZahlen',
-      'abkassiert',
-      'gastKommt',
-      'bestellt',
-    ]);
-  });
-});

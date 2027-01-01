@@ -6,11 +6,11 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { inhalte, texte } from '../src/engine/index.ts';
 import type { Ort } from '../src/schema/index.ts';
 import { starteBrowser } from '../tools/browser.ts';
-import { ausschnitt, lachsIn, liefereBuildAus, vergleiche } from './gebauter-stand.ts';
-import { gerade, halb, platzVon, rollstrich, setzeDichHin, zutatenFuer } from './spieler.ts';
+import { ausschnitt, lachsIn, liefereBuildAus, umFertiges, vergleiche } from './gebauter-stand.ts';
+import { amFertigen, bahnen, gerade, halb, platzVon, rollstrich, setzeDichHin, zutatenFuer } from './spieler.ts';
 
 /** Vom leeren Lager zum Lachs-Maki am fertigen Build, mit echten Berührungen (B-150). */
-const { ablauf, teller, zutatenreihe, ablage, qualitaetsstufen } = inhalte.balancing;
+const { bewegung, zutatenreihe, ablage, qualitaetsstufen } = inhalte.balancing;
 const maki = inhalte.rezepte.find(({ id }) => id === 'lachs-maki')!;
 const nigiri = inhalte.rezepte.find(({ id }) => id === 'lachs-nigiri')!;
 const zutaten = zutatenFuer(maki);
@@ -19,7 +19,8 @@ const PRACHTSTUECK = { blueten: hoechste.blueten, name: [texte[`stufe.${hoechste
 /** Software-Rendering zeichnet langsam, und die Browsertests laufen nebeneinander. */
 const GEDULD = { timeout: 300_000 };
 
-const TELLER = ausschnitt(teller.ort, teller.durchmesser, teller.durchmesser);
+/** Das Fertige vor dem Chef. */
+const VORN = umFertiges(maki);
 /** Der Teil des Brettchens für diese Art Sushi. */
 function aufDemBrettchen({ sushi, ergibt }: typeof maki) {
   const { stuecke } = ablage.plaetze.find((platz) => platz.sushi === sushi)!;
@@ -65,13 +66,13 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
   let nummer = 0;
   const fotografiere = (name: string) => seite.screenshot({ path: join(ordner, `maki-${String(++nummer).padStart(2, '0')}-${name}.png`) });
   const legeAufsBrettchen = async () => {
-    await s.lege(teller.ort, ablage.ort);
-    await lassVergehen(ablauf.tellerHinaus + 0.2);
+    await s.lege(amFertigen(maki), ablage.ort);
+    await lassVergehen(bewegung.hereingleiten + 0.2);
     await s.ohneHand();
   };
   /** Ein Maki ist ein Fleck Lachs im Reis. */
   const stuecke = async () => ({
-    teller: (await lachsIn(seite, TELLER)).flecken,
+    vorn: (await lachsIn(seite, VORN)).flecken,
     brettchen: (await lachsIn(seite, aufDemBrettchen(maki))).flecken,
   });
   /** Bei welchen Zutaten sich zwischen zwei Bildern der Füllstand geändert hat. Es zählt die Mitte, denn der Rand gehört halb zum Nachbarn. */
@@ -85,6 +86,8 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
     return anteile.filter(({ anteil }) => anteil > 0.02).map(({ id }) => id);
   };
 
+  // Erst der Teller für die Katze, sonst zeigt die Hilfe-Hand nur ihn.
+  await s.stelleHin(0);
   const ohneNori = await s.ohneHand();
   await holeAlles(s);
   const voll = await s.ohneHand();
@@ -103,13 +106,14 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
   }
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
   await fotografiere('blueten');
-  expect(await stuecke()).toEqual({ teller: maki.ergibt.stuecke, brettchen: 0 });
 
-  await s.warteBisBereit();
+  // Vorher leuchtet das Prachtstück, und der Lachs ist zu hell zum Zählen.
+  await s.warteBisVerblueht();
+  expect(await stuecke()).toEqual({ vorn: maki.ergibt.stuecke, brettchen: 0 });
   await fotografiere('bereit');
   await legeAufsBrettchen();
   await fotografiere('brettchen');
-  expect(await stuecke()).toEqual({ teller: 0, brettchen: maki.ergibt.stuecke });
+  expect(await stuecke()).toEqual({ vorn: 0, brettchen: maki.ergibt.stuecke });
 
   // Was das Maki und danach das Nigiri verbraucht, zeigt der Füllstand, und nur dort, wo er laut Daten wechselt.
   const nachMaki = await s.ohneHand();
@@ -117,15 +121,17 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
 
   for (const { tue } of s.durchgang(nigiri)) await tue();
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
-  await s.warteBisBereit();
+  await s.warteBisVerblueht();
   const nachNigiri = await s.ohneHand();
-  expect((await lachsIn(seite, TELLER)).anteil, 'das Nigiri liegt auf dem Teller').toBeGreaterThan(0.1);
+  expect((await lachsIn(seite, umFertiges(nigiri))).anteil, 'das Nigiri liegt vor ihm').toBeGreaterThan(0.1);
   expect((await stuecke()).brettchen, 'die Maki liegen noch auf dem Brettchen').toBe(maki.ergibt.stuecke);
   expect(await geaendert(nachMaki, nachNigiri), 'nach dem Nigiri').toEqual(gewechselt({ makis: 1, nigiris: 0 }, { makis: 1, nigiris: 1 }));
-  await legeAufsBrettchen();
+  await s.lege(amFertigen(nigiri), ablage.ort);
+  await lassVergehen(bewegung.hereingleiten + 0.2);
+  await s.ohneHand();
   await fotografiere('beide');
   expect((await lachsIn(seite, aufDemBrettchen(nigiri))).anteil, 'das Nigiri liegt daneben').toBeGreaterThan(0.15);
-  expect(await stuecke()).toEqual({ teller: 0, brettchen: maki.ergibt.stuecke });
+  expect(await stuecke()).toEqual({ vorn: 0, brettchen: maki.ergibt.stuecke });
 
   // Grenzen für das Handy aus docs/architektur.md, über den ganzen Ablauf
   const last = await s.last();
@@ -136,7 +142,7 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
   await seite.close();
 });
 
-test('App-Wechsel mitten im Lachsschnitt, im Rollen und im Schnitt durch die Rolle: Der Zwischenstand bleibt, die andere Hälfte genügt', GEDULD, async () => {
+test('Reis in zwei Griffen, App-Wechsel mitten im Lachsschnitt, im Rollen und im Schnitt durch die Rolle: Der Zwischenstand bleibt, die andere Hälfte genügt', GEDULD, async () => {
   const s = await setzeDichHin(browser, build.adresse);
   const { seite } = s;
   /** Alles, was bei einem Handgriff aus einem Strich besteht: Zug für Zug, wie `durchgang` ihn nennt. */
@@ -163,10 +169,20 @@ test('App-Wechsel mitten im Lachsschnitt, im Rollen und im Schnitt durch die Rol
       await unterbrich(name, von, bis);
       await s.ziehe(...gerade(halb(von, bis), bis));
       await s.lassVergehen(1);
+    } else if (name === 'reis-verteilen') {
+      // Nach der ersten Bahn setzt er ab und nimmt neuen Reis.
+      const bahn = bahnen(maki.handgriffe.find((h) => h.geste === 'ausstreichen')!);
+      const ersteBahn = bahn.length / 3;
+      await s.ziehe(platzVon('reis'), ...bahn.slice(0, ersteBahn));
+      await s.lassVergehen(0.5);
+      writeFileSync(join(ordner, 'maki-eine-bahn.png'), await seite.screenshot());
+      await s.ziehe(platzVon('reis'), ...bahn.slice(ersteBahn));
+      await s.lassVergehen(1);
     } else await tue();
   }
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
-  expect((await lachsIn(seite, TELLER)).flecken).toBe(maki.ergibt.stuecke);
+  await s.warteBisVerblueht();
+  expect((await lachsIn(seite, VORN)).flecken).toBe(maki.ergibt.stuecke);
   expect(s.fehler).toEqual([]);
   await seite.close();
 });

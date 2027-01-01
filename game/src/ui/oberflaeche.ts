@@ -21,7 +21,7 @@ export const erzeugeOberflaeche: ErzeugeOberflaeche = (ziel) => {
       const bildschirm = { breite: ziel.clientWidth, hoehe: ziel.clientHeight };
       ziel.style.setProperty('--pb', `${bildschirm.breite / 100}px`);
       ziel.style.setProperty('--freier-rand', `${FREIER_RAND_OBEN * bildschirm.hoehe}px`);
-      zeigeBlueten(stand, bildschirm);
+      zeigeBlueten(stand, ereignisse, sekunden, bildschirm);
       zeigeGeld(stand.geld, ereignisse, sekunden);
     },
   };

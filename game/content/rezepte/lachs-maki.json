@@ -1,22 +1,12 @@
 {
   "id": "lachs-maki",
   "sushi": "maki",
-  "zutaten": [{ "zutat": "nori", "menge": 1 }, { "zutat": "reis", "menge": 4 }, { "zutat": "lachs", "menge": 1 }],
+  "zutaten": [{ "zutat": "nori", "menge": 1 }, { "zutat": "reis", "menge": 3 }, { "zutat": "lachs", "menge": 1 }],
   "ergibt": { "stuecke": 8, "modell": "lachs-maki", "breite": 6, "bild": "bild-lachs-maki", "grundpreis": 10 },
   "werkstuecke": {
     "lachsstreifen-paar": [
       { "modell": "lachsstreifen-vorn", "neben": [11, -4] },
       { "modell": "lachsstreifen-hinten", "neben": [-11, 4] }
-    ],
-    "maki-bluete": [
-      { "modell": "lachs-maki", "neben": [0, 0] },
-      { "modell": "lachs-maki", "neben": [9.9, -7.9] },
-      { "modell": "lachs-maki", "neben": [-9.9, -7.9] },
-      { "modell": "lachs-maki", "neben": [0, -12.7] },
-      { "modell": "lachs-maki", "neben": [-12.4, 2.8] },
-      { "modell": "lachs-maki", "neben": [12.4, 2.8] },
-      { "modell": "lachs-maki", "neben": [-5.5, 11.4] },
-      { "modell": "lachs-maki", "neben": [5.5, 11.4] }
     ]
   },
   "handgriffe": [
@@ -26,8 +16,7 @@
       "aufbau": [],
       "gegenstand": "noriblatt",
       "start": { "zutat": "nori" },
-      "ziel": [11, 6],
-      "versatz": "auflegen"
+      "ziel": [11, 6]
     },
     {
       "id": "reis-verteilen",
@@ -37,7 +26,7 @@
         { "modell": "noriblatt", "ort": [11, 6] }
       ],
       "start": { "zutat": "reis" },
-      "haufen": "reishaeufchen",
+      "klumpen": { "modell": "reishaeufchen", "breite": 12 },
       "feldVon": [-19, -18],
       "feldBis": [41, 20],
       "spalten": 10,
@@ -55,8 +44,7 @@
       ],
       "gegenstand": "lachsscheibe",
       "start": { "zutat": "lachs" },
-      "ziel": [11, -34],
-      "versatz": "auflegen"
+      "ziel": [11, -34]
     },
     {
       "id": "lachs-schneiden",
@@ -84,8 +72,7 @@
       ],
       "gegenstand": "lachsstreifen-paar",
       "start": [11, -34],
-      "ziel": [11, -2],
-      "versatz": "auflegen"
+      "ziel": [11, -2]
     },
     {
       "id": "rollen",
@@ -125,16 +112,17 @@
           "orte": [[0, -5.5], [0, -16.5], [0, 5.5], [0, 16.5]]
         }
       ]
-    },
-    {
-      "id": "anrichten",
-      "geste": "ablegen",
-      "reiheWeg": true,
-      "aufbau": [{ "modell": "teller", "ort": [0, 16], "von": [75, 16] }],
-      "gegenstand": "maki-bluete",
-      "start": [0, -26],
-      "ziel": [0, 16],
-      "versatz": "anrichten"
     }
-  ]
+  ],
+  "fertig": {
+    "stueck": "lachs-maki",
+    "breite": 11,
+    "hoehe": 11,
+    "orte": [
+      [-5.75, -5.75], [5.75, -5.75],
+      [-5.75, -17.25], [5.75, -17.25],
+      [-5.75, 5.75], [5.75, 5.75],
+      [-5.75, 17.25], [5.75, 17.25]
+    ]
+  }
 }

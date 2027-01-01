@@ -7,7 +7,7 @@ import { Box3, Group, type Mesh, type PerspectiveCamera, Raycaster, type Scene, 
 import { erzeugeZielumriss, type Hinweis } from '../grafik/index.ts';
 import { type Ereignis, type Gezogen, type Inhalte, type Ort, type Spielstand, type Sushi } from '../schema/index.ts';
 import { AM_FINGER } from './aufstellung.ts';
-import { rechtsDa, vonRechts } from './lager.ts';
+import { rechtsDa, ueberDemMuell, vonRechts } from './lager.ts';
 import type { erzeugeNetze } from './netze.ts';
 import { TOLERANZ, UEBER } from './werte.ts';
 import { kippe, lege } from './werkstueck.ts';
@@ -18,12 +18,12 @@ export type Abgelegtes = { id: string; aus: string; eigen: boolean; sushi: Sushi
 
 /**
  * Wo die Mitte des Brettchens in %B steht, null, solange es nicht zu sehen ist. Es kommt und geht gemeinsam mit der
- * Lagertür nach rechts.
+ * Lagertür nach rechts. `herein` sagt, wie weit es in Bildzeit wieder hereingeglitten ist.
  */
-export function brettOrt(stand: Readonly<Spielstand>, inhalte: Inhalte): Ort | null {
+export function brettOrt(stand: Readonly<Spielstand>, inhalte: Inhalte, herein = 1): Ort | null {
   const { ort, breite } = inhalte.balancing.ablage;
   const da = rechtsDa(stand, inhalte);
-  return da === null ? null : vonRechts(ort, breite, da);
+  return da === null ? null : vonRechts(ort, breite, Math.min(da, herein));
 }
 
 /**
@@ -96,9 +96,9 @@ export function erzeugeAblage(
       }
       for (const { sushi, netz } of liegt) if (sushi === wippen.sushi) kippe([netz], wippen.seit / zeiten.federn);
     },
-    stelle(stand: Readonly<Spielstand>, gezogen: Gezogen | null): Abgelegtes[] {
+    stelle(stand: Readonly<Spielstand>, gezogen: Gezogen | null, herein = 1): Abgelegtes[] {
       gruppe.clear();
-      const ort = brettOrt(stand, inhalte);
+      const ort = brettOrt(stand, inhalte, herein);
       if (!ort) return [];
       gruppe.add(brett);
       lege(gruppe, kamera, [], { ort });
@@ -107,11 +107,14 @@ export function erzeugeAblage(
       const jeArt = (sushi: Sushi) => stand.ablage.filter(({ rezept }) => rezeptVon(rezept)?.sushi === sushi).length;
       // Was am Finger schwebt, fehlt hier: die ältesten Stücke seiner Sorte. Die übrigen bleiben, wo sie liegen.
       let amFinger = gezogen?.was === 'vorrat' ? gezogen.stuecke : 0;
+      // Über dem Müll hängt alles von diesem Platz daran, egal welcher Sorte.
+      const weg = gezogen?.was === 'vorrat' && ueberDemMuell(gezogen) ? rezeptVon(gezogen.rezept)?.sushi : undefined;
       const liegt = stand.ablage.flatMap(({ rezept }, nummer): Abgelegtes[] => {
         const { sushi, ergibt } = rezeptVon(rezept) ?? {};
         if (!sushi) return [];
         const davor = belegt.get(sushi) ?? 0;
         belegt.set(sushi, davor + 1);
+        if (sushi === weg) return [];
         if (gezogen?.was === 'vorrat' && gezogen.rezept === rezept && amFinger > 0) {
           amFinger--;
           return [];

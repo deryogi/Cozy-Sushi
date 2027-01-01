@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { inhalte } from '../engine/index.ts';
 import type { Gezogen, Spielstand } from '../schema/index.ts';
 import { angetippt, aufstellung } from './aufstellung.ts';
-import { amFinger, ausPlatz, LACHSPLATZ, REISPLATZ, STAENDE, uebergang } from './proben.probe.ts';
+import { ausPlatz, inDenMuell, LACHSPLATZ, REISPLATZ, STAENDE } from './proben.probe.ts';
 
 /** Was außer Schüsseln und Lagertür daliegt (die stehen in `lager.test.ts`). */
 const werk = (stand: Spielstand, gezogen: Gezogen | null = null) =>
@@ -12,9 +12,8 @@ const werk = (stand: Spielstand, gezogen: Gezogen | null = null) =>
 const liegt = (stand: Spielstand) =>
   werk(stand).map(({ name, ort, teile }) => [name, ort, teile.map(({ modell, versatz }) => [modell, versatz])]);
 
-const teller = (ort: number[]) => ['teller', ort, [['teller', [0, 0]]]];
-const nigiri = (ort: number[], fisch: number[], note = 'sauber') => [
-  'nigiri',
+const nigiri = (name: string, ort: number[], fisch: number[], note = 'sauber') => [
+  name,
   ort,
   [
     [`reisballen-${note}`, [0, 0]],
@@ -39,41 +38,21 @@ describe('was laut Spielstand auf der Arbeitsfläche liegt', () => {
   });
 
   test('beim Andrücken das Nigiri, der Fisch so weit versetzt, wie der Spielstand sagt', () => {
-    expect(liegt(STAENDE.andruecken([-2, 1]))).toEqual([nigiri([0, 0], [-2, 1])]);
+    expect(liegt(STAENDE.andruecken([-2, 1]))).toEqual([nigiri('nigiri', [0, 10], [-2, 1])]);
   });
 
-  test('beim Anrichten Teller und Nigiri, am Start oder wo es liegen blieb', () => {
-    expect(liegt(STAENDE.anrichten())).toEqual([teller([0, 16]), nigiri([0, -26], [1, 0])]);
-    expect(liegt(STAENDE.anrichten([-30, -10]))).toEqual([teller([0, 16]), nigiri([-30, -10], [1, 0])]);
+  test('fertig bleibt es vor dem Chef liegen, wie es gemacht wurde, und ohne Unterlage', () => {
+    expect(liegt(STAENDE.bereit([1, -1]))).toEqual([nigiri('fertiges', [0, 10], [1, -1])]);
+    expect(werk(STAENDE.bereit())[0]!.auf).toBeNull();
+    // Jedes Teil heißt, wie es am Finger heißen wird: So gleitet es von dort weiter.
+    expect(werk(STAENDE.bereit())[0]!.teile.map(({ aus }) => aus)).toEqual(['am-finger', 'am-finger']);
   });
 
-  test('während der Blüten und beim Hereingleiten der Ablage Teller am Ziel, darauf das Nigiri um seinen Versatz daneben', () => {
-    for (const stand of [STAENDE.blueten(), STAENDE.ablageHerein(0.3)]) {
-      expect(liegt(stand)).toEqual([teller([0, 16]), nigiri([0, 15], [1, 0])]);
-    }
-  });
-
-  test('wenn es bereit liegt, bleiben Teller und Nigiri, wo angerichtet wurde', () => {
-    expect(liegt(STAENDE.bereit([1, -1]))).toEqual([teller([0, 16]), nigiri([1, 15], [1, 0])]);
-  });
-
-  test('vom Teller genommen ist es das fertige Modell am Finger, der Teller bleibt', () => {
-    const [darunter, genommen] = werk(STAENDE.bereit(), { was: 'fertiges', ort: [20, -5], stuecke: 1, ziel: null });
-    expect([darunter!.name, darunter!.ort]).toEqual(['teller', [0, 16]]);
+  test('vom Lack genommen ist es das fertige Modell am Finger', () => {
+    const [genommen, ...mehr] = werk(STAENDE.bereit(), { was: 'fertiges', ort: [20, -5], stuecke: 1, ziel: null });
+    expect(mehr).toEqual([]);
     expect(genommen).toMatchObject({ name: 'am-finger', ort: [20, -5], breite: 14, schwebt: true });
     expect(genommen!.teile.map(({ modell }) => modell)).toEqual(['lachs-nigiri']);
-  });
-
-  test('der leere Teller gleitet nach unten aus dem Bild, sein Weg steht im Stand fest', () => {
-    const [los] = werk(STAENDE.tellerHinaus(0));
-    const [fast] = werk(STAENDE.tellerHinaus(0.2));
-    const [weg] = werk(STAENDE.tellerHinaus(0.4));
-    expect(werk(STAENDE.tellerHinaus(0))).toHaveLength(1);
-    expect([los!.name, los!.ort, los!.fest]).toEqual(['teller', [0, 16], true]);
-    expect([fast!.ort[0], weg!.ort[0]]).toEqual([0, 0]);
-    expect(fast!.ort[1]).toBeLessThan(16);
-    // Unter der Unterkante der Arbeitsfläche, mit seiner ganzen Tiefe.
-    expect(weg!.ort[1]).toBeLessThan(-(44 + inhalte.balancing.teller.durchmesser / 2));
   });
 });
 
@@ -110,13 +89,6 @@ describe('Reis formen: die Stufe und die Drehung kommen aus dem Stand', () => {
 });
 
 describe('am Finger', () => {
-  test('der Gegenstand schwebt, wo das Gezogene ist, egal wo er laut Stand liegt', () => {
-    for (const stand of [STAENDE.anrichten(), STAENDE.anrichten([30, -5])]) {
-      const [darunter, getragen] = werk(stand, amFinger([7, -3]));
-      expect([darunter!.schwebt, getragen!.name, getragen!.ort, getragen!.schwebt]).toEqual([undefined, 'nigiri', [7, -3], true]);
-    }
-  });
-
   test('der Lachs aus der Schüssel ist die Scheibe des Rezepts, sie wächst aus dem Inhalt', () => {
     const [ballen, fisch] = werk(STAENDE.auflegen(), ausPlatz(LACHSPLATZ, [7, -3]));
     expect([ballen!.ort, ballen!.schwebt]).toEqual([[0, 10], undefined]);
@@ -131,28 +103,40 @@ describe('am Finger', () => {
     expect(getragen!.teile[0]).toMatchObject({ id: liegend!.teile[0]!.id, modell: liegend!.teile[0]!.modell, aus: 'inhalt-1' });
   });
 
-  test('was gerade nicht dran ist, kommt nicht mit: Lachs als Erstes, Reis als Belag, eine leere Schüssel', () => {
-    expect(werk(STAENDE.frei(), ausPlatz(LACHSPLATZ, [0, 0]))).toEqual([]);
-    expect(werk(STAENDE.frei(), ausPlatz(2, [0, 0]))).toEqual([]);
+  test('im Handgriff kommt nur mit, was dran ist', () => {
     expect(werk(STAENDE.auflegen(), ausPlatz(REISPLATZ, [0, 0]))).toEqual(werk(STAENDE.auflegen()));
     expect(werk(STAENDE.formen(), ausPlatz(LACHSPLATZ, [0, 0]))).toEqual(werk(STAENDE.formen()));
   });
 
-  test('ein Finger bei anderen Gesten ändert nichts', () => {
-    expect(aufstellung(STAENDE.andruecken(), inhalte, amFinger([9, 9]))).toEqual(aufstellung(STAENDE.andruecken(), inhalte));
+  test('zwischen zwei Durchgängen lässt sich jede Zutat greifen, denn jede könnte in den Müll sollen', () => {
+    expect(werk(STAENDE.frei(), ausPlatz(LACHSPLATZ, [7, -3]))).toMatchObject([{ ort: [7, -3], schwebt: true, teile: [{ aus: 'inhalt-0' }] }]);
+    const [, lachs] = werk(STAENDE.bereit(), ausPlatz(LACHSPLATZ, [7, -3]));
+    expect(lachs).toMatchObject({ ort: [7, -3], schwebt: true });
+    expect(werk(STAENDE.frei(), ausPlatz(2, [0, 0]))).toEqual([]);
   });
-});
 
-test('von wo etwas hereinkommt, steht im Rezept', () => {
-  const [darunter, getragen] = werk(STAENDE.anrichten());
-  expect(darunter!.von).toEqual([75, 16]);
-  expect(getragen!.von).toBeUndefined();
+  test('über dem Müll hängt der ganze Inhalt der Schüssel am Finger', () => {
+    const [inhalt, ...mehr] = werk(STAENDE.frei(), inDenMuell(ausPlatz(LACHSPLATZ, [-6, -40]) as Extract<Gezogen, { was: 'zutat' }>));
+    expect(mehr).toEqual([]);
+    expect(inhalt).toMatchObject({ name: 'am-finger', ort: [-6, -40], hoechstens: 14, schwebt: true });
+    expect(inhalt!.teile).toMatchObject([{ id: 'inhalt-0' }]);
+    // Auch was im Handgriff nicht dran ist.
+    expect(werk(STAENDE.formen(), inDenMuell(ausPlatz(LACHSPLATZ, [-6, -40]) as Extract<Gezogen, { was: 'zutat' }>)).at(-1)!.name).toBe('am-finger');
+  });
+
+  test('beim Angefangenen hängt alles daran, auch über dem Müll', () => {
+    const gezogen: Extract<Gezogen, { was: 'angefangenes' }> = { was: 'angefangenes', ort: [-20, 0], ziel: null };
+    for (const ziel of [gezogen, inDenMuell(gezogen)]) {
+      expect(werk(STAENDE.andruecken(), ziel).map(({ name, haengt, fest }) => [name, haengt, fest])).toEqual([['nigiri', true, false]]);
+    }
+    expect(werk(STAENDE.andruecken())[0]!.haengt).toBeUndefined();
+  });
 });
 
 test('unter einem Tipp gibt der Fisch nach, auch noch nach dem letzten', () => {
   expect(angetippt(STAENDE.andruecken(), inhalte)).toBe('lachsscheibe');
-  expect(angetippt(uebergang(STAENDE.anrichten(), 0.1), inhalte)).toBe('lachsscheibe');
-  for (const stand of [STAENDE.formen(), STAENDE.auflegen(), STAENDE.bereit(), STAENDE.frei()]) {
+  expect(angetippt(STAENDE.bereit(), inhalte)).toBe('lachsscheibe');
+  for (const stand of [STAENDE.formen(), STAENDE.auflegen(), STAENDE.frei()]) {
     expect(angetippt(stand, inhalte)).toBeNull();
   }
 });

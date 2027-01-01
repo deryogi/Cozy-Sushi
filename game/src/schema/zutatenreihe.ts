@@ -1,6 +1,6 @@
 /** Fragen an Stand und Daten, auf die Regeln und Ansicht dieselbe Antwort brauchen: was noch zu schneiden ist, was wohin passt. */
 import { type Balancing, type Inhalte, nimmtZutat, type Rezept, type Zutat } from './inhalte.ts';
-import { lage, type Spielstand } from './spielstand.ts';
+import { lage, type Spielstand, type VorDemSpieler } from './spielstand.ts';
 
 type Reihe = Spielstand['zutatenreihe'];
 type Bedarf = Rezept['zutaten'][number];
@@ -39,11 +39,11 @@ export function rezeptDesDurchgangs(
 /**
  * Welche Plätze der Zutatenreihe jetzt dran sind:
  * - `geholt`, sobald nichts mehr zu schneiden ist: wohin die Zutat darf.
- * - `handgriff`: woraus der Spieler nehmen darf, was dieser Handgriff braucht. Liegt es schon da, keiner mehr.
- * - `frei`: womit ein Sushi beginnt, für das alles daliegt.
+ * - `handgriff`: woraus der Spieler nehmen darf, was dieser Handgriff braucht, beim Ausstreichen bis zu seinem Ende.
+ * - `frei`: womit ein Sushi beginnt, für das alles daliegt. Greifen lässt sich auch jede andere, für den Müll.
  */
 export function passendePlaetze(
-  stand: Pick<Spielstand, 'zutatenreihe' | 'regalOffen' | 'geholt' | 'durchgang' | 'vorDemChef' | 'ablauf'>,
+  stand: VorDemSpieler & Pick<Spielstand, 'zutatenreihe'>,
   { rezepte, zutaten, balancing }: Pick<Inhalte, 'rezepte' | 'zutaten'> & { balancing: Pick<Balancing, 'zutatenreihe'> },
 ): number[] {
   const { zutatenreihe, geholt, durchgang } = stand;
@@ -57,9 +57,7 @@ export function passendePlaetze(
       return schnitteOffen(geholt!, zutat) > 0 ? [] : nimmtAuf(zutatenreihe, zutat, balancing.zutatenreihe.plaetze);
     }
     case 'handgriff': {
-      const { sushi, rezept: sorte, handgriffe, zwischenstand } = durchgang!;
-      // Was aus der Reihe kommt, liegt entweder noch darin oder der Handgriff hat damit begonnen.
-      if (zwischenstand) return [];
+      const { sushi, rezept: sorte, handgriffe } = durchgang!;
       const moeglich = rezepte.filter((rezept) => (sorte === null ? rezept.sushi === sushi : rezept.id === sorte));
       return plaetzeMit(
         moeglich.flatMap((rezept) => {

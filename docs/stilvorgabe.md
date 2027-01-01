@@ -43,7 +43,7 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 | bambus | `#c6a45e` | Bambusmatte |
 | muenze | `#e9b545` | Münzen: in der Zahlschale, in der Sprechblase, beim Fliegen zur Geldanzeige (Metall, leuchtet nicht) |
 | stahl | `#c3c9d0` | Messerklinge (Metall) |
-| porzellan | `#2f5d73` | Teller, Schalen |
+| porzellan | `#2f5d73` | Teller, auch die der Gäste, Schalen |
 | porzellan-hell | `#5d8c9c` | Glasurring und Sprenkel |
 | porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster an `noren` und `tuer`, Schneide des Messers, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag, Hinweise auf der Theke |
 | stoff-creme | `#e6d8bd` | heller Stoff ohne Glanz: Saum und Fisch am Vorhang der Theke (`noren-eingang`). Der glasierte Ton warf dort im Lack einen Lichtfleck |
@@ -185,13 +185,13 @@ Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuf
 **Am Tresen (E-032)**
 
 - **Abstand:** Die Vorderseite des Gasts reicht bis an die Hinterkante der Theke, vom Boden dazwischen ist nichts zu sehen (Plätze bei z = −73, Theke hinten bei z = −62). Der Bauch ragt dabei nicht in die Holzleiste (B-127).
-- **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur das Servierbrett (noch nicht gebaut) steht unten vor der Brust.
-- **Seitlich:** Jeder Gast sitzt über seinem Servierbrett, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
+- **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur der Teller steht unten vor der Brust und darf das Halstuch verdecken, Augen und Mund nicht.
+- **Seitlich:** Jeder Gast sitzt über seinem Teller, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
 - **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, beide gleich. Er bleibt Modell und Platz und steht halb unter der Überkragung der Theke. In der Sicht schräg von oben ist er ganz zu sehen.
 - **Besetzt** verdeckt ihn der Gast. Nur seitlich bleibt ein schmaler Rand von Polster und Holzplatte zu sehen.
 - **Leer** schaut die hintere Hälfte des roten Polsters über die Holzleiste. Zu sehen ist das, bis der Gast sitzt. Tiefer unter die Theke passt der Hocker nicht, weil der Gast darauf sitzt.
 - **Oberfläche:** Handgriffleiste (V) und Geldanzeige liegen oben, über Vorhang, Rückwand und Laternen. Eine Sprechblase sitzt 2 %B über dem Kopf, samt Zipfel 16 breit und 14 hoch, liegt vor den Gästen und verdeckt weder Gesicht noch Laterne.
-- **Servierbrett** (V, Design-Dokument 2.7): 30 × 16, vor seinem Gast auf der Holzleiste, hinten bündig mit der Theke, nirgends unter y = 38. Siehe „Bedienen“.
+- **Teller des Gasts** (Design-Dokument 2.7): quadratisch, 22 × 22 im Raum und nicht gestreckt, auf der Holzleiste, hinten bündig mit der Theke, y = 37 bis 54. Dazwischen der Tellerstapel. Siehe „Bedienen“.
 
 **Eingang, Boden und Laternen (E-033)**
 
@@ -280,7 +280,11 @@ Design-Dokument 2.7 und 5. Körper mit `voxel` 1 (Breite × Höhe × Tiefe):
 
 | Modell | Maße | Wie es aussieht |
 |---|---|---|
-| `servierbrett` | 30 × 2 × 16 | `holz-hell` mit Rand `holz-hinoki`, darunter eingerückt `holz-dunkel`. Stücke und Schale stehen bei Höhe 2 |
+| `gaesteteller` | 22 × 3 × 22 | quadratische Keramik in `porzellan`, Glasurring `porzellan-hell`, erhöhter Rand `porzellan-rand`, Ecken gebrochen, Fuß eingerückt. Innen eben: Stücke und Schale stehen bei Höhe 2 |
+| `gaesteteller-benutzt` | 22 × 3 × 22 | derselbe Teller mit Reiskörnern und zwei Krümeln Lachs |
+| `tellerstapel` | 16 × 7 × 16 | drei Teller, an der Seite wechseln `porzellan-rand` und `porzellan` |
+| `muell` | 16 × 11 × 6 | Holzeimer, Dauben `holz-hell` und `holz-hinoki`, zwei Reifen `stahl`, Deckel mit Rand und Griff `holz-dunkel` |
+| `muell-offen` | 16 × 16 × 8 (Raster) | derselbe Eimer, innen `nacht`, der Deckel steht dahinter |
 | `zahlschale` | 12 × 3 × 8 | Tablett `lack-rot`, große Münze mit Zeichen (5 × 6) und ein kleiner Stapel. Flach, damit das Gesicht darüber frei bleibt |
 
 **Flache Bilder** sind Modelle mit genau einer Lage, die Zeilen von oben nach unten: `bild-pfoetchen` (9 × 13), `bild-herz` (7 × 6), `bild-lachs-nigiri` (9 × 6, von der Seite, breit), `bild-lachs-maki` (7 × 6, von oben, rund). Eine neue Sorte bringt ihr Bild mit und muss sich am Umriss unterscheiden.

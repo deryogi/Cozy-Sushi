@@ -1,7 +1,7 @@
 /**
  * Die Hilfe-Hand (Design 2.2, 2.7 und 2.9): Sie macht vor, was jetzt zu tun ist. Zwischen zwei Durchgängen kommt
- * zuerst das Abkassieren, dann das Hinüberschieben, das Ablegen und zuletzt der nächste Schritt mit den Zutaten.
- * Was zu zeigen ist, kommt allein aus dem Stand. Selbst gezählt wird nur die Bildzeit, in der kein Finger aufliegt.
+ * zuerst das Abkassieren, dann Teller hinstellen, Hinüberschieben, Abräumen, Ablegen, Wegwerfen und zuletzt der
+ * nächste Schritt mit den Zutaten. Was zu zeigen ist, kommt allein aus dem Stand. Selbst gezählt wird nur die Bildzeit, in der kein Finger aufliegt.
  */
 import { Group, type PerspectiveCamera, type Scene } from 'three';
 import { erzeugeHilfeHand } from '../grafik/index.ts';
@@ -10,7 +10,6 @@ import {
   type Ereignis,
   fehltNoch,
   type Inhalte,
-  istHungrig,
   lage,
   type Linie,
   type Linienstand,
@@ -20,13 +19,14 @@ import {
   passendePlaetze,
   type Rezept,
   schnitteOffen,
-  sitztFest,
   type Spielstand,
+  tellerorte,
   type Zutat,
 } from '../schema/index.ts';
-import { feldMitte, offen, type Stueck } from './aufstellung.ts';
+import { FERTIGES, offen, type Stueck } from './aufstellung.ts';
 import { GEHOLTES, platzName, REGAL, TUER, zutatVon } from './lager.ts';
 import { schnittBis } from './schnitt.ts';
+import { STAPEL } from './tresen.ts';
 import { inDieWelt, streckung } from './umrechnung.ts';
 import { TOLERANZ, UEBER } from './werte.ts';
 import { weich, zwischen } from './weg.ts';
@@ -113,20 +113,23 @@ function anfang(stand: Readonly<Spielstand>, inhalte: Inhalte): { platz: number;
   return zutat ? { zutat } : (nigiri ?? null);
 }
 
-/** Er isst gerade nichts Falsches und ist nicht blockiert, und auf seinem Brett ist noch Platz für die Sorte. */
-function nimmtAn(stand: Readonly<Spielstand>, { rezepte, balancing }: Inhalte, platz: number, rezept: string): boolean {
+/** Er sitzt mit Teller, isst nichts Falsches, ist nicht blockiert, und auf dem Teller ist noch Platz für die Sorte. */
+function nimmtAn(stand: Readonly<Spielstand>, inhalte: Inhalte, platz: number, rezept: string): boolean {
   const gast = stand.plaetze[platz]!;
-  if (gast.zustand !== 'sitzt' || nimmtNichtsAn(gast)) return false;
-  const artVon = (id: string) => rezepte.find((eintrag) => eintrag.id === id)?.sushi;
-  const orte = balancing.gaeste.servierbrett.plaetze.find(({ sushi }) => sushi === artVon(rezept))?.stuecke.length ?? 0;
-  return gast.stuecke.filter((stueck) => !stueck.gegessen && artVon(stueck.rezept) === artVon(rezept)).length < orte;
+  if (gast.zustand !== 'sitzt' || gast.teller !== 'frisch' || nimmtNichtsAn(gast)) return false;
+  const gibtEs = (id: string) => inhalte.rezepte.some((eintrag) => eintrag.id === id);
+  const liegend = gast.stuecke.filter((stueck) => !stueck.gegessen && gibtEs(stueck.rezept)).map((stueck) => stueck.rezept);
+  return tellerorte([...liegend, rezept], inhalte).at(-1) !== null;
 }
 
-/** Vom Teller oder von der Ablage zum Gast: Der Finger endet so weit unter seinem Brett, wie das Geschobene schwebt. */
-function schub({ balancing }: Inhalte, platz: number, von: Ort): Geste {
-  const [x, y] = balancing.gaeste.hocker[platz]!.brett;
-  return { art: 'ziehen', von, nach: [x, y - balancing.gesten.ablegenSchwebehoehe] };
-}
+/** Das Gezogene schwebt über dem Finger, darum endet der Finger so weit unter dem Ziel. */
+const darunter = ([x, y]: Ort, { balancing }: Inhalte): Ort => [x, y - balancing.gesten.ablegenSchwebehoehe];
+
+/** Vom Fertigen oder von der Ablage zum Gast. */
+const schub = (inhalte: Inhalte, platz: number, von: Ort): Geste => {
+  const nach = darunter(inhalte.balancing.gaeste.hocker[platz]!.teller, inhalte);
+  return { art: 'ziehen', von, nach };
+};
 
 /** Wo auf der Ablage das Stück mit der Nummer `nummer` liegt. */
 function ortAufDerAblage(stand: Readonly<Spielstand>, { rezepte, balancing }: Inhalte, nummer: number): Ort | undefined {
@@ -136,23 +139,29 @@ function ortAufDerAblage(stand: Readonly<Spielstand>, { rezepte, balancing }: In
   return balancing.ablage.plaetze.find(({ sushi }) => sushi === art)?.stuecke[davor];
 }
 
-/** Abkassieren und Hinüberschieben, null, wenn beides nicht ansteht. */
+/** Was bei den Gästen ansteht: Abkassieren, Teller hinstellen, Hinüberschieben, Abräumen. null, wenn nichts davon. */
 function beimGast(
   stand: Readonly<Spielstand>,
   inhalte: Inhalte,
   stuecke: readonly Stueck[],
   schaleImBild: ((platz: number) => Ort) | undefined,
 ): Vormachen | null {
-  const { hocker, servierbrett } = inhalte.balancing.gaeste;
+  const { hocker, teller, stapel } = inhalte.balancing.gaeste;
   const gaeste = stand.plaetze.slice(0, hocker.length);
 
   const zahlt = gaeste.findIndex((gast) => gast.zustand === 'zahlt');
   if (zahlt >= 0) {
-    const [bx, by] = hocker[zahlt]!.brett;
-    const [x, y] = schaleImBild?.(zahlt) ?? [bx + servierbrett.schale.ort[0], by + servierbrett.schale.ort[1]];
+    const [tx, ty] = hocker[zahlt]!.teller;
+    const [x, y] = schaleImBild?.(zahlt) ?? [tx + teller.schale.ort[0], ty + teller.schale.ort[1]];
     // Ein Tipp zählt nur über der Arbeitsfläche. Liegt die Schale auf kurzen Bildschirmen tiefer, tippt sie darüber.
     const geste: Geste = { art: 'tippen', orte: [[x, Math.max(y, ARBEITSFLAECHE.hoehe / 2 + 1)]] };
-    return { anlass: `abkassieren ${zahlt}`, sofort: !stand.kenntAbkassieren, stueck: `brett-${zahlt}`, geste };
+    return { anlass: `abkassieren ${zahlt}`, sofort: !stand.kenntAbkassieren, stueck: `teller-${zahlt}`, geste };
+  }
+
+  const ohne = gaeste.findIndex((gast) => gast.zustand === 'sitzt' && gast.teller === null);
+  if (ohne >= 0) {
+    const geste: Geste = { art: 'ziehen', von: stapel.ort, nach: darunter(hocker[ohne]!.teller, inhalte) };
+    return { anlass: `hinstellen ${ohne}`, sofort: !stand.kenntHinstellen, stueck: STAPEL, geste };
   }
 
   /** Der erste Platz, dem die Sorte fehlt und der sie jetzt annimmt. */
@@ -161,14 +170,21 @@ function beimGast(
   const sofort = !stand.kenntServieren;
   if (stand.vorDemChef) {
     const platz = wem(stand.vorDemChef.rezept);
-    // Auf dem Teller liegt es als Letztes in der Aufstellung.
-    const fertiges = stuecke.at(-1)!;
-    if (platz >= 0) return { anlass: `servieren ${platz} teller`, sofort, stueck: fertiges.name, geste: schub(inhalte, platz, fertiges.ort) };
+    const fertiges = stuecke.find((stueck) => stueck.name === FERTIGES);
+    if (platz >= 0 && fertiges) {
+      return { anlass: `servieren ${platz} fertiges`, sofort, stueck: FERTIGES, geste: schub(inhalte, platz, fertiges.ort) };
+    }
   }
   for (const [nummer, { rezept }] of stand.ablage.entries()) {
     const platz = wem(rezept);
     const von = platz >= 0 ? ortAufDerAblage(stand, inhalte, nummer) : undefined;
     if (von) return { anlass: `servieren ${platz} ablage`, sofort, stueck: null, geste: schub(inhalte, platz, von) };
+  }
+
+  const benutzt = gaeste.findIndex((gast) => gast.zustand === 'leer' && gast.teller === 'benutzt');
+  if (benutzt >= 0) {
+    const geste: Geste = { art: 'ziehen', von: hocker[benutzt]!.teller, nach: darunter(stapel.ort, inhalte) };
+    return { anlass: `abraeumen ${benutzt}`, sofort: !stand.kenntAbraeumen, stueck: `teller-${benutzt}`, geste };
   }
   return null;
 }
@@ -183,13 +199,11 @@ export function vormachen(
   stuecke: readonly Stueck[],
   schaleImBild?: (platz: number) => Ort,
 ): Vormachen | null {
-  const { gesten, ablage, lager, zutatenreihe } = inhalte.balancing;
-  // Das Gezogene schwebt über dem Finger, darum endet der Finger so weit unter dem Ziel.
-  const darunter = ([x, y]: Ort): Ort => [x, y - gesten.ablegenSchwebehoehe];
+  const { ablage, lager, zutatenreihe, muell } = inhalte.balancing;
   const neu = (zutat: Zutat) => !stand.bekannteZutaten.includes(zutat.id);
   const ausSchuessel = (platz: number, ziel: Ort, anlass: string, sofort: boolean): Vormachen | null => {
     const wo = zutatenreihe.plaetze[platz];
-    return wo ? { anlass, sofort, stueck: platzName(platz), geste: { art: 'ziehen', von: wo.ort, nach: darunter(ziel) } } : null;
+    return wo ? { anlass, sofort, stueck: platzName(platz), geste: { art: 'ziehen', von: wo.ort, nach: darunter(ziel, inhalte) } } : null;
   };
 
   const wo = lage(stand);
@@ -228,27 +242,24 @@ export function vormachen(
         .flatMap((platz) => (zutatenreihe.plaetze[platz] ? [{ platz, ort: zutatenreihe.plaetze[platz].ort }] : []))
         .sort((a, b) => a.ort[1] - b.ort[1]);
       if (!unterste) return null;
-      const geste: Geste = { art: 'ziehen', von: zutat.unterlage.ort, nach: darunter(unterste.ort) };
+      const geste: Geste = { art: 'ziehen', von: zutat.unterlage.ort, nach: darunter(unterste.ort, inhalte) };
       return { anlass: `einraeumen ${zutat.id}`, sofort: neu(zutat), stueck: GEHOLTES, geste };
     }
     case 'bereit': {
-      const rezept = inhalte.rezepte.find((eintrag) => eintrag.id === stand.vorDemChef!.rezept);
-      const platz = ablage.plaetze.find((eintrag) => eintrag.sushi === rezept?.sushi);
-      const belegt = stand.ablage.filter((stueck) => inhalte.rezepte.find(({ id }) => id === stueck.rezept)?.sushi === rezept?.sushi);
-      // Vom Fertigen auf dem Teller, so weit, bis das über dem Finger Schwebende mitten über der Ablage ist.
-      const fertiges = stuecke.at(-1)!;
-      if (!platz || belegt.length >= platz.stuecke.length) {
-        // Nur wer sonst festsäße, bekommt vorgemacht, Falsches hinüberzuschieben.
-        if (!sitztFest(stand, inhalte)) return null;
-        const vor = stand.vorDemChef!.rezept;
-        const gast = stand.plaetze
-          .slice(0, inhalte.balancing.gaeste.hocker.length)
-          .findIndex((eintrag, nummer) => istHungrig(eintrag) && nimmtAn(stand, inhalte, nummer, vor));
-        if (gast < 0) return null;
-        return { anlass: `falsch ${gast}`, sofort: false, stueck: fertiges.name, geste: schub(inhalte, gast, fertiges.ort) };
+      const vor = stand.vorDemChef!.rezept;
+      const fertiges = stuecke.find((stueck) => stueck.name === FERTIGES);
+      if (!fertiges) return null;
+      const artVon = (id: string) => inhalte.rezepte.find((eintrag) => eintrag.id === id)?.sushi;
+      const platz = ablage.plaetze.find((eintrag) => eintrag.sushi === artVon(vor));
+      const belegt = stand.ablage.filter((stueck) => artVon(stueck.rezept) === artVon(vor)).length;
+      if (platz && belegt < platz.stuecke.length) {
+        // So weit, bis das über dem Finger Schwebende mitten über der Ablage ist.
+        const geste: Geste = { art: 'ziehen', von: fertiges.ort, nach: darunter(ablage.ort, inhalte) };
+        return { anlass: 'bereit', sofort: !stand.kenntAblage, stueck: FERTIGES, geste };
       }
-      const geste: Geste = { art: 'ziehen', von: fertiges.ort, nach: darunter(ablage.ort) };
-      return { anlass: 'bereit', sofort: !stand.kenntAblage, stueck: fertiges.name, geste };
+      // Fehlt es noch jemandem, wartet es auf ihn. Sonst bleibt nur der Müll, und hier zählt der Finger selbst.
+      if (stand.plaetze.some((gast) => fehltNoch(gast, vor) > 0)) return null;
+      return { anlass: 'muell', sofort: false, stueck: FERTIGES, geste: { art: 'ziehen', von: fertiges.ort, nach: muell.ort } };
     }
     case 'handgriff': {
       const jetzt = offen(stand, inhalte);
@@ -263,19 +274,18 @@ export function vormachen(
         return zeige({ art: 'kreisen', mitte, breite, hoehe });
       }
       if (handgriff.geste === 'ablegen') {
-        if (!('zutat' in handgriff.start)) return zeige({ art: 'ziehen', von: zuletzt.ort, nach: darunter(handgriff.ziel) });
+        if (!('zutat' in handgriff.start)) return zeige({ art: 'ziehen', von: zuletzt.ort, nach: darunter(handgriff.ziel, inhalte) });
         const [platz] = passendePlaetze(stand, inhalte);
         return platz === undefined ? null : ausSchuessel(platz, handgriff.ziel, anlass, sofort);
       }
       const { zwischenstand } = stand.durchgang!;
       if (handgriff.geste === 'ausstreichen') {
-        // Erst den Reis holen, dann verteilen: zwei Züge, jeder wird für sich gezeigt.
-        if (!zwischenstand) {
-          const [platz] = passendePlaetze(stand, inhalte);
-          return platz === undefined ? null : ausSchuessel(platz, feldMitte(handgriff), `${anlass} holen`, sofort);
-        }
-        const geste: Geste = { art: 'streichen', punkte: bahnen(handgriff.feldVon, handgriff.feldBis) };
-        return { anlass, sofort, stueck: handgriff.wird, geste };
+        // Aus der Schüssel aufs Blatt und ohne abzusetzen weiter, auch beim Weitermachen.
+        const [platz] = passendePlaetze(stand, inhalte);
+        const schuessel = platz === undefined ? undefined : zutatenreihe.plaetze[platz];
+        if (!schuessel) return null;
+        const geste: Geste = { art: 'streichen', punkte: [schuessel.ort, ...bahnen(handgriff.feldVon, handgriff.feldBis)] };
+        return { anlass, sofort, stueck: platzName(platz!), geste };
       }
       if (handgriff.geste === 'rollen') {
         const [x, y] = handgriff.kante;
@@ -348,6 +358,10 @@ const VOM_FINGER: readonly Ereignis['art'][] = [
   'tuerWippt',
   'fertigesWippt',
   'winktAb',
+  'tellerHingestellt',
+  'tellerAbgeraeumt',
+  'tellerFehlt',
+  'weggeworfen',
 ];
 
 /**
@@ -383,7 +397,8 @@ export function erzeugeHilfe(szene: Scene, kamera: PerspectiveCamera, inhalte: I
     if ((vor?.anlass ?? null) !== anlass) {
       anlass = vor?.anlass ?? null;
       ohne = 0;
-      angefasst = getippt;
+      // Was jetzt `getippt` meldet, hat den alten Anlass erledigt und verbraucht nicht das Sofort des neuen.
+      angefasst = false;
       nochVonVorher = finger !== null;
       sichtbar = null;
     } else if (finger || getippt) {

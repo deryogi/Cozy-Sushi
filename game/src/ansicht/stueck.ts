@@ -31,7 +31,9 @@ export type Teil = {
  * hängt am Finger. Mit `breite` (%B) ist es so klein wie auf der Ablage, mit `hoechstens` passt seine längste Seite
  * in dieses Maß. `fest` heißt: Sein Ort steht in jedem Augenblick fest, nichts gleitet ihm nach. `auf` nennt, worauf
  * es steht: null für den Lack, sonst der Name eines früheren Stücks. Ohne Angabe steht es auf allem, was darunterliegt.
- * `ab` ist die Höhe (y in %B), bis zu der von vorn schon aufgerollt ist. Mit `jeStueck` (%B) ist jedes seiner Teile
+ * `ab` ist die Höhe (y in %B), bis zu der von vorn schon aufgerollt ist.
+ * `haengt` heißt: Es hängt mit allem anderen Angefangenen am Finger, ohne sein Gefüge zu verlieren. Nach `hinaus`
+ * gleitet eine Unterlage, wenn sie nicht mehr gebraucht wird. Mit `jeStueck` (%B) ist jedes seiner Teile
  * so breit, ihre Abstände schrumpfen mit. `fussAuf` stellt es so hoch, wie `anteil` der Höhen dieser Modelle zusammen.
  */
 export type Stueck = {
@@ -46,6 +48,8 @@ export type Stueck = {
   auf?: string | null;
   flach?: boolean;
   ab?: number;
+  haengt?: boolean;
+  hinaus?: Ort | undefined;
   jeStueck?: number;
   fussAuf?: { modelle: string[]; anteil: number };
 };

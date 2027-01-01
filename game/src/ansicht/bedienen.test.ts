@@ -1,5 +1,5 @@
 /** B-018: Was die Ansicht zum Bedienen zeigt, gegen von Hand geschriebene Spielstände. */
-import { Color, FrontSide, type InstancedMesh, type Mesh, type MeshBasicMaterial, type Object3D, Raycaster, Vector3 } from 'three';
+import { Box3, Color, FrontSide, type InstancedMesh, Matrix4, type Mesh, type MeshBasicMaterial, type Object3D, Raycaster, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { inhalte, ladeModell, palette } from '../engine/index.ts';
 import { ARBEITSFLAECHE, type Ereignis, type Gezogen, type Ort, type Spielstand } from '../schema/index.ts';
@@ -12,7 +12,6 @@ const { gaeste, bewegung, ablauf } = inhalte.balancing;
 const FROSCH = 'gast-frosch';
 const KATZE = 'gast-katze';
 const MAKI_ROLLE = { rezept: 'lachs-maki', qualitaet: 80 };
-const NIGIRI = { rezept: 'lachs-nigiri', qualitaet: 88 };
 const frosch = (teile: Parameters<typeof GAST.sitzt>[0] = {}) => GAST.sitzt({ gast: FROSCH, bestellung: [MAKI_WUNSCH(2)], ...teile });
 
 function baue(breite = 390, hoehe = 844) {
@@ -29,8 +28,17 @@ function baue(breite = 390, hoehe = 844) {
   const blase = (platz: number) => gruppe(`sprechblase-${platz}`) as (Mesh & { material: MeshBasicMaterial }) | undefined;
   /** Wie viele Herzen oder Münzen gerade zu sehen sind. */
   const anzahl = (name: 'bild-herz' | 'bild-pfoetchen') => (gruppe(name) as InstancedMesh | undefined)?.count ?? 0;
-  /** Was auf dem Brett vor dem Hocker liegt, ohne das Brett selbst. */
-  const aufDemBrett = (platz: number) => (gruppe(`brett-${platz}`)?.children.slice(1) ?? []) as Mesh[];
+  /** Was auf dem Teller vor dem Hocker ein eigenes Netz hat: was gleitet oder gegessen wird, und die Zahlschale. */
+  const aufDemTeller = (platz: number) => (gruppe(`teller-${platz}`)?.children.slice(1) ?? []) as Mesh[];
+  /** Die ruhenden Stücke aller Teller: je Kopie, wo sie steht und wie groß sie ist. */
+  const ruhend = (modell: string) => {
+    const netz = gruppe(`ruhend-${modell}`) as InstancedMesh | undefined;
+    return Array.from({ length: netz?.count ?? 0 }, (_, i) => {
+      const lage = new Matrix4();
+      netz!.getMatrixAt(i, lage);
+      return { ort: new Vector3().setFromMatrixPosition(lage), groesse: new Vector3().setFromMatrixScale(lage) };
+    });
+  };
   /** Die sichtbaren Netze eines Namens in einer Gruppe. */
   const sichtbar = (wo: string, name: string) => {
     const da: Object3D[] = [];
@@ -43,36 +51,36 @@ function baue(breite = 390, hoehe = 844) {
     const ecken = netz.geometry.getAttribute('position');
     return Array.from({ length: ecken.count }, (_, i) => aufDemBild(new Vector3().fromBufferAttribute(ecken, i).applyMatrix4(netz.matrixWorld), buehne.kamera));
   };
-  return { ...buehne, zeige, gruppe, blase, anzahl, aufDemBrett, sichtbar, welt, imBild };
+  return { ...buehne, zeige, gruppe, blase, anzahl, aufDemTeller, ruhend, sichtbar, welt, imBild };
 }
 
 const namen = (netze: Mesh[]) => netze.map((netz) => netz.name);
 
 describe('jede Lage eines Gasts', () => {
-  test('leer: kein Gast, keine Blase, kein Brett', () => {
+  test('leer: kein Gast, keine Blase, kein Teller', () => {
     const b = baue();
     b.zeige(mitGaesten([GAST.leer, GAST.leer]));
     expect(b.netze.map((netz) => netz.visible)).toEqual([false, false]);
-    expect([b.blase(0), b.blase(1), b.gruppe('brett-0'), b.gruppe('brett-1')]).toEqual([undefined, undefined, undefined, undefined]);
+    expect([b.blase(0), b.blase(1), b.gruppe('teller-0'), b.gruppe('teller-1')]).toEqual([undefined, undefined, undefined, undefined]);
   });
 
-  test('kommt: er ist unterwegs zum Hocker, noch ohne Blase und Brett', () => {
+  test('kommt: er ist unterwegs zum Hocker, noch ohne Blase und Teller', () => {
     const b = baue();
     b.zeige(mitGaesten([GAST.kommt(0.2), GAST.leer]));
     const katze = b.netze[0]!;
     expect([katze.visible, katze.name]).toEqual([true, KATZE]);
     expect(katze.position.distanceTo(new Vector3(...szene.plaetze[0]!.ort))).toBeGreaterThan(20);
-    expect([b.blase(0), b.gruppe('brett-0')]).toEqual([undefined, undefined]);
+    expect([b.blase(0), b.gruppe('teller-0')]).toEqual([undefined, undefined]);
   });
 
-  test('schon im ersten Bild sitzt, wer laut Stand sitzt, mit Blase und leerem Brett', () => {
+  test('schon im ersten Bild sitzt, wer laut Stand sitzt, mit Blase und leerem Teller', () => {
     const b = baue();
     b.zeige(mitGaesten([GAST.sitzt(), GAST.leer]));
     expect(b.netze[0]!.position.toArray()).toEqual(szene.plaetze[0]!.ort);
     expect(b.blase(0)!.visible).toBe(true);
     expect(b.blase(0)!.material.opacity).toBe(1);
-    expect(b.gruppe('brett-0')).toBeDefined();
-    expect(b.aufDemBrett(0)).toEqual([]);
+    expect(namen(b.gruppe('teller-0')!.children as Mesh[])).toEqual(['gaesteteller']);
+    expect(b.ruhend('lachs-nigiri')).toEqual([]);
   });
 
   test.each([
@@ -85,12 +93,13 @@ describe('jede Lage eines Gasts', () => {
     expect(namen(b.netze)).toEqual(arten);
   });
 
-  test('isst: er nickt, und was er noch hat, liegt auf dem Brett', () => {
+  test('isst: er nickt, und was er noch hat, liegt auf dem Teller', () => {
     const b = baue();
     const stuecke = [gegeben('lachs-maki'), gegeben('lachs-maki', { gegessen: true })];
     b.zeige(mitGaesten([frosch({ stuecke, isst: { stueck: 0, seit: 0.375 } }), GAST.leer]));
     expect(b.netze[0]!.rotation.x).toBeGreaterThan(0.05);
-    expect(namen(b.aufDemBrett(0))).toEqual(['lachs-maki']);
+    expect(namen(b.aufDemTeller(0))).toEqual(['lachs-maki']);
+    expect(b.ruhend('lachs-maki')).toEqual([]);
   });
 
   test.each([
@@ -132,23 +141,26 @@ describe('jede Lage eines Gasts', () => {
     expect([b.netze[0]!.name, b.netze[0]!.rotation.z]).toEqual([KATZE, 0]);
   });
 
-  test('möchte zahlen: Auf seinem Brett steht die Zahlschale, die Blase zeigt nur das Pfötchen', () => {
+  test('möchte zahlen: Auf seinem Teller steht die Zahlschale, die Blase zeigt nur das Pfötchen', () => {
     const b = baue();
     b.zeige(mitGaesten([GAST.zahlt(), GAST.leer]));
-    expect(namen(b.aufDemBrett(0))).toEqual(['zahlschale']);
+    expect(namen(b.aufDemTeller(0))).toEqual(['zahlschale']);
     expect(b.blase(0)!.visible).toBe(true);
   });
 
-  test('geht: winkt, steht auf, hoppelt hinaus, und das Brett ist mit dem Aufstehen fort', () => {
+  test('geht: winkt, steht auf, hoppelt hinaus, und sein Teller bleibt benutzt stehen, auch wenn er fort ist', () => {
     const b = baue();
     const geht = (seit: number) => mitGaesten([GAST.geht(seit), GAST.leer]);
+    const teller = () => namen(b.gruppe('teller-0')!.children as Mesh[]);
     b.zeige(geht(0.1));
-    expect([b.netze[0]!.name, b.gruppe('brett-0') !== undefined]).toEqual([`${KATZE}-winkt`, true]);
+    expect([b.netze[0]!.name, teller()]).toEqual([`${KATZE}-winkt`, ['gaesteteller-benutzt']]);
     b.zeige(geht(1.5));
-    expect([b.netze[0]!.name, b.netze[0]!.visible, b.gruppe('brett-0')]).toEqual([KATZE, true, undefined]);
+    expect([b.netze[0]!.name, b.netze[0]!.visible, teller()]).toEqual([KATZE, true, ['gaesteteller-benutzt']]);
     expect(b.netze[0]!.position.distanceTo(new Vector3(...szene.plaetze[0]!.ort))).toBeGreaterThan(10);
     b.zeige(geht(0.5 + gaeste.hinausgehen));
     expect(b.netze[0]!.visible).toBe(false);
+    b.zeige(mitGaesten([GAST.benutzt, GAST.leer]));
+    expect(teller()).toEqual(['gaesteteller-benutzt']);
   });
 
   test('nach dem Tipp stehen Preis und Trinkgeld da, und Münzen fliegen zur Geldanzeige', () => {
@@ -190,13 +202,13 @@ describe('die Sprechblase', () => {
     const b = baue(breite, hoehe);
     const bestellung = [NIGIRI_WUNSCH(2), MAKI_WUNSCH(4)];
     b.zeige(mitGaesten([GAST.sitzt({ gast, bestellung }), GAST.sitzt({ gast, bestellung })]));
-    gaeste.hocker.forEach(({ brett }, platz) => {
+    gaeste.hocker.forEach(({ teller }, platz) => {
       const ecken = b.imBild(b.blase(platz)!);
       const x = ecken.map(([wert]) => wert);
       const y = ecken.map(([, wert]) => wert);
       expect(Math.max(...y)).toBeLessThanOrEqual(gaeste.abkassieren.bis + 0.01);
-      expect(Math.min(...x)).toBeGreaterThanOrEqual(brett[0] - gaeste.abkassieren.breite / 2 - 0.01);
-      expect(Math.max(...x)).toBeLessThanOrEqual(brett[0] + gaeste.abkassieren.breite / 2 + 0.01);
+      expect(Math.min(...x)).toBeGreaterThanOrEqual(teller[0] - gaeste.abkassieren.breite / 2 - 0.01);
+      expect(Math.max(...x)).toBeLessThanOrEqual(teller[0] + gaeste.abkassieren.breite / 2 + 0.01);
       const mitte = (Math.min(...x) + Math.max(...x)) / 2;
       const kopf = Math.max(...b.imBild(b.netze[platz]!).filter(([wert]) => Math.abs(wert - mitte) <= 4).map(([, wert]) => wert));
       expect(Math.min(...y)).toBeGreaterThanOrEqual(kopf - 0.5);
@@ -253,7 +265,7 @@ describe('die Sprechblase', () => {
 describe('die Stücke auf dem Weg zum Gast', () => {
   const vorDemChef = STAENDE.bereit().vorDemChef;
 
-  test('vom Teller gleitet es von dort, wo es schwebte, auf sein Brett', () => {
+  test('vom Lack geschoben gleitet es von dort, wo es schwebte, auf seinen Teller', () => {
     const b = baue();
     const stand = mitGaesten([GAST.sitzt(), GAST.leer], { vorDemChef });
     b.zeige(stand);
@@ -261,25 +273,27 @@ describe('die Stücke auf dem Weg zum Gast', () => {
     for (let i = 0; i < 2; i++) b.zeige(stand, { gezogen, finger: [-6, 10], sekunden: 1 });
     const schwebte = b.welt(b.gruppe('am-finger')!.children[0]!);
     const nach = (ankunftIn: number) => mitGaesten([GAST.sitzt({ stuecke: [gegeben('lachs-nigiri', { ankunftIn })] }), GAST.leer]);
-    b.zeige(nach(gaeste.hinuebergleiten), { ereignisse: [{ art: 'gegeben', platz: 0, rezept: 'lachs-nigiri', stuecke: 1, von: 'teller', falsch: false }] });
-    const stueck = () => b.welt(b.aufDemBrett(0)[0]!);
+    b.zeige(nach(gaeste.hinuebergleiten), { ereignisse: [{ art: 'gegeben', platz: 0, rezept: 'lachs-nigiri', stuecke: 1, von: 'vorDemChef', falsch: false }] });
+    const stueck = () => b.welt(b.aufDemTeller(0)[0]!);
     const start = stueck();
     expect(start.distanceTo(schwebte)).toBeLessThan(3);
     b.zeige(nach(gaeste.hinuebergleiten / 2), { sekunden: gaeste.hinuebergleiten / 2 });
     const mitte = stueck();
     b.zeige(nach(0), { sekunden: gaeste.hinuebergleiten / 2 });
-    const liegt = stueck();
+    // Angekommen ruht es und ist eine Kopie im gemeinsamen Netz seiner Sorte.
+    expect(b.aufDemTeller(0)).toEqual([]);
+    const liegt = b.ruhend('lachs-nigiri')[0]!.ort;
     expect(liegt.distanceTo(start)).toBeGreaterThan(10);
     expect(mitte.distanceTo(start)).toBeGreaterThan(3);
     expect(mitte.distanceTo(liegt)).toBeGreaterThan(3);
     // Neu aufgebaut liegt es an derselben Stelle.
     const neu = baue();
     neu.zeige(nach(0));
-    expect(neu.welt(neu.aufDemBrett(0)[0]!).distanceTo(liegt)).toBeLessThan(0.01);
+    expect(neu.ruhend('lachs-nigiri')[0]!.ort.distanceTo(liegt)).toBeLessThan(0.01);
   });
 
   test.each([
-    // Nigiri sind länger als tief: Das Ende zur Brettmitte fehlt. Maki sind rund: Die Seite beim Gast fehlt.
+    // Nigiri sind länger als tief: Das Ende zur Tellermitte fehlt. Maki sind rund: Die Seite beim Gast fehlt.
     ['lachs-nigiri', 'x', 'min'],
     ['lachs-maki', 'z', 'max'],
   ] as const)('%s wird beim Essen in drei Bissen kleiner, die andere Kante bleibt', (rezept, achse, kante) => {
@@ -287,38 +301,41 @@ describe('die Stücke auf dem Weg zum Gast', () => {
     const bestellung = [{ rezept, stuecke: 2 }];
     const isst = (seit: number) =>
       mitGaesten([GAST.sitzt({ bestellung, stuecke: [gegeben(rezept), gegeben(rezept)], isst: { stueck: 0, seit } }), GAST.leer]);
-    const masse = (nummer: number) => {
-      const box = kasten(b.aufDemBrett(0)[nummer]!);
+    const masse = () => {
+      const box = kasten(b.aufDemTeller(0)[0]!);
       return { laenge: box.max[achse] - box.min[achse], kante: box[kante][achse] };
     };
     b.zeige(isst(0));
-    const ganz = masse(0);
+    const ganz = masse();
+    const [anderes] = b.ruhend(rezept);
     // Vor dem ersten Bissen, nach dem ersten und nach dem zweiten. Dazwischen springt nichts.
     for (const [anteil, bleibt] of [[0.3, 1], [0.35, 2 / 3], [0.65, 2 / 3], [0.7, 1 / 3], [0.99, 1 / 3]] as const) {
       b.zeige(isst(anteil * gaeste.essen));
-      expect(masse(0).laenge / ganz.laenge).toBeCloseTo(bleibt, 1);
-      expect(masse(0).kante).toBeCloseTo(ganz.kante);
-      expect(masse(1).laenge).toBeCloseTo(ganz.laenge);
+      expect(masse().laenge / ganz.laenge).toBeCloseTo(bleibt, 1);
+      expect(masse().kante).toBeCloseTo(ganz.kante);
+      expect(b.ruhend(rezept)).toEqual([anderes]);
     }
-    // Aufgegessen ist nur noch das andere da, und es ist ganz. Das Netz des ersten wird dafür wieder ganz.
+    // Aufgegessen ist nur noch das andere da, und es ist ganz.
     b.zeige(mitGaesten([GAST.sitzt({ bestellung, stuecke: [gegeben(rezept, { gegessen: true }), gegeben(rezept)] }), GAST.leer]));
-    expect(b.aufDemBrett(0)).toHaveLength(1);
-    expect(masse(0).laenge).toBeCloseTo(ganz.laenge);
+    b.zeige(mitGaesten([GAST.sitzt({ bestellung, stuecke: [gegeben(rezept, { gegessen: true }), gegeben(rezept)] }), GAST.leer]), { sekunden: 1 });
+    expect(b.aufDemTeller(0)).toEqual([]);
+    expect(b.ruhend(rezept).map(({ groesse }) => groesse)).toEqual([anderes!.groesse]);
   });
 
   test('isst er eines, rückt das nächste auf seinen Platz nach', () => {
     const b = baue();
     const stand = (gegessen: boolean) => mitGaesten([frosch({ stuecke: [gegeben('lachs-maki', { gegessen }), gegeben('lachs-maki')] }), GAST.leer]);
     b.zeige(stand(false));
-    const [erster, zweiter] = b.aufDemBrett(0).map((netz) => b.welt(netz));
+    const [erster, zweiter] = b.ruhend('lachs-maki').map(({ ort }) => ort);
     b.zeige(stand(true));
-    expect(b.aufDemBrett(0)).toHaveLength(1);
-    expect(b.welt(b.aufDemBrett(0)[0]!).distanceTo(zweiter!)).toBeLessThan(0.01);
+    expect(b.aufDemTeller(0)).toHaveLength(1);
+    expect(b.welt(b.aufDemTeller(0)[0]!).distanceTo(zweiter!)).toBeLessThan(0.01);
     b.zeige(stand(true), { sekunden: bewegung.absinken });
-    expect(b.welt(b.aufDemBrett(0)[0]!).distanceTo(erster!)).toBeLessThan(0.01);
+    expect(b.aufDemTeller(0)).toEqual([]);
+    expect(b.ruhend('lachs-maki').map(({ ort }) => ort.distanceTo(erster!) < 0.01)).toEqual([true]);
   });
 
-  test('vom Teller schweben nur so viele, wie er bekäme, der Rest bleibt liegen', () => {
+  test('vom Lack schweben nur so viele, wie er bekäme, der Rest bleibt liegen', () => {
     const b = baue();
     const stand = mitGaesten([frosch(), GAST.leer], { vorDemChef: MAKI.bereit().vorDemChef, zutatenreihe: MAKI_REIHE });
     b.zeige(stand);
@@ -339,13 +356,13 @@ describe('die Stücke auf dem Weg zum Gast', () => {
     expect(b.sichtbar('arbeitsplatz', 'lachs-maki')).toHaveLength(2);
     const nach = mitGaesten([frosch({ stuecke: [1, 2].map(() => gegeben('lachs-maki', { ankunftIn: gaeste.hinuebergleiten })) }), GAST.leer], { ablage: ablage.slice(2) });
     b.zeige(nach, { ereignisse: [{ art: 'gegeben', platz: 0, rezept: 'lachs-maki', stuecke: 2, von: 'ablage', falsch: false }] });
-    expect(b.aufDemBrett(0)).toHaveLength(2);
+    expect(b.aufDemTeller(0)).toHaveLength(2);
     b.zeige(nach, { sekunden: bewegung.absinken });
     b.sichtbar('ablage', 'lachs-maki').forEach((netz, i) => expect(b.welt(netz).distanceTo(orte[i]!)).toBeLessThan(0.01));
   });
 });
 
-describe('das Servierbrett auf jedem Hochformat', () => {
+describe('der Gästeteller auf jedem Hochformat', () => {
   const FORMATE = [
     [360, 640],
     [390, 750],
@@ -357,11 +374,11 @@ describe('das Servierbrett auf jedem Hochformat', () => {
   const voll = (gast: string) =>
     GAST.sitzt({
       gast,
-      bestellung: [NIGIRI_WUNSCH(3), MAKI_WUNSCH(6)],
-      stuecke: ['lachs-nigiri', 'lachs-nigiri', 'lachs-maki', 'lachs-maki', 'lachs-maki', 'lachs-maki'].map((rezept) => gegeben(rezept)),
+      bestellung: [NIGIRI_WUNSCH(2), MAKI_WUNSCH(4)],
+      stuecke: ['lachs-nigiri', 'lachs-nigiri', 'lachs-maki', 'lachs-maki'].map((rezept) => gegeben(rezept)),
     });
-  /** Auch der Teller vor dem Chef liegt voll. */
-  const TELLER = { vorDemChef: MAKI.bereit().vorDemChef, zutatenreihe: MAKI_REIHE };
+  /** Auch vor dem Chef liegt alles. */
+  const VOLL = { vorDemChef: MAKI.bereit().vorDemChef, zutatenreihe: MAKI_REIHE };
 
   /** Jede Ecke eines Dings einmal, in der Welt. Mit `farben` nur die in diesen Farben der Palette. */
   function ecken(ding: Object3D, farben?: readonly string[]): Vector3[] {
@@ -369,34 +386,45 @@ describe('das Servierbrett auf jedem Hochformat', () => {
     const alle = new Map<string, Vector3>();
     ding.traverse((teil) => {
       const { geometry, matrixWorld } = teil as Mesh;
+      const kopien = (teil as InstancedMesh).isInstancedMesh ? (teil as InstancedMesh) : null;
+      const lagen = Array.from({ length: kopien?.count ?? 1 }, (_, i) => {
+        const lage = new Matrix4();
+        kopien?.getMatrixAt(i, lage);
+        return lage.premultiply(matrixWorld);
+      });
       const orte = geometry?.getAttribute('position');
       if (!orte) return;
       const farbe = geometry.getAttribute('color');
       for (let i = 0; i < orte.count; i++) {
         if (gesucht && !gesucht.some((rgb) => rgb.every((wert, k) => Math.abs(wert - farbe.getComponent(i, k)) < 1e-3))) continue;
-        const ecke = new Vector3().fromBufferAttribute(orte, i).applyMatrix4(matrixWorld);
-        alle.set(ecke.toArray().map((wert) => wert.toFixed(2)).join(), ecke);
+        for (const lage of lagen) {
+          const ecke = new Vector3().fromBufferAttribute(orte, i).applyMatrix4(lage);
+          alle.set(ecke.toArray().map((wert) => wert.toFixed(2)).join(), ecke);
+        }
       }
     });
     return [...alle.values()];
   }
 
-  test.each(FORMATE)('bei %i × %i liegt es mit allem darauf unter Augen und Mund seines Gasts', (breite, hoehe) => {
+  test.each(FORMATE)('bei %i × %i liegt er mit allem darauf unter Augen und Mund seines Gasts', (breite, hoehe) => {
     const b = baue(breite, hoehe);
     for (const rechts of [voll(FROSCH), GAST.zahlt(FROSCH)]) {
-      b.zeige(mitGaesten([voll(KATZE), rechts], TELLER));
+      b.zeige(mitGaesten([voll(KATZE), rechts], VOLL));
       for (const platz of [0, 1]) {
         const gesicht = ecken(b.netze[platz]!, ['nacht', 'wange']).map((ecke) => aufDemBild(ecke, b.kamera)[1]);
-        const brett = ecken(b.gruppe(`brett-${platz}`)!).map((ecke) => aufDemBild(ecke, b.kamera)[1]);
+        const darauf = [`teller-${platz}`, 'ruhend-lachs-nigiri', 'ruhend-lachs-maki'].flatMap((name) => {
+          const ding = b.gruppe(name);
+          return ding ? ecken(ding).map((ecke) => aufDemBild(ecke, b.kamera)[1]) : [];
+        });
         expect(gesicht.length).toBeGreaterThan(8);
-        expect(Math.max(...brett)).toBeLessThan(Math.min(...gesicht));
+        expect(Math.max(...darauf)).toBeLessThan(Math.min(...gesicht));
       }
     }
   });
 
   test.each(FORMATE)('bei %i × %i verdeckt nichts von der Arbeitsfläche, was darauf liegt', (breite, hoehe) => {
     const b = baue(breite, hoehe);
-    b.zeige(mitGaesten([voll(KATZE), GAST.zahlt(FROSCH)], TELLER));
+    b.zeige(mitGaesten([voll(KATZE), GAST.zahlt(FROSCH)], VOLL));
     const strahl = new Raycaster();
     const verdeckt = (ecke: Vector3) => {
       const weit = ecke.distanceTo(b.kamera.position);
@@ -404,16 +432,16 @@ describe('das Servierbrett auf jedem Hochformat', () => {
       const treffer = strahl.intersectObject(b.gruppe('arbeitsplatz')!)[0];
       return treffer !== undefined && treffer.distance < weit - 0.1;
     };
-    for (const platz of [0, 1]) {
-      for (const ding of b.aufDemBrett(platz)) expect(ecken(ding).filter(verdeckt), ding.name).toEqual([]);
-    }
+    const darauf = [...b.aufDemTeller(1), b.gruppe('ruhend-lachs-nigiri')!, b.gruppe('ruhend-lachs-maki')!];
+    expect(darauf).toHaveLength(3);
+    for (const ding of darauf) expect(ecken(ding).filter(verdeckt), ding.name).toEqual([]);
   }, 30_000);
 
-  test('auf 390 × 844 liegt es, wo die Daten es nennen, und auf jedem Format vor demselben Hocker', () => {
+  test('auf 390 × 844 liegt er, wo die Daten es nennen, und auf jedem Format vor demselben Hocker', () => {
     const lagen = FORMATE.map(([breite, hoehe]) => {
       const b = baue(breite, hoehe);
       b.zeige(mitGaesten([GAST.sitzt(), GAST.sitzt()]));
-      return [0, 1].map((platz) => b.welt(b.gruppe(`brett-${platz}`)!));
+      return [0, 1].map((platz) => b.welt(b.gruppe(`teller-${platz}`)!));
     });
     const muster = lagen[3]!;
     for (const lage of lagen) {
@@ -425,8 +453,8 @@ describe('das Servierbrett auf jedem Hochformat', () => {
     }
     const b = baue();
     b.zeige(mitGaesten([GAST.sitzt(), GAST.leer]));
-    const oben = b.welt(b.gruppe('brett-0')!).add(new Vector3(0, 2, 0));
-    aufDemBild(oben, b.kamera).forEach((wert, i) => expect(wert).toBeCloseTo(gaeste.hocker[0]!.brett[i]!, 0));
+    const oben = b.welt(b.gruppe('teller-0')!).setY(kasten(b.gruppe('teller-0')!).max.y);
+    aufDemBild(oben, b.kamera).forEach((wert, i) => expect(wert).toBeCloseTo(gaeste.hocker[0]!.teller[i]!, 0));
   });
 
   test.each(FORMATE)('bei %i × %i fliegen die Münzen von der Schale los, und die Hand tippt über der Arbeitsfläche', (breite, hoehe) => {
@@ -435,7 +463,7 @@ describe('das Servierbrett auf jedem Hochformat', () => {
     b.zeige(zahlt);
     // Nach 0,35 Sekunden ist die Fingerkuppe am Ziel.
     b.zeige(zahlt, { sekunden: 0.35 });
-    const schale = b.aufDemBrett(0)[0]!;
+    const schale = b.aufDemTeller(0)[0]!;
     const oben = aufDemBild(b.welt(schale).setY(kasten(schale).max.y), b.kamera);
     const kuppe = aufDemBild(b.welt(b.gruppe('hilfe')!.children[0]!), b.kamera);
     expect(kuppe[0]).toBeCloseTo(oben[0], 0);
@@ -453,11 +481,11 @@ describe('die Hilfe-Hand beim Bedienen', () => {
   const vorDemChef = STAENDE.bereit().vorDemChef;
   const ablage = [MAKI_ROLLE];
 
-  test('schiebt Fertiges vom Teller zu dem, dem es fehlt, beim ersten Mal sofort', () => {
-    const [x, y] = gaeste.hocker[1]!.brett;
+  test('schiebt Fertiges vom Lack zu dem, dem es fehlt, beim ersten Mal sofort', () => {
+    const [x, y] = gaeste.hocker[1]!.teller;
     const stand = mitGaesten([frosch(), GAST.sitzt()], { vorDemChef, ablage });
     const nach = [x, y - inhalte.balancing.gesten.ablegenSchwebehoehe];
-    expect(vor(stand)).toMatchObject({ anlass: 'servieren 1 teller', sofort: true, geste: { art: 'ziehen', nach } });
+    expect(vor(stand)).toMatchObject({ anlass: 'servieren 1 fertiges', sofort: true, geste: { art: 'ziehen', nach } });
     expect(vor({ ...stand, kenntServieren: true })).toMatchObject({ sofort: false });
   });
 
@@ -465,12 +493,6 @@ describe('die Hilfe-Hand beim Bedienen', () => {
     const blockiert = frosch({ stuecke: [gegeben('lachs-nigiri', { anteil: 20, gegessen: true })], pause: { art: 'blockiert', seit: 1 } });
     expect(vor(mitGaesten([GAST.leer, frosch()], { ablage }))).toMatchObject({ anlass: 'servieren 1 ablage', stueck: null });
     expect(vor(mitGaesten([GAST.leer, blockiert], { ablage }))?.anlass ?? '').not.toMatch(/servieren/);
-  });
-
-  test('macht Falsches nur dem vor, der sonst festsäße', () => {
-    const voll = Array.from({ length: inhalte.balancing.ablage.plaetze.find(({ sushi }) => sushi === 'nigiri')!.stuecke.length }, () => NIGIRI);
-    const stand = mitGaesten([frosch(), GAST.leer], { vorDemChef, ablage: voll });
-    expect(vor(stand)).toMatchObject({ anlass: 'falsch 0', sofort: false });
   });
 
   test('tippt zuerst auf die Zahlschale, beim ersten Mal sofort, danach erst nach einer Weile', () => {
@@ -484,6 +506,108 @@ describe('die Hilfe-Hand beim Bedienen', () => {
       const [x] = aufDemBild(b.welt(b.gruppe('hilfe')!.children[0]!), b.kamera);
       expect(x).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Teller, Stapel und Müll', () => {
+  const vorDemChef = STAENDE.bereit().vorDemChef;
+  const ohneTeller = mitGaesten([GAST.sitzt({ teller: null }), GAST.benutzt], { vorDemChef });
+  const vomStapel: Gezogen = { was: 'teller', platz: null, ort: [-6, 20] };
+  const inDerLuft = (b: ReturnType<typeof baue>) => b.gruppe('tresen')!.children.filter((kind) => kind.name.startsWith('gaesteteller'));
+
+  test('Stapel und geschlossener Eimer sind immer zu sehen, über dem Müll ist er offen, ohne zu springen', () => {
+    const b = baue();
+    b.zeige(mitGaesten([GAST.leer, GAST.leer]));
+    expect(b.gruppe('tellerstapel')).toBeDefined();
+    const eimer = b.gruppe('muell')!;
+    expect(namen(eimer.children as Mesh[])).toEqual(['muell']);
+    const ort = eimer.position.clone();
+    const drueber: Gezogen = { was: 'fertiges', ort: [-6, -50], stuecke: 1, ziel: { art: 'muell' } };
+    b.zeige(mitGaesten([GAST.leer, GAST.leer], { vorDemChef }), { gezogen: drueber, finger: [-6, -50] });
+    expect(namen(eimer.children as Mesh[])).toEqual(['muell-offen']);
+    expect(eimer.position).toEqual(ort);
+  });
+
+  test('Angefangenes hängt als Ganzes am Finger, über dem Müll so klein, dass es hineinpasst', () => {
+    const b = baue();
+    const stand = MAKI.rollen();
+    b.zeige(stand);
+    const ausmass = () => {
+      const box = new Box3();
+      for (const name of ['noriblatt', 'reisfeld', 'lachsstreifen-paar']) box.expandByObject(b.gruppe('arbeitsplatz')!.getObjectByName(name)!);
+      return { breite: box.max.x - box.min.x, mitte: box.getCenter(new Vector3()) };
+    };
+    const liegt = ausmass();
+    const matte = () => b.gruppe('arbeitsplatz')!.getObjectByName('bambusmatte')!.position.toArray();
+    const vorher = matte();
+    b.zeige(stand, { gezogen: { was: 'angefangenes', ort: [-20, -20], ziel: null }, finger: [-20, -20], sekunden: 1 });
+    b.zeige(stand, { gezogen: { was: 'angefangenes', ort: [-20, -20], ziel: null }, finger: [-20, -20], sekunden: 1 });
+    expect(ausmass().breite).toBeCloseTo(liegt.breite, -1);
+    expect(ausmass().mitte.x).toBeLessThan(liegt.mitte.x - 15);
+    const drueber: Gezogen = { was: 'angefangenes', ort: [-6, -50], ziel: { art: 'muell' } };
+    b.zeige(stand, { gezogen: drueber, finger: [-6, -50], sekunden: 1 });
+    b.zeige(stand, { gezogen: drueber, finger: [-6, -50], sekunden: 1 });
+    expect(ausmass().breite).toBeLessThan(16);
+    // Die Matte ist nur Unterlage und bleibt liegen.
+    expect(matte()).toEqual(vorher);
+  });
+
+  test('beim Loslassen fällt, was am Finger hing, hinein, und der Deckel bleibt so lange offen', () => {
+    const b = baue();
+    const drueber: Gezogen = { was: 'fertiges', ort: [-6, -50], stuecke: 1, ziel: { art: 'muell' } };
+    const stand = mitGaesten([GAST.leer, GAST.leer], { vorDemChef });
+    for (let i = 0; i < 2; i++) b.zeige(stand, { gezogen: drueber, finger: [-6, -50], sekunden: 1 });
+    const leer = mitGaesten([GAST.leer, GAST.leer]);
+    b.zeige(leer, { ereignisse: [{ art: 'weggeworfen', was: 'fertiges' }] });
+    const faellt = () => namen(b.gruppe('faellt')!.children as Mesh[]);
+    expect(faellt()).toEqual(['lachs-nigiri']);
+    expect(namen(b.gruppe('muell')!.children as Mesh[])).toEqual(['muell-offen']);
+    b.zeige(leer, { sekunden: bewegung.absinken });
+    expect(faellt()).toEqual([]);
+    expect(namen(b.gruppe('muell')!.children as Mesh[])).toEqual(['muell']);
+  });
+
+  test('vom Stapel gezogen leuchtet der Umriss an jedem Platz ohne Teller', () => {
+    const b = baue();
+    b.zeige(ohneTeller);
+    expect([b.gruppe('umriss-0'), b.gruppe('umriss-1')]).toEqual([undefined, undefined]);
+    b.zeige(ohneTeller, { gezogen: vomStapel, finger: [-6, 10] });
+    expect(b.gruppe('umriss-0')).toBeDefined();
+    expect(b.gruppe('umriss-1')).toBeUndefined();
+    expect(namen(inDerLuft(b) as Mesh[])).toEqual(['gaesteteller']);
+  });
+
+  test('fehlt der Teller, leuchtet der Umriss dort eine Weile, und der Stapel wippt', () => {
+    const b = baue();
+    b.zeige(ohneTeller);
+    b.zeige(ohneTeller, { ereignisse: [{ art: 'tellerFehlt', platz: 0 }] });
+    b.zeige(ohneTeller, { sekunden: bewegung.federn / 4 });
+    expect(b.gruppe('umriss-0')).toBeDefined();
+    expect(Math.abs(b.gruppe('tellerstapel')!.children[0]!.rotation.z)).toBeGreaterThan(0.05);
+    b.zeige(ohneTeller, { sekunden: bewegung.umrissAufleuchten });
+    expect(b.gruppe('umriss-0')).toBeUndefined();
+  });
+
+  test('der benutzte Teller am Finger fehlt an seinem Platz und gleitet nach dem Abräumen auf den Stapel', () => {
+    const b = baue();
+    b.zeige(ohneTeller);
+    b.zeige(ohneTeller, { gezogen: { was: 'teller', platz: 1, ort: [10, 20] }, finger: [10, 10] });
+    expect(b.gruppe('teller-1')).toBeUndefined();
+    expect(namen(inDerLuft(b) as Mesh[])).toEqual(['gaesteteller-benutzt']);
+    const fort = mitGaesten([GAST.sitzt({ teller: null }), GAST.leer], { vorDemChef });
+    b.zeige(fort, { ereignisse: [{ art: 'tellerAbgeraeumt', platz: 1 }] });
+    expect(inDerLuft(b)).toHaveLength(1);
+    b.zeige(fort, { sekunden: bewegung.absinken });
+    expect(inDerLuft(b)).toHaveLength(0);
+  });
+
+  test('ruhende Stücke sind je Sorte ein einziges Netz für alle Gäste', () => {
+    const b = baue();
+    const stuecke = ['lachs-nigiri', 'lachs-maki', 'lachs-maki'].map((rezept) => gegeben(rezept));
+    const bestellung = [NIGIRI_WUNSCH(2), MAKI_WUNSCH(4)];
+    b.zeige(mitGaesten([GAST.sitzt({ bestellung, stuecke }), GAST.sitzt({ bestellung, stuecke })]));
+    expect([b.ruhend('lachs-nigiri').length, b.ruhend('lachs-maki').length]).toEqual([2, 4]);
+    expect([b.aufDemTeller(0), b.aufDemTeller(1)]).toEqual([[], []]);
   });
 });
 
