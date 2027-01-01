@@ -73,6 +73,7 @@ test('von der leeren Theke bis zum nächsten Gast, mit einem falschen Stück, ei
   /** Anteil der Bildpunkte, die anders sind als bei leerer Theke. */
   const andersAlsLeer = async (nur: typeof TELLER) => (await vergleiche(seite, await seite.screenshot(), leer, { nur })).anteil;
   const unterschied = async (eins: Buffer, zwei: Buffer, nur: typeof TELLER) => (await vergleiche(seite, eins, zwei, { nur })).anteil;
+  const lachsanteil = async (wo: typeof TELLER) => (await lachsIn(seite, wo)).anteil;
   const lachsAuf = async (wo: typeof TELLER) => (await lachsIn(seite, wo)).flecken;
 
   expect(await geldstand()).toBe(0);
@@ -93,11 +94,12 @@ test('von der leeren Theke bis zum nächsten Gast, mit einem falschen Stück, ei
   await fotografiere('nigiri-unterwegs');
   await lassVergehen(gaeste.hinuebergleiten / 2 + gaeste.essen / 2);
   const vorher = await fotografiere('katze-isst');
-  expect(await lachsAuf(BRETT[KATZE]!), 'ein Nigiri liegt vor ihr').toBe(1);
+  const angebissen = await lachsanteil(BRETT[KATZE]!);
+  expect(angebissen, 'vor ihr liegt der Rest des Nigiri').toBeGreaterThan(0.02);
   expect(await lachsAuf(TELLER), 'der Teller ist leer').toBe(0);
   await s.verlasseDieApp();
   const nachher = await fotografiere('nach-app-wechsel');
-  expect(await lachsAuf(BRETT[KATZE]!), 'sie isst noch daran').toBe(1);
+  expect(await lachsanteil(BRETT[KATZE]!), 'sie isst dort weiter, wo sie war').toBeCloseTo(angebissen, 2);
   expect(await unterschied(nachher, vorher, GAST[FROSCH]!), 'der Frosch ist noch unterwegs').toBeLessThan(0.1);
   await lassVergehen(gaeste.essen / 2 + 0.2);
   expect(await lachsAuf(BRETT[KATZE]!), 'aufgegessen').toBe(0);

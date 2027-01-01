@@ -191,6 +191,18 @@ export async function setzeDichHin(browser: Browser, adresse: string, { liegen =
     return false;
   };
 
+  /**
+   * Ohne Hilfe-Hand, die sonst über dem Fertigen läge: Auf der freien Theke ruht kurz ein Finger, danach bleibt sie eine
+   * Weile weg. Ein bloßer Tipp zwischen zwei Bildern vertreibt sie nicht.
+   */
+  const ohneHand = async () => {
+    const frei: Ort = [5, -40];
+    await setzeAuf(frei);
+    await lassVergehen(0.5);
+    const bild = await seite.screenshot();
+    await hebeAb(frei);
+    return bild;
+  };
   /** Schiebt, was bei `von` liegt, nach oben zum Gast auf diesem Hocker. */
   const gib = (platz: number, von: Ort) => ziehe(...gerade(von, gaeste.hocker[platz]!.brett));
   /** Tippt auf den Gast, auf seine Brust. */
@@ -227,5 +239,5 @@ export async function setzeDichHin(browser: Browser, adresse: string, { liegen =
 
   if (liegen.length > 0) await beruehre('touchStart', ...liegen);
   await lassVergehen(warten);
-  return { seite, fehler, geladen: () => geladen, last, lassVergehen, setzeAuf, hebeAb, lege, schneide, ziehe, holen, durchgang, ergebnis, warteBisBereit, handWinkt, gib, kassiere, verlasseDieApp, unterbrich };
+  return { seite, fehler, geladen: () => geladen, last, lassVergehen, lege, schneide, ziehe, holen, durchgang, ergebnis, warteBisBereit, handWinkt, ohneHand, gib, kassiere, verlasseDieApp, unterbrich };
 }
