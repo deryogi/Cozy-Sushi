@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-037. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -29,7 +29,7 @@ Es sind keine Zeitlimits: Im Spiel läuft nie eine Uhr gegen den Spieler.
 Beide sind vollwertig und brauchen einander: Geld und Erfahrung kommen aus der Arbeit als Chef, wachsen kann das Restaurant nur durch Planen.
 Den Schwerpunkt setzt der Spieler selbst, aber früher oder später braucht er beide Seiten. Er wechselt nahtlos, wann er möchte.
 
-**Der Start (E-018):** eine Theke mit zwei Hockern. Alles Weitere entsteht durch Planen und Ausbau.
+**Der Start (E-018):** eine Theke mit zwei Hockern in einem kleinen Restaurant an der Straße. Alles Weitere entsteht durch Planen, mehr Platz später vor allem durch den Wechsel in größere Restaurants (E-038, Abschnitt 3).
 
 **Reihenfolge beim Bauen (E-010, E-011):** Zuerst kommt das Sushi-Machen, dort steckt der meiste Aufwand. Das Planen wächst danach dazu.
 Einkaufszettel, Einkauf und Einräumen lockern auf. Sie bleiben kürzer und einfacher als das Sushi-Machen.
@@ -59,20 +59,20 @@ Zehn Durchgänge dauern rund fünf Minuten und machen rund sieben Gäste satt.
 
 1. **Zutaten vorbereiten (E-006, geplant für Phase 2):** Zutaten aus dem Lager holen, Reis kochen, Zutaten klein schneiden, in ruhigen, einfachen Handgriffen.
 2. **Sushi machen:** sechs bis zehn Durchgänge, auf Bestellung oder auf Vorrat. Der Spieler schiebt die Stücke über die Theke, die Gäste sitzen dort (E-009).
-3. **Kurz ins Restaurant, Sicht schräg von oben (Phase 2):** Gästen zusehen, den Geldstand sehen, eine erste Verbesserung kaufen, am besten den dritten Hocker. Das freie Aufstellen und Einrichten kommt in Phase 3.
+3. **Kurz ins Restaurant, Sicht schräg von oben (Phase 2):** Gästen zusehen, den Geldstand sehen, den dritten Hocker kaufen und aufstellen. Er ist der erste und zunächst einzige Kauf (E-039, Abschnitt 3). Danach wird Deko freigeschaltet. Das freie Einrichten kommt in Phase 3.
 4. **Auflockerung (E-007, E-011, Phase 2), wenn der Spieler Nachschub möchte:**
    - **Einkaufszettel schreiben:** Der Spieler sieht, welche Zutaten er hat und wie viel Platz frei ist, und schreibt auf, was er haben möchte.
    - **Einkaufen:** In Phase 2 wird einfach gekauft, was auf dem Zettel steht. In Phase 4 kommt der Einkauf im Großhandel als Minispiel dazu.
    - **Einräumen:** Der Spieler räumt selbst ein, Gekühltes ins Kühlhaus, alles andere in die Vorräte. Siehe Abschnitt 3.
 
-**Laufband (E-009, Phase 4):** Es kommt erst mit größeren Räumen und bringt mehr Gäste unter. Die Theke bleibt daneben bestehen.
+**Laufband (E-009, E-038, Phase 4):** Es geht nur in Restaurants, die groß genug sind, nie im ersten, und bringt mehr Gäste unter. Die Theke bleibt daneben bestehen.
 
 **Im vollen Spiel beim Planen [Später], 3 bis 5 Minuten:**
 
-1. **Hinsehen:** Der Chef macht langsam Sushi, Helfer erledigen ihre Arbeiten, Gäste essen.
-2. **Entscheiden:** Was hole ich als Nächstes? Einen Hocker, ein Möbelstück, eine Ausrüstung, einen Platz im Kühlhaus oder den nächsten Helfer.
+1. **Hinsehen:** Der Chef macht langsam Sushi, Gäste essen, in größeren Restaurants erledigen Helfer ihre Arbeiten.
+2. **Entscheiden:** Was hole ich als Nächstes? Im ersten Restaurant den dritten Hocker, danach Deko (E-039). In größeren Restaurants auch Möbel, Ausrüstung, Platz im Kühlhaus, weitere Plätze für Gäste oder den nächsten Helfer.
 3. **Umsetzen:** kaufen, aufstellen, umräumen, die Speisekarte ändern (V).
-4. **Wirkung an der Theke erleben:** Ein neuer Gast setzt sich, ein neues Messer liegt bereit, eine Arbeit läuft von allein.
+4. **Wirkung an der Theke erleben:** Ein neuer Gast setzt sich, ein neues Messer liegt bereit, eine lästige Arbeit ist abgegeben.
 
 Reicht das Geld noch nicht, geht der Spieler zurück an die Theke. Dort verdient er es viel schneller. Der Chef allein schafft am Anfang in derselben Zeit nur rund ein Zehntel.
 
@@ -85,12 +85,13 @@ Reicht das Geld noch nicht, geht der Spieler zurück an die Theke. Dort verdient
 
 **Was weiterläuft, wenn der Spieler nicht selbst Hand anlegt [Später]:**
 
-| Lage | Chef | Andere Helfer |
+| Lage | Chef | Andere Helfer (erst in größeren Restaurants, E-038) |
 |---|---|---|
 | Spieler steht an der Theke | ruht, denn der Spieler ist selbst der Chef | arbeiten weiter (V) |
 | Spieler plant, Spiel ist offen | arbeitet langsam, beginnt auch neue Durchgänge und füllt den Vorrat | arbeiten weiter |
 | Spiel ist geschlossen | steht still. Langfristig vielleicht mit 5 bis 10 Prozent | wie der Chef |
 
+Die Tabelle gilt für das Restaurant, in dem der Spieler gerade ist. Im Endgame arbeitet in jedem anderen ein eingestellter Chef weiter (E-038).
 Die Regeln dazu stehen in Abschnitt 3, „Automatik".
 
 ### Über eine Sitzung: der Besuch im Restaurant
@@ -98,7 +99,7 @@ Die Regeln dazu stehen in Abschnitt 3, „Automatik".
 **In der ersten Version [V1]:** rund fünf Minuten, so lange der Spieler mag. Es gibt kein Sitzungsziel.
 
 **Im vollen Spiel [Später], 10 bis 15 Minuten:** etwa drei Runden, an der Theke und beim Planen. Wie viel wovon, entscheidet der Spieler. Danach hat der Spieler mindestens zwei dieser drei Dinge erlebt:
-einen Stufenaufstieg über die Erfahrungsleiste, ein neues Möbelstück oder eine neue Ausrüstung, einen Fortschritt beim größeren Sparziel, etwa dem nächsten Hocker oder Helfer.
+einen Stufenaufstieg über die Erfahrungsleiste, etwas Neues für den Laden (Deko, in größeren Restaurants auch Möbel oder Ausrüstung), einen Fortschritt beim größeren Ziel, etwa dem nächsten Restaurant oder, in größeren Restaurants, dem nächsten Helfer.
 
 Aufhören geht jederzeit, auch mitten in einem Durchgang. Nichts geht verloren [V1].
 
@@ -111,16 +112,16 @@ Saubere Handgriffe → schöneres Sushi → etwas mehr Geld und Erfahrung → be
 
 | An der Theke entsteht | Beim Planen wird daraus | Das bringt an die Theke zurück |
 |---|---|---|
-| Geld aus Sushi | weitere Hocker, später Tische | mehr Gäste, mehr Bestellungen zur Auswahl, mehr Einnahmen |
+| Geld aus Sushi | mehr Plätze: zuerst der dritte Hocker (E-039), weitere Hocker und Tische in größeren Restaurants (E-038) | mehr Gäste, mehr Bestellungen zur Auswahl, mehr Einnahmen |
 | Geld aus Sushi | bessere Ausrüstung | schöneres Sushi, etwas mehr Geld und Erfahrung je Stück |
-| Geld aus Sushi | Personal, Ausbau des Lagers | weniger Nebenarbeit, mehr Zeit für Sushi |
-| Erfahrung aus Sushi | neue Rezepte und neue Dinge zum Kaufen | neue Handgriffe, Abwechslung |
+| Geld aus Sushi | Ausbau des Lagers, in größeren Restaurants Personal | weniger Nebenarbeit, mehr Zeit für das, was der Spieler gern macht |
+| Erfahrung aus Sushi | neue Rezepte, neue Dinge zum Kaufen, vielleicht das nächste Restaurant (E-038) | neue Handgriffe, Abwechslung, mehr Platz |
 
-Ohne eigene Arbeit an der Theke kommen Geld und Erfahrung nur sehr langsam, ohne Planen bleibt es bei zwei Hockern. Das ist ein Anreiz und keine Strafe: Es drängt nie, und nichts geht verloren.
+Ohne eigene Arbeit an der Theke kommen Geld und Erfahrung nur sehr langsam, ohne Planen bleibt es bei der kleinen Theke. Das ist ein Anreiz und keine Strafe: Es drängt nie, und nichts geht verloren.
 
 **Antrieb ohne Druck:** Der Spieler arbeitet auf etwas hin, nie gegen einen Verlust an. Vier feste Regeln:
 
-1. Geld sinkt nur, wenn der Spieler selbst etwas kauft oder einen Helfer mit seinem Einkaufszettel losschickt. Es gibt keine Miete, keine Löhne, keine Strafen. Personal und Upgrades werden einmal gekauft (E-016, endgültig entschieden wird im Balancing).
+1. Geld sinkt nur, wenn der Spieler selbst etwas kauft oder einen Helfer mit seinem Einkaufszettel losschickt. Es gibt keine laufende Miete, auch nicht für gemietete Restaurants (V, Abschnitt 3), keine Löhne, keine Strafen. Personal und Upgrades werden einmal gekauft (E-016, endgültig entschieden wird im Balancing).
 2. Weder Zutaten noch fertige Stücke verderben.
 3. Einfache Zutaten gibt es auch ohne Geld, damit niemand feststeckt (Annahme des Teams).
 4. Erfahrung, Stufen und Freigeschaltetes gehen nie verloren.
@@ -591,37 +592,62 @@ Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 ## 3. Progression
 
 **[Später], wird nach dem Prototyp ausgearbeitet.** Fest steht: Beim Sushi-Machen füllt sich eine Erfahrungsleiste, die Neues freischaltet.
-Bessere Ausrüstung hebt die Qualität zusätzlich zum Geschick. Das Restaurant wird eingerichtet und zieht später in größere Räume um.
+Bessere Ausrüstung hebt die Qualität zusätzlich zum Geschick. Der Spieler richtet sein Restaurant ein und arbeitet sich später durch gemietete Restaurants mit mehr Platz hoch (E-038).
 Als spätere Schritte sind außerdem bestätigt: Zutaten-Management als mehrere cozy Minispiele (Einkaufszettel und Einräumen in Phase 2, Großhandel in Phase 4),
 der Chef, der langsam weitermacht, und Personal, das Arbeiten automatisiert, die der Spieler abgibt. In der ersten Version gibt es keine Progression.
 
-**Ein Restaurant, lange Zeit (E-016).** Der Spieler führt sehr lange ein einziges Restaurant und macht es immer schöner. Ein Umzug bringt dasselbe Restaurant in größere Räume.
-Mehrere Restaurants sind Endgame und werden erst ausgearbeitet, wenn das eine Restaurant rund ist.
+**Ein Restaurant zur Zeit, lange Zeit (E-016, E-038).** Der Spieler führt immer nur ein Restaurant und macht es in Ruhe schöner. Zieht er um, geht es im nächsten weiter.
+Alle Restaurants gleichzeitig gibt es erst im Endgame. Das wird erst ausgearbeitet, wenn das eine Restaurant rund ist.
 
-**Mehr Plätze (E-018, E-009) [Später].** Das Restaurant beginnt als Theke mit zwei Hockern. Mehr Gäste finden nur Platz, wenn der Spieler plant und ausbaut:
+**Hocharbeiten statt anbauen (E-038) [Später].** Nur die Richtung. Zahlen, Stufen und eine Liste der Restaurants folgen, wenn die Phase ansteht.
 
-1. **Weitere Hocker an der Theke:** der erste Kauf beim Planen. Empfehlung: der dritte Hocker in Phase 2, weitere in Phase 3.
-2. **Tische:** mit dem Einrichten und den größeren Räumen, ab Phase 3.
-3. **Laufband:** bringt darüber hinaus Gäste unter, Phase 4.
+| Punkt | Richtung des Stakeholders | Davon offen |
+|---|---|---|
+| Andere Restaurants | Der Spieler mietet andere Restaurants, statt anzubauen. Jedes hat eigene Gegebenheiten, jedes weitere etwas mehr Platz. | |
+| Das erste Restaurant | Klein, an der Straße. Platz hat nur der Sushi-Chef. Dazu kommen nur ein dritter Hocker und Deko (E-039). Kein weiteres Personal, kein Laufband, keine Tische. | |
+| Freischalten | Weitere Restaurants muss man freischalten. | „Vielleicht" über eine bestimmte Stufe des Sushi-Chefs |
+| Mitnehmen | Was der Spieler freigeschaltet hat, nimmt er mit und stellt es im neuen Restaurant auf. | „Vielleicht" auch die Küchengeräte |
+| Größere Restaurants | Manche sind groß genug für ein Laufband. Helfer sind möglich. | „Vielleicht" Servierer. Welche Helfer es gibt, siehe Abschnitt 4 |
+| Höchste Stufe | Sie gehört zum Chef, nicht zum Restaurant. | |
+| Endgame | Ist der Chef im letzten Restaurant ganz aufgelevelt, darf der Spieler alle Restaurants gleichzeitig betreiben und zwischen ihnen wechseln. Wo er nicht ist, arbeitet ein Chef weiter. Dafür stellt er je Restaurant zuerst einen Chef ein. | Der Wechsel „vielleicht" per Wischen |
+
+- **Kein Druck:** Der Umzug hat keine Frist und ist nie Pflicht. Wer im kleinen Restaurant bleiben möchte, bleibt. Freigeschaltetes geht nie verloren (Abschnitt 1, Regel 4), und auch Gekauftes ist durch einen Umzug nie weg (V).
+- **„Mieten" heißt nicht laufende Miete (V).** Es bleibt bei „keine Miete" (E-003). Ob ein Restaurant einmal Geld kostet oder mit dem Freischalten da ist, ist offen.
+- **Ebenfalls offen:** was aus dem bisherigen Restaurant wird, bis im Endgame alle offenstehen, und wie sich Helfer dort auf mehrere Restaurants verteilen.
+
+**Ausbau des ersten Restaurants: dritter Hocker, dann Deko (E-039) [Später, ab Phase 2].** So lernt der Spieler das Planen:
+
+1. **Zuerst nur der Hocker.** Kommt das Planen dazu, lässt sich genau ein Gegenstand kaufen: der dritte Hocker. Er ist am Anfang nicht da. Alles andere ist ausgegraut.
+2. **Aufstellen lernen.** Der Spieler kauft den Hocker und stellt ihn auf. Daran lernt er, wie man Dinge platziert. Später wird daraus „vielleicht" ein Tutorial. Danach hat die Theke drei Plätze.
+3. **Dann Deko.** Steht der Hocker, wird Deko freigeschaltet.
+4. **Mehr gibt es dort nicht.** Alles andere bleibt im ersten Restaurant ausgegraut: weitere Hocker, Tische, Personal, Laufband. Nach dem Wortlaut („mehr gibt es dann da nicht") gilt das auch für Ausrüstung und den Ausbau des Kühlhauses (Lesart des Teams (V), er hat beides nicht eigens genannt).
+
+Der Hocker eilt nicht: Der Spieler kauft ihn, wann er möchte, und kann bis dahin alles an der Theke tun wie zuvor.
+
+**Mehr Plätze (E-018, E-009, E-038, E-039) [Später].** Das Spiel beginnt an einer Theke mit zwei Hockern. Mehr Gäste finden nur Platz, wenn der Spieler plant:
+
+1. **Dritter Hocker:** im ersten Restaurant, als erster Kauf (siehe oben). Mehr als drei Plätze hat es nie.
+2. **Weitere Hocker und Tische:** in den größeren Restaurants. Tische anzubauen ist ein Wunsch des Stakeholders (E-038).
+3. **Laufband:** bringt darüber hinaus Gäste unter, nur in Restaurants, die groß genug sind, Phase 4.
 
 Damit ein neuer Hocker spürbar ist, lassen sich Gäste im vollen Spiel mehr Zeit beim Essen: 75 Sekunden je Bestellung (Startwert) statt 3 je Stück in der ersten Version.
 Eine Bestellung macht rund 40 Sekunden Arbeit. Mit zwei Hockern hat der Spieler dann ungefähr zwei Drittel seiner Zeit eine Bestellung. Die ruhigen Momente dazwischen passen zum Vorarbeiten, Einräumen und Planen.
-Ab etwa vier Hockern liegt immer eine Bestellung bereit, und er sucht sich aus, was er machen möchte. Mehr Gäste bedeuten nie Eile, alle warten unbegrenzt.
+Mit dem dritten Hocker werden diese Momente seltener. Ab etwa vier Plätzen, also in größeren Restaurants, liegt immer eine Bestellung bereit, und er sucht sich aus, was er machen möchte. Mehr Gäste bedeuten nie Eile, alle warten unbegrenzt.
 Zielwert (Startwert): Nach rund 10 Minuten an der Theke reicht das Geld für den dritten Hocker. Weitere Zahlen und Preise folgen, wenn die Phase ansteht.
 
 **Zutaten vorbereiten (E-006, E-014) [Später, geplant für Phase 2].** Reis kochen und Zutaten klein schneiden kommen als neue, ruhige Handgriffe dazu.
 
-**Laufband (E-009) [Später, Phase 4].** Am Anfang wird nur über die Theke serviert. Das Laufband ist ein Ausbau für größere Räume.
-Es bringt mehr Gäste unter, als an der Theke Platz haben. Auch diese Gäste warten geduldig. Ohne Laufband geht nichts verloren.
+**Laufband (E-009, E-038) [Später, Phase 4].** Am Anfang wird nur über die Theke serviert. Das Laufband gibt es nur in Restaurants, die groß genug sind, im ersten nie.
+Der Spieler legt Stücke auf das Band, und die Gäste nehmen sie sich herunter. Es bringt mehr Gäste unter, als an der Theke Platz haben. Auch diese Gäste warten geduldig. Ohne Laufband geht nichts verloren.
 
 **Lager und Ausbau (E-007, E-008) [Später].** Vorgaben des Stakeholders:
 
 - Es gibt zwei Lagerorte, Kühlhaus und Vorräte (Phase 2). Der Spieler räumt Einkäufe selbst ein (Phase 2).
-- Am Anfang ist wenig Platz für Zutaten (Phase 2). Das Kühlhaus baut der Spieler später aus (Phase 3).
+- Am Anfang ist wenig Platz für Zutaten (Phase 2). Das Kühlhaus baut der Spieler später aus (Phase 3). Nach E-039 geht das erst in einem größeren Restaurant (Lesart des Teams (V)).
 - Das Lager ist nur für Zutaten. Fertige Stücke liegen auf den Vorratsbrettern (2.7) und brauchen keinen Lagerplatz.
 
 **Einräumen von Anfang an (Entscheidung des game-designer) [Später, Phase 2].** Das Einräumen kommt in einfacher Form zusammen mit dem ersten Einkauf.
-Einkäufe landen nicht von selbst im Lager, solange der Spieler dafür keinen Helfer eingestellt hat. Grund: Einräumen soll auflockern (E-011). Ohne den Handgriff wäre der Einkauf nur eine Liste.
+Einkäufe landen nicht von selbst im Lager, solange der Spieler dafür keinen Helfer eingestellt hat. Im ersten Restaurant räumt er immer selbst ein, denn für Helfer ist dort kein Platz (E-038). Grund: Einräumen soll auflockern (E-011). Ohne den Handgriff wäre der Einkauf nur eine Liste.
 
 - Die Lieferung besteht aus einigen Kisten. Der Spieler zieht jede Kiste ins Kühlhaus oder in die Vorräte.
 - Am falschen Ort gleitet die Kiste sanft zurück. Es gibt keine Note, keine Strafe und keine Uhr.
@@ -641,6 +667,7 @@ Zahlen (Plätze, Preise, Ausbaustufen) folgen, wenn die Phase ansteht.
 ### Automatik: feste Regeln (E-015) [Später]
 
 **Zweck:** Der Laden lebt weiter, während der Spieler plant. Selbst machen bleibt immer deutlich besser.
+**Leitgedanke (E-038):** Es geht nicht darum, viel zu automatisieren. Der Spieler sucht sich die Ecke des Restaurants aus, in der er es gemütlich haben will: dekorieren, Tische anbauen oder einfach Sushi machen. Lästige Aufgaben gibt er ab, wenn er will.
 Die Regeln gelten für den Chef, für jeden Helfer und für alles Automatische, das noch dazukommt.
 
 1. **Obergrenze:** Automatisch geht es höchstens halb so schnell und höchstens halb so gut wie von Hand. Das gilt auch für den Drei-Sterne-Chef spät im Spiel. Keine Ausrüstung und kein Ausbau hebt diese Grenze auf.
@@ -689,6 +716,10 @@ Die Qualität ist die des Durchgangs, aus dem das Stück kommt (2.6). Der Sockel
 **Bevorzugte Lösung (vom Stakeholder als „vielleicht" genannt):** Der Chef ist der Avatar des Spielers und zugleich sein erstes Personal, von Anfang an da und kostenlos.
 Er levelt mit der Erfahrungsleiste des Spielers hoch, bis zum Drei-Sterne-Chef. Entscheidet sich der Stakeholder dagegen, gelten dieselben Regeln für einen angestellten Chef.
 
+**Im ersten Restaurant (E-015, E-038):** Der Chef ist dort der Einzige, der arbeitet, denn nur für ihn ist Platz. Seine langsame Automatik gilt trotzdem schon dort: Der Spieler und der Chef teilen sich denselben Platz an der Theke. Steht der Spieler dort, macht er selbst Sushi. Plant er, macht der Chef allein langsam weiter. Eine zweite Person kommt nie dazu.
+
+**Im Endgame (E-038):** Jedes Restaurant braucht einen eigenen, eingestellten Chef, damit dort weitergearbeitet wird, während der Spieler woanders ist. Auch für diese Chefs gilt die Obergrenze. Wie sie sich zum Avatar verhalten, folgt, wenn die Phase ansteht.
+
 **Wann er arbeitet:** bei offenem Spiel, sobald der Spieler die Nahansicht verlassen hat. Steht der Spieler an der Theke, ruht er.
 Empfehlung für den Zeitpunkt: Phase 2, zusammen mit der Sicht schräg von oben, sobald es Geld und Erfahrung gibt.
 
@@ -731,6 +762,7 @@ Die Stufen dazwischen folgen, wenn die Phase ansteht.
 
 #### Personal
 
+- **Erst in größeren Restaurants (E-038):** Im ersten Restaurant ist für Helfer kein Platz. Dort macht der Spieler alles selbst, nur beim Sushi macht der Chef langsam weiter.
 - **Einmal kaufen, keine Löhne** (Neigung des Stakeholders, E-016, endgültig entschieden wird im Balancing). Auch Verbesserungen für Helfer kosten einmal.
 - **Sehr teuer:** Der erste Helfer ist ein großes Sparziel. Startwert: 3 bis 5 Sitzungen, in denen der Spieler mindestens die Hälfte der Zeit an der Theke steht. Wer mehr plant, spart etwas länger.
 - **Eine echte Entscheidung:** Jede Rolle nimmt eine andere Arbeit ab. Die Rollen stehen in Abschnitt 4.
@@ -738,7 +770,7 @@ Die Stufen dazwischen folgen, wenn die Phase ansteht.
 
 Damit „sehr teuer" keine Falle wird:
 
-1. Kein Helfer ist nötig. Alles geht immer auch von Hand, nichts im Spiel verlangt Personal.
+1. Kein Helfer ist nötig, auch nicht in großen Restaurants. Alles geht immer auch von Hand und dann schneller (E-038), nichts im Spiel verlangt Personal.
 2. Vor dem Kauf zeigt das Spiel genau, welche Arbeit der Helfer übernimmt und wie schnell er ist. Eine kurze Vorführung zeigt ihn bei der Arbeit (V).
 3. Jede Reihenfolge funktioniert. Keine Rolle braucht eine andere, um etwas zu nützen. Welche zuerst kommt, ändert den Alltag, nicht den Erfolg.
 4. Auch mit 0 Geld nach dem Kauf geht alles weiter (Abschnitt 1, Regeln 1 und 3).
@@ -757,25 +789,25 @@ Bis dahin steht bei geschlossenem Spiel alles still, wie in 2.8.
 ### Restaurant planen: die andere Seite des Spiels (E-013, E-015, E-018) [Später]
 
 **Zweck:** Ein vollwertiger, cozy Restaurant-Planer nach Art von Pizza Syndicate, ohne Druck. Nur hier wächst das Restaurant. Das Geld dafür kommt aus Sushi, am schnellsten aus dem eigenen.
-**Wann:** Es wächst mit den Phasen: Sicht und erste Verbesserung in Phase 2, Einrichten und Kühlhaus-Ausbau in Phase 3, der Rest in Phase 4. Mehrere Restaurants kommen erst im Endgame.
+**Wann:** Es wächst mit den Phasen: Sicht und dritter Hocker in Phase 2, Einrichten und Kühlhaus-Ausbau in Phase 3, der Rest in Phase 4. Was im ersten Restaurant ausgegraut ist (E-038, E-039), kommt nicht vor dem ersten Umzug. Die Phasen müssen daran noch angepasst werden. Alle Restaurants gleichzeitig gibt es erst im Endgame.
 
-**Antrieb:** Der Laden wird sichtbar schöner, Arbeiten laufen nach und nach von allein, und das nächste Sparziel ist immer zu sehen.
+**Antrieb:** Der Laden wird sichtbar schöner, das nächste Restaurant bietet etwas mehr Platz, und das nächste Ziel ist immer zu sehen. Lästige Arbeiten gibt der Spieler ab, wenn er möchte.
 Geld ist knapp genug für eine Wahl, aber nie eine Gefahr.
 
 | Teil | Stand | Was der Spieler entscheidet |
 |---|---|---|
-| Mehr Hocker und Tische | bestätigt (E-018), Tische sind ein Vorschlag (V) | Wann er für mehr Gäste Platz schafft. |
-| Einrichten | bestätigt (E-001) | Welche Möbel und welcher Schmuck, und wo sie stehen. |
-| Personal | bestätigt (E-003, E-015) | Wen er zuerst holt und welche Arbeit er selbst behält. |
-| Kühlhaus ausbauen | bestätigt (E-008) | Mehr Zutaten oder lieber etwas anderes. |
-| Ausrüstung | bestätigt (E-001, E-003) | Was das Sushi verbessert, das eigene und das des Chefs. |
-| Umzug in größere Räume | bestätigt (E-001) | Wann er umzieht. Alles Gekaufte kommt mit. |
-| Laufband | bestätigt (E-009) | Ob und wann er mehr Gäste unterbringt. |
+| Mehr Hocker und Tische | bestätigt (E-018, E-038, E-039). Im ersten Restaurant nur der dritte Hocker, alles Weitere in größeren | Wann er für mehr Gäste Platz schafft. |
+| Einrichten | bestätigt (E-001). Im ersten Restaurant nur Deko, nach dem dritten Hocker (E-039) | Welche Möbel und welcher Schmuck, und wo sie stehen. |
+| Personal | bestätigt (E-003, E-015), nur in größeren Restaurants (E-038) | Wen er zuerst holt und welche Arbeit er selbst behält. |
+| Kühlhaus ausbauen | bestätigt (E-008), im ersten Restaurant ausgegraut (E-039, Lesart (V)) | Mehr Zutaten oder lieber etwas anderes. |
+| Ausrüstung | bestätigt (E-001, E-003), im ersten Restaurant ausgegraut (E-039, Lesart (V)) | Was das Sushi verbessert, das eigene und das des Chefs. |
+| Umzug in ein anderes, gemietetes Restaurant | bestätigt (E-001, E-038) | Wann er umzieht und wo er dort aufstellt, was er mitbringt. Freigeschaltetes kommt mit, Küchengeräte „vielleicht". |
+| Laufband | bestätigt (E-009), nur in Restaurants, die groß genug sind (E-038) | Ob und wann er mehr Gäste unterbringt. |
 | Speisekarte (V) | Vorschlag | Welche Rezepte Gäste bestellen können und welche davon der Chef machen darf. |
 | Einnahmen-Überblick (V) | Vorschlag, Phase 4 | Zeigt, was hereinkam und welche Sorte beliebt ist. Nie rote Zahlen. Bis dahin zeigt das Spiel nur den Geldstand (ab Phase 2). |
-| Mehrere Restaurants | bestätigt als Endgame (E-016) | Wird viel später ausgearbeitet. |
+| Alle Restaurants gleichzeitig | bestätigt als Endgame (E-016, E-038) | In welchem er gerade selbst ist. Wird viel später ausgearbeitet. |
 
-**Zielwert für später (V):** Nach 5 Minuten an der Theke reicht das Geld für mindestens eine kleine Sache, etwa ein Möbelstück. So führt jeder Besuch an der Theke zurück zum Planen.
+**Zielwert für später (V):** Nach 5 Minuten an der Theke reicht das Geld für mindestens eine kleine Sache, etwa ein Stück Deko. Das gilt, sobald der dritte Hocker steht. So führt jeder Besuch an der Theke zurück zum Planen.
 
 **Gästewünsche (E-019) [Später, noch ohne Phase].** Ein Gast wünscht sich etwas für den Laden, etwa eine Lampe an seinem Platz. Steht sie dort, freut er sich, und der Spieler bekommt einmalig einen kleinen Geldbetrag.
 Das ist ein schneller Nebenverdienst und keine feste Einnahme. Wünsche haben keine Frist, und ein unerfüllter Wunsch hat keine Folgen. Ausgearbeitet wird das, wenn die Phase ansteht.
@@ -784,7 +816,7 @@ Das ist ein schneller Nebenverdienst und keine feste Einnahme. Wünsche haben ke
 
 | Teil | Stand | Grund |
 |---|---|---|
-| Pleite, Miete, Löhne | bestätigt (E-002, E-003, E-016), Löhne endgültig im Balancing | Kein Druck und kein Scheitern. |
+| Pleite, laufende Miete, Löhne | bestätigt (E-002, E-003, E-016), Löhne endgültig im Balancing. Für die gemieteten Restaurants aus E-038 ist das die Lesart des Teams (V) | Kein Druck und kein Scheitern. |
 | Kredite | Annahme des Teams | Schulden wären Druck. |
 | Preise festlegen (V) | Vorschlag | Bleiben Gäste bei hohen Preisen weg, entsteht Druck. Bleiben sie nie weg, ist die Wahl sinnlos. Der Preis ergibt sich aus Rezept und Qualität. |
 | Konkurrenz, Sabotage (V) | Vorschlag | Das wäre Druck von außen. |
@@ -808,22 +840,30 @@ Die Zuordnung ist eine Annahme des Teams:
 
 Der Platz ist am Anfang klein, das Kühlhaus wird später ausgebaut (E-008, Phase 3). Zahlen folgen, wenn die Phase ansteht.
 
-**Rollen des Personals (V) [Später, Phase 4].** Dass auch andere Rollen als der Chef automatisiert werden, ist bestätigt (E-015). Welche es gibt, ist ein Vorschlag.
-Für alle gelten die Regeln der Automatik aus Abschnitt 3. Der Chef gehört dem Spieler von Anfang an, die anderen stellt er ein.
+**Rollen des Personals [Später, Phase 4].** Dass auch andere Rollen als der Chef automatisiert werden, ist bestätigt (E-015). Die Beispiele stammen vom Stakeholder (E-038), die endgültige Auswahl ist offen.
+Für alle gelten die Regeln der Automatik aus Abschnitt 3. Der Chef gehört dem Spieler von Anfang an, die anderen stellt er ein. Im ersten Restaurant gibt es nur den Chef.
 
-| Rolle | Nimmt diese Arbeit ab | Bleibt beim Spieler |
-|---|---|---|
-| Chef (der eigene Avatar) | Sushi machen und servieren, wenn der Spieler plant | jedes Sushi mit Blüten |
-| Küchenhilfe | Reis kochen, Zutaten zerteilen und schneiden | was er selbst vorbereiten möchte |
-| Einkäufer | kauft, was auf dem Zettel steht | den Zettel schreiben |
-| Lagerhilfe | räumt Kisten ins Kühlhaus und in die Vorräte | den Ausbau entscheiden |
-| Servicekraft | stellt fertiges Sushi auf das Laufband, wird erst mit dem Laufband angeboten | Sushi über die Theke schieben |
+| Rolle | Nimmt diese Arbeit ab | Bleibt beim Spieler | Herkunft |
+|---|---|---|---|
+| Chef (der eigene Avatar) | Sushi machen und servieren, wenn der Spieler plant | jedes Sushi mit Blüten | E-015 |
+| Küchenhilfe | Zutaten klein schneiden, etwa Gurken. Dazu Reis kochen und zerteilen (V) | was er selbst vorbereiten möchte | E-038 |
+| Einkäufer | kauft ein, und zwar, was auf dem Zettel steht (V) | den Zettel schreiben (V) | E-038, „vielleicht" |
+| Lagerhilfe | räumt ein, wenn der Laster vorfährt | den Ausbau entscheiden (V) | E-038 |
+| Servierer | hilft in größeren Restaurants beim Servieren. Was genau, ist offen | selbst servieren und Stücke aufs Laufband legen, wann er mag | E-038, „vielleicht" |
+| Backoffice | offen | offen | E-038, „vielleicht" |
 
 Preise und Tempo folgen, wenn die Phase ansteht.
 
 **Gäste (E-005).** Alle Gäste sind Tiere, keine Menschen. In der ersten Version sind es Katze und Frosch, ihre Plätze stehen in 2.7.
 
 **Lichtstimmung (E-005) [Später, Phase 3].** Sie folgt der Uhrzeit des Handys: tagsüber hell, abends Abendatmosphäre. Sie ändert nur das Aussehen, keine Regel. Umschaltzeiten folgen, wenn die Phase ansteht.
+
+**Draußen vor dem Restaurant (E-038) [Später, noch ohne Phase, nicht dringend].** Das erste Restaurant liegt an der Straße. Der Spieler soll spüren, dass um seinen Laden herum etwas los ist.
+
+- Hinter der Tür ist „vielleicht" ein Gehweg zu sehen.
+- Leute oder Tiere gehen am Fenster vorbei, in Abständen fährt ein Fahrzeug vorbei. Ob draußen nur Tiere unterwegs sind wie bei den Gästen (E-005), ist offen.
+- Gäste kommen von dort herein. Ihr Weg im Raum bleibt wie in 2.7.
+- Das ist reine Stimmung. Wer vorbeigeht, ist kein verpasster Gast. Es gibt nichts anzutippen, nichts zu zählen und keine Eile.
 
 ## 5. Steuerung und Bedienung
 

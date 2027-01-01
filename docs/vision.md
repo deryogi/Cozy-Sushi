@@ -1,38 +1,42 @@
 # Vision
 
-> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034 und E-035.**
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038 und E-039.**
 > Jede spätere Entscheidung wird an diesem Dokument gemessen.
 > *(A)* = Annahme des Teams. *(V)* = Vorschlag des Teams. *(vielleicht)* = Idee des Stakeholders, noch nicht fest.
 
 ## Das Spiel in einem Satz
 
-Ganz in Ruhe machst du Sushi mit den eigenen Händen und baust mit dem Verdienten eine Theke mit zwei Hockern zu deinem Restaurant aus.
+Ganz in Ruhe machst du Sushi mit den eigenen Händen und arbeitest dich von einer kleinen Theke mit zwei Hockern zu immer größeren Restaurants hoch.
 
 ## Ein Spiel, zwei Seiten
 
 Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt ohne die andere aus. Den Schwerpunkt setzt du selbst, der Wechsel ist jederzeit nahtlos.
 
 - **Sushi machen, in Nahansicht:** schneiden, Reis formen, rollen, per Wischen und Tippen. Meditativ, akkurat, gut funktionierend. Realistisch, aber nie hakelig oder kompliziert. Du machst auf Bestellung oder auf Vorrat und schiebst den Gästen ihre Stücke über die Theke.
-- **Restaurant planen, schräg von oben, ein vollwertiger Teil:** mehr Hocker aufstellen, einrichten, Personal einstellen, ausbauen, umziehen, dazu Speisekarte und Einnahmen-Überblick *(V)*.
+- **Restaurant planen, schräg von oben, ein vollwertiger Teil:** einrichten, dekorieren, mehr Plätze schaffen, ins nächste Restaurant umziehen, dort Personal einstellen, dazu Speisekarte und Einnahmen-Überblick *(V)*.
 
 **Zur Auflockerung:** Einkaufszettel schreiben, einkaufen, ins Kühlhaus oder in die Vorräte einräumen.
 
 **Was antreibt:** Jedes servierte Stück bringt Geld und Erfahrung, ein schöneres etwas mehr. Die Erfahrungsleiste schaltet Neues frei. Qualität kommt aus Geschick und Ausrüstung.
 
-**Was den Druck nimmt:** Nichts verdirbt, keine Miete, keine Löhne. Einfache Zutaten gibt es auch ohne Geld *(A)*.
+**Was den Druck nimmt:** Nichts verdirbt, keine laufende Miete (auch nicht für gemietete Restaurants *(V)*), keine Löhne. Einfache Zutaten gibt es auch ohne Geld *(A)*.
 
 ## Automatisch geht, selbst ist immer besser
 
+**Worum es dabei geht:** nicht darum, viel zu automatisieren. Du suchst dir die Ecke des Restaurants aus, in der du es gemütlich haben willst: dekorieren, Tische anbauen oder einfach Sushi machen. Lästiges gibst du ab, wenn du magst.
+
 - **Der Chef bist du**, als Avatar, der mit dir hochlevelt *(vielleicht)*. Verlässt du die Theke, macht er weiter und füllt auch den Vorrat, anfangs sehr langsam und schlecht. Geld und Erfahrung bringt sein Sushi nach derselben Regel wie deins, er braucht nur viel länger.
-- **Personal** nimmt dir weitere Arbeiten ab. Es ist sehr teuer. Wen du zuerst holst, ist eine echte Entscheidung. Personal und Upgrades kaufst du einmal (endgültig im Balancing).
+- **Personal** gibt es erst in größeren Restaurants. Es nimmt dir weitere Arbeiten ab, zum Beispiel Gurken schneiden, einkaufen oder einräumen. Alles geht auch selbst, und dann schneller. Es ist sehr teuer. Wen du zuerst holst, ist eine echte Entscheidung. Personal und Upgrades kaufst du einmal (endgültig im Balancing).
 - **Obergrenze:** Selbst der Drei-Sterne-Chef spät im Spiel ist höchstens halb so schnell und halb so gut wie du.
 
 ## Wie es wächst
 
 - **Zuerst gebaut wird das Sushi-Machen:** Dort steckt der meiste Aufwand.
-- **Lange ein einziges Restaurant,** das richtig schön und cozy wird. Das Lager ist anfangs klein, das Kühlhaus baust du aus.
-- **Später:** Großhandel als Minispiel, größere Räume, ein Laufband für mehr Gäste.
-- **Endgame:** mehrere Restaurants.
+- **Lange ein einziges Restaurant zur Zeit,** das richtig schön und cozy wird. Das Lager ist anfangs klein, das Kühlhaus baust du später aus.
+- **Das erste ist klein und liegt an der Straße.** Es wächst genau um einen dritten Hocker: dein erster Kauf beim Planen, an dem du das Aufstellen lernst. Danach kommt Deko dazu. Mehr gibt es dort nicht, arbeiten kann dort nur der Sushi-Chef.
+- **Später hocharbeiten statt anbauen:** Du mietest andere Restaurants, jedes mit eigenen Gegebenheiten und etwas mehr Platz. Frei werden sie mit der Stufe deines Sushi-Chefs *(vielleicht)*. Was du freigeschaltet hast, nimmst du mit und stellst es dort auf, auch die Küchengeräte *(vielleicht)*.
+- **Ebenfalls später:** Großhandel als Minispiel, ein Laufband in Restaurants, die groß genug sind, und Leben auf der Straße vor dem Fenster.
+- **Endgame:** Ist dein Chef im letzten Restaurant ganz aufgelevelt, betreibst du alle Restaurants gleichzeitig und wechselst zwischen ihnen. Wo du gerade nicht bist, arbeitet ein Chef weiter, den du dort vorher eingestellt hast.
 - **Langfristig *(vielleicht)*:** Das Spiel läuft ohne dich mit 5 bis 10 Prozent weiter.
 
 ## Was sich gut anfühlen soll
