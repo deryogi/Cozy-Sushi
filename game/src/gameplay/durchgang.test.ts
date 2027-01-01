@@ -166,7 +166,7 @@ describe('Beginnen', () => {
     expect(nimmReis(inhalte, spiel)).toEqual([{ art: 'durchgangBegonnen', sushi: 'nigiri' }]);
     expect(spiel.stand.durchgang).toEqual({ sushi: 'nigiri', rezept: null, handgriffe: [], zwischenstand: null, seit: 0 });
     expect(spiel.stand.ablauf).toEqual({ art: 'uebergang', seit: 0 });
-    expect(spiel.stand.zutatenreihe).toEqual([{ zutat: 'reis', menge: 19 }, { zutat: 'lachs', menge: 8 }, null]);
+    expect(spiel.stand.zutatenreihe).toEqual([{ zutat: 'reis', menge: 19 }, { zutat: 'lachs', menge: 8 }, null, null]);
   });
 
   test('von selbst beginnt nie einer', () => {

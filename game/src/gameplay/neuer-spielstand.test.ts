@@ -20,7 +20,7 @@ describe('neuerSpielstand', () => {
       zufall: 7,
       tellerzaehler: 0,
       zuletztServiert: null,
-      zutatenreihe: [null, null, null],
+      zutatenreihe: [null, null, null, null],
       regalOffen: false,
       geholt: null,
       durchgang: null,
@@ -56,7 +56,7 @@ describe('neuerSpielstand', () => {
     expect(zweiter.ablage).toEqual([]);
     expect(zweiter.bekannteRezepte).toEqual([]);
     expect(zweiter.bekannteZutaten).toEqual([]);
-    expect(zweiter.zutatenreihe).toEqual([null, null, null]);
+    expect(zweiter.zutatenreihe).toEqual([null, null, null, null]);
     expect(zweiter.plaetze[0]).toEqual(leererPlatz);
   });
 });

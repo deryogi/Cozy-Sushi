@@ -12,6 +12,7 @@ function dauer(art: Art, { vorDemChef }: Spielstand, { ablauf }: Balancing): num
 /** Was sich am Ende eines Abschnitts ändert. */
 const DANACH: Record<Art, Partial<Spielstand>> = {
   uebergang: { ablauf: null },
+  umlegen: { ablauf: null },
   blueten: { ablauf: { art: 'ablageHerein', seit: 0 } },
   ablageHerein: { ablauf: null },
   tellerHinaus: { ablauf: null },

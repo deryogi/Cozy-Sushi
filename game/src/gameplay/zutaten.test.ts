@@ -35,7 +35,7 @@ const SCHNITTE = zutatVon(inhalte, 'lachs').holen - 1;
 const SCHUESSELN = inhalte.balancing.zutatenreihe.plaetze.map((p) => p.ort);
 
 type Reihe = Spielstand['zutatenreihe'];
-const leer: Reihe = [null, null, null];
+const leer: Reihe = [null, null, null, null];
 const reis = (menge: number) => ({ zutat: 'reis', menge });
 const lachs = (menge: number) => ({ zutat: 'lachs', menge });
 
@@ -110,14 +110,15 @@ describe('Holen', () => {
     oeffne(inhalte, spiel);
     const stand = geladen(spiel);
 
-    expect(tippe(spiel, [13, 30])).toEqual([]);
+    // Zwischen dem Brett vom Reis und dem vom Nori.
+    expect(tippe(spiel, [13, 12.5])).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
   });
 
   test.each([
-    ['Reis bei vollem Platz', REGAL_REIS, [reis(20), null, null], 0],
-    ['Lachs bei 9 Scheiben', REGAL_LACHS, [null, null, lachs(9)], 2],
-    ['Lachs bei 16 Scheiben', REGAL_LACHS, [null, lachs(16), null], 1],
+    ['Reis bei vollem Platz', REGAL_REIS, [reis(20), null, null, null], 0],
+    ['Lachs bei 9 Scheiben', REGAL_LACHS, [null, null, lachs(9), null], 2],
+    ['Lachs bei 16 Scheiben', REGAL_LACHS, [null, lachs(16), null, null], 1],
   ] as [string, Ort, Reihe, number][])('%s: Die Schüssel wippt, das Regal bleibt offen', (_, ort, reihe, platz) => {
     const spiel = mitReihe(reihe);
     oeffne(inhalte, spiel);
@@ -129,9 +130,9 @@ describe('Holen', () => {
   });
 
   test.each([
-    ['reis', [reis(19), null, null], 20],
-    ['lachs', [null, lachs(8), null], 16],
-    ['lachs', [null, lachs(1), null], 9],
+    ['reis', [reis(19), null, null, null], 20],
+    ['lachs', [null, lachs(8), null, null], 16],
+    ['lachs', [null, lachs(1), null, null], 9],
   ] as [string, Reihe, number][])('%s bei %j geht noch und ergibt %i', (zutat, reihe, erwartet) => {
     const spiel = mitReihe(reihe);
     const platz = reihe.findIndex((p) => p !== null);
@@ -215,7 +216,7 @@ describe('N1 Lachs schneiden', () => {
   });
 
   test('der Schnitt zählt nicht für die Blüten', () => {
-    const spiel = mitReihe([reis(20), null, null]);
+    const spiel = mitReihe([reis(20), null, null, null]);
     hole(inhalte, spiel, 'lachs');
     for (let i = 0; i < SCHNITTE; i++) expect(schnitt(inhalte, spiel, 12)).toMatchObject([{ note: 'eigenwillig' }]);
     raeumeEin(inhalte, spiel, LACHS_PLATZ);
@@ -231,7 +232,7 @@ describe('Einräumen', () => {
 
     expect(legeAb(inhalte, spiel, BRETT, SCHUESSELN[2]!)).toEqual([{ art: 'eingeraeumt', zutat: 'lachs', platz: 2 }]);
     expect(geladen(spiel)).toMatchObject({
-      zutatenreihe: [null, null, lachs(8)],
+      zutatenreihe: [null, null, lachs(8), null],
       geholt: { zutat: 'lachs', schnitte: SCHNITTE, angeschnitten: null },
       ablauf: { art: 'eingeraeumt', seit: 0 },
       bekannteZutaten: ['reis', 'lachs'],
@@ -254,17 +255,17 @@ describe('Einräumen', () => {
     // Zwischen oben (y 7) und Mitte (y −13), näher an der Mitte.
     legeAb(inhalte, spiel, BRETT, [-35, -4]);
 
-    expect(spiel.stand.zutatenreihe).toEqual([null, lachs(8), null]);
+    expect(spiel.stand.zutatenreihe).toEqual([null, lachs(8), null, null]);
   });
 
   test('liegt schon Lachs in einer Schüssel, passt nur diese', () => {
-    const spiel = geschnitten([null, lachs(2), null]);
+    const spiel = geschnitten([null, lachs(2), null, null]);
     const stand = geladen(spiel);
 
     expect(passendePlaetze(spiel.stand, inhalte)).toEqual([1]);
     expect(legeAb(inhalte, spiel, BRETT, SCHUESSELN[2]!)).toEqual([{ art: 'eingeraeumt', zutat: 'lachs', platz: 1 }]);
     expect(stand.zutatenreihe[2]).toBeNull();
-    expect(spiel.stand.zutatenreihe).toEqual([null, lachs(10), null]);
+    expect(spiel.stand.zutatenreihe).toEqual([null, lachs(10), null, null]);
   });
 
   test.each([
@@ -272,7 +273,7 @@ describe('Einräumen', () => {
     ['20,1 neben der obersten', [-35, 27.1]],
     ['über einer falschen Schüssel, weit weg von der eigenen', [-35, -33]],
   ] as [string, Ort][])('%s: Die Zutat gleitet zurück, ohne Ereignis', (_, mitte) => {
-    const spiel = geschnitten([lachs(2), reis(5), null]);
+    const spiel = geschnitten([lachs(2), reis(5), null, null]);
     const stand = geladen(spiel);
 
     expect(legeAb(inhalte, spiel, BRETT, mitte)).toEqual([]);
@@ -307,7 +308,7 @@ describe('Einräumen', () => {
   });
 
   test('vor dem Einräumen geht nichts anderes: weder Tür noch Schüssel', () => {
-    const spiel = geschnitten([reis(20), null, null]);
+    const spiel = geschnitten([reis(20), null, null, null]);
     const stand = geladen(spiel);
 
     expect(tippe(spiel, TUER)).toEqual([]);
@@ -337,7 +338,7 @@ describe('die erste Zutat', () => {
   });
 
   test('fehlt der Lachs, gleitet der Reis zurück und die Tür wippt', () => {
-    const spiel = mitReihe([reis(20), null, null]);
+    const spiel = mitReihe([reis(20), null, null, null]);
     const stand = geladen(spiel);
 
     expect(passendePlaetze(spiel.stand, inhalte)).toEqual([]);
@@ -358,14 +359,14 @@ describe('die erste Zutat', () => {
   });
 
   test('daneben losgelassen wippt auch ohne Lachs nichts', () => {
-    expect(legeAb(inhalte, mitReihe([reis(20), null, null]), SCHUESSELN[0]!, [40, 0])).toEqual([]);
+    expect(legeAb(inhalte, mitReihe([reis(20), null, null, null]), SCHUESSELN[0]!, [40, 0])).toEqual([]);
   });
 
   test('die letzte Portion macht die Schüssel leer und wieder frei für jede Zutat', () => {
-    const spiel = mitReihe([reis(1), lachs(8), null]);
+    const spiel = mitReihe([reis(1), lachs(8), null, null]);
     nimmReis(inhalte, spiel);
 
-    expect(spiel.stand.zutatenreihe).toEqual([null, lachs(8), null]);
+    expect(spiel.stand.zutatenreihe).toEqual([null, lachs(8), null, null]);
   });
 
   test('beim Auflegen federt jede Schüssel, die nicht dran ist', () => {
