@@ -15,9 +15,22 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-045**.
+Die nächste freie Nummer ist **E-046**.
 
 ## Einträge
+
+### E-045 · 2027-01-01 · Antwort
+Auf die Rückfrage des Leads zu E-044, Frage 1: „Meint ‚Platz für 1 Maki' eine ganze Rolle, also 8 Stücke, oder ein einzelnes Stück?"
+
+> 1 Platz für maki = die 8 maki Stücke, man kann nur fertige also geschnittene maki dort lagern
+
+- Status: offen
+- Daraus wurde: (setzt der product-owner mit E-044)
+- Anmerkung: So liest es der Lead:
+  1. **Ein Maki-Platz fasst die 8 Stücke einer Rolle.** Die Ablage hat am Anfang also Platz für 1 Nigiri und für die 8 Stücke einer geschnittenen Rolle.
+  2. **Auf die Ablage kommt nur fertiges Maki,** also geschnittenes. Eine ungeschnittene Rolle lässt sich dort nicht lagern.
+  3. **Nicht beantwortet** ist Frage 2 aus derselben Rückfrage: ob in Sprint 3, solange noch kein Gast etwas abnimmt, ein Tipp die Ablage leeren darf. Der Lead fragt nicht ein drittes Mal, sondern lässt den game-designer eine Übergangsregel als Vorschlag (V) festlegen; der Stakeholder sieht sie im Probierstand und kann widersprechen.
+  4. Seine Lesart von E-044 (Punkte 1 bis 4 der Rückfrage) hat er nicht beanstandet; der Lead wertet E-044 damit als bestätigt. Ein Startwort für Sprint 3 gibt es weiter nicht.
 
 ### E-044 · 2027-01-01 · Richtungsänderung
 Antwort auf den vorgestellten Zuschnitt (Sprint 3 mit einem Brett für sechs Nigiri) und die zwei Fragen des Leads (volles Brett per Tipp leeren; Startbildschirm oder Browser). Wortlaut unverändert.
