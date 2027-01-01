@@ -18,7 +18,7 @@ Reihenfolge innerhalb eines Abschnitts ist die Priorität, oben zuerst.
 
 Kleines und Späteres steht als Tabellenzeile und bekommt das volle Format, wenn es in einen Sprint kommt.
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-171**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-187**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -30,9 +30,10 @@ Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Ei
 
 | Nr. | Frage | Hängt daran |
 |---|---|---|
-| 1 | Beim Prachtstück leuchtet der Teller milchig und verliert sein Blau. Schön so, oder soll er blau bleiben? | Nachbesserung an B-147 |
-| 2 | Das Namensschild der Stufe verdeckt den Tellerrand. Stört das? | B-149 |
-| 3 | Bestellkarten und Gästezähler gibt es nicht, nur die Sprechblase und das Geld. In Ordnung? (geplant so, hält nichts auf) | B-016 |
+| 8 | Wenn etwas ausgeht: Möchtest du es im Regal mit einem Tipp für Pfotentaler nachkaufen, und wenn das Geld nicht reicht, gibt es eine Einheit aufs Haus? (Vorschlag: ja) | Etappe 3 (B-178 bis B-184) |
+| 9 | Der Teller vor dir entfällt. Soll beim Prachtstück jetzt das Sushi selbst eine Sekunde warm aufleuchten? (Vorschlag: ja, so wird es zum Ausprobieren gebaut) | B-174 |
+| 10 | Soll ein Zug zum Müll die ganze Schüssel leeren? (Vorschlag: ja, so wird es zum Ausprobieren gebaut) | B-173 |
+| 11 | Darf auch ein angefangenes Sushi in den Müll? (Vorschlag: nein, erst fertig machen, dann weg damit) | B-173 |
 | 4 | Erscheint am iPhone das Nigiri-Symbol statt eines „C", und welche iOS-Version läuft dort? | B-099, B-098 |
 | 5 | Was soll gelten, falls ein frei stehendes App-Symbol nicht geht (E-030)? | B-097 |
 | 6 | Vor Phase 2: Bleibt das Kühlhaus im ersten Restaurant klein, ist besseres Werkzeug dort erlaubt, heißt „mieten" einmal bezahlen, und lässt sich das Brettchen schon dort vergrößern? | B-041, B-046, B-056, B-142 |
@@ -52,114 +53,185 @@ Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Ei
 
 ## Sprint 5: Bedienen
 
-**Ziel:** Katze und Frosch bestellen, du schiebst ihnen ihr Sushi hinüber, sie essen, zahlen mit Pfötchen und hoppeln satt hinaus, und neue Gäste kommen nach.
+**Ziel:** Du bedienst deine Gäste auf eigenen Tellern, wirst Übriges im Müll los und siehst im Regal, was du noch hast.
 
-**Testplan:** Stufe 1, ein Probierstand je Etappe. Zuerst der durchgehende Faden (Katze bestellt 2 Nigiri, du schiebst, sie isst), dann füllen.
-Vorlage ist Design 2.7, dazu 2.6, 3, 5 und 6. Zahlen dort sind Vorschläge des Teams, außer sie tragen eine E-Nummer.
+**Testplan:** Stufe 1, ein Probierstand je Etappe. Der Sprint endet nach Etappe 3 mit v0.5.0.
+Vorlage ist Design 2.7 und 2.9, was wegfällt steht in 2.10. Zahlen dort sind Vorschläge des Teams, außer sie tragen eine E-Nummer.
 
-### Etappe 1: Bedienen
+### Etappe 1: Bedienen (gebaut, Probierstand 0.5.0-probe.1, abgenommen bis auf E-065 und E-066, E-067)
 
-Reihenfolge: B-103, dann B-104; gleichzeitig B-015, B-018, B-140 und B-016; dann B-019.
+Wandert am Sprintende ins Archiv: B-103 Vertrag, B-104 Daten, B-015 Regeln, B-018 Ansicht, B-140 Modelle, B-016 Geldanzeige, B-019 Verbinden.
+Servierbrett, Teller in der Mitte und die Ausnahme beim Abwinken daraus ersetzt Etappe 2.
 
-### B-103 Vertrag: Plätze, Gäste, Bestellungen, Geld
+### Etappe 2: Ohne Teller
+
+Reihenfolge: B-171, dann B-172; dann B-173, B-174, B-175 und B-176; zuletzt B-177.
+
+### B-171 Vertrag: fertig ohne Teller, Gästeteller, Müll
+- Art: Aufräumen
+- Bereich: architektur
+- Status: in Arbeit (Sprint 5, Etappe 2)
+- Herkunft: E-065, E-068, E-069, E-071, Design 2.7, 2.10
+- Hängt ab von: Etappe 1
+- Akzeptanzkriterien:
+  - Nach App-Wechsel oder Anruf liegt fertiges Sushi, wo es lag, und jeder Teller ist, wie er war (keiner, frisch, benutzt).
+  - Vertrag für fertig ohne Anrichten, Reis direkt aufs Blatt und Müll steht; was Design 2.10 für diese Etappe nennt, fällt weg.
+
+### B-172 Daten: Rezepte, Maße und Zeiten ohne Teller
+- Art: Feature
+- Bereich: design (`game/content/`)
+- Status: als Nächstes (Sprint 5, Etappe 2)
+- Herkunft: E-065, E-068, E-069, E-071, Design 2.4, 2.5, 2.7
+- Hängt ab von: B-171
+- Akzeptanzkriterien:
+  - Das Nigiri ist nach drei, das Maki nach sieben Handgriffen fertig, der Spieler setzt nichts mehr auf einen Teller.
+  - Gästeteller, Tellerstapel und Müll liegen an den Orten aus Design 5 und verdecken keine Schüssel.
+  - „Inhalte prüfen" läuft durch.
+
+### B-173 Regeln: fertig, Gästeteller, Müll
+- Art: Feature
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: als Nächstes (Sprint 5, Etappe 2)
+- Herkunft: E-065, E-066, E-068, E-069, E-070, E-071
+- Hängt ab von: B-171, B-172
+- Akzeptanzkriterien:
+  - Mit dem letzten Handgriff ist das Sushi bewertet und sofort greifbar, ohne auf eine Animation zu warten.
+  - Beim Maki nimmt der Spieler Reis aus der Schüssel, und wo er entlangstreicht, liegt Reis.
+  - Ein Gast nimmt erst an, wenn sein Teller steht. Nach dem Kassieren kommt der nächste erst, wenn der Teller zurück auf dem Stapel ist.
+  - Fertiges vor dem Chef oder auf der Ablage und der Inhalt einer Schüssel lassen sich jederzeit zwischen zwei Durchgängen wegwerfen.
+  - Seine Lage (Maki vor ihm und auf der Ablage, Gäste wollen Nigiri) ist mit einem Zug in den Müll aufgelöst (per Test).
+
+### B-174 Ansicht: Teller, Müll, Reis streichen
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: als Nächstes (Sprint 5, Etappe 2)
+- Herkunft: E-065, E-068, E-069, E-071
+- Hängt ab von: B-171, B-172; Modelle aus B-175 (bis dahin Platzhalter)
+- Akzeptanzkriterien:
+  - Der Spieler zieht einen Teller vom Stapel zum Gast und den benutzten zurück; das Sushi gleitet auf diesen Teller.
+  - Über dem Müll klappt der Deckel auf, und der Spieler sieht vor dem Loslassen, was hineinfällt.
+  - Der Reis folgt beim Streichen direkt dem Finger.
+  - Beim Prachtstück leuchtet das Sushi 1 Sekunde warm (Frage 9).
+  - Die Hilfe-Hand zeigt Teller hinstellen, Abräumen und Müll; im vollsten Bild höchstens 150 Zeichenaufrufe.
+
+### B-175 Modelle: Keramikteller, Tellerstapel, Mülleimer
+- Art: Feature
+- Bereich: grafik (`game/assets/`)
+- Status: als Nächstes (Sprint 5, Etappe 2)
+- Herkunft: E-065, E-069
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Der Spieler erkennt am Handy einen quadratischen Keramikteller, frisch und benutzt, und den Stapel.
+  - Er erkennt den kleinen Holzeimer mit Deckel, offen und zu.
+  - Augen und Mund der Gäste bleiben frei.
+
+### B-176 Oberfläche: Anpassungen ohne Teller (nur falls nötig)
+- Art: Aufräumen
+- Bereich: ui
+- Status: als Nächstes (Sprint 5, Etappe 2)
+- Herkunft: E-065
+- Hängt ab von: B-171, B-172
+- Akzeptanzkriterien:
+  - Blüten und Stufenname verdecken weder Teller, Sprechblasen noch das fertige Sushi und sperren keinen Griff.
+
+### B-177 Verbinden und Spieltest: Ohne Teller
+- Art: Feature
+- Bereich: engine
+- Status: als Nächstes (Sprint 5, Etappe 2)
+- Herkunft: E-065, E-066, E-068, E-069, E-071
+- Hängt ab von: B-173 bis B-176
+- Akzeptanzkriterien:
+  - Am Probierstand: Teller hinstellen, Sushi machen, hinüberschieben, kassieren, abräumen, nächster Gast; dazu einmal Müll.
+  - Ein automatischer Lauf spielt diesen Weg und seine Sackgasse (E-070) mit Berührungen durch.
+  - Er wird gefragt, ob sich die Teller gut anfühlen (E-071) und ob es noch Wartezeiten gibt.
+
+### Etappe 3: Inventar mit Anzahlen und Nachkaufen (wartet auf Frage 8)
+
+Beginnt nach Etappe 2 und erst mit seiner Antwort, denn ohne Nachkaufen liefe das Lager leer (Design 2.9).
+
+### B-178 Vertrag: Bestand und Nachkaufen
 - Art: Aufräumen
 - Bereich: architektur
 - Status: offen
-- Herkunft: E-058, E-060, Design 2.7 und 2.8
-- Hängt ab von: B-162 (Sprint 4 abgeschlossen)
+- Herkunft: E-072, E-074, Design 2.9
+- Hängt ab von: Etappe 2, Frage 8
 - Akzeptanzkriterien:
-  - Nach App-Wechsel oder Anruf sitzt jeder Gast wie vorher: Bestellung, Essen, Blockade, falsche Stücke, Servierbrett, Weg oder Pause, Geld.
-  - Eine Bestellung und ein feststehendes Trinkgeld ändern sich nie von selbst; der Zufall folgt aus dem Zufallsstart des Spiels.
-  - Preise, Zeiten, Prozente und Bestellungen sind Datenfelder; weitere Sorten passen ohne Umbau dazu.
-  - Architektur und eine Entscheidung beschreiben den Vertrag.
+  - Nach App-Wechsel oder Anruf stimmen Bestand, Schüsseln und Geld wie vorher.
+  - Startmengen, Fassungsvermögen, Verbrauch und Preise sind Datenfelder.
 
-### B-104 Daten: Bestellungen, Preise, Zeiten, Texte
+### B-179 Daten: Mengen und Preise
 - Art: Feature
 - Bereich: design (`game/content/`)
 - Status: offen
-- Herkunft: E-058, E-060, Design 2.7
-- Hängt ab von: B-103
+- Herkunft: E-072, E-073, E-075, Design 2.9
+- Hängt ab von: B-178
 - Akzeptanzkriterien:
-  - Gäste bestellen eine der 8 Mengen von 2 bis 5 Stücken; zuerst die Katze 2 Nigiri, dann der Frosch 2 Maki.
-  - Ein Nigiri kostet 40, ein Maki 10 Pfötchen mal Qualitätsanteil; dazu Trinkgeld (Wünsche, Qualität, Zufall), nie abhängig von der Wartezeit.
-  - Falsches Essen bringt 10 bis 30 %, blockiert 10 Sekunden, nach 2 falschen Stücken wird abgewunken.
-  - Gäste essen 3 Sekunden je Stück; ein freier Platz wird nach 5 bis 15 Sekunden neu besetzt.
+  - Am Anfang 4 Packungen Nori zu 4 Blättern, 2 Filets Lachs, 100 Portionen Reis.
+  - Ein Nigiri braucht 1 Portion Reis, eine Rolle 3; die Schüssel fasst 50.
   - „Inhalte prüfen" läuft durch.
 
-### B-015 Regeln: Bestellen, Servieren, Essen, Zahlen
+### B-180 Regeln: Bestand und Nachkaufen
 - Art: Feature
 - Bereich: gameplay (`game/src/gameplay/`)
 - Status: offen
-- Herkunft: E-037, E-044, E-058, E-060, Design 2.7
-- Hängt ab von: B-103, B-104
+- Herkunft: E-072, E-075, Design 2.9
+- Hängt ab von: B-178, B-179
 - Akzeptanzkriterien:
-  - Ein Schub nach oben von Teller oder Ablage gibt dem Gast dieser Seite alle fehlenden Stücke einer Sorte, die dort liegen; Teillieferungen gehen.
-  - Ein hungriger Gast nimmt auch Falsches („nie mehr als bestellt" entfällt): Er isst es, zahlt einen Anteil, ist blockiert, die Bestellung bleibt offen. Nach 2 falschen winkt er ab und das Stück gleitet zurück, außer der Spieler säße sonst fest.
-  - Gäste warten unbegrenzt. Satt und bedient wollen sie zahlen; erst das Abkassieren per Tipp schreibt Preis und Trinkgeld gut, danach gehen sie.
-  - Nach zufälliger Pause kommt auf den freien Platz ein neuer Gast; zwei gleiche Bestellungen folgen nie direkt aufeinander.
-  - Der Spieler kann sich nie festsetzen, auch nicht mit vollem Teller und voller Ablage.
+  - Jedes Holen verringert den Bestand; Weggeworfenes kommt nicht zurück.
+  - Der Spieler kauft je Zutat mit einem Tipp für Pfotentaler nach; ist nichts mehr da und reicht das Geld nicht, gibt es eine Einheit aufs Haus.
 
-### B-018 Ansicht: Gäste bestellen, essen, zahlen, gehen
+### B-181 Ansicht: Regal zeigt den Bestand
 - Art: Feature
 - Bereich: gameplay (`game/src/ansicht/`)
 - Status: offen
-- Herkunft: E-033, E-058, E-060, Design 2.7 und 5
-- Hängt ab von: B-103, B-104; Modelle aus B-140 (bis dahin Platzhalter)
+- Herkunft: E-072, E-074
+- Hängt ab von: B-178, B-179; Modelle aus B-182
 - Akzeptanzkriterien:
-  - Über jedem sitzenden Gast zeigt die Sprechblase, welche Stücke noch fehlen; beim Schieben leuchtet das Ziel, und er sieht die Stücke hinübergleiten.
-  - Er sieht den Gast essen und sich je nach Blüten freuen; nach falschem Essen hält sich der Gast den Bauch, die Blase ist blasser (keine Uhr).
-  - Beim Zahlen steht eine Zahlschale da; ein Tipp lässt die Pfötchen zur Geldanzeige fliegen, Preis und Trinkgeld stehen kurz da, der Gast winkt und hoppelt hinaus.
-  - Neue Gäste hoppeln herein; Gesicht und Halstuch bleiben frei; an jedem Hocker sitzt das Tier aus dem Spielstand (per Test).
-  - Die Hilfe-Hand zeigt Hinüberschieben, Ablegen und Abkassieren.
+  - Im Regal liegt zählbar, was da ist, mit Zahl; ein leeres Brett zeigt 0, nichts blinkt.
+  - Ein Tipp aufs Preisschild lässt die Ware ins Regal ploppen.
 
-### B-140 Modelle: Sprechblase, Zahlschale, Pfötchen
+### B-182 Modelle: Vorräte und Schilder
 - Art: Feature
 - Bereich: grafik (`game/assets/`)
 - Status: offen
-- Herkunft: E-060, Design 2.7 und 5
-- Hängt ab von: nichts
+- Herkunft: E-074
+- Hängt ab von: B-179
 - Akzeptanzkriterien:
-  - Am Handy sind in der Sprechblase Nigiri und Maki mit ihrer Zahl auf einen Blick zu unterscheiden.
-  - Er erkennt Servierbrett, Zahlschale, Münze und Herzen.
-  - Das Pfötchen-Zeichen ist ein P mit doppeltem senkrechtem Strich wie beim Dollarzeichen.
-  - Halstuch und Gesicht bleiben frei; die Szene bleibt in den Grenzen fürs Handy.
+  - Der Spieler erkennt Lachsfilet, Nori-Packung und Reis im offenen Zuber; die unklaren Reissäcke sind weg.
+  - Zahl- und Preisschilder sind am Handy lesbar.
 
-### B-016 Oberfläche: Geldanzeige oben rechts
+### B-183 Oberfläche: Geldanzeige beim Nachkaufen (nur falls nötig)
 - Art: Feature
 - Bereich: ui
 - Status: offen
-- Herkunft: E-060, Design 5
-- Hängt ab von: B-103, B-104
+- Herkunft: E-072, Design 2.9
+- Hängt ab von: B-178
 - Akzeptanzkriterien:
-  - Oben rechts steht immer das Pfötchen-Zeichen mit dem Geldstand, am Anfang 0.
-  - Beim Abkassieren zählt die Zahl sichtbar hoch.
-  - Bestellkarten und Gästezähler gibt es nicht; oben links bleibt frei für den Avatar (B-163).
-  - Die Anzeige verdeckt weder Gäste noch Sprechblasen.
+  - Beim Nachkaufen zählt der Geldstand sichtbar herunter.
 
-### B-019 Verbinden: Bedienen ist am Handy spielbar
+### B-184 Verbinden und Spieltest: Inventar
 - Art: Feature
-- Bereich: engine (samt Spieltest am gebauten Stand und „Inhalte prüfen")
+- Bereich: engine
 - Status: offen
-- Herkunft: E-037, E-058, E-060
-- Hängt ab von: B-015, B-018, B-140, B-016
+- Herkunft: E-072, E-074
+- Hängt ab von: B-180 bis B-183
 - Akzeptanzkriterien:
-  - Der Spieler kommt vom ersten Öffnen über Sushi machen, Hinüberschieben und Essen zum Abkassieren, und danach kommt ein neuer Gast.
-  - Ein automatischer Lauf spielt diesen Weg mit Berührungen durch, samt einem falschen Stück.
-  - „Inhalte prüfen" meldet unerfüllbare Bestellungen, fehlende Gäste, Plätze und Modelle als Fehler.
-  - Mit dem Probierstand wird er gefragt, ob Bedienen ruhig und befriedigend ist und ob 10 Sekunden Blockade passen.
+  - Ein automatischer Lauf holt, verbraucht, leert den Lachs und kauft nach, auch ohne Geld.
+  - Er wird gefragt, ob sich das Nachkaufen wie Mangel oder lästiger Extraweg anfühlt (Design 6).
 
-### Etappe 2: mehr Zutaten (nach dem Probierstand von Etappe 1 ausformulieren und je Rolle schneiden)
+## Sprint 6: mehr Zutaten (Vorschlag)
+
+Vorschlag des product-owner: nicht mehr in Sprint 5, damit 0.5.0 abschließt. Wird zu Sprintbeginn je Rolle geschnitten.
 
 | ID | Titel | Bereich | Ein Satz | Herkunft |
 |---|---|---|---|---|
-| B-155 | Gurke und Avocado | design, gameplay, grafik | Du holst und schneidest Gurke und Avocado und machst daraus eigene Maki-Sorten. | E-051 |
-| B-156 | Schüssel mit Deckel zurück ins Lager | design, gameplay, grafik | Nicht mehr Benötigtes bekommt einen Deckel und wird ins Lager geschoben, nichts geht verloren. | E-059 |
+| B-155 | Gurke und Avocado | design, gameplay, grafik | Du holst und schneidest Gurke und Avocado und machst daraus eigene Maki-Sorten; beide haben ihren Bestand im Regal. | E-051, E-072 |
 | B-158 | Gäste wünschen bestimmte Sorten | design, gameplay | Die Sprechblase zeigt, welche Maki-Sorte der Gast möchte; das bleibt der häufigere Fall. | E-051 |
 | B-157 | Wunsch nur „Maki" mit Bonus | design, gameplay | Verschiedene Sorten bringen dann 15 % mehr Trinkgeld für Abwechslung (Zahl ist Vorschlag). | E-051, Design 2.7 |
 
 ## Danach in Phase 1
 
-B-027 und B-028 direkt nach Sprint 5 ist ein Vorschlag des Leads (Frage 7); vor der Veröffentlichung Prüfstufe 3.
+B-027 und B-028 direkt nach Sprint 5 ist ein Vorschlag des Leads (Frage 7), ob vor oder mit Sprint 6, entscheidet sich mit seiner Antwort; vor der Veröffentlichung Prüfstufe 3.
 
 | ID | Titel | Bereich | Kern | Hängt ab von |
 |---|---|---|---|---|
@@ -224,6 +296,8 @@ Kriterien werden ausgearbeitet, wenn die Phase ansteht; alle beginnen im Design-
 | B-170 | Paprika und weitere Zutaten (E-051) | Wie Gurke und Avocado. | B-155 |
 | B-165 | Nähere Sicht beim Schneiden (Team, Sprint 4) | Nur falls er die Rolle zu klein findet. | |
 | B-166 | Fassungen der Rolle je Note (Design 2.5) | Reisrand und konische Rolle; bei jeder Note schön. | |
+| B-186 | Geschirr-Inventar: Teller und Gläser (E-065) | Start mit wenigen, z. B. 4 Tellern; mehr kaufen oder spülen. Im selben Inventar wie die Zutaten; noch ohne Phase. | B-180 |
+| B-185 | Spül-Minispiel in der Küche (E-065) | „Vielleicht"; ohne Druck, noch ohne Phase. | B-186 |
 
 ### Phase 2 bis Endgame
 
@@ -239,7 +313,7 @@ Kriterien werden ausgearbeitet, wenn die Phase ansteht; alle beginnen im Design-
 | B-043 | Deko und Einrichten | Wird mit dem dritten Hocker frei; erste Stücke Phase 2, Auswahl Phase 3 (V). | B-069 |
 | B-093 | Schema: Stufe ohne Blüte | „Schlichter Teller"; der Gast freut sich auch. | |
 | B-059 | Der Chef macht langsam weiter | Höchstens halb so schnell und gut, Geld je Stück nach derselben Regel, nutzt dieselbe Ablage (bei zwei Plätzen neu zu denken), nie ein Minus; vielleicht der eigene Avatar (Entscheidung 0009). | B-015, B-040, B-093 |
-| B-036 | Kühlhaus und Vorräte (E-008, E-016) | Anfangs wenig Platz; man kauft nur, was hineinpasst; nichts wird weggeworfen. Baut auf dem Lager aus Sprint 4 auf. | B-034 |
+| B-036 | Kühlhaus und Vorräte (E-008, E-016) | Anfangs wenig Platz; man kauft nur, was hineinpasst; nichts verdirbt (wegwerfen nur selbst, E-069). Baut auf dem Inventar aus B-180 auf. | B-034 |
 | B-057 | Einkaufszettel (E-011) | Ruhiger eigener Schritt. | B-036 |
 | B-035 | Zutaten einkaufen | Auflockerung, nicht Hauptsache. | B-057, B-015 |
 | B-048 | Einkäufe einräumen | Ohne Helfer selbst, ohne Note und Uhr; im ersten Restaurant immer selbst. | B-035 |

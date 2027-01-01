@@ -7,9 +7,11 @@
 
 **Etappe 1, Bedienen:** Katze und Frosch bestellen, du schiebst ihnen ihr Sushi hinüber, sie essen, zahlen mit Pfötchen und hoppeln satt hinaus, und neue Gäste kommen nach.
 
-**Etappe 2, mehr Zutaten (nach dem Probierstand von Etappe 1 ausformuliert):** Gurke und Avocado mit ihren Maki-Sorten, Schüssel mit Deckel zurück ins Lager, Gäste wünschen bestimmte Sorten oder nur „Maki".
+**Etappe 2, ohne Teller (E-065 bis E-071):** Das Sushi ist mit dem letzten echten Handgriff fertig, der Teller in der Mitte entfällt. Du stellst jedem Gast einen quadratischen Teller hin und räumst ihn nach dem Kassieren ab. Übriges wirfst du in den Müll. Den Reis streichst du direkt aufs Nori-Blatt. Pakete B-171 bis B-177.
 
-Direkt danach vorgeschlagen: Speichern und Laden (B-027, B-028) mit Teststufe 3.
+**Etappe 3, Inventar (E-072 bis E-075):** Vorräte mit Anzahlen im Lager, das Regal zeigt den Bestand, Nachkaufen für Pfotentaler (wartet auf die Antwort des Stakeholders). Pakete B-178 bis B-184.
+
+Gurke und Avocado, bestimmte Sorten und „nur Maki" (B-155, B-158, B-157) wandern nach Vorschlag des product-owner in Sprint 6, damit Sprint 5 nach drei Etappen mit v0.5.0 schließt. Danach vorgeschlagen: Speichern und Laden (B-027, B-028) mit Teststufe 3.
 
 ## Testplan (FA-008)
 
@@ -46,6 +48,10 @@ Sammelzweig `s5` (vom Stand `s4` mit den Lachsstreifen). Reihenfolge laut archit
 - B-019 Spieltest (engine-entwickler, `aa0b101`; Bilder `/tmp/cozy-sushi/s5-spiel/`): `bedienen.browser.ts` spielt am gebauten Stand leere Theke, Bestellen, Servieren, Essen, Zahlen, Kassieren, Gehen, nächster Gast; dazu falsches Stück, Kassieren mitten im Reisformen, App-Wechsel beim Essen. Zwei volle Läufe rot, beide wegen seiner eigenen Tests (Hilfe-Hand über dem gemessenen Teller; Stück schrumpft jetzt beim Essen); korrigiert, danach nur die betroffenen Dateien grün. **Lehre:** Der eine volle Lauf gehört ans Ende, nach dem letzten Zusammenführen, und erst nach grünem Einzellauf der eigenen neuen Tests; zwei volle Läufe kosteten 35 Minuten. Zeichenaufrufe im Spieltest höchstens 123; im gestellten vollsten Bild 156 von 150 (Abhilfe laut Ansicht: ruhende Brett-Stücke je Sorte als ein InstancedMesh, gerechnet 138) → Backlog. Unschön, offen: zweizeilige Blase eng; gehender und kommender Gast laufen in der Tür ineinander; eine Münze fliegt übers Gesicht. Blockade: liegt alles bereit, wartet man rund 13,6 s auf diesen Gast.
 - Sammelzweig `s5` in den Hauptzweig zusammengeführt (`5ef8988`); der vollständige Lauf auf diesem Stand läuft bei build-release vor dem Probierstand 0.5.0-probe.1.
 - **Probierstand 0.5.0-probe.1 veröffentlicht** (Hauptzweig `b531725`, `gh-pages` `85cd9b4`; voller Lauf davor grün: 1452 schnelle Tests, 19 Browsertests, 19 min 46 s; vom Lead nachgesehen). Etappe 1 ohne Review und ohne Gesamttest (Testplan Stufe 1); jetzt entscheidet das Urteil des Stakeholders.
+- **Etappe 1 abgenommen** bis auf E-065 und E-066 (E-067: „Sonst alles toll, sehr cozy, so machen wir weiter!"); keine höhere Teststufe.
+- Rückmeldung am Probierstand (E-065 bis E-075): Teller in der Mitte nervt wegen der Wartezeit → entfällt; Gästeteller hinstellen und abräumen; Müll statt Deckel und Einlagern (B-156 entfällt); Reis direkt aufs Blatt; Inventar mit Anzahlen. Seine Sackgasse (vor ihm Maki, Ablage Maki, Gäste wollten Nigiri): nach den Regeln hätten die Gäste weiter Falsches genommen, es wirkte trotzdem wie Festsitzen → Regel „nie festsitzen" entfällt, der Müll ersetzt sie.
+- Design nachgezogen (game-designer, `963cbe5`): Nigiri 3 Handgriffe, Maki 7; Tellerstapel bei (0, 45,5), Müll bei (−6, −36); Inventar in 2.9; Liste „Entfällt" in 2.10. Einsortiert (product-owner): Etappe 2 B-171 bis B-177, Etappe 3 B-178 bis B-184, später B-185 Spülen, B-186 Geschirr-Inventar. **Fragen an den Stakeholder:** Nachkaufen per Tipp, ohne Geld aufs Haus? Prachtstück: Sushi selbst leuchtet 1 s warm? Müll leert die ganze Schüssel? Angefangenes Sushi in den Müll (Designer: nein, Lead: ja)?
+- Gestartet: B-171 Vertrag (architekt), Sammelzweig `s5b` in `/home/claude/wt/s5b`.
 
 ## Ergebnis
 

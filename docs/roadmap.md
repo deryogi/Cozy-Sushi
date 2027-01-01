@@ -8,16 +8,18 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
-**Stand Phase 1:** Zutaten und erstes Maki sind am Handy abgenommen (E-054, E-057); mit den Lachsstreifen wird daraus v0.4.0. Als Nächstes Sprint 5.
+**Stand Phase 1:** v0.4.0 ist abgenommen (E-061), Bedienen ist bis auf zwei Punkte abgenommen (E-067). Als Nächstes der Rest von Sprint 5.
 
 **Reihenfolge der Inhalte (jede Etappe endet mit einem Probierstand):**
 
 1. **Nigiri machen** (fertig, v0.3.0).
 2. **Sprint 4: Zutaten, Maki, Lachsstreifen** (v0.4.0).
 3. **Sprint 5, Etappe 1: Bedienen.** Bestellen, rüberschieben, essen, abkassieren mit Pfötchen, neue Gäste.
-4. **Sprint 5, Etappe 2: mehr Zutaten** (Gurke, Avocado, Schüsseln zurück ins Lager, Sortenwünsche).
-5. **Speichern und Laden** *(V)*.
-6. **Erfahrung, Level und Avatar; Reiszubereitung; Beilagen** (Ingwer, Wasabi, Sojasauce).
+4. **Sprint 5, Etappe 2: Ohne Teller.** Sushi ist sofort fertig, Teller für die Gäste, Reis direkt aufs Blatt, Müll.
+5. **Sprint 5, Etappe 3: Inventar** mit Anzahlen und Nachkaufen *(Nachkaufen V)*.
+6. **Sprint 6: mehr Zutaten** *(V: Zeitpunkt)* (Gurke, Avocado, Sortenwünsche).
+7. **Speichern und Laden** *(V)*.
+8. **Erfahrung, Level und Avatar; Reiszubereitung; Beilagen** (Ingwer, Wasabi, Sojasauce).
 
 | Phase | Ziel | Status |
 |---|---|---|
@@ -47,7 +49,7 @@ Die bisherige Phase 4 ist in 4a, 4b und 4c geteilt *(V)*. Verweise auf „Phase 
 | Blickfang durch Spiegelung, Glanz und Leuchten statt mehr Geometrie | ab 1, in jeder Phase | Gäste und Laternen spiegeln sich seit 0.1.0 im Lack (E-023). |
 | Schattierung in Ecken und Fugen, vorab eingerechnet | 1 *(V: Zeitpunkt)* | Dein Wunsch (E-024). Kommt nach der Nigiri-Runde, zusammen mit Klang und Speichern. |
 | Sicht schräg von oben, nahtloser Wechsel in beide Richtungen | 2 | (E-012, E-015) |
-| Geld (Pfötchen) verdienen, Anzeige oben rechts | 1 | Sprint 5 (E-058, E-060), vorerst nur zum Sammeln. |
+| Geld (Pfötchen) verdienen, Anzeige oben rechts | 1 | Sprint 5 (E-058, E-060). Erster Nutzen: Zutaten nachkaufen *(V, E-072)*. |
 | Geld ausgeben, Erfahrung, Level und Avatar oben links | 2 | Erfahrung kommt aus der Arbeit als Chef (E-018, E-060). |
 | Dritter Hocker als erster und zunächst einziger Kauf, selbst aufstellen | 2 | Daran lernst du das Platzieren, „vielleicht" später als Tutorial (E-039). |
 | Deko | 2 erste Stücke *(V)*, 3 Auswahl | Wird frei, sobald der Hocker steht (E-039). |

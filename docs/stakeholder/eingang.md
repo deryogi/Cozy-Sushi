@@ -24,8 +24,8 @@ Zu seinen Zahlen fürs Inventar (E-072, E-073).
 
 > Meine Zahlen sind alles Vorschläge, lass das gerne vom designer final entscheiden und balancen
 
-- Status: offen
-- Daraus wurde: (offen; geht mit E-072 ins Design 2.9)
+- Status: eingeplant
+- Daraus wurde: Design 2.9 (seine Zahlen alle übernommen), B-179
 - Anmerkung: Startbestand, Verbrauch, Fassungsvermögen und Packungsgrößen sind Richtwerte; der game-designer legt sie fest und begründet Abweichungen.
 
 ### E-074 · 2027-01-01 · Feedback
@@ -33,8 +33,8 @@ Frage beim Ansehen des Lagers, im Zusammenhang mit dem Inventar (E-072).
 
 > Dann sehe ich links und rechts vom Reis irgendwas im Lager, was ist das?
 
-- Status: offen
-- Daraus wurde: (offen; geht mit E-072 ins Design 2.9 und an den technical-artist)
+- Status: eingeplant
+- Daraus wurde: Design 2.9; B-181, B-182 (Sprint 5, Etappe 3)
 - Anmerkung: Es sind zwei Reissäcke (weiß mit roter Banderole) als Schmuck neben dem Zuber (`regal-reis`); sie sind nicht als Reis zu erkennen. Ihm so beantwortet. Vorschlag des Leads: Mit dem Inventar zeigt das Regal den echten Bestand (Filets, Nori-Packungen, Reis), und die Säcke werden klar als Reis lesbar oder entfallen.
 
 ### E-073 · 2027-01-01 · Antwort
@@ -42,8 +42,8 @@ Ergänzung zu E-072 (Inventar).
 
 > In einer Packung nori sind ja aktuell 4 blätter
 
-- Status: offen
-- Daraus wurde: (offen; geht mit E-072 ins Design 2.9)
+- Status: eingeplant
+- Daraus wurde: Design 2.9, B-179
 - Anmerkung: Eine Packung Nori bleibt bei 4 Blättern; Start mit 4 Packungen sind 16 Blätter.
 
 ### E-072 · 2027-01-01 · Wunsch
@@ -53,7 +53,7 @@ Direkt nach E-071.
 > Reis würde ich sagen 1 Reis für nigiri, 3 Reis für maki, später 4 für California roll. Die Menge Reis die in der Schüssel sein kann ist 50 und im Lager sind anfangs 100
 
 - Status: Rückfrage
-- Daraus wurde: (offen)
+- Daraus wurde: Design 2.9; B-178 bis B-184 (Sprint 5, Etappe 3), beginnt erst mit der Antwort zum Nachkaufen (Backlog, Frage 8)
 - Anmerkung: Berührt Design 2.9 (Lager, Schüsseln, Vorräte) und den Reisverbrauch des Maki (bisher 4 Portionen je Rolle, neu 3). Der Lead hat zurückgefragt, was geschieht, wenn etwas ausgeht (Vorschlag: im Lager für Pfotentaler nachkaufen; großes Einkaufen später). Stückzahlen je Packung und je Filet balanciert der game-designer realistisch (E-050).
 
 ### E-071 · 2027-01-01 · Antwort
@@ -61,8 +61,8 @@ Zu den Vorschlägen des Leads zum Teller (E-065): Tellerstapel am oberen Rand de
 
 > 1. Ja lass so testen
 
-- Status: offen
-- Daraus wurde: (offen)
+- Status: eingeplant
+- Daraus wurde: Design 2.7 „Die Teller der Gäste"; B-171 bis B-177 (Sprint 5, Etappe 2, vor Gurke und Avocado)
 - Anmerkung: Der Lead liest das als Zustimmung zu allen Teller-Vorschlägen zum Ausprobieren, einschließlich der Reihenfolge vor Gurke und Avocado; ihm so zurückgemeldet. Sein Urteil fällt am Probierstand.
 
 ### E-070 · 2027-01-01 · Antwort
@@ -70,8 +70,8 @@ Zur Frage des Leads zu E-066: „Weißt du noch, was vor dir und auf dem Brettch
 
 > Sackgasse: gäste waren mit bonus Sushi satt, rechts lag noch maki, vor mir war noch maki, ich musste aber nigiris machen
 
-- Status: offen
-- Daraus wurde: (offen)
+- Status: eingeplant
+- Daraus wurde: Design 2.7 „Seine Sackgasse" (Punkt 5 gestrichen, Müll löst die Lage); B-173, B-177
 - Anmerkung: Lage: vor dem Chef Maki, auf der Ablage Maki (Maki-Platz belegt), Gäste möchten Nigiri bzw. sind nach falschem Essen versorgt. Laut Design 2.7 „Falsches Essen" Punkt 5 nehmen hungrige Gäste dann weiter Falsches, je Stück mit Blockade; das fühlt sich wie Festsitzen an oder ist ein Fehler → beim Bau des Mülls (E-066, E-069) gegen diese Lage prüfen.
 
 ### E-069 · 2027-01-01 · Antwort
@@ -79,8 +79,8 @@ Zur Frage des Leads zu E-066: „Du wolltest, dass man Zutaten mit Deckel zurüc
 
 > Hmmm ja sonst haben wir vorbereitete Zutaten im Lager und ganze. Wir machen keine Deckel und einlagern sondern einen Müll
 
-- Status: offen
-- Daraus wurde: (offen; B-156 „Schüssel mit Deckel zurück ins Lager" entfällt, stattdessen ein Müll für Fertiges vor dem Chef und für den Inhalt der Schüsseln)
+- Status: eingeplant
+- Daraus wurde: B-156 „Schüssel mit Deckel zurück ins Lager" entfällt; Müll in B-171 bis B-175 und B-177
 - Anmerkung: Ändert E-059. Noch offen beim Stakeholder: die vier Vorschläge zum Teller (E-065) und die Lage bei der Sackgasse (E-066).
 
 ### E-068 · 2027-01-01 · Feedback
@@ -88,8 +88,8 @@ Der in E-067 angekündigte weitere Punkt zu Probierstand 0.5.0-probe.1.
 
 > Wenn nori blatt liegt, dann kann man Reis aus der Schale picken und ihn direkt ausbreiten, man muss ihn nicht ernst in die Mitte legen
 
-- Status: offen
-- Daraus wurde: (offen)
+- Status: eingeplant
+- Daraus wurde: Design 2.5 M2; B-171 bis B-174, B-177 (Sprint 5, Etappe 2)
 - Anmerkung: Betrifft das Maki, Handgriffe „Reis aufs Blatt legen" und „Reis ausstreichen" (Design 2.x, Rezept `lachs-maki.json`): zu einem Zug zusammenlegen. Verständnis des Leads, ihm so gesagt: Reis in der Schüssel greifen, aufs Blatt ziehen, und wo der Finger entlangfährt, liegt Reis; wer absetzt, greift neu und macht weiter.
 
 ### E-067 · 2027-01-01 · Feedback
@@ -108,8 +108,8 @@ Nach dem Anspielen von Probierstand 0.5.0-probe.1 (Bedienen), direkt nach E-065.
 
 > Außerdem kann man ein deadlockn generieren, weil man fertiges Sushi vor sich nicht löschen kann, man müsste eine Möglichkeit haben auch Sachen vom Tisch in den Müll zu werfen. Auch um die Schalen links zu leeren
 
-- Status: Rückfrage
-- Daraus wurde: (offen)
+- Status: eingeplant
+- Daraus wurde: Rückfragen beantwortet (E-069, E-070); Müll in B-171 bis B-175 und B-177
 - Anmerkung: Laut Design 2.7 soll man nie festsitzen (der Gast nimmt auch Falsches); er hat trotzdem eine Sackgasse erlebt → Lage erfragt, um den Fehler zu finden. Müll für Schalen berührt E-059 (nicht wegwerfen, Deckel drauf und ins Lager, B-156) → gefragt, ob beides gelten soll.
 
 ### E-065 · 2027-01-01 · Richtungsänderung
@@ -119,8 +119,8 @@ Nach dem Anspielen von Probierstand 0.5.0-probe.1 (Bedienen).
 >
 > Wenn der Gast fertig gewesen hat, räumt man den Teller ab. Später könnte es ein spül Mini Game in der Küche geben. Und ein Inventar des Restaurants mit einer gewissen Anzahl Teller (und gläser etc).. Mam startet mit wenigen, zB 4 und kann sich mehr kaufen oder muss eben hin und wieder spülen.
 
-- Status: Rückfrage
-- Daraus wurde: (offen)
+- Status: eingeplant
+- Daraus wurde: Rückfrage beantwortet (E-071); B-171 bis B-177 (Sprint 5, Etappe 2); später B-185 (Spülen), B-186 (Geschirr-Inventar)
 - Anmerkung: Widerspricht dem Design (letzter Handgriff „auf den Teller setzen" beim Nigiri und „anrichten" beim Maki, Teller in der Mitte, leuchtender Teller beim Prachtstück; Servierbrett erscheint von selbst, Design 2.7) und berührt Entscheidung 0012 bis 0015. Der Lead hat zurückgefragt: Woher kommen die frischen Teller, Reihenfolge Teller und Bestellung, Abräumen, Reihenfolge im Sprint. Spülen, Inventar mit Tellern und Gläsern: für später.
 
 ### E-064 · 2027-01-01 · Antwort

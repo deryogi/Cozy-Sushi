@@ -90,3 +90,4 @@ Gepflegt vom product-owner. Offenes steht in `docs/backlog.md`. Die vollen Krite
 | B-087 | Test der Gäste an der Theke | In B-018. |
 | B-143 | Vorab: nie festsitzen | Durchs Design gelöst (2.7, „Falsches Essen"), Regel in B-015. |
 | B-039 | Geld für Sushi | Preis und Trinkgeld in B-104 und B-015 (E-058, E-060); beim Chef in B-059. |
+| B-156 | Schüssel mit Deckel zurück ins Lager | Entfällt (E-069); stattdessen der Müll (B-173 bis B-175). |
