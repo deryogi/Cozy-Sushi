@@ -4,11 +4,11 @@ Ein Spiel, entwickelt von einem KI-Agententeam. Der Stakeholder gibt Richtung un
 
 ## Stand
 
-**Phase 1: Prototyp.** Sprint 2 ist seit dem 2027-01-01 abgeschlossen, Bericht in `docs/sprints/sprint-002.md`. Nächster Schritt ist Sprint 3 (dein erstes Nigiri, mit dem Finger geformt), er startet auf das Wort des Stakeholders. Die Reihenfolge hat er am 2027-01-01 geändert (E-042): erst Nigiri machen und bedienen, dann Maki mit Schneiden, später Zutaten vorbereiten und Reis zubereiten.
+**Phase 1: Prototyp.** Sprint 3 ist seit dem 2027-01-01 abgeschlossen, Bericht in `docs/sprints/sprint-003.md`. Sprint 4 läuft, in zwei Etappen mit je einem Probierstand: erst Zutaten (Lager, Lachs schneiden, drei Schüsseln, die erste Zutat bestimmt das Sushi, der Knopf entfällt), dann das erste Maki mit Lachs. Danach Bedienen, weitere Zutaten und Sorten, Reiszubereitung (Reihenfolge des Stakeholders, E-049 bis E-052).
 
 Ein cozy Sushi-Restaurant fürs Handy: Du fängst mit einer Theke und zwei Hockern an, machst Sushi von Hand und baust mit dem Verdienten in Ruhe dein Restaurant aus. Kein Zeitdruck, kein Scheitern.
 
-- **Letzte Version: 0.2.0.** Beim Öffnen ist die Theke leer. Dann hoppelt die Katze durch die Tür nach links und hüpft auf ihren Hocker, der Frosch folgt nach rechts. Nach rund vier Sekunden sitzen beide direkt vor dir am Tresen. Die Theke ist neu, mit einer Tür in der Rückwand. Zu spielen gibt es noch nichts, du schaust zu. Die untere Bildhälfte ist die freie Arbeitsfläche.
+- **Letzte Version: 0.3.0.** Du tippst auf „Nigiri machen", formst den Reis durch Kreisen, legst den Lachs auf, drückst mit zwei Tipps an und setzt das Nigiri auf den Teller. Es gibt 1 bis 3 Blüten und einen Namen für die Stufe. Das fertige Nigiri ziehst du rechts aufs Brettchen und machst ein zweites; danach ist Schluss, bis die App neu geöffnet wird. Eine Hilfe-Hand macht beim ersten Mal jeden Schritt vor. Katze und Frosch treten aus dem Dunkel der Tür und sitzen am Tresen.
 - **So spielst du den aktuellen Build an (Android, Chrome):**
   1. `https://deryogi.github.io/Cozy-Sushi/` öffnen.
   2. Im Chrome-Menü (drei Punkte) „App installieren" oder „Zum Startbildschirm hinzufügen" wählen, nicht „Verknüpfung erstellen".
