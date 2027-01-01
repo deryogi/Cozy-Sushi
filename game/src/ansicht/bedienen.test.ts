@@ -278,6 +278,34 @@ describe('die Stücke auf dem Weg zum Gast', () => {
     expect(neu.welt(neu.aufDemBrett(0)[0]!).distanceTo(liegt)).toBeLessThan(0.01);
   });
 
+  test.each([
+    // Nigiri sind länger als tief: Das Ende zur Brettmitte fehlt. Maki sind rund: Die Seite beim Gast fehlt.
+    ['lachs-nigiri', 'x', 'min'],
+    ['lachs-maki', 'z', 'max'],
+  ] as const)('%s wird beim Essen in drei Bissen kleiner, die andere Kante bleibt', (rezept, achse, kante) => {
+    const b = baue();
+    const bestellung = [{ rezept, stuecke: 2 }];
+    const isst = (seit: number) =>
+      mitGaesten([GAST.sitzt({ bestellung, stuecke: [gegeben(rezept), gegeben(rezept)], isst: { stueck: 0, seit } }), GAST.leer]);
+    const masse = (nummer: number) => {
+      const box = kasten(b.aufDemBrett(0)[nummer]!);
+      return { laenge: box.max[achse] - box.min[achse], kante: box[kante][achse] };
+    };
+    b.zeige(isst(0));
+    const ganz = masse(0);
+    // Vor dem ersten Bissen, nach dem ersten und nach dem zweiten. Dazwischen springt nichts.
+    for (const [anteil, bleibt] of [[0.3, 1], [0.35, 2 / 3], [0.65, 2 / 3], [0.7, 1 / 3], [0.99, 1 / 3]] as const) {
+      b.zeige(isst(anteil * gaeste.essen));
+      expect(masse(0).laenge / ganz.laenge).toBeCloseTo(bleibt, 1);
+      expect(masse(0).kante).toBeCloseTo(ganz.kante);
+      expect(masse(1).laenge).toBeCloseTo(ganz.laenge);
+    }
+    // Aufgegessen ist nur noch das andere da, und es ist ganz. Das Netz des ersten wird dafür wieder ganz.
+    b.zeige(mitGaesten([GAST.sitzt({ bestellung, stuecke: [gegeben(rezept, { gegessen: true }), gegeben(rezept)] }), GAST.leer]));
+    expect(b.aufDemBrett(0)).toHaveLength(1);
+    expect(masse(0).laenge).toBeCloseTo(ganz.laenge);
+  });
+
   test('isst er eines, rückt das nächste auf seinen Platz nach', () => {
     const b = baue();
     const stand = (gegessen: boolean) => mitGaesten([frosch({ stuecke: [gegeben('lachs-maki', { gegessen }), gegeben('lachs-maki')] }), GAST.leer]);
