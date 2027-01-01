@@ -69,7 +69,10 @@ export function erzeugeTresen(
     const stuecke = new Map(
       [...sorten].map(([rezept, { sushi, modell }]) => [rezept, (orte.get(sushi) ?? []).map(() => netze.netz(modell))]),
     );
-    return { gruppe, brett: netze.netz(servierbrett.modell), schale: netze.netz(servierbrett.schale.modell), stuecke };
+    const schale = netze.netz(servierbrett.schale.modell);
+    // Sie liegt flach auf dem Brett, ihr Schatten wäre ein Zeichenaufruf ohne Bild.
+    schale.castShadow = false;
+    return { gruppe, brett: netze.netz(servierbrett.modell), schale, stuecke };
   });
 
   /** Je Platz und Nummer in `stuecke`: Wo ein Stück herkommt und wo es liegt. */
