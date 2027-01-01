@@ -18,20 +18,20 @@ Vom Stakeholder gestartet am 2027-01-01 („Abfahrt mit Sprint 2! Freue mich auf
 
 | Eintrag | Rolle | Läuft parallel zu | Ergebnis |
 |---|---|---|---|
-| B-108 Schema: Zeiten und Orte für das Hereinhoppeln | architekt | B-074, B-099 | |
-| B-109 Datendateien: Zeiten für das Hereinhoppeln | game-designer | B-074, B-099 | |
-| B-074 Nach Verlust des Grafikkontexts bleibt das Bild dunkel | technical-artist | B-108, B-099 | |
-| B-099 Auf dem iPhone zeigt der Startbildschirm unser Symbol statt eines „C" | ui-entwickler | B-108, B-074 | |
-| B-100 Test: Die Seite nennt dem iPhone ein Symbol | qa-tester | B-108, B-074 | |
-| B-077 Vorgaben für die Nahansicht: Tiefen und Höhen auf dem Bildschirm | architekt | B-101, B-110 | |
-| B-101 Die Gäste sitzen direkt am Tresen | technical-artist | B-110, B-112 | |
-| B-105 Die Szene nennt Eingang und Absprungpunkte, die Tiere stehen nicht mehr fest darin | technical-artist | B-110, B-112 | |
-| B-110 Ansicht: Katze und Frosch hoppeln herein und setzen sich | gameplay-entwickler | B-101, B-105, B-112 | |
-| B-112 Test: Der Auftritt rechnet richtig, die Gäste stehen nicht mehr fest in der Szene | qa-tester | B-101, B-105, B-110 | |
-| B-111 Die Zeit läuft ins Bild, und der Bild-Befehl kennt `--zeit` | engine-entwickler | B-102 | |
-| B-102 Das Spiegelbild bleibt am Gast, am Tresen und in Bewegung | technical-artist | B-111 | |
-| B-113 Test: Der Auftritt ist im fertigen Spiel zu sehen | qa-tester | – | |
-| B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen | build-release | – | |
+| B-108 Schema: Zeiten und Orte für das Hereinhoppeln | architekt | B-074, B-099 | erledigt, ohne Nachbesserung freigegeben |
+| B-109 Datendateien: Zeiten für das Hereinhoppeln | game-designer | B-074, B-099 | erledigt (fünf Werte); der Lead hat geprüft und committet, weil der game-designer keine Befehle ausführen kann |
+| B-074 Nach Verlust des Grafikkontexts bleibt das Bild dunkel | technical-artist | B-108, B-099 | erledigt, ohne Nachbesserung freigegeben |
+| B-099 Auf dem iPhone zeigt der Startbildschirm unser Symbol statt eines „C" | ui-entwickler | B-108, B-074 | gebaut, wartet auf Rückmeldung (nur am iPhone zu sehen) |
+| B-100 Test: Die Seite nennt dem iPhone ein Symbol | qa-tester | B-108, B-074 | erledigt |
+| B-077 Vorgaben für die Nahansicht: Tiefen und Höhen auf dem Bildschirm | architekt | B-101, B-110 | erledigt, Entscheidung 0011 |
+| B-101 Die Gäste sitzen direkt am Tresen | technical-artist | B-110, B-112 | erledigt; die Tür hat der Stakeholder bestätigt (E-038) |
+| B-105 Die Szene nennt Eingang und Absprungpunkte, die Tiere stehen nicht mehr fest darin | technical-artist | B-110, B-112 | erledigt, in zwei Schritten |
+| B-110 Ansicht: Katze und Frosch hoppeln herein und setzen sich | gameplay-entwickler | B-101, B-105, B-112 | erledigt; eine Nachbesserungsrunde, nur an den Tests |
+| B-112 Test: Der Auftritt rechnet richtig, die Gäste stehen nicht mehr fest in der Szene | qa-tester | B-101, B-105, B-110 | erledigt |
+| B-111 Die Zeit läuft ins Bild, und der Bild-Befehl kennt `--zeit` | engine-entwickler | B-102 | erledigt, ohne Nachbesserung freigegeben |
+| B-102 Das Spiegelbild bleibt am Gast, am Tresen und in Bewegung | technical-artist | B-111 | erledigt; Gäste werden fürs Spiegelbild fest um 12 angehoben, beim Hoppeln ist keins zu sehen |
+| B-113 Test: Der Auftritt ist im fertigen Spiel zu sehen | qa-tester | – | erledigt |
+| B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen | build-release | – | Prüfliste geliefert, wartet auf Rückmeldung |
 
 So wird gearbeitet:
 
@@ -95,7 +95,7 @@ Wird am Sprintende in Bericht und Backlog überführt.
 - **Zusammengeführt (Lead):** Zweig `auftritt` steht auf `8c499b3` = neue Theke + B-110 (mit Nachbesserung) + B-111 + B-112, ohne Konflikte. `pruefen` mit Sperre: 167 schnelle Tests grün, Typen, Inhalte, Build in Ordnung, Browsertests 11 von 12; rot ist wie erwartet nur „Startbild > ist die Szene theke" (0,159 statt höchstens 0,01, der Test wartet fest 1,5 s) und gehört zu B-113. Danach gleichzeitig gestartet, in getrennten Arbeitskopien: B-113 (qa-tester, `/home/claude/wt/auftritt`) und B-102 (technical-artist, `/home/claude/wt/b-102`, Zweig `b-102` ab `8c499b3`), B-102 samt den Nachträgen in der Stilvorgabe (Fluganteil 0,6, Laufdrehung 15°, „Gästezähler", leere Hocker).
 - **B-113 gebaut** (qa-tester, Zweig `auftritt`, Commit `993f928`, nur `game/tests/start.browser.ts`; Review von B-112 und B-113 läuft). Der Startbildtest heißt jetzt „ist nach dem Auftritt die Szene theke mit sitzenden Gästen": Er lässt mit der gestellten Uhr von Playwright in Schritten von 0,5 s Bildzeit vergehen (höchstens 8 s), bis zwei Bilder nacheinander dem Werkstattbild gleichen (Grenze 1 % wie bisher) und sich höchstens um 0,2 % unterscheiden. Neu „Auftritt der Gäste (B-113)": Anfang gleicht dem Werkstattbild `zeit=0` und weicht von den Sitzenden ab; bei 2,7 und 3,3 s ist jemand zu sehen und es bewegt sich etwas; bei 5 s sitzen beide; bei 7 s unverändert, keine Konsolenfehler. Gewählt ist die gestellte Uhr am Build, weil echtes Warten 115 s bei 120 s Grenze brauchte (rund 0,7 s je Bild). Fünf Gegenproben, jede macht mindestens einen der zwei Tests rot. `pruefen` mit Sperre grün in einem Durchgang: 167 schnelle Tests, 13 Browsertests, 250 s; der neue Test braucht allein rund 22 s, der Startbildtest rund 36 s. `buehne.test.ts` (B-074) bleibt grün. Bilder aus dem Build vom Lead angesehen (bei 3,3 s sitzt die Katze, der Frosch hoppelt hinter seinem Hocker). **Nicht geprüft:** echtes Handy, App-Wechsel, Neuladen, ob das Hoppeln flüssig wirkt, andere Formate als 390 × 844, hohe Last, die Zusammenführung mit B-102. Die übrigen Browsertests warten in `oeffneSpiel` weiter fest 1,5 s, hängen aber nicht am Auftritt.
 - **B-102 gebaut** (technical-artist, Zweig `b-102`, Commit `760d828`, Review läuft; darüber der Merge `577546e`, der B-113 aus `auftritt` dazuholt). Netze, deren Name mit `gast-` beginnt, werden fürs Spiegelbild überall um dieselben 12 Einheiten angehoben, höchstens um den Wert für alles andere (`game/src/grafik/spiegelflaeche.ts`); alles andere hängt wie bisher vom Abstand ab. 12 statt 14, weil es am Platz vorher 13,2 (Katze) und 11,4 (Frosch) waren. **Folge, Geschmacksfrage für den Stakeholder:** Beim Hoppeln ist kein Spiegelbild mehr zu sehen, es kommt erst beim Hüpfer auf den Hocker unter der Holzleiste hervor (Katze ab etwa 2,6 s, Frosch ab etwa 3,6 s). Lichtfleck am Vorhangsaum behoben: neue matte Farbe `stoff-creme` (gleicher Farbwert) nur für `noren-eingang`. Neue Tests in `spiegelflaeche.test.ts` (2) und `theke.test.ts` (3, darunter die Bewegung über den ganzen Auftritt in 50 Schritten je Sekunde); der alte Spiegeltest ist ersetzt; zehn Gegenproben rot. `test` 171 von 171, Typen, Inhalte, Build grün, `test:browser` 11 von 12 (ohne B-113). Unverändert 43 Zeichenaufrufe und 14.154 Dreiecke. Referenzbilder `theke.png` und `theke-leere-hocker.png` neu (Abweichungen bei Gast-Spiegelbildern und Vorhang; Laternenspiegel höchstens 3 von 255). Stilvorgabe: Spiegelabschnitt, Gangart, „Gästezähler", Hocker („nicht ganz verdeckt": seitlich bleibt ein schmaler Rand von Polster und Holzplatte sichtbar; Design und B-101 sagen „verdeckt"). Vorher-nachher-Bild vom Lead angesehen: vorher schwebte das Spiegelbild in der Lackmitte und vor den Laternen, nachher keins beim Hoppeln und sitzend praktisch gleich. **Für den architekt nach der Freigabe:** Kommentar zu `spiegelflaechen` in `game/src/schema/grafik.ts` (Ausnahme Gäste), in der Architektur „Tiefer Spiegel" die Tabellenzeile und „Was das für die Gäste heißt (heute)"; eine gestreckte `Group` machte aus 12 jetzt 10,8, ein Netz im Netz bekäme 24; die Namensregel `gast-` ist eine Abmachung zwischen Daten und Grafik, eine Schemaregel für `gaeste.arten` wäre sauberer. **Offen beim technical-artist:** `noren` (in `stil-referenz`) und der Vorhang in `tuer` nutzen weiter die glasierte Farbe auf Stoff. Gesehen an seinen Bildern: Bauch in der Holzleiste als helle Kerbe von 1 bis 2 Bildpunkten, in Originalgröße kaum; bei 2,65 s liegt das Katzenohr knapp vor dem unteren Laternenrand, kein Durchdringen zu erkennen.
-- **B-102: vom code-reviewer ohne Nachbesserung freigegeben** (geprüft auf `577546e`, also mit B-113). Alle drei Kriterien erfüllt: sitzend liegt das Spiegelbild direkt unter jedem Gast (Laternenspiegel höchstens 3 von 255 anders, Lichtbahnen höchstens 1); an 24 Zeitpunkten und im Test über 226 Momente rutscht, springt und überhöht nichts; der Spiegeltest liest das wirkliche Anheben aus der laufenden Spiegelfläche. Selbst gerendert: bis 2,55 s nichts im Lack, ab 2,6 s kommt der Kopf der Katze unter der Leiste hervor, 2,8 bis 3,0 s macht das Spiegelbild Stauchen und Federn im Takt mit, Frosch ab 3,6 s, bei 4,0 s bildpunktgleich mit „sitzt"; auch 360 × 640 und 412 × 915 richtig. Referenzbilder stimmen bildpunktgenau mit frischem Rendern, die Abweichungszahlen des technical-artist stimmen; `stoff-creme` ist derselbe Farbwert, `stil-referenz` und `symbol` unverändert. 43 Aufrufe und 14.154 Dreiecke bestätigt. Der ersetzte Spiegeltest ist strenger, nichts gelockert. 20 Fehler eingebaut, 18 bemerkt. **`pruefen` auf `577546e` vollständig grün** (171 schnelle Tests, 13 Browsertests, 3:31 min); B-113 verträgt B-102. **Zwei Lücken, beide älter als B-102, fürs Backlog:** Ein seitlicher Versatz des ganzen Spiegelbilds im Shader und ein Spiegel bei y = −6 oder −100 (Laternenspiegel wandern) bleiben unbemerkt; auch B-113 merkt es vermutlich nicht, weil Spiel- und Werkstattbild aus demselben Code kommen. Vorschlag: ein Bildvergleich der Szene `theke` mit `referenz/theke.png`. **Weitere Hinweise:** technical-artist: In der Stilvorgabe widerspricht der erste Satz unter „Spiegelung in der Theke" („zeigt nur die Laternen") dem späteren „zeigt auch die Köpfe" (älter als B-102); `referenz/stil-referenz.png` weicht vom frischen Rendern ab (4.776 Bildpunkte, 73 über 8; B-066). Architekt: für später klären, was mit Netzen geschieht, die zu einem Gast gehören, aber nicht `gast-…` heißen (Sprechblase, Herzen), vor B-118 bis B-122. Versehen des Reviewers: 16 Gegenproben liefen ohne die Sperre, obwohl `theke-gaeste.test.ts` dabei Chrome startet. Nicht geprüft: echtes Handy, laufende Bewegung, Bildrate; Hinaushoppeln und dritter Hocker nur am Code. Bilder des Reviewers in dieser Sitzung unter `/tmp/cozy-sushi/rev102/`.
+- **B-102: vom code-reviewer ohne Nachbesserung freigegeben** (geprüft auf `577546e`, also mit B-113). Alle drei Kriterien erfüllt: sitzend liegt das Spiegelbild direkt unter jedem Gast (Laternenspiegel höchstens 3 von 255 anders, Lichtbahnen höchstens 1); an 24 Zeitpunkten und im Test über 226 Momente rutscht, springt und überhöht nichts; der Spiegeltest liest das wirkliche Anheben aus der laufenden Spiegelfläche. Selbst gerendert: bis 2,55 s nichts im Lack, ab 2,6 s kommt der Kopf der Katze unter der Leiste hervor, 2,8 bis 3,0 s macht das Spiegelbild Stauchen und Federn im Takt mit, Frosch ab 3,6 s, bei 4,0 s bildpunktgleich mit „sitzt"; auch 360 × 640 und 412 × 915 richtig. Referenzbilder stimmen bildpunktgenau mit frischem Rendern, die Abweichungszahlen des technical-artist stimmen; `stoff-creme` ist derselbe Farbwert, `stil-referenz` und `symbol` unverändert. 43 Aufrufe und 14.154 Dreiecke bestätigt. Der ersetzte Spiegeltest ist strenger, nichts gelockert. 20 Fehler eingebaut, 17 bemerkt. **`pruefen` auf `577546e` vollständig grün** (171 schnelle Tests, 13 Browsertests, 3:31 min); B-113 verträgt B-102. **Zwei Lücken, beide älter als B-102, fürs Backlog:** Ein seitlicher Versatz des ganzen Spiegelbilds im Shader und ein Spiegel bei y = −6 oder −100 (Laternenspiegel wandern) bleiben unbemerkt; auch B-113 merkt es vermutlich nicht, weil Spiel- und Werkstattbild aus demselben Code kommen. Vorschlag: ein Bildvergleich der Szene `theke` mit `referenz/theke.png`. **Weitere Hinweise:** technical-artist: In der Stilvorgabe widerspricht der erste Satz unter „Spiegelung in der Theke" („zeigt nur die Laternen") dem späteren „zeigt auch die Köpfe" (älter als B-102); `referenz/stil-referenz.png` weicht vom frischen Rendern ab (4.776 Bildpunkte, 73 über 8; B-066). Architekt: für später klären, was mit Netzen geschieht, die zu einem Gast gehören, aber nicht `gast-…` heißen (Sprechblase, Herzen), vor B-118 bis B-122. Versehen des Reviewers: 16 Gegenproben liefen ohne die Sperre, obwohl `theke-gaeste.test.ts` dabei Chrome startet. Nicht geprüft: echtes Handy, laufende Bewegung, Bildrate; Hinaushoppeln und dritter Hocker nur am Code. Bilder des Reviewers in dieser Sitzung unter `/tmp/cozy-sushi/rev102/`.
 - **Nacharbeit zu B-102 erledigt:** Der architekt hat den Schema-Kommentar ergänzt (`game/src/schema/grafik.ts`, Zweig `b-102`, Commit `40ab651`, nur zwei Kommentarzeilen, `typen` fehlerfrei; vom Lead am Diff geprüft) und in der Architektur „Tiefer Spiegel" nachgezogen (`a1e854e`): Gäste immer 12, beim Hoppeln nicht im Lack und das ist kein Fehler; Beispielzahlen 12 / 10,8 / 24; neuer Punkt „Vertrag über den Namen" `gast-…` mit den Tests, die ihn sichern; `spiegelflaeche.probe.ts`; offener Punkt vor B-118 bis B-122 (Sprechblase, Herzen, Teller, Stücke; `Sprite`, `Points` und `Line` werden gar nicht angehoben). Der game-designer hat Design 5 berichtigt („bis auf einen schmalen Rand an den Seiten verdeckt", `e422ba3`). **Empfehlung des architekt:** eine Schemaregel für `gaeste.arten` (Name beginnt mit `gast-`), nicht eilig, am besten mit B-103 oder B-117. **Zu verteilen:** product-owner: bei B-119, B-121 und dem Eintrag für die Sprechblase die Klärung zu Sprechblase und Herzen im Lack als Kriterium aufnehmen. Technical-artist (B-121): „nicht angehoben" gilt nur für Dinge, deren Vorderkante vor z = −57 liegt, die Theke reicht bis z = −62. Qa-tester: `theke-gaeste.test.ts` zählt jedes Netz namens `gast-…` als Gast; bekommt ein Gast weitere solche Netze, muss der Test mit.
 - **B-112 und B-113: vom code-reviewer ohne Nachbesserung freigegeben** (`993f928`). Jedes Akzeptanzkriterium hat einen Test; die festen Zahlen in `auftritt.test.ts` stimmen mit Design 2.7 und `balancing.json`; nichts ersatzlos weggefallen. 42 Fehler eingebaut, 40 bemerkt; unbemerkt nur zwei falsche Blickrichtungen in den Szenendaten (45 Grad, vertauschtes Vorzeichen), die heutigen Daten stimmen. B-113 allein merkt Gangart, Aufblitzen im zweiten Bild und Zeitumrechnung nicht; das fangen `auftritt.test.ts` und `main.test.ts`, **beide dürfen nicht ausgedünnt werden**. Die gestellte Uhr prüft wirklich den Build; dass im echten Browser etwas läuft, belegt nur `buehne.test.ts` (am Entwicklungsserver, echte Uhr). Selbst nachgesehen am Build mit echter Uhr bei 195 × 422: die ersten sechs Bilder verschieden, ab 5,3 s sitzen beide, bis 25 s Byte für Byte unverändert. Abstand zu den Grenzen groß (gleiche Momente 0 %, verschiedene 5 bis 20 %). Unter Last grün (Startbild 44 s von 300 s, B-113 27 s von 120 s). `pruefen` grün (167 schnelle Tests, 13 Browsertests). **Fürs Backlog (product-owner):** (1) kein Test sagt, dass ein sitzender Gast zum Spieler schaut; Vorschlag: Betrag der Drehung je Platz höchstens 15 Grad, in `theke.test.ts`. (2) `start.browser.ts` schreibt die Bilder „zum Ansehen, wenn etwas rot wird" erst nach den Prüfungen, `start.png` nur bei Erfolg; bei Rot liegen alte Bilder unter `/tmp/cozy-sushi/`; Vorschlag: jedes Bild gleich nach der Aufnahme schreiben. (3) ein kleiner Test am Build mit echter Uhr, der wartet, bis sich das Bild vom ersten unterscheidet. (4) B-112 im Backlog auf „höchstens 10 %".
 - **Alles im Hauptzweig (Lead):** Zweig `b-102` (enthält `auftritt` mit B-101, B-105, B-110, B-111, B-112, B-113, dazu B-102 und den Schema-Kommentar) mit `--no-ff` übernommen, Merge `cbac8e2`, ohne Konflikte. `pruefen` im Hauptzweig mit Sperre grün in einem Durchgang: 171 schnelle Tests, Typen, Inhalte, Build, 13 Browsertests. Gepusht. Arbeitskopien und Zweige `b-101`, `b-110`, `b-111`, `auftritt`, `auftritt-basis`, `b-102` entfernt. Bild bei 3,3 s aus dem Hauptzweig vom Lead angesehen (Katze sitzt mit Spiegelbild, Frosch hoppelt hinter seinem Hocker, noch ohne Spiegelbild; 43 Zeichenaufrufe, 14.154 Dreiecke).
@@ -108,24 +108,82 @@ Wird am Sprintende in Bericht und Backlog überführt.
 
 **Erreicht:**
 
+- **Version 0.2.0 ist veröffentlicht** unter `https://deryogi.github.io/Cozy-Sushi/` (Spielstand `b1cd2ba`, Zweig `gh-pages` auf `eeed80b`). Der Lead hat die öffentliche Adresse selbst abgerufen: Startseite und Symbol antworten mit 200, das ausgelieferte Skript `assets/index-RlYE1e26.js` (817.212 Bytes) enthält `0.2.0` und kein `0.1.0` mehr.
+- **Das Sprintziel ist erreicht:** Beim Öffnen ist die Theke leer. Die Katze kommt durch die Tür, hoppelt nach links und hüpft auf ihren Hocker, der Frosch folgt nach rechts. Ab 4 Sekunden Bildzeit sitzen beide direkt am Tresen und bleiben dort. Am Build mit echter Uhr vom qa-tester gesehen.
+- **Neue Theke** nach Vorschau A aus E-033: Tür in der Rückwand, Boden, tiefer hängende Laternen, Hocker direkt am Tresen. Die Tür hat der Stakeholder bestätigt (E-038).
+- **Das Spiegelbild bleibt am Gast:** sitzend direkt unter ihm, beim Hinsetzen federt es mit, beim Hoppeln ist keins zu sehen.
+- **Zwei Kinderkrankheiten:** Nach Verlust des Grafikkontexts kommt das Bild hell zurück (B-074). Fürs iPhone ist ein eigenes Symbol eingetragen (B-099, wartet auf die Rückmeldung vom Gerät).
+- **Vorarbeit für Sprint 3:** Entscheidung 0011 (die Ansicht gleicht die schräge Kamera aus), und der Bild-Befehl rendert mit `--zeit` jeden Moment des Auftritts.
+- **Tests:** 171 schnelle Tests und 13 Browsertests, alle grün (zu Sprintbeginn 92 und 11).
+- **Nebenher:** Die Ideen des Stakeholders für später (E-038, E-039) sind in Vision, Design, Roadmap und Backlog aufgenommen. Design und Architektur beschreiben den gebauten Stand. Aus den Befunden des Sprints sind die Einträge B-126 bis B-133 entstanden.
+
 **Nicht erreicht, und warum:**
+
+- Aus dem Plan wurde nichts gestrichen, auch B-077 und `--zeit` nicht.
+- **B-099 und B-098 warten auf den Stakeholder:** Ob auf dem iPhone das Nigiri-Symbol statt des „C" erscheint, zeigt nur das Gerät. Die Prüfliste ist geliefert, die Meldungen dazu stehen aus.
+- **Nur am echten Handy zu sehen und deshalb offen:** ob das Hoppeln flüssig läuft, der echte App-Wechsel, Safari.
+- **Ein störender Befund bleibt in der Version:** Die Gäste erscheinen in der Tür rund 0,05 Sekunden lang in Teilen, bevor die ganze Figur da ist. Er steht als B-126 an der Spitze von Sprint 3.
+- **Der Git-Tag `v0.2.0` ließ sich nicht übertragen** (HTTP 403, wie bei 0.1.0). Er liegt nur lokal; maßgeblich ist die Commit-ID im `CHANGELOG.md`.
 
 ## Prüfung
 
-- Review:
-- QA:
-- Spielspaß-Analyse:
+- **Review:** Jeder Eintrag ist vom code-reviewer freigegeben. Es gab eine Nachbesserungsrunde, bei B-110 und nur an den Tests (drei Lücken); am Spielcode gab es keine Nachbesserung.
+  - Eingebaute Fehler, um die Tests zu prüfen: B-108/B-109 15 von 19 bemerkt, B-074 6 von 6, B-110 in der ersten Runde 20 von 26 und in der zweiten alle vier offenen, B-101/B-105 alle kritischen von 35 Änderungen, B-111 12 von 13, B-102 17 von 20, B-112/B-113 40 von 42.
+  - Die unbemerkten Fehler stehen im Backlog (B-129 bis B-132) oder betreffen alten Code.
+  - Ohne eigenes Review: der Schema-Kommentar zu B-102 (zwei Kommentarzeilen, vom Lead am Diff geprüft, `typen` fehlerfrei) und die Dokumente.
+  - Ein Reviewer hat 16 Gegenproben versehentlich ohne die Sperre laufen lassen; Folgen waren nicht zu sehen.
+- **QA:** auslieferbar, kein blockierender Befund. `pruefen` grün in einem Durchgang, zuletzt auf dem Versions-Commit `b1cd2ba` (171 schnelle Tests, Typen, Inhalte, Build, 13 Browsertests).
+  - Erstmals geprüft: Neuladen, angehaltene Bildschleife, vier Formate, Größenänderung und Kontextverlust mitten im Auftritt, Antippen und Wischen währenddessen, zwei Minuten Lauf, gedrosselte Rechenleistung.
+  - **Störend:** Die Gäste ploppen in der Tür auf (B-126).
+  - **Kosmetisch:** dunkler Fleck auf dem Boden rechts unter der Tür, Bauch der Gäste 1 bis 2 Bildpunkte in der Holzleiste (B-127); weiße statt dunkle Fläche während des Kontextverlusts (B-128).
+  - **Nicht prüfbar ohne Handy:** flüssige Bewegung und Bildrate, echter App-Wechsel, Bildschirmsperre, Safari. Die Drosselung stellt ein schwaches Handy nur grob nach.
+  - Gegen 0.1.0: Auslieferung 943.843 statt 936.916 Bytes, erstes Bild lokal unverändert bei rund 1,5 Sekunden, 43 Zeichenaufrufe und 14.154 Dreiecke mit Gästen (0.1.0: 39 und 14.800).
+- **Spielspaß-Analyse:** nicht durchgeführt. Der Auftritt ist reine Ansicht ohne Regeln und ohne Balancing-Zielwert. Ob er Spaß macht (E-036), sagt der Stakeholder.
 
 ## Für den Stakeholder
 
-- **Neu im Spiel:**
-- **So startest du den Build:**
+- **Neu im Spiel:** Beim Öffnen ist die Theke leer. Dann hoppelt die Katze durch die Tür nach links und hüpft auf ihren Hocker, der Frosch folgt nach rechts. Nach rund vier Sekunden sitzen beide direkt vor dir am Tresen. Die Theke ist neu, mit Tür in der Rückwand. Nach einem App-Wechsel bleibt das Bild hell. Zu spielen gibt es noch nichts.
+- **So startest du den Build:** Am Android-Handy die installierte App ganz schließen und neu öffnen, oder in Chrome `https://deryogi.github.io/Cozy-Sushi/` öffnen. Unten rechts muss v0.2.0 stehen. Steht dort noch v0.1.0, ein paar Minuten warten und neu öffnen. Um den Auftritt noch einmal zu sehen: ganz schließen und neu öffnen, im Browser neu laden.
 - **Achte beim Anspielen auf:**
+  - Macht das Hereinhoppeln Spaß, wirkt es gemütlich, und läuft es flüssig? Es soll rund vier Sekunden dauern.
+  - Die Tür: Die Gäste tauchen dort für einen Augenblick in Teilen auf. Bekannt, wird als Erstes behoben (B-126).
+  - Das Spiegelbild: Beim Hoppeln ist keins zu sehen, es erscheint erst beim Hinsetzen.
+  - Nach einem Wechsel in eine andere App und zurück, auch mitten im Auftritt: Ist das Bild hell, und sitzt oder hoppelt alles richtig?
+- **Prüfliste fürs iPhone (B-098), in Safari mit `https://deryogi.github.io/Cozy-Sushi/`:**
+  1. Symbol: Das alte „C"-Symbol vom Startbildschirm entfernen. Die Seite in Safari neu laden, unten rechts muss v0.2.0 stehen. Dann Teilen → „Zum Home-Bildschirm". Zeigt das Symbol jetzt das Lachs-Nigiri statt eines „C"?
+  2. Start: Das Symbol öffnen. Die App startet ohne Adressleiste und ohne Browserleisten.
+  3. Drehen: Das Handy bei der installierten App drehen. Bleibt das Bild hochkant, oder wird es schief oder klein?
+  4. Theke: Sind beide Gäste vollständig zu sehen, auch oben an der Kerbe und am unteren Rand?
+  5. Hereinkommen: Nach dem Öffnen hoppelt die Katze durch die Tür, danach der Frosch. Nach etwa vier Sekunden sitzen beide am Tresen.
+  6. App-Wechsel: Kurz zu einer anderen App wechseln und zurückkommen. Ist das Bild noch hell und richtig?
+  - Das Team hat kein iPhone, dort ist nichts geprüft. Das Symbol kann trotz der Änderung ein „C" bleiben. Bitte die iOS-Version nennen (Einstellungen → Allgemein → Info).
 - **Offene Fragen an dich:**
+  1. Macht das Hereinhoppeln Spaß und läuft es auf deinem Handy flüssig, oder sollen die Sprünge anders aussehen?
+  2. Im normalen Browser ist dein Bildschirm kurz, und ab dem nächsten Schritt würden oben Teile von Laternen, Vorhang und Tür abgeschnitten (B-075): Ist das in Ordnung, oder was ist dir dort wichtig?
+  3. Stört es dich, dass man das Spiegelbild der Gäste erst sieht, wenn sie sich hinsetzen?
+  4. Erscheint auf dem iPhone jetzt das Nigiri statt des „C", und welche iOS-Version hat es?
+  5. Darf später während der Arbeit oben eine kleine Fortschrittsleiste einen Teil von Tür und Fisch verdecken?
+  - Nicht eilig, vor Phase 2: Bleibt das Kühlhaus im ersten Restaurant so klein, wie es ist? Ist besseres Werkzeug dort erlaubt? Heißt Mieten einmal zahlen, ohne laufende Miete?
+  - Weiter offen aus Sprint 1: Doppeltippen und Herunterziehen in der installierten App (E-027), das freistehende App-Symbol (E-030).
+- **Als Nächstes, auf dein Wort:** Sprint 3. Du schneidest mit dem Finger deinen ersten Lachs, und die Gäste kommen sauber aus der Tür.
 
 ## Für das Team
 
-- Modell-Eskalationen:
-- Was gut lief:
-- Was gebremst hat:
-- Daraus folgende Regeländerung:
+- **Modell-Eskalationen:** keine.
+- **Was gut lief:**
+  - Getrennte Arbeitskopien und ein Sammelzweig (`auftritt`): Vier Rollen bauten gleichzeitig, zusammengeführt wurde ohne einen einzigen Konflikt.
+  - Die Reviewer bauen absichtlich Fehler ein. Das hat bei B-110 drei echte Testlücken gezeigt, die noch im Sprint geschlossen wurden; die übrigen Lücken stehen im Backlog.
+  - Der Bild-Befehl mit `--zeit` hat sich sofort bezahlt gemacht: Reviewer und technical-artist konnten das Spiegelbild in Bewegung Bild für Bild ansehen.
+  - Dokumente zogen nebenher nach (game-designer, architekt, product-owner), während gebaut wurde.
+  - Die laufenden Notizen des Leads in dieser Datei: Nach zwei Neustarts der Sitzung war nichts verloren.
+- **Was gebremst hat:**
+  - Die Maschine hat 2 Kerne. Fünf Rollen mit gleichzeitigen Browsertests überlasteten sie (Last über 40, Tests scheiterten an Wartezeiten, ein Chrome-Prozess wurde beendet). Seit der Sperre lief jeder volle Lauf in einem Durchgang grün.
+  - Der game-designer und der product-owner können keine Befehle ausführen. Der Lead prüft und committet für sie.
+  - Die Sitzung wurde zweimal neu gestartet (einmal mitten im Neuzuschnitt des product-owner, einmal zu Beginn des Gesamttests). Beide Aufträge ließen sich fortsetzen.
+  - Getrennte Arbeitskopien über das Agenten-Werkzeug sind weiter gesperrt, der Lead legt sie von Hand an.
+  - Der Tag-Push scheitert an 403.
+- **Daraus folgende Regeländerung:**
+  - FA-004: Einträge, die auf den Stakeholder warten, gelten nicht als erledigt und stehen im Changelog in einer eigenen Zeile (`docs/team/arbeitsregeln.md`, `.claude/agents/build-release.md`).
+  - FA-005: Testläufe mit Browser nur nacheinander, mit `flock /tmp/cozy-sushi-tests.lock npm --prefix game run pruefen`; ein Test mit Zeitüberschreitung wird erst allein wiederholt (`docs/team/arbeitsregeln.md`).
+  - Beide sind als Vorschläge für die Vorlage aufbereitet (`docs/factory-aenderungen.md`).
+- **Aufräum-Sprint:** Seit dem Kickoff sind zwei Sprints gelaufen. Ab vier schlägt der Lead `/aufraeumen` vor.
