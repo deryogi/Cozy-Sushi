@@ -310,6 +310,197 @@ baue('messer', 1, 16, 4, 68, (x, y, z) => {
 });
 
 // ---------------------------------------------------------------------------
+// Zutatenreihe und Lagertür (voxel 1), Design-Dokument 2.9 und 5
+// ---------------------------------------------------------------------------
+
+// Leere Schüssel, 18 im Durchmesser, 5 hoch. Innen liegt der Boden bei 1: Darauf stellt `ansicht` den Inhalt.
+baue('schuessel', 1, 18, 5, 18, (x, y, z) => {
+  const d = abstand(x, z);
+  if (y === 0) return d > 6.5 ? null : d > 3.4 && d <= 4.6 ? 'porzellan-hell' : 'porzellan';
+  if (y === 1) return d > 6.5 && d <= 8.1 ? 'porzellan' : null;
+  if (y < 4) return d > 7.1 && d <= 9 ? 'porzellan' : null;
+  return d > 7.4 && d <= 9 ? 'porzellan-rand' : null;
+});
+
+// Inhalt der Schüssel, ohne die Schüssel selbst: 14 x 14. Unten höchstens Radius 6,5, darüber 7, sonst
+// steckte er in der Wand. Vier Stufen, die man am Umriss und an der Höhe auseinanderhält.
+const inDerSchuessel = (x, y, z) => abstand(x, z) <= (y === 0 ? 6.5 : 7.1);
+
+// Reis: kleiner Fleck, Boden bedeckt, bis zum Rand, gehäuft darüber. [Radius, Höhe in der Mitte]
+[[3.8, 2], [5.4, 3], [6.8, 4], [7.4, 10]].forEach(([radius, hoch], i) => {
+  baue(`schuessel-reis-${i + 1}`, 1, 14, hoch, 14, (x, y, z) => {
+    if (!inDerSchuessel(x, y, z)) return null;
+    const r = abstand(x, z) / radius;
+    if (r >= 1) return null;
+    const korn = zufall(Math.floor((x + 8) / 2), 0, Math.floor((z + 8) / 2), 13 + i);
+    // Die unteren Stufen sind flach gestrichen, die volle ist ein Berg.
+    const form = i === 3 ? (1 - r ** 1.6) ** 0.75 : (1 - r ** 4) ** 0.4;
+    const saeule = Math.round(hoch * form - (korn < 0.35 ? 1 : 0));
+    return y < Math.max(1, saeule) ? reiskorn(x, y, z) : null;
+  });
+});
+
+// Lachs: kleine Scheiben, schräg gestreift, die Längskante hell. Lage für Lage quer zueinander, so liest man
+// einen Stapel aus Scheiben. Eine Lage ist 2 hoch. [Mitte x, Mitte z, längs in x?]
+// [Mitte x, Mitte z, längs in x?, halbe Breite, halbe Länge]
+const HAEUFCHEN = [
+  [[[0, 0, false, 3.5, 5.5]]],
+  [[[-4.5, 0, false, 2, 5], [0, 0.5, false, 2, 5], [4.5, -0.5, false, 2, 5]]],
+  [
+    [[-4.5, 0, false, 2.5, 5.5], [0, 0, false, 2.5, 5.5], [4.5, 0, false, 2.5, 5.5]],
+    [[-0.5, -1, true, 2.5, 4.5]],
+    [[0.5, 1, false, 2.5, 4]],
+  ],
+  [
+    [[-4.5, 0, false, 2.5, 5.5], [0, 0, false, 2.5, 5.5], [4.5, 0, false, 2.5, 5.5]],
+    [[0, -4.5, true, 2.5, 5.5], [0, 0, true, 2.5, 5.5], [0, 4.5, true, 2.5, 5.5]],
+    [[-2.5, 0.5, false, 2.5, 5.5], [2.5, -0.5, false, 2.5, 5.5]],
+    [[0, 0, true, 2.5, 5.5]],
+  ],
+];
+HAEUFCHEN.forEach((lagen, i) => {
+  baue(`schuessel-lachs-${i + 1}`, 1, 14, 2 * lagen.length, 14, (x, y, z) => {
+    if (!inDerSchuessel(x, y, z)) return null;
+    for (const [mx, mz, quer, halb, lang] of lagen[Math.floor(y / 2)]) {
+      // Quer zur Scheibe und längs zu ihr.
+      const [q, l] = quer ? [z - mz, x - mx] : [x - mx, z - mz];
+      if (Math.abs(q) >= halb || Math.abs(l) >= lang || (Math.abs(l) > lang - 1 && Math.abs(q) > halb - 1)) continue;
+      // Eine helle Längskante trennt die Scheiben voneinander.
+      if (q < 1.2 - halb) return 'lachs-fett';
+      return rest(l + 0.8 * q + mx, 4) < 1 ? 'lachs-hell' : 'lachs';
+    }
+    return null;
+  });
+});
+
+// Lagertür: kleine Holztür mit Schild "LAGER", zusammen 22 x 24. Liegt flach wie alles auf der Theke.
+// Das Schild ist 4 breiter als die Tür, schmaler ließe sich das Wort nicht lesen.
+{
+  const BUCHSTABEN = [
+    ['#..', '#..', '#..', '#..', '###'],
+    ['.#.', '#.#', '###', '#.#', '#.#'],
+    ['.###', '#...', '#.##', '#..#', '.###'],
+    ['###', '#..', '##.', '#..', '###'],
+    ['##.', '#.#', '##.', '#.#', '#.#'],
+  ];
+  const wort = [0, 1, 2, 3, 4].map((zeile) => BUCHSTABEN.map((b) => b[zeile]).join('.'));
+  baue('lagertuer', 1, 22, 3, 24, (x, y, z) => {
+    const spalte = x + 10.5;
+    const zeile = z + 11.5;
+    // Schild, hinten: 7 tief, Ecken gebrochen.
+    if (zeile < 7) {
+      if (Math.abs(x) > 10 && (zeile === 0 || zeile === 6)) return null;
+      return y === 2 && wort[zeile - 1]?.[spalte - 1] === '#' ? 'nacht' : 'stoff-creme';
+    }
+    // Tür darunter, 18 breit: Rahmen, darin eine Lage tiefer die Bretter mit zwei Riegeln und einem Knauf.
+    const seite = Math.abs(x);
+    if (seite > 9) return null;
+    if (seite > 7 || zeile < 9 || zeile > 22) return 'holz-dunkel';
+    if (x > 3 && x < 6 && zeile >= 15 && zeile <= 16) return 'stahl';
+    if (y === 2) return null;
+    if (zeile === 11 || zeile === 20) return 'holz-hinoki';
+    return rest(x - 0.5, 5) === 0 ? 'holz-dunkel' : 'holz-hell';
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Lager: Regal und was darin liegt (voxel 1)
+// ---------------------------------------------------------------------------
+
+// Das offene Regal, 72 x 76 (2 schmaler als im Design, sonst liefe der rechte Rahmen vorn aus dem Bild), mit drei Fächern, von hinten nach vorn Nori, Reis, Lachs. Die Mitten der Fächer
+// liegen 25 auseinander. Innen 2 hoch (darauf stellt `ansicht` den Vorrat), Rahmen und Bretter 5.
+// Die Rückwand ist dunkel, unter jedem Brett liegt ein Schatten: So liest es sich als Regal und nicht als Kasten.
+baue('regal', 1, 72, 5, 76, (x, y, z) => {
+  const [ax, az] = [Math.abs(x), Math.abs(z)];
+  if (ax > 35 && az > 37) return null;
+  if (ax > 34) return 'holz-hell';
+  if (z < -36) return 'holz-dunkel';
+  // Die Bretter, jeweils an der Vorderkante eines Fachs: hinten die helle Kante, davor die Stirnseite.
+  if ((az > 11 && az < 13) || z > 36) return z === -11.5 || z === 12.5 || z === 36.5 ? 'holz-hinoki' : 'holz-hell';
+  if (y > 1) return null;
+  const schatten = (z > -36 && z < -33) || (z > -11 && z < -8) || (z > 13 && z < 16);
+  return schatten ? 'nacht' : 'holz-nacht';
+});
+
+// Reisvorrat, 60 x 18: in der Mitte ein kleiner Zuber mit Reis (so kommt er auch heraus), links und rechts ein Sack.
+baue('regal-reis', 1, 60, 9, 18, (x, y, z) => {
+  const d = abstand(x, z);
+  if (d <= 9) {
+    if (d > 7.2) return y > 4 ? null : y === 1 ? 'holz-dunkel' : 'holz-hinoki';
+    return y < Math.max(2, Math.round(9 * (1 - (d / 7.6) ** 2) ** 0.5)) ? reiskorn(x, y, z) : null;
+  }
+  const sack = Math.abs(x) - 21.5;
+  const bauch = y === 0 || y === 6 ? 1 : 0;
+  if (y > 6 || Math.abs(sack / (8.5 - bauch)) ** 4 + Math.abs(z / (8.2 - bauch)) ** 4 > 1) return null;
+  // Ein rotes Band mit hellem Reiszeichen quer über jeden Sack.
+  if (Math.abs(sack) < 3.5) return y === 6 && Math.abs(sack) < 1 && Math.abs(z) < 3 ? 'reis' : 'lack-rot';
+  return 'stoff-creme';
+});
+
+// Lachsvorrat, 60 x 18: eine Platte aus Porzellan mit zwei Stücken Lachs.
+baue('regal-lachs', 1, 60, 8, 18, (x, y, z) => {
+  const [ax, az] = [Math.abs(x), Math.abs(z)];
+  if (ax > 28 && az > 7) return null;
+  if (y === 0) return 'porzellan';
+  if (y === 1 && (ax > 28 || az > 8)) return 'porzellan-rand';
+  const stueck = ax - 14;
+  const fase = Math.max(0, y - 5);
+  if (Math.abs(stueck) > 11 - fase || az > 7 - fase) return null;
+  const s = rest(x + 0.6 * z - 0.5 * y, 6);
+  return s < 1.1 ? 'lachs-fett' : s < 2 ? 'lachs-hell' : 'lachs';
+});
+
+// ---------------------------------------------------------------------------
+// Was geholt vor dem Chef liegt (voxel 1)
+// ---------------------------------------------------------------------------
+
+// Holzzuber, 30 im Durchmesser, 8 hoch, Dauben und zwei dunkle Reifen. Innen liegt der Boden bei 2.
+baue('holzzuber', 1, 30, 8, 30, (x, y, z) => {
+  const d = abstand(x, z);
+  if (y < 2) return d > (y === 0 ? 14.2 : 15) ? null : d > 13 && y === 1 ? 'holz-dunkel' : 'holz-hinoki';
+  if (d > 15 || d <= 13) return null;
+  if (y === 5) return 'holz-dunkel';
+  if (y === 7) return 'holz-hinoki';
+  return rest(Math.floor((Math.atan2(z, x) / Math.PI) * 12), 2) ? 'holz-hell' : 'holz-hinoki';
+});
+
+// Der Reis darin, 24 im Durchmesser, ein lockerer Berg, der über den Rand schaut.
+baue('zuberreis', 1, 24, 10, 24, (x, y, z) => {
+  const winkel = Math.atan2(z, x);
+  const r = (abstand(x, z) / 12) * (1 + 0.03 * Math.sin(5 * winkel + 2));
+  if (r >= 1) return null;
+  const klumpen = zufall(Math.floor((x + 40) / 3), 0, Math.floor((z + 40) / 3), 21);
+  const hoch = Math.round(10 * (1 - r ** 2) ** 0.55 + (klumpen - 0.5) * 2.4);
+  return y < Math.max(1, Math.min(10, hoch)) ? reiskorn(x, y, z) : null;
+});
+
+// ---------------------------------------------------------------------------
+// Lachs schneiden (voxel 1)
+// ---------------------------------------------------------------------------
+
+// Eine Scheibe des Blocks, 6 x 11 x 30. `ansicht` setzt 8 davon dicht an dicht. Die Streifen wiederholen sich
+// alle 6 Einheiten in x: So laufen sie schräg durch den ganzen Block, ohne Sprung an den Fugen.
+baue('lachsblock-scheibe', 1, 6, 11, 30, (x, y, z) => {
+  if (Math.abs(z) > 15 - Math.max(0, y - 8)) return null;
+  const s = rest(x + 0.6 * z + 0.015 * z * z - 0.5 * y, 6);
+  return s < 1.1 ? 'lachs-fett' : s < 2 ? 'lachs-hell' : 'lachs';
+});
+
+// Eine abgeschnittene Scheibe, 14 x 18. `ansicht` legt bis zu 8 davon je 2 weiter vorn auf dieselbe Höhe.
+// Darum ist die Scheibe selbst schräg, hinten hoch und alle 2 Reihen eine Stufe tiefer: So liegt jede vordere
+// überall genau 1 über der hinteren, nichts flimmert, und es steht ein Fächer da. Die hellen Hinterkanten
+// zählen die Scheiben. Die äußeren Spalten sind einfarbig, dort fallen die Seitenflächen zusammen.
+baue('lachs-geschnitten', 1, 14, 11, 18, (x, y, z) => {
+  const reihe = z + 8.5;
+  const fuss = Math.floor((17 - reihe) / 2);
+  if (y < fuss || y > fuss + 2) return null;
+  if (Math.abs(x) > 6) return (reihe < 1 || reihe > 16) ? null : 'lachs';
+  if (reihe === 0) return 'lachs-fett';
+  if (reihe === 1) return 'lachs';
+  return lachsfarbe(x, z);
+});
+
+// ---------------------------------------------------------------------------
 // Raum und Figuren (voxel 2), große glatte Flächen (voxel 4)
 // ---------------------------------------------------------------------------
 

@@ -1,0 +1,39 @@
+{
+  "id": "schuessel-lachs-2",
+  "voxel": 1,
+  "farben": {"a":"lachs","b":"lachs-fett","c":"lachs-hell"},
+  "schichten": [
+    [
+      "..............",
+      "..............",
+      "..aa......bc..",
+      "..cc.baca.ba..",
+      ".baa.bcaa.baa.",
+      ".baa.baaa.bac.",
+      ".baa.baac.bca.",
+      ".bcc.baca.baa.",
+      ".baa.bcaa.baa.",
+      ".baa.baaa.bac.",
+      "..aa.baac.bc..",
+      "..cc.baca.....",
+      "..............",
+      ".............."
+    ],
+    [
+      "..............",
+      "..............",
+      "..aa......bc..",
+      ".bcc.baca.baa.",
+      ".baa.bcaa.baa.",
+      ".baa.baaa.bac.",
+      ".baa.baac.bca.",
+      ".bcc.baca.baa.",
+      ".baa.bcaa.baa.",
+      ".baa.baaa.bac.",
+      ".baa.baac.bca.",
+      "..cc.baca.....",
+      "..............",
+      ".............."
+    ]
+  ]
+}
