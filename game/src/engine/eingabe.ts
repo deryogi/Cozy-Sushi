@@ -108,8 +108,7 @@ export const leseFinger: LeseFinger = (flaeche, melde) => {
     flaeche.addEventListener(art, ({ pointerId }) => pointerId === geste?.finger && brichAb(), nurAngemeldet);
   }
   flaeche.addEventListener('webglcontextlost', brichAb, nurAngemeldet);
-  window.addEventListener('blur', brichAb, nurAngemeldet);
-  window.addEventListener('resize', brichAb, nurAngemeldet);
+  for (const art of ['blur', 'pagehide', 'resize'] as const) window.addEventListener(art, brichAb, nurAngemeldet);
   document.addEventListener('visibilitychange', () => document.hidden && brichAb(), nurAngemeldet);
   // Langes Drücken öffnet sonst je nach Browser ein Menü und beendet damit die Geste.
   flaeche.addEventListener('contextmenu', (ereignis) => ereignis.preventDefault(), nurAngemeldet);

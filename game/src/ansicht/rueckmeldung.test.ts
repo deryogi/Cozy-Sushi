@@ -1,0 +1,150 @@
+/** B-024: was jede Note sofort zeigt (Design 2.2) und das Leuchten beim Prachtstück (2.6). */
+import { Group, type Mesh, type MeshStandardMaterial, Scene } from 'three';
+import { describe, expect, test } from 'vitest';
+import { inhalte, ladeModell } from '../engine/index.ts';
+import type { Ereignis, Note, Spielstand } from '../schema/index.ts';
+import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
+import { kameraFuer, STAENDE, uebergang } from './proben.probe.ts';
+import { leuchtet } from './rueckmeldung.ts';
+
+const { bewegung: zeiten, ablauf } = inhalte.balancing;
+
+function baue() {
+  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
+  const zeige = (stand: Spielstand, ereignisse: Ereignis[] = [], sekunden = 0) => {
+    arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen: null }, ereignisse, sekunden);
+    buehne.szene.updateMatrixWorld(true);
+    const netze = (buehne.szene.getObjectByName('arbeitsplatz')!.children as Group[]).flatMap((g) => g.children as Mesh[]);
+    const zusatz = buehne.szene.getObjectByName('rueckmeldung')!.children as Mesh[];
+    return {
+      netz: (name: string) => netze.find((netz) => netz.name === name)!,
+      streifen: zusatz.filter((netz) => netz.name === 'glanzstreifen'),
+      funken: zusatz.filter((netz) => netz.name === 'funke'),
+      wackelt: netze.filter((netz) => Math.abs(netz.rotation.z) > 1e-6).map((netz) => netz.name),
+    };
+  };
+  return { ...buehne, zeige };
+}
+
+const fertig = (handgriff: string, note: Note): Ereignis[] => [{ art: 'handgriffFertig', handgriff, note, abweichung: 1, dauer: 1 }];
+
+/** Jeder Handgriff: sein Stand danach und an welchen Teilen die Note zu sehen sein muss. */
+const HANDGRIFFE: [string, Spielstand, string[]][] = [
+  ['reis-formen', uebergang(STAENDE.auflegen(), 0.05), ['reisballen-sauber']],
+  ['fisch-auflegen', uebergang(STAENDE.andruecken(), 0.05), ['reisballen-sauber', 'lachsscheibe']],
+  ['andruecken', uebergang(STAENDE.anrichten(), 0.05), ['reisballen-sauber', 'lachsscheibe']],
+  ['anrichten', { ...STAENDE.blueten(), ablauf: { art: 'blueten', seit: 0 } }, ['reisballen-sauber', 'lachsscheibe']],
+];
+
+describe.each(HANDGRIFFE)('%s', (handgriff, stand, teile) => {
+  test('sauber: ein Glanzstreifen läuft 0,5 Sekunden über das Werkstück', () => {
+    const { zeige } = baue();
+    zeige(stand);
+    const start = zeige(stand, fertig(handgriff, 'sauber'));
+    expect(start.streifen).toHaveLength(teile.length);
+    // Er liegt genau auf seinen Teilen.
+    start.streifen.forEach((streifen, i) => {
+      expect(streifen.geometry).toBe(start.netz(teile[i]!).geometry);
+      expect(streifen.matrixWorld.elements).toEqual(start.netz(teile[i]!).matrixWorld.elements);
+    });
+    const mitte = (bild: typeof start) => (bild.streifen[0]!.material as unknown as { uniforms: { mitte: { value: number } } }).uniforms.mitte.value;
+    const anfang = mitte(start);
+    const halb = mitte(zeige(stand, [], zeiten.glanzstreifen / 2));
+    expect(halb).toBeGreaterThan(anfang + 5);
+    expect(mitte(zeige(stand, [], zeiten.glanzstreifen * 0.4))).toBeGreaterThan(halb + 5);
+    expect(zeige(stand, [], zeiten.glanzstreifen * 0.1).streifen).toHaveLength(0);
+    expect([start.funken.length, start.wackelt.length]).toEqual([0, 0]);
+  });
+
+  test('ordentlich: fünf Funken am Werkstück, die verfliegen', () => {
+    const { zeige } = baue();
+    zeige(stand);
+    zeige(stand, fertig(handgriff, 'ordentlich'));
+    const { funken, streifen, netz, wackelt } = zeige(stand, [], zeiten.glanzstreifen / 2);
+    expect([funken.length, streifen.length, wackelt.length]).toEqual([5, 0, 0]);
+    const ziel = netz(teile.at(-1)!).getWorldPosition(funken[0]!.position.clone());
+    for (const funke of funken) {
+      expect(Math.hypot(funke.position.x - ziel.x, funke.position.z - ziel.z)).toBeLessThan(30);
+      expect(funke.position.y).toBeGreaterThan(ziel.y);
+    }
+    expect(new Set(funken.map((funke) => funke.position.toArray().map((w) => w.toFixed(1)).join())).size).toBe(5);
+    expect(zeige(stand, [], zeiten.glanzstreifen / 2).funken).toHaveLength(0);
+  });
+
+  test('eigenwillig: das Werkstück wackelt einmal, 0,3 Sekunden', () => {
+    const { zeige } = baue();
+    zeige(stand);
+    expect(zeige(stand, fertig(handgriff, 'eigenwillig')).wackelt).toEqual([]);
+    const hin = zeige(stand, [], zeiten.wackeln / 4);
+    expect(hin.wackelt).toEqual(teile);
+    const winkel = hin.netz(teile[0]!).rotation.z;
+    expect(winkel).toBeGreaterThan(0.1);
+    const her = zeige(stand, [], zeiten.wackeln / 2);
+    expect(her.netz(teile[0]!).rotation.z).toBeCloseTo(-winkel);
+    expect([hin.funken.length, hin.streifen.length]).toEqual([0, 0]);
+    expect(zeige(stand, [], zeiten.wackeln / 4).wackelt).toEqual([]);
+  });
+});
+
+test('beim Wackeln bleiben Ballen und Scheibe aufeinander', () => {
+  const { zeige } = baue();
+  const stand = STAENDE.andruecken();
+  const abstand = () => {
+    const { netz } = zeige(stand, [], 0);
+    return netz('lachsscheibe').position.distanceTo(netz('reisballen-sauber').position);
+  };
+  const ruhig = abstand();
+  zeige(stand, fertig('fisch-auflegen', 'eigenwillig'));
+  zeige(stand, [], zeiten.wackeln / 4);
+  expect(abstand()).toBeCloseTo(ruhig, 5);
+});
+
+test('unbekannte Handgriffe, Stände ohne Werkstück und große Zeitschritte stören nicht', () => {
+  const { zeige } = baue();
+  for (const stand of Object.values(STAENDE).map((erzeuge) => erzeuge())) {
+    for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
+      zeige(stand, [...fertig('gibt-es-nicht', note), ...fertig('anrichten', note)], 0);
+      zeige(stand, [], 0);
+      const danach = zeige(stand, [], 1000);
+      expect([danach.streifen.length, danach.funken.length, danach.wackelt.length]).toEqual([0, 0, 0]);
+    }
+  }
+});
+
+describe('Leuchten beim Prachtstück', () => {
+  const pracht = (seit: number, art: 'blueten' | 'zumRuheplatz' = 'blueten'): Spielstand => {
+    const stand = STAENDE.blueten();
+    return { ...stand, vorDemChef: { ...stand.vorDemChef!, qualitaet: 94, stufe: 'prachtstueck', blueten: 3 }, ablauf: { art, seit } };
+  };
+  const ab = 3 * ablauf.bluetenAbstand;
+
+  test('von der dritten Blüte an, bis die Blüten verblassen', () => {
+    const an = (stand: Spielstand) => leuchtet(stand, inhalte);
+    expect([an(pracht(0)), an(pracht(ab - 0.01)), an(pracht(ab)), an(pracht(ab + 0.9))]).toEqual([false, false, true, true]);
+    expect(an(pracht(0, 'zumRuheplatz'))).toBe(false);
+    expect(an(pracht(5, 'zumRuheplatz'))).toBe(false);
+    // Nur die beste Stufe, auch wenn die Zeit reicht.
+    expect(an({ ...STAENDE.blueten(), ablauf: { art: 'blueten', seit: ab + 0.5 } })).toBe(false);
+    expect(an({ ...pracht(ab), ablauf: null })).toBe(false);
+  });
+
+  test('nur der Teller wechselt auf eine eigene, leuchtende Kopie des Materials', () => {
+    const { zeige } = baue();
+    const materialien = (stand: Spielstand) => {
+      const { netz } = zeige(stand);
+      return [netz('teller'), netz('lachsscheibe')].map((ding) => ding.material as MeshStandardMaterial);
+    };
+    const [dunkel, fisch] = materialien(pracht(0));
+    expect(dunkel).toBe(fisch);
+    const [hell, fischDanach] = materialien(pracht(ab));
+    expect(hell).not.toBe(dunkel);
+    expect(fischDanach).toBe(fisch);
+    expect(hell!.emissive.r * hell!.emissiveIntensity).toBeGreaterThan(0.1);
+    expect(fisch!.emissive.r).toBe(0);
+    // Dieselbe Kopie jedes Mal, und danach wieder das gemeinsame Material.
+    expect(materialien(pracht(ab + 0.5))[0]).toBe(hell);
+    expect(materialien(pracht(0, 'zumRuheplatz'))[0]).toBe(dunkel);
+    expect(materialien(STAENDE.bereit())[0]).toBe(dunkel);
+  });
+});

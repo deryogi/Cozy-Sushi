@@ -91,8 +91,14 @@ function vergleiche(eins: Buffer, zwei: Buffer) {
   );
 }
 
-/** Ein Bild, das sich eine halbe Sekunde Bildzeit lang nicht verändert hat. */
+/**
+ * Ein Bild, das sich eine halbe Sekunde Bildzeit lang nicht verändert hat. Dafür ruht ein Finger auf der freien
+ * Theke, sonst winkt am Knopf die Hilfe-Hand. Der Verlust des Grafikkontexts beendet ihn, darum jedes Mal neu.
+ */
 async function ruhigesBild(): Promise<Buffer> {
+  await seite.mouse.up();
+  await seite.mouse.move(97, 244);
+  await seite.mouse.down();
   await warteBildzeit(0.5);
   let zuletzt = await seite.screenshot();
   for (let versuch = 0; versuch < 10; versuch++) {
