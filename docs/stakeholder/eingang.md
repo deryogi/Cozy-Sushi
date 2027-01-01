@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-066**.
+Die nächste freie Nummer ist **E-067**.
 
 ## Einträge
+
+### E-066 · 2027-01-01 · Fehler
+Nach dem Anspielen von Probierstand 0.5.0-probe.1 (Bedienen), direkt nach E-065.
+
+> Außerdem kann man ein deadlockn generieren, weil man fertiges Sushi vor sich nicht löschen kann, man müsste eine Möglichkeit haben auch Sachen vom Tisch in den Müll zu werfen. Auch um die Schalen links zu leeren
+
+- Status: Rückfrage
+- Daraus wurde: (offen)
+- Anmerkung: Laut Design 2.7 soll man nie festsitzen (der Gast nimmt auch Falsches); er hat trotzdem eine Sackgasse erlebt → Lage erfragt, um den Fehler zu finden. Müll für Schalen berührt E-059 (nicht wegwerfen, Deckel drauf und ins Lager, B-156) → gefragt, ob beides gelten soll.
 
 ### E-065 · 2027-01-01 · Richtungsänderung
 Nach dem Anspielen von Probierstand 0.5.0-probe.1 (Bedienen).
