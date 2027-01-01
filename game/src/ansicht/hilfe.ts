@@ -6,6 +6,7 @@
 import { Group, type PerspectiveCamera, type Scene } from 'three';
 import { erzeugeHilfeHand } from '../grafik/index.ts';
 import {
+  ARBEITSFLAECHE,
   type Ereignis,
   fehltNoch,
   type Inhalte,
@@ -136,14 +137,21 @@ function ortAufDerAblage(stand: Readonly<Spielstand>, { rezepte, balancing }: In
 }
 
 /** Abkassieren und Hinüberschieben, null, wenn beides nicht ansteht. */
-function beimGast(stand: Readonly<Spielstand>, inhalte: Inhalte, stuecke: readonly Stueck[]): Vormachen | null {
+function beimGast(
+  stand: Readonly<Spielstand>,
+  inhalte: Inhalte,
+  stuecke: readonly Stueck[],
+  schaleImBild: ((platz: number) => Ort) | undefined,
+): Vormachen | null {
   const { hocker, servierbrett } = inhalte.balancing.gaeste;
   const gaeste = stand.plaetze.slice(0, hocker.length);
 
   const zahlt = gaeste.findIndex((gast) => gast.zustand === 'zahlt');
   if (zahlt >= 0) {
-    const [x, y] = hocker[zahlt]!.brett;
-    const geste: Geste = { art: 'tippen', orte: [[x + servierbrett.schale.ort[0], y + servierbrett.schale.ort[1]]] };
+    const [bx, by] = hocker[zahlt]!.brett;
+    const [x, y] = schaleImBild?.(zahlt) ?? [bx + servierbrett.schale.ort[0], by + servierbrett.schale.ort[1]];
+    // Ein Tipp zählt nur über der Arbeitsfläche. Liegt die Schale auf kurzen Bildschirmen tiefer, tippt sie darüber.
+    const geste: Geste = { art: 'tippen', orte: [[x, Math.max(y, ARBEITSFLAECHE.hoehe / 2 + 1)]] };
     return { anlass: `abkassieren ${zahlt}`, sofort: !stand.kenntAbkassieren, stueck: `brett-${zahlt}`, geste };
   }
 
@@ -165,8 +173,16 @@ function beimGast(stand: Readonly<Spielstand>, inhalte: Inhalte, stuecke: readon
   return null;
 }
 
-/** null, wenn es nichts vorzumachen gibt. */
-export function vormachen(stand: Readonly<Spielstand>, inhalte: Inhalte, stuecke: readonly Stueck[]): Vormachen | null {
+/**
+ * null, wenn es nichts vorzumachen gibt. `schaleImBild` sagt, wo die Zahlschale vor einem Hocker zu sehen ist, ohne
+ * diese Angabe gilt ihre Lage aus den Daten.
+ */
+export function vormachen(
+  stand: Readonly<Spielstand>,
+  inhalte: Inhalte,
+  stuecke: readonly Stueck[],
+  schaleImBild?: (platz: number) => Ort,
+): Vormachen | null {
   const { gesten, ablage, lager, zutatenreihe } = inhalte.balancing;
   // Das Gezogene schwebt über dem Finger, darum endet der Finger so weit unter dem Ziel.
   const darunter = ([x, y]: Ort): Ort => [x, y - gesten.ablegenSchwebehoehe];
@@ -178,7 +194,7 @@ export function vormachen(stand: Readonly<Spielstand>, inhalte: Inhalte, stuecke
 
   const wo = lage(stand);
   if (wo === 'frei' || wo === 'bereit') {
-    const gast = beimGast(stand, inhalte, stuecke);
+    const gast = beimGast(stand, inhalte, stuecke, schaleImBild);
     if (gast) return gast;
   }
 

@@ -140,7 +140,7 @@ export function erzeugeArbeitsplatz(
   const melde = erzeugeRueckmeldung(buehne.szene, inhalte, material, Math.max(1, ...teileJeWerkstueck));
   const hilf = erzeugeHilfe(buehne.szene, buehne.kamera, inhalte);
   const tresen = erzeugeTresen(buehne.szene, buehne.kamera, inhalte, netze);
-  const schilder = erzeugeSchilder(buehne.szene, buehne.kamera, inhalte, buehne);
+  const schilder = erzeugeSchilder(buehne.szene, buehne.kamera, inhalte, buehne, tresen.schaleImBild);
   /** Wo im letzten Bild zu sehen war, was zu einem Gast geschoben werden kann. Von dort gleitet es zu ihm. */
   let inDerLuft: Pose[] = [];
   /** Die Sorten auf der Ablage im letzten Bild. */
@@ -325,7 +325,7 @@ export function erzeugeArbeitsplatz(
       });
       zeigeSchnitt(stand, arbeitshoehe);
       melde(stand, ereignisse, sekunden, alles, gruppen);
-      const vor = vormachen(stand, inhalte, liegt);
+      const vor = vormachen(stand, inhalte, liegt, tresen.schaleImBild);
       // Die Hand liegt auf der Höhe dessen, was bearbeitet wird, beim Handgriff wie die übrigen Hinweise.
       const traegt = vor?.stueck ?? null;
       const daneben = traegt === null ? undefined : (gruppe(traegt) ?? tresen.brett(traegt));
