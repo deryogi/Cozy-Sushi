@@ -11,7 +11,8 @@ const bedient: Platz = { zustand: 'bedient', rezept: 'gurken-maki', gast: 'frosc
 
 const gerade: Durchgang['handgriffe'][number] = { von: 'spieler', note: 'sauber', versatz: [0, 0] };
 const schief: Durchgang['handgriffe'][number] = { von: 'spieler', note: 'eigenwillig', versatz: [-2.4, 3.2] };
-const durchgang: Durchgang = { rezept: 'lachs-nigiri', handgriffe: [gerade], zwischenstand: null, seit: 0 };
+const durchgang: Durchgang = { sushi: 'nigiri', rezept: 'lachs-nigiri', handgriffe: [gerade], zwischenstand: null, seit: 0 };
+const geholt: NonNullable<Spielstand['geholt']> = { zutat: 'lachs', schnitte: 3, angeschnitten: null };
 const fertig: VorDemChef = {
   rezept: 'lachs-nigiri',
   stuecke: 1,
@@ -28,11 +29,15 @@ function stand(aenderung: Partial<Spielstand> = {}): Spielstand {
     tellerzaehler: 0,
     zuletztServiert: null,
     plaetze: [leer, leer],
+    zutatenreihe: [null, null, null],
+    regalOffen: false,
+    geholt: null,
     durchgang: null,
     vorDemChef: null,
     ablauf: null,
     ablage: [],
     bekannteRezepte: [],
+    bekannteZutaten: [],
     kenntAblage: false,
     ...aenderung,
   };
@@ -54,9 +59,17 @@ describe('Lage', () => {
     ['uebergang', { durchgang, ablauf: { art: 'uebergang', seit } }],
     ['handgriff', { durchgang }],
     ['blueten', { vorDemChef: fertig, ablauf: { art: 'blueten', seit } }],
-    ['zumRuheplatz', { vorDemChef: fertig, ablauf: { art: 'zumRuheplatz', seit } }],
+    ['ablageHerein', { vorDemChef: fertig, ablauf: { art: 'ablageHerein', seit } }],
     ['bereit', { vorDemChef: fertig }],
     ['tellerHinaus', { ablauf: { art: 'tellerHinaus', seit } }],
+    ['regalAuf', { regalOffen: true, ablauf: { art: 'regalAuf', seit } }],
+    ['regal', { regalOffen: true }],
+    ['regalZu', { ablauf: { art: 'regalZu', seit } }],
+    ['regalZu', { geholt, ablauf: { art: 'regalZu', seit } }],
+    ['geholt', { geholt }],
+    ['nachruecken', { geholt, ablauf: { art: 'nachruecken', seit } }],
+    ['faechern', { geholt, ablauf: { art: 'faechern', seit } }],
+    ['eingeraeumt', { geholt, ablauf: { art: 'eingeraeumt', seit } }],
   ];
 
   test.each(faelle)('"%s" ist ein gültiger Stand und bleibt beim Speichern gleich', (erwartet, aenderung) => {
@@ -64,15 +77,31 @@ describe('Lage', () => {
     expect(lage(stand(aenderung))).toBe(erwartet);
   });
 
-  test('solange vor dem Chef etwas liegt, läuft kein Durchgang', () => {
-    expect(laedt(stand({ durchgang, vorDemChef: fertig }))).toBe(false);
+  test('vor dem Chef geschieht immer nur eines', () => {
+    const felder: Partial<Spielstand>[] = [{ durchgang }, { vorDemChef: fertig }, { geholt }, { regalOffen: true }];
+    for (const eines of felder) {
+      for (const anderes of felder) expect(laedt(stand({ ...eines, ...anderes })), JSON.stringify([eines, anderes])).toBe(eines === anderes);
+    }
   });
 
   test('ein Ablauf passt zu dem, was vor dem Chef geschieht', () => {
-    for (const art of ['uebergang', 'blueten', 'zumRuheplatz', 'tellerHinaus'] as const) {
-      const gueltig = [{}, { durchgang }, { vorDemChef: fertig }].filter((was) => laedt(stand({ ...was, ablauf: { art, seit } })));
-      expect(gueltig, art).toHaveLength(1);
+    const passt: Record<NonNullable<Spielstand['ablauf']>['art'], string[]> = {
+      uebergang: ['durchgang'],
+      blueten: ['vorDemChef'],
+      ablageHerein: ['vorDemChef'],
+      tellerHinaus: ['nichts'],
+      regalAuf: ['regalOffen'],
+      regalZu: ['nichts', 'geholt'],
+      nachruecken: ['geholt'],
+      faechern: ['geholt'],
+      eingeraeumt: ['geholt'],
+    };
+    const gefuellt = { nichts: {}, durchgang: { durchgang }, vorDemChef: { vorDemChef: fertig }, geholt: { geholt }, regalOffen: { regalOffen: true } };
+    for (const [art, erwartet] of Object.entries(passt)) {
+      const gueltig = Object.entries(gefuellt).filter(([, was]) => laedt({ ...stand(was), ablauf: { art, seit } }));
+      expect(gueltig.map(([name]) => name).sort(), art).toEqual([...erwartet].sort());
     }
+    expect(laedt({ ...stand({ vorDemChef: fertig }), ablauf: { art: 'zumRuheplatz', seit } })).toBe(false);
     expect(laedt(stand({ durchgang, ablauf: { art: 'uebergang', seit: -0.1 } }))).toBe(false);
   });
 });
@@ -121,6 +150,36 @@ describe('Durchgang', () => {
 
   test('Noten ohne Urheber werden nicht angenommen', () => {
     expect(laedt(mitDurchgang({ noten: ['sauber'] }))).toBe(false);
+  });
+});
+
+describe('Zutaten', () => {
+  const reis = { zutat: 'reis', menge: 20 };
+  const mitReihe = (...zutatenreihe: unknown[]) => laedt({ ...stand(), zutatenreihe });
+
+  test('je Platz liegt eine Zutat mit ihrer Menge darin, leer ist null', () => {
+    expect(mitReihe(null, reis, { zutat: 'lachs', menge: 1 })).toBe(true);
+    expect(mitReihe(null, reis, null, null, null)).toBe(true);
+    for (const menge of [0, -1, 1.5]) expect(mitReihe({ ...reis, menge }), `${menge}`).toBe(false);
+  });
+
+  test('keine Zutat belegt zwei Schüsseln', () => {
+    expect(mitReihe(reis, null, { ...reis, menge: 3 })).toBe(false);
+  });
+
+  test('an der geholten Zutat stehen die fertigen Schnitte und wie weit der laufende ist', () => {
+    const mit = (aenderung: object) => laedt({ ...stand(), geholt: { ...geholt, ...aenderung } });
+    expect(mit({ schnitte: 0, angeschnitten: { von: 0.2, bis: 0.7, abstandssumme: 1.5 } })).toBe(true);
+    for (const falsch of [{ schnitte: -1 }, { schnitte: 1.5 }, { angeschnitten: undefined }, { zutat: undefined }]) {
+      expect(mit(falsch), JSON.stringify(falsch)).toBe(false);
+    }
+  });
+
+  test('die Art des Sushis steht von Anfang an fest, die Sorte darf noch offen sein', () => {
+    expect(laedt(mitDurchgang({ rezept: null }))).toBe(true);
+    expect(laedt(mitDurchgang({ rezept: undefined }))).toBe(false);
+    expect(laedt(mitDurchgang({ sushi: undefined }))).toBe(false);
+    expect(laedt(mitFertigem({ rezept: null }))).toBe(false);
   });
 });
 

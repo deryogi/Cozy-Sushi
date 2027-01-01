@@ -1,6 +1,7 @@
 {
   "id": "lachs-nigiri",
-  "zutaten": ["reis", "lachs"],
+  "sushi": "nigiri",
+  "zutaten": [{ "zutat": "reis", "menge": 1 }, { "zutat": "lachs", "menge": 1 }],
   "ergibt": { "stuecke": 1, "modell": "lachs-nigiri", "breite": 14 },
   "werkstuecke": {
     "reisballen": [{ "modell": "reisballen", "fassungNach": "reis-formen" }],
@@ -13,7 +14,7 @@
     {
       "id": "reis-formen",
       "geste": "kreisen",
-      "aufbau": [{ "modell": "lachsscheibe", "ort": [0, -30], "von": [70, -30] }],
+      "aufbau": [],
       "mitte": [0, 0],
       "breite": 44,
       "hoehe": 34,
@@ -30,7 +31,7 @@
       "geste": "ablegen",
       "aufbau": [{ "modell": "reisballen", "ort": [0, 10] }],
       "gegenstand": "lachsscheibe",
-      "start": [0, -30],
+      "start": { "zutat": "lachs" },
       "ziel": [0, 10],
       "versatz": "auflegen"
     },
@@ -44,7 +45,7 @@
     {
       "id": "anrichten",
       "geste": "ablegen",
-      "aufbau": [{ "modell": "teller", "ort": [0, 16] }],
+      "aufbau": [{ "modell": "teller", "ort": [0, 16], "von": [75, 16] }],
       "gegenstand": "nigiri",
       "start": [0, -26],
       "ziel": [0, 16],

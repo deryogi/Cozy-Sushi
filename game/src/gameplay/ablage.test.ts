@@ -11,27 +11,33 @@ import {
   legeAb,
   macheNigiri,
   NIGIRI,
+  nimmReis,
+  REIS_PLATZ,
+  schuessel,
   tippe,
   zug,
 } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
-const { uebergang, bluetenAbstand, bluetenStehen, tellerGleitet, tellerHinaus } = inhalte.balancing.ablauf;
+const { uebergang, bluetenAbstand, bluetenStehen, ablageHerein, tellerHinaus } = inhalte.balancing.ablauf;
 
-// Mit den echten Daten: Teller bei (−14, −14) mit 44 Durchmesser, Ablage bei (30, −12), 32 breit und 30 hoch,
+// Mit den echten Daten: Teller bei (0, 16) mit 44 Durchmesser, Ablage bei (30, −24), 32 breit und 30 hoch,
 // Fangbereich 20, Schwebehöhe 10. Die Mitte des Gezogenen ist also der Finger plus 10 in y.
-const AM_TELLER: Ort = [-14, -14];
-/** Der Finger dort bringt die Mitte des Nigiri auf seinen Platz bei (30, −4). */
-const UEBER_DER_ABLAGE: Ort = [30, -14];
+const AM_TELLER: Ort = [0, 16];
+/** Der Finger dort bringt die Mitte des Nigiri auf seinen Platz bei (30, −16). */
+const UEBER_DER_ABLAGE: Ort = [30, -26];
 
 const aufDieAblage = (spiel: Spiel) => zug(spiel, AM_TELLER, UEBER_DER_ABLAGE);
 const NIGIRI_STUECK = { rezept: NIGIRI, qualitaet: 100 };
-const WIPPT = { art: 'ablageWippt', rezept: NIGIRI };
+const WIPPT = { art: 'ablageWippt', sushi: 'nigiri' };
+/** So viel Reis ist noch da. Ändert er sich nicht, hat nichts Neues begonnen. */
+const reis = (spiel: Spiel) => spiel.stand.zutatenreihe[REIS_PLATZ]?.menge;
 
 /** Ein Nigiri liegt auf der Ablage, ein zweites vor dem Chef: In Sprint 3 ist hier Schluss. */
 function allesBelegt(daten: Inhalte = inhalte): Spiel {
   const spiel = bereit(daten);
-  aufDieAblage(spiel);
+  // Der Teller kann in `daten` woanders stehen.
+  zug(spiel, daten.balancing.teller.ort, UEBER_DER_ABLAGE);
   spiel.vergehen(tellerHinaus);
   macheNigiri(daten, spiel);
   return spiel;
@@ -43,7 +49,8 @@ describe('das Fertige bleibt vor dem Chef liegen', () => {
     const stand = geladen(spiel);
 
     expect(spiel.vergehen(1e6)).toEqual([]);
-    expect(spiel.eingabe({ art: 'durchgangBeginnen', rezept: NIGIRI })).toEqual([]);
+    expect(nimmReis(inhalte, spiel)).toEqual([{ art: 'fertigesWippt' }]);
+    expect(spiel.gezogen).toBeNull();
     expect(geladen(spiel)).toEqual(stand);
     expect(stand).toMatchObject({ vorDemChef: { stuecke: 1 }, ablage: [], kenntAblage: false });
     expect(lage(stand)).toBe('bereit');
@@ -52,10 +59,10 @@ describe('das Fertige bleibt vor dem Chef liegen', () => {
 
 describe('den Teller aufnehmen', () => {
   test.each([
-    ['in der Mitte', [-14, -14]],
-    ['am rechten Rand', [8, -14]],
-    ['am unteren Rand', [-14, -36]],
-    ['oben links', [-29, 1]],
+    ['in der Mitte', [0, 16]],
+    ['am rechten Rand', [22, 16]],
+    ['am unteren Rand', [0, -6]],
+    ['oben links', [-15, 31]],
   ] as [string, Ort][])('%s: Das Fertige schwebt über dem Finger, der freie Platz ist gemeldet', (_, [x, y]) => {
     const spiel = bereit(inhalte);
     const stand = geladen(spiel);
@@ -66,10 +73,10 @@ describe('den Teller aufnehmen', () => {
   });
 
   test.each([
-    [[8.01, -14]],
-    [[-14, 8.01]],
-    [[-30, 2]],
-    [[0, 16]],
+    [[22.01, 16]],
+    [[0, 38.01]],
+    [[-16, 32]],
+    [[0, -7]],
   ] as Ort[][])('neben dem Teller bei %j hebt sich nichts, auch wenn der Finger danach darüberfährt', (ort) => {
     const spiel = bereit(inhalte);
     const stand = geladen(spiel);
@@ -124,12 +131,11 @@ describe('auf die Ablage legen', () => {
 
     spiel.vergehen(tellerHinaus - 0.01);
     expect(lage(spiel.stand)).toBe('tellerHinaus');
-    expect(spiel.eingabe({ art: 'durchgangBeginnen', rezept: NIGIRI })).toEqual([]);
+    expect(nimmReis(inhalte, spiel)).toEqual([]);
+    expect(reis(spiel)).toBe(19);
     spiel.vergehen(0.01);
     expect(lage(spiel.stand)).toBe('frei');
-    expect(spiel.eingabe({ art: 'durchgangBeginnen', rezept: NIGIRI })).toEqual([
-      { art: 'durchgangBegonnen', rezept: NIGIRI },
-    ]);
+    expect(nimmReis(inhalte, spiel)).toEqual([{ art: 'durchgangBegonnen', sushi: 'nigiri' }]);
   });
 
   test('nichts verdirbt: Auch nach langer Zeit und einem zweiten Durchgang liegt es unverändert da', () => {
@@ -161,12 +167,12 @@ describe('auf die Ablage legen', () => {
 
   // Gemessen wird von der Mitte des Gezogenen zur Mitte der Ablage, die 20 %B gelten einschließlich.
   test.each([
-    ['links', [10, -22]],
-    ['rechts', [50, -22]],
-    ['oben', [30, -2]],
-    ['unten', [30, -42]],
-    ['schräg', [18, -6]],
-    ['über dem leeren Maki-Platz', [30, -28]],
+    ['links', [10, -34]],
+    ['rechts', [50, -34]],
+    ['oben', [30, -14]],
+    ['unten', [30, -54]],
+    ['schräg', [18, -18]],
+    ['über dem leeren Maki-Platz', [30, -40]],
   ] as [string, Ort][])('%s im Fangbereich: abgelegt', (_, ort) => {
     const spiel = bereit(inhalte);
 
@@ -174,11 +180,11 @@ describe('auf die Ablage legen', () => {
   });
 
   test.each([
-    ['links', [9.99, -22]],
-    ['rechts', [50.01, -22]],
-    ['oben', [30, -1.99]],
-    ['unten', [30, -42.01]],
-    ['gerade nach oben', [-14, 20]],
+    ['links', [9.99, -34]],
+    ['rechts', [50.01, -34]],
+    ['oben', [30, -13.99]],
+    ['unten', [30, -54.01]],
+    ['gerade nach oben', [0, 30]],
     ['anderswo', [-40, -30]],
   ] as [string, Ort][])('%s zu weit daneben: Es bleibt vor dem Chef, ohne Ereignis', (_, ort) => {
     const spiel = bereit(inhalte);
@@ -192,44 +198,48 @@ describe('auf die Ablage legen', () => {
   });
 });
 
-// Design 2.7: aufgesetzt bei (7, −18). Die Gruppe ist schon beim Aufnehmen fast über der Ablage.
+// Der Teller hier so nah am Brettchen, dass die Gruppe schon beim Aufnehmen über der Ablage schwebt.
 describe('Mindestweg beim Ablegen auf die Ablage', () => {
+  const nah = structuredClone(inhalte);
+  nah.balancing.teller.ort = [0, -20];
+  const AUF: Ort = [12, -34];
+
   test.each([
-    ['nur angetippt', [7, -18]],
-    ['4 %B', [11, -18]],
+    ['nur angetippt', [12, -34]],
+    ['4 %B', [16, -34]],
   ] as [string, Ort][])('%s: nichts geschehen, obwohl die Gruppe über der Ablage ist', (_, ab) => {
-    const spiel = bereit(inhalte);
+    const spiel = bereit(nah);
     const stand = geladen(spiel);
 
-    expect(zug(spiel, [7, -18], ab)).toEqual([]);
+    expect(zug(spiel, AUF, ab)).toEqual([]);
     expect(spiel.gezogen).toBeNull();
     expect(geladen(spiel)).toEqual(stand);
   });
 
   test.each([
-    ['genau 5 %B', [12, -18]],
-    ['6 %B', [13, -18]],
+    ['genau 5 %B', [17, -34]],
+    ['6 %B', [18, -34]],
   ] as [string, Ort][])('%s: abgelegt', (_, ab) => {
-    const spiel = bereit(inhalte);
+    const spiel = bereit(nah);
 
-    expect(zug(spiel, [7, -18], ab)).toMatchObject([{ art: 'abgelegt' }]);
+    expect(zug(spiel, AUF, ab)).toMatchObject([{ art: 'abgelegt' }]);
   });
 
   test('es zählt die gerade Strecke, nicht der Weg: weit getragen und zurückgelegt ist nichts', () => {
-    const spiel = bereit(inhalte);
+    const spiel = bereit(nah);
     const stand = geladen(spiel);
-    fahre(spiel, [[7, -18], UEBER_DER_ABLAGE, [-30, 20], [9, -18]]);
+    fahre(spiel, [AUF, UEBER_DER_ABLAGE, [-30, 20], [14, -34]]);
 
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
   });
 
   test('bei vollem Platz wippt dabei auch nichts', () => {
-    const spiel = allesBelegt();
+    const spiel = allesBelegt(nah);
     const stand = geladen(spiel);
 
-    expect(spiel.eingabe({ art: 'aufsetzen', ort: [7, -18] })).toEqual([]);
-    expect(spiel.eingabe({ art: 'ziehen', ort: [11, -18] })).toEqual([]);
+    expect(spiel.eingabe({ art: 'aufsetzen', ort: AUF })).toEqual([]);
+    expect(spiel.eingabe({ art: 'ziehen', ort: [16, -34] })).toEqual([]);
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
   });
@@ -240,13 +250,13 @@ describe('der Nigiri-Platz ist belegt', () => {
     const spiel = allesBelegt();
     spiel.eingabe({ art: 'aufsetzen', ort: AM_TELLER });
 
-    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [-14, -4], ziel: null });
+    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [0, 26], ziel: null });
   });
 
   test.each([
     ['über dem Nigiri-Platz', UEBER_DER_ABLAGE],
-    ['über dem leeren Maki-Platz', [30, -28]],
-    ['am Rand des Fangbereichs', [10, -22]],
+    ['über dem leeren Maki-Platz', [30, -40]],
+    ['am Rand des Fangbereichs', [10, -34]],
   ] as [string, Ort][])('%s losgelassen: Das Liegende wippt, das Neue bleibt vor dem Chef', (_, ort) => {
     const spiel = allesBelegt();
     const stand = geladen(spiel);
@@ -260,15 +270,18 @@ describe('der Nigiri-Platz ist belegt', () => {
   test('zu weit daneben wippt nichts', () => {
     const spiel = allesBelegt();
 
-    expect(zug(spiel, AM_TELLER, [9.99, -22])).toEqual([]);
+    expect(zug(spiel, AM_TELLER, [9.99, -34])).toEqual([]);
   });
 
-  test('Stücke anderer Sorten auf der Ablage belegen den Nigiri-Platz nicht', () => {
-    const stand = { ...geladen(bereit(inhalte)), ablage: [{ rezept: 'gurken-maki', qualitaet: 80 }] };
-    const spiel = erzeugeSpiel(inhalte, Spielstand.parse(stand), 1);
+  // Ein Maki-Rezept gibt es noch nicht, für den Platz zählt allein seine Art.
+  test('Maki auf der Ablage belegt den Nigiri-Platz nicht', () => {
+    const daten = structuredClone(inhalte);
+    daten.rezepte.push({ ...daten.rezepte[0]!, id: 'lachs-maki', sushi: 'maki' });
+    const stand = { ...geladen(bereit(inhalte)), ablage: [{ rezept: 'lachs-maki', qualitaet: 80 }] };
+    const spiel = erzeugeSpiel(daten, Spielstand.parse(stand), 1);
 
     expect(aufDieAblage(spiel)).toEqual([{ art: 'abgelegt', rezept: NIGIRI, stuecke: 1 }]);
-    expect(spiel.stand.ablage).toEqual([{ rezept: 'gurken-maki', qualitaet: 80 }, NIGIRI_STUECK]);
+    expect(spiel.stand.ablage).toEqual([{ rezept: 'lachs-maki', qualitaet: 80 }, NIGIRI_STUECK]);
   });
 
   // Design 2.7, „Alles belegt": Es gibt keine Regel zum Leeren.
@@ -277,9 +290,10 @@ describe('der Nigiri-Platz ist belegt', () => {
     const stand = geladen(spiel);
 
     for (let i = 0; i < 3; i++) {
-      expect(spiel.eingabe({ art: 'durchgangBeginnen', rezept: NIGIRI })).toEqual([]);
+      expect(nimmReis(inhalte, spiel)).toEqual([{ art: 'fertigesWippt' }]);
+      expect(tippe(spiel, inhalte.balancing.lager.tuer.ort)).toEqual([{ art: 'fertigesWippt' }]);
       aufDieAblage(spiel);
-      zug(spiel, AM_TELLER, [-14, 30]);
+      zug(spiel, AM_TELLER, [0, 40]);
       zug(spiel, UEBER_DER_ABLAGE, AM_TELLER);
       tippe(spiel, AM_TELLER);
       fahre(spiel, [AM_TELLER, UEBER_DER_ABLAGE]);
@@ -307,10 +321,10 @@ describe('an die Ablage stoßen', () => {
     expect(lage(stand)).toBe(erwartet);
 
     // Auch der leere Maki-Platz und die Ecken des Brettchens zählen.
-    for (const ort of [[30, -4], [30, -18], [14, -27], [46, 3], [14, 3], [46, -27]] as Ort[]) {
+    for (const ort of [[30, -16], [30, -30], [14, -39], [46, -9], [14, -9], [46, -39]] as Ort[]) {
       expect(spiel.eingabe({ art: 'aufsetzen', ort }), `${ort}`).toEqual([WIPPT]);
       expect(spiel.gezogen).toBeNull();
-      expect(spiel.eingabe({ art: 'ziehen', ort: [30, -12] })).toEqual([]);
+      expect(spiel.eingabe({ art: 'ziehen', ort: [30, -24] })).toEqual([]);
       expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
     }
     expect(geladen(spiel)).toEqual(stand);
@@ -319,7 +333,7 @@ describe('an die Ablage stoßen', () => {
   test.each(mitNigiriAufDerAblage)('in der Lage %s wippt neben dem Brettchen nichts', (_, vorbereitet) => {
     const spiel = vorbereitet();
 
-    for (const ort of [[13.99, -12], [46.01, -12], [30, -27.01], [30, 3.01]] as Ort[]) {
+    for (const ort of [[13.99, -24], [46.01, -24], [30, -39.01], [30, -8.99]] as Ort[]) {
       expect(spiel.eingabe({ art: 'aufsetzen', ort }), `${ort}`).toEqual([]);
       spiel.eingabe({ art: 'absetzen' });
     }
@@ -328,7 +342,7 @@ describe('an die Ablage stoßen', () => {
   test('wer erst hineinrutscht, stößt nicht an', () => {
     const spiel = allesBelegt();
 
-    expect(fahre(spiel, [[-40, 30], [30, -4]])).toEqual([]);
+    expect(fahre(spiel, [[-40, 30], [30, -16]])).toEqual([]);
   });
 
   test('auf der leeren Ablage geschieht nichts', () => {
@@ -337,18 +351,18 @@ describe('an die Ablage stoßen', () => {
 
     for (const spiel of [frisch, fertig]) {
       const stand = geladen(spiel);
-      expect(tippe(spiel, [30, -4])).toEqual([]);
+      expect(tippe(spiel, [30, -16])).toEqual([]);
       expect(spiel.gezogen).toBeNull();
       expect(geladen(spiel)).toEqual(stand);
     }
   });
 
-  test('während eines Durchgangs, der Blüten und des Gleitens ist die Ablage nicht anzufassen', () => {
+  test('während eines Durchgangs, der Blüten und des Hereingleitens ist die Ablage nicht anzufassen', () => {
     const davor = { ...beiHandgriff(inhalte, 'anrichten').stand, ablage: [NIGIRI_STUECK] };
     const spiel = erzeugeSpiel(inhalte, { ...davor, ablauf: { art: 'uebergang', seit: 0 } }, 1);
     const lagen: string[] = [];
     const stoesst = () => {
-      expect(tippe(spiel, [30, -4]), lage(spiel.stand)).toEqual([]);
+      expect(tippe(spiel, [30, -16]), lage(spiel.stand)).toEqual([]);
       lagen.push(lage(spiel.stand));
     };
 
@@ -360,7 +374,7 @@ describe('an die Ablage stoßen', () => {
     spiel.vergehen(3 * bluetenAbstand + bluetenStehen);
     stoesst();
 
-    expect(lagen).toEqual(['uebergang', 'handgriff', 'blueten', 'zumRuheplatz']);
+    expect(lagen).toEqual(['uebergang', 'handgriff', 'blueten', 'ablageHerein']);
   });
 });
 
@@ -378,11 +392,11 @@ describe('unterbrechen und gesperrte Zeiten', () => {
     expect(geladen(spiel)).toEqual(stand);
   });
 
-  test('während der Blüten und des Gleitens lässt sich der Teller nicht nehmen, auch nicht mit liegendem Finger', () => {
+  test('während der Blüten und des Hereingleitens lässt sich der Teller nicht nehmen, auch nicht mit liegendem Finger', () => {
     const spiel = beiHandgriff(inhalte, 'anrichten');
     legeAb(inhalte, spiel, [0, -26], [0, 16]);
     const lagen: string[] = [];
-    for (const dauer of [3 * bluetenAbstand + bluetenStehen, tellerGleitet]) {
+    for (const dauer of [3 * bluetenAbstand + bluetenStehen, ablageHerein]) {
       const stand = geladen(spiel);
       lagen.push(lage(stand));
       expect(aufDieAblage(spiel)).toEqual([]);
@@ -392,13 +406,13 @@ describe('unterbrechen und gesperrte Zeiten', () => {
       spiel.vergehen(dauer);
     }
 
-    // Derselbe Finger liegt noch, wenn der Teller angekommen ist: Er muss neu aufsetzen.
+    // Derselbe Finger liegt noch, wenn die Ablage angekommen ist: Er muss neu aufsetzen.
     expect(lage(spiel.stand)).toBe('bereit');
     spiel.eingabe({ art: 'ziehen', ort: UEBER_DER_ABLAGE });
     expect(spiel.gezogen).toBeNull();
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
     expect(spiel.stand.ablage).toEqual([]);
-    expect(lagen).toEqual(['blueten', 'zumRuheplatz']);
+    expect(lagen).toEqual(['blueten', 'ablageHerein']);
   });
 
   test('während der leere Teller hinausgleitet, bewirkt ein Zug nichts', () => {
@@ -424,7 +438,7 @@ describe('zweites Aufsetzen ohne Ende davor: Gezogenes ist los', () => {
   test('beim Handgriff', () => {
     const spiel = beiHandgriff(inhalte, 'fisch-auflegen');
     const stand = geladen(spiel);
-    fahre(spiel, [[0, -30], [0, 0]]);
+    fahre(spiel, [schuessel(inhalte, 1), [0, 0]]);
     expect(spiel.gezogen).not.toBeNull();
 
     expect(spiel.eingabe({ art: 'aufsetzen', ort: [40, 30] })).toEqual([]);
@@ -453,7 +467,7 @@ describe('zweites Aufsetzen ohne Ende davor: Gezogenes ist los', () => {
 describe('mehr Stücke auf dem Teller, als Platz haben', () => {
   const daten = structuredClone(inhalte);
   daten.rezepte.find((r) => r.id === NIGIRI)!.ergibt.stuecke = 3;
-  daten.balancing.ablage.plaetze[0]!.stuecke = [[23, -4], [37, -4]];
+  daten.balancing.ablage.plaetze[0]!.stuecke = [[23, -16], [37, -16]];
 
   test('so viele wie passen kommen hinüber, der Rest bleibt vor dem Chef', () => {
     const spiel = bereit(daten);
@@ -476,7 +490,7 @@ describe('mehr Stücke auf dem Teller, als Platz haben', () => {
 
   test('passen alle, liegen alle dort, und der Teller gleitet hinaus', () => {
     const viele = structuredClone(daten);
-    viele.balancing.ablage.plaetze[0]!.stuecke = [[23, -4], [30, -4], [37, -4], [44, -4]];
+    viele.balancing.ablage.plaetze[0]!.stuecke = [[23, -16], [30, -16], [37, -16], [44, -16]];
     const spiel = bereit(viele);
     spiel.eingabe({ art: 'aufsetzen', ort: AM_TELLER });
     expect(spiel.gezogen).toMatchObject({ ziel: { art: 'ablage', stuecke: 3 } });

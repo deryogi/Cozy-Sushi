@@ -1,18 +1,16 @@
-/** Die Ablage rechts (Design-Dokument 2.7): wo ein Finger das Brettchen trifft, wie viel passt und was das Ablegen ändert. */
-import type { Balancing, Ort, Spielstand } from '../schema/index.ts';
+/** Die Ablage rechts (Design-Dokument 2.7): wie viel auf ihren Platz je Art passt und was das Ablegen ändert. */
+import type { Inhalte, Rezept, Spielstand, Sushi } from '../schema/index.ts';
 
-type Ablage = Balancing['ablage'];
-
-/** Liegt `punkt` im Rechteck des Brettchens, Rand eingeschlossen? */
-export function trifftBrettchen([x, y]: Ort, { ort, breite, hoehe }: Ablage): boolean {
-  return Math.abs(x - ort[0]) <= breite / 2 && Math.abs(y - ort[1]) <= hoehe / 2;
+export function sushiVon(id: string, rezepte: readonly Rezept[]): Sushi {
+  return rezepte.find((rezept) => rezept.id === id)!.sushi;
 }
 
-/** So viele Stücke vom Teller haben auf dem Platz ihrer Sorte noch Platz. Vor dem Chef muss etwas liegen. */
-export function passendeStuecke({ vorDemChef, ablage }: Spielstand, { plaetze }: Ablage): number {
+/** So viele Stücke vom Teller haben auf dem Platz ihrer Art noch Platz. Vor dem Chef muss etwas liegen. */
+export function passendeStuecke({ vorDemChef, ablage }: Spielstand, { rezepte, balancing }: Pick<Inhalte, 'rezepte' | 'balancing'>): number {
   const { rezept, stuecke } = vorDemChef!;
-  const platz = plaetze.find((eintrag) => eintrag.rezept === rezept)!;
-  const belegt = ablage.filter((stueck) => stueck.rezept === rezept).length;
+  const art = sushiVon(rezept, rezepte);
+  const platz = balancing.ablage.plaetze.find((eintrag) => eintrag.sushi === art)!;
+  const belegt = ablage.filter((stueck) => sushiVon(stueck.rezept, rezepte) === art).length;
   return Math.min(stuecke, platz.stuecke.length - belegt);
 }
 

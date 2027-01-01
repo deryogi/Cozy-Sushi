@@ -96,7 +96,7 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 | Hinweis im Spielordner | `game/README.md` | architekt | nichts |
 
 - **`main.ts`** darf alle Module benutzen. Dort werden sie verbunden, Spielregeln stehen dort nicht.
-- **`ansicht` und `ui` benutzen `gameplay` nicht.** Was sie vom Spiel wissen müssen, steht als Typ in den Schemata ([0012](entscheidungen/0012-durchgang-ablauf-und-ablage-im-spielstand.md)).
+- **`ansicht` und `ui` benutzen `gameplay` nicht.** Was sie vom Spiel wissen müssen, steht in den Schemata ([0012](entscheidungen/0012-durchgang-ablauf-und-ablage-im-spielstand.md), [0013](entscheidungen/0013-zutaten-im-spielstand.md)).
 - **Der Bereich „Level" ist gestrichen.** Phase 1 spielt an einer festen Theke mit zwei Hockern. Räume und Einrichtung brauchen ab Phase 3 ein eigenes Schema.
 - **Erzeuger und Kontrollbilder** gehören nicht zum ausgelieferten Spiel. Modelle aus dem Erzeuger nie in der JSON-Datei ändern ([0010](entscheidungen/0010-modelle-aus-dem-erzeuger.md)).
 - **App-Symbole** entstehen in `game/assets/symbol/`. Der Erzeuger rendert sie mit dem Bild-Befehl, sie hängen also mittelbar am ganzen Spielcode:
@@ -120,9 +120,10 @@ Fachbegriffe heißen im Code wie im Design-Dokument, deutsch und ohne Umlaute (`
 
 | Modul | Angebot | Zweck |
 |---|---|---|
-| schema | `Palette`, `Modell`, `Szene`, `Rezept`, `Handgriff`, `Zutaten`, `Balancing`, `Texte`, `Note`, `Ort` | Schema und gleichnamiger Typ |
+| schema | `Palette`, `Modell`, `Szene`, `Rezept`, `Handgriff`, `Zutaten`, `Zutat`, `Balancing`, `Texte`, `Note`, `Ort`, `Sushi` | Schema und gleichnamiger Typ |
 | schema | `Kennung` | Nur Schema: erlaubte Form von Kennungen und Dateinamen, im Typ ein `string` |
 | schema | `Spielstand`, `lage(stand)`, `Lage` | Gespeicherter Zustand und die Frage, in welcher Lage das Spiel ist. Siehe „Der Spielstand" |
+| schema | `passendePlaetze(stand, inhalte)`, `nimmtAuf(reihe, zutat)`, `schnitteOffen(geholt, zutat)`, `rezeptDesDurchgangs(durchgang, rezepte)` | Was Regeln und Ansicht gleich beantworten müssen: welche Schüsseln jetzt dran sind, wohin eine Zutat darf, wie viele Schnitte fehlen, welche Handgriffe gelten |
 | schema | `Spiel`, `ErzeugeSpiel`, `Eingabe`, `MeldeEingabe`, `Ereignis`, `Gezogen`, `Anzeige`, `ErzeugeOberflaeche` | Nur Typen: der Vertrag zwischen Regeln, Ansicht und Oberfläche |
 | schema | `ARBEITSFLAECHE`, `inArbeitsflaeche(ort)` | Breite und Höhe der Arbeitsfläche in %B, und ob ein Ort darin liegt (Rand eingeschlossen) |
 | schema | `Inhalte` | Nur Typ: Rezepte, Zutaten und Balancing zusammen, so wie `engine` sie liefert |
@@ -134,7 +135,7 @@ Fachbegriffe heißen im Code wie im Design-Dokument, deutsch und ohne Umlaute (`
 | grafik | `erzeugeBuehne(canvas, hintergrund)`, `erzeugeSpiegelflaeche(breite, tiefe, staerke)` | Zeichenfläche mit Licht, Schatten und Glow, dazu die Spiegelung |
 | grafik | `erzeugeVoxelmaterial()` | Das eine Material für alle Modelle. Welche Werte es aus den Eckpunkten liest, steht unter „Ein Netz je Modell" |
 | gameplay | `neuerSpielstand(inhalte, zufall)` | Der Stand eines neuen Spiels (B-116) |
-| gameplay | `erzeugeSpiel(inhalte, geladen, zufallsstart)` | Die Regeln: Lachs-Nigiri in vier Handgriffen, Qualität, Stufe und Blüten (B-010, B-013). Das Fertige aufnehmen und ablegen, dazu das Wippen der Ablage, kommt mit B-118 (in Prüfung). Die Handgriffe des Maki fehlen |
+| gameplay | `erzeugeSpiel(inhalte, geladen, zufallsstart)` | Die Regeln, siehe „Der Spielstand" und „Vom Finger zu den Regeln" |
 | grafik (in Prüfung, B-135) | `erzeugeFuehrungsellipse(breite, hoehe)`, `erzeugeZielumriss(modelle, breite?)`, `erzeugeMarkierung()`, `erzeugeHilfeHand()`, Typ `Hinweis` | Flache Bilder über der Arbeitsfläche, siehe „Hinweise aufstellen" |
 | ansicht | `stelleSzeneAuf(canvas, id)` | Baut eine Szenendatei fertig auf, samt sitzenden Gästen. Ergibt die `Buehne`, ergänzt um `zeigeAuftritt(sekunden)` |
 | ansicht (in Prüfung, B-008, B-012) | `erzeugeArbeitsplatz(buehne, holeModell?): Anzeige` | Hängt den Arbeitsplatz in die Szene der Bühne ein und stellt ihn bei jedem `aktualisiere` nach dem Spielstand auf. Braucht von der Bühne nur `szene` und `kamera`. Die Kamera muss schon gestellt sein, also die Bühne aus `stelleSzeneAuf`. Zeichnet nicht selbst. `holeModell` ist ohne Angabe `ladeModell`, Tests geben eigene Modelle hinein |
@@ -237,21 +238,20 @@ Später ersetzen die Regeln nur die Quelle der Zeit (B-103, B-106); Bewegung, We
 
 Die Typen stehen im Code. Entwickler können gegen sie arbeiten, auch wo die Umsetzung noch fehlt.
 
-| Typ | Ort | Umsetzung durch | Stand |
-|---|---|---|---|
-| `Spiel`, `ErzeugeSpiel`, `Eingabe`, `Ereignis`, `Gezogen` | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeSpiel` in `gameplay` | gebaut (B-010, B-013), Ablegen auf die Ablage in Prüfung (B-118) |
-| `Anzeige` in 3D | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeArbeitsplatz` in `ansicht` | Gerüst in Prüfung (B-008), Handgriffe in Arbeit (B-012), Ablage offen (B-119) |
-| `Anzeige` als Oberfläche, `ErzeugeOberflaeche` | `game/src/schema/spiel.ts` | ui-entwickler: `erzeugeOberflaeche(ziel, melde)` in `ui` | Knopf in Prüfung (B-120), Blüten in Arbeit (B-014) |
-| `Speicher` | `game/src/engine/speicher.ts` | engine-entwickler | offen (B-028) |
-| `SpieleKlang` | `game/src/klang/index.ts` | technical-artist | offen |
+| Typ | Ort | Umsetzung durch |
+|---|---|---|
+| `Spiel`, `ErzeugeSpiel`, `Eingabe`, `Ereignis`, `Gezogen` | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeSpiel` in `gameplay` |
+| `Anzeige` in 3D | `game/src/schema/spiel.ts` | gameplay-entwickler: `erzeugeArbeitsplatz` in `ansicht` |
+| `Anzeige` als Oberfläche, `ErzeugeOberflaeche` | `game/src/schema/spiel.ts` | ui-entwickler: `erzeugeOberflaeche(ziel)` in `ui` |
+| `Speicher` | `game/src/engine/speicher.ts` | engine-entwickler |
+| `SpieleKlang` | `game/src/klang/index.ts` | technical-artist |
 
 So greift es ineinander:
 
 ```
 Finger → engine (leseFinger, Pixel zu %B) → main → gameplay (Spiel.eingabe) → Ereignisse
-Knopf → ui (melde) → main → gameplay (Spiel.eingabe) → Ereignisse
 Bildschleife → main → gameplay (Spiel.vergehen) → Ereignisse
-Spiel.stand, finger, gezogen + Ereignisse → ansicht (3D, Klang, Vibration) und ui (Knopf, Leiste, Blüten)
+Spiel.stand, finger, gezogen + Ereignisse → ansicht (3D, Klang, Vibration) und ui (Leiste, Blüten)
 ```
 
 `main.ts` verbindet das so (B-009). `zeigeAuftritt` bleibt, bis die Gäste im Spielstand stehen (B-103):
@@ -260,7 +260,7 @@ Spiel.stand, finger, gezogen + Ereignisse → ansicht (3D, Klang, Vibration) und
 const wartend: Ereignis[] = [];
 const melde: MeldeEingabe = (eingabe) => void wartend.push(...spiel.eingabe(eingabe));
 leseFinger(canvas, melde);
-const anzeigen = [erzeugeArbeitsplatz(buehne), erzeugeOberflaeche(oberflaeche, melde)];
+const anzeigen = [erzeugeArbeitsplatz(buehne), erzeugeOberflaeche(oberflaeche)];
 starteBildschleife((vergangen) => {
   wartend.push(...spiel.vergehen(vergangen));
   const ereignisse = wartend.splice(0);
@@ -269,32 +269,46 @@ starteBildschleife((vergangen) => {
 });
 ```
 
-- **Aufteilung der Anzeige:** `ui` zeigt Knopf, Blüten, Stufenname, Handgriffleiste, später Bestellkarten und Gästezähler.
-  `ansicht` zeigt Werkstücke, Teller, Ablage, Führungslinien, Hilfe-Hand, Gäste, später Sprechblasen, dazu Funken und Glanzstreifen, und löst Klang und Vibration aus.
+- **Aufteilung der Anzeige:** `ui` zeigt Blüten, Stufenname, Handgriffleiste, später Bestellkarten und Gästezähler.
+  `ansicht` zeigt Werkstücke, Teller, Ablage, Zutatenreihe, Lagertür, Regal, Führungslinien, Hilfe-Hand, Gäste, später Sprechblasen, dazu Funken und Glanzstreifen, und löst Klang und Vibration aus.
 - **Karten, Gäste und Sprechblasen anzutippen bewirkt nichts** (Design-Dokument 5). Dafür gibt es keine Eingabe.
 
 #### Der Spielstand
 
-Maßgeblich ist `game/src/schema/spielstand.ts`. Drei Felder beschreiben zusammen, was vor dem Chef geschieht. Andere Kombinationen weist das Schema ab. `lage(stand)` nennt den Namen, niemand fragt die Felder einzeln ab:
+Maßgeblich ist `game/src/schema/spielstand.ts`. Von vier Feldern ist höchstens eines gefüllt: `regalOffen`, `geholt`, `durchgang`, `vorDemChef`. Dazu kommt `ablauf` für alles, was von selbst läuft. Andere Kombinationen weist das Schema ab. `lage(stand)` nennt den Namen, niemand fragt die Felder einzeln ab:
 
-| Lage | `durchgang` | `vorDemChef` | `ablauf` | Dauer | Danach | Der Finger zählt |
-|---|---|---|---|---|---|---|
-| `frei` | – | – | – | bis zum Knopf | `uebergang` | auf der Ablage |
-| `uebergang` | ja | – | ja | `uebergang` | `handgriff` | nein |
-| `handgriff` | ja | – | – | bis erledigt | `uebergang`, nach dem letzten `blueten` | ja |
-| `blueten` | – | ja | ja | `blueten` × `bluetenAbstand` + `bluetenStehen` | `zumRuheplatz` | nein |
-| `zumRuheplatz` | – | ja | ja | `tellerGleitet` | `bereit` | nein |
-| `bereit` | – | ja | – | bis alles weg ist | `tellerHinaus` | auf Teller und Ablage |
-| `tellerHinaus` | – | – | ja | `tellerHinaus` | `frei` | auf der Ablage |
+| Lage | Gefüllt | Dauer | Danach | Der Finger zählt |
+|---|---|---|---|---|
+| `frei` | – | bis zur ersten Zutat oder zur Tür | `uebergang` oder `regalAuf` | auf Zutatenreihe, Tür, Ablage |
+| `regalAuf` | `regalOffen` | `regalAuf` | `regal` | nein |
+| `regal` | `regalOffen` | bis zum Tipp | `regalZu` | auf Brettern und daneben |
+| `regalZu` | `geholt` oder – | `regalZu` | `geholt` oder `frei` | nein |
+| `geholt` | `geholt` | bis zum Schnitt oder Einräumen | `nachruecken`, `faechern`, `eingeraeumt` | ja |
+| `nachruecken` | `geholt` | `nachruecken` | `geholt` | nein |
+| `faechern` | `geholt` | `faechern` | `geholt` | nein |
+| `eingeraeumt` | `geholt` | `eingeraeumt` | `frei`, `geholt` wird null | nein |
+| `uebergang` | `durchgang` | `uebergang` | `handgriff` | nein |
+| `handgriff` | `durchgang` | bis erledigt | `uebergang`, nach dem letzten `blueten` | ja |
+| `blueten` | `vorDemChef` | `blueten` × `bluetenAbstand` + `bluetenStehen` | `ablageHerein` | nein |
+| `ablageHerein` | `vorDemChef` | `ablageHerein` | `bereit` | nein |
+| `bereit` | `vorDemChef` | bis alles weg ist | `tellerHinaus` | auf Teller, Zutatenreihe, Tür, Ablage |
+| `tellerHinaus` | – | `tellerHinaus` | `frei` | auf der Ablage |
 
-- **Ein Durchgang beginnt nur aus `frei`** und nur mit einem Rezept, das in `vorDemChef.knoepfe` steht. Jedes andere `durchgangBeginnen` bleibt ohne Wirkung und ohne Ereignis. Der Platz auf der Ablage spielt dabei keine Rolle.
+Die Lagen mit Dauer stehen in `ablauf`. Ihre Dauer hat in den Balancing-Daten denselben Namen, nur die der Blüten wird gerechnet.
+
+- **`zutatenreihe`** hat je Platz einen Eintrag, in der Reihenfolge von `zutatenreihe.plaetze` in den Balancing-Daten. Leer ist null, nie Menge 0. Eine Zutat liegt nie auf zwei Plätzen.
+- **`geholt`** nennt Zutat, Zahl der fertigen Schnitte (`schnitte`) und den laufenden (`angeschnitten`, null solange unberührt). Nötig sind `holen` − 1 Schnitte, ohne `schneiden` keiner. `schnitteOffen` rechnet das aus.
+- **Einräumen:** Die Menge steigt sofort um `holen`, höchstens bis `fasst`. Die Zutat kommt in `bekannteZutaten`, `angeschnitten` ist null. `geholt` bleibt bis zum Ende von `eingeraeumt` stehen, damit die Ansicht weiß, welche Unterlage hinausgleitet.
+- **Ein Durchgang beginnt nur aus `frei`,** mit der ersten Zutat eines Rezepts und nur, wenn für mindestens eine Sorte alles daliegt (`passendePlaetze`). Der Platz auf der Ablage spielt dabei keine Rolle.
+- **Art und Sorte:** `durchgang.sushi` steht von Anfang an fest, `durchgang.rezept` ist null, bis der Spieler den Belag abgelegt hat. Welche Handgriffe gelten, sagt `rezeptDesDurchgangs`, nie `durchgang.rezept` selbst.
+- **Abgezogen** wird die Menge aus dem Rezept: bei der ersten Zutat mit Beginn des Durchgangs, sonst wenn ihr Handgriff erledigt ist. Bei 0 wird der Platz null.
 - **Aktiver Handgriff:** der mit der Nummer `durchgang.handgriffe.length`, gezählt ab 0. Ist einer erledigt, kommt sein Eintrag dazu, `zwischenstand` wird null, `seit` wird 0 und `ablauf` steht auf `uebergang`.
 - **`zwischenstand`** stimmt auch mitten in der Geste. Beim Kreisen wächst er mit jeder Fingerbewegung, beim Ablegen ändert er sich erst beim Loslassen.
 - **`versatz`** am fertigen Handgriff ist das, was zu sehen ist: Richtung wie gemessen, Länge nach Note aus `versatz` in den Balancing-Daten, bei Sauber [0, 0]. Die Grenzen für den Betrag stehen nur dort.
   Nennt ein Tippen-Handgriff `rueckt`, verkleinert jeder gezählte Tipp den Versatz jenes Handgriffs. Nach dem n-ten ist er noch `versatz.<Zeile>.<Note>` × (1 − n · `jeTipp`) lang, nie unter 0, in derselben Richtung. Nach zwei Tipps ist die Hälfte übrig, [0, 0] bleibt [0, 0].
   Gerechnet wird immer aus der Länge in den Daten, nie aus dem schon verkleinerten Wert, sonst teilte die Rechnung bei manchen Werten durch null. Das Schema verlangt `jeTipp` unter 1, die Zahl der Tipps steht aber im Rezept und damit außerhalb seiner Sicht.
 - **Nach dem letzten Handgriff** wandern `rezept` und `handgriffe` nach `vorDemChef`, dazu Stückzahl aus dem Rezept, Qualität, Stufe und Blüten. Das Rezept kommt in `bekannteRezepte`.
-- **`ablage`** ist eine Liste für alle Sorten, das älteste Stück zuerst. Das i-te Stück einer Sorte liegt am i-ten Ort ihres Platzes. Nimmt später ein Gast eines weg, rücken die übrigen dadurch von selbst auf.
+- **`ablage`** ist eine Liste für alle Sorten, das älteste Stück zuerst. Nigiri und Maki haben je einen Platz, egal welche Sorte. Das i-te Stück einer Art liegt am i-ten Ort ihres Platzes. Nimmt später ein Gast eines weg, rücken die übrigen dadurch von selbst auf.
 - **Ablauf der Zeit:** Ein Abschnitt ist zu Ende, sobald `seit` seine Dauer bis auf 0,000001 Sekunden erreicht. So stört kein Rundungsfehler. Was von `sekunden` übrig ist, zählt für den nächsten Abschnitt, mindestens aber 0: `seit` wird nie negativ.
 - **Kreisen** ist fertig, sobald `winkel` die nötigen Grad (`runden` × 360) bis auf 0,000001 erreicht. Diese Toleranz und die für die Zeit sind eine Konstante in `gameplay`, keine Stellschraube. Abstände und Noten werden ohne Toleranz verglichen.
 - **Reihenfolge der Ereignisse:** Schließt eine Eingabe einen Handgriff ab, kommen sie so: `teilschritt`, `handgriffFertig`, `durchgangFertig`. Was nicht zutrifft, fehlt. Ablegen und Kreisen haben keinen Teilschritt, `durchgangFertig` kommt nur nach dem letzten Handgriff. Beim Andrücken ergibt der zweite gezählte Tipp also `teilschritt` und `handgriffFertig`.
@@ -303,7 +317,9 @@ Maßgeblich ist `game/src/schema/spielstand.ts`. Drei Felder beschreiben zusamme
 
 **Was die Regeln nie erzeugen dürfen.** Das Schema prüft nur, was es ohne Rezept und Balancing-Daten sehen kann. Diese Stände lässt es durch, die Tests in `gameplay` müssen sie ausschließen:
 
-- ein Rezept, das es nicht gibt, oder mehr Stücke einer Sorte auf der Ablage, als ihr Platz Orte hat
+- ein Rezept oder eine Zutat, die es nicht gibt, oder mehr Stücke einer Art auf der Ablage, als ihr Platz Orte hat
+- mehr in einer Schüssel, als die Zutat `fasst`, oder mehr Schnitte als `holen` − 1
+- `rezept: null`, obwohl der Belag schon liegt, oder ein `rezept` von anderer Art als `sushi`
 - alle Handgriffe fertig, aber noch ein `durchgang`
 - ein Zwischenstand, der nicht zur Geste des aktiven Handgriffs passt, oder mit falscher Zahl von Markierungen
 - `winkel` unter 0 oder über dem nötigen Winkel
@@ -313,7 +329,7 @@ Maßgeblich ist `game/src/schema/spielstand.ts`. Drei Felder beschreiben zusamme
 Dazu gilt:
 
 - **Unberührt heißt `zwischenstand: null`,** nie ein Zwischenstand aus lauter Nullen. Wer beim Kreisen nur aufsetzt, hat den Handgriff nicht berührt.
-- **Beim Laden (B-028)** prüft `gameplay` zusätzlich zum Schema, denn die Daten können sich seit dem Speichern geändert haben. Abgewiesen wird ein Stand mit unbekanntem Rezept, mit zu vielen Stücken auf der Ablage oder mit einem `durchgang`, dessen Handgriffe alle fertig sind.
+- **Beim Laden (B-028)** prüft `gameplay` zusätzlich zum Schema, denn die Daten können sich seit dem Speichern geändert haben. Abgewiesen wird ein Stand mit unbekanntem Rezept oder unbekannter Zutat, mit zu vielen Stücken auf der Ablage, mit anderer Zahl von Plätzen in der Zutatenreihe oder mit einem `durchgang`, dessen Handgriffe alle fertig sind.
   Heute prüft `erzeugeSpiel` das nicht: Ein solcher Durchgang stürzt beim ersten Aufsetzen ab. Das schadet nicht, solange nichts geladen wird.
 - **`uebergang` mit Zwischenstand** kommt beim Nigiri nicht vor, ist aber nicht verboten: Zwischen den Schnitten bei M5 könnte er nötig werden.
 
@@ -337,14 +353,25 @@ Was die Regeln beim `aufsetzen` ergreifen:
 
 | Lage | Wo | Was |
 |---|---|---|
+| `frei` | höchstens `reiheGreifradius` neben einem gefüllten Platz, der nächste zählt | Beginnt ein Rezept mit dieser Zutat: `gezogen: { was: 'zutat', platz }`. Sonst `platzWippt` |
+| `frei` | Rechteck der Tür | `regalGeoeffnet`, Lage `regalAuf` |
+| `regal` | Brett einer Zutat (Rechteck `lager.brett` um `regal.ort`) | Hat `nimmtAuf` einen Platz: `geholt`, Lage `regalZu`. Sonst `platzWippt` mit ihrer Schüssel, das Regal bleibt offen |
+| `regal` | außerhalb des Regals | `regalGeschlossen`, Lage `regalZu`. Im Regal neben den Brettern geschieht nichts |
+| `geholt`, noch zu schneiden | höchstens `linieGreifabstand` neben der Linie, beim angefangenen Schnitt neben dessen Ende | nichts wird gezogen, der Schnitt zählt ab hier |
+| `geholt`, fertig | höchstens `durchmesser` / 2 neben `unterlage.ort` | `gezogen: { was: 'geholtes' }` |
 | `handgriff`, kreisen | überall in der Arbeitsfläche | nichts wird gezogen, der Winkel zählt ab hier |
-| `handgriff`, ablegen | höchstens `ablegenGreifradius` neben der Mitte des Gegenstands. Er liegt bei `zwischenstand.ort`, sonst bei `start`. Weiter weg greift der Finger nichts, auch wenn er danach darüberfährt | `gezogen: { was: 'gegenstand' }` |
+| `handgriff`, ablegen von einem Ort | höchstens `ablegenGreifradius` neben der Mitte des Gegenstands. Er liegt bei `zwischenstand.ort`, sonst bei `start`. Weiter weg greift der Finger nichts, auch wenn er danach darüberfährt | `gezogen: { was: 'gegenstand' }` |
+| `handgriff`, ablegen aus der Schüssel | wie bei `frei` | Steht der Platz in `passendePlaetze`: `gezogen: { was: 'zutat', platz }`. Sonst `platzWippt` |
 | `handgriff`, tippen | höchstens `tippenRadius` neben einer Markierung | `teilschritt` oder `federt` |
-| `bereit` | höchstens `teller.durchmesser` / 2 neben dem Ruheplatz | `gezogen: { was: 'fertiges' }` |
-| `frei`, `bereit`, `tellerHinaus` | im Rechteck der Ablage, Rand eingeschlossen | nichts. Liegt etwas darauf, wippt es (`ablageWippt`), auch wenn der Finger den leeren Platz der anderen Sorte trifft. Auf der leeren Ablage geschieht nichts. Ab Sprint 4 das Hinüberschieben |
+| `bereit` | höchstens `teller.durchmesser` / 2 neben `teller.ort` | `gezogen: { was: 'fertiges' }` |
+| `bereit` | gefüllter Platz der Zutatenreihe oder Tür | `fertigesWippt` |
+| `frei`, `bereit`, `tellerHinaus` | im Rechteck der Ablage, Rand eingeschlossen | nichts. Liegt etwas darauf, wippt es (`ablageWippt`), auch wenn der Finger den leeren Platz der anderen Art trifft |
 
+- **Tür und Bretter** wirken beim Aufsetzen, wie jeder Tipp. Danach muss der Finger neu aufsetzen.
+- **Linie folgen** ist ein eigener Baustein aus einer `Linie` und einem `Linienstand`. Er weiß nicht, ob er zu einem Handgriff oder zu `geholt` gehört.
+  Ein fertiger Schnitt meldet `geschnitten`, erhöht `schnitte`, setzt `angeschnitten` auf null und beginnt `nachruecken`, der letzte `faechern`. Die Note kommt aus `grenzwerte.schnitt` und wird nicht gespeichert.
 - **`gezogen.ort`** ist die Mitte des Gegenstands, also der Finger plus `ablegenSchwebehoehe` in y, und gilt sofort. Das Hinaufgleiten zeigt nur die Ansicht. Solange etwas gezogen wird, ändert sich `stand` nicht.
-- **Zwei Sorten auf der Ablage** gibt es erst mit dem Maki. Dann gilt oberhalb von y = −10 das Nigiri, sonst das Maki, und ist dieser Platz leer, der andere (Design-Dokument 2.7). Die −10 steht noch nicht in den Daten, sie kommt mit dem Maki dazu.
+- **Zwei Arten auf der Ablage** gibt es erst mit dem Maki. Welchen der beiden Plätze der Finger dann trifft, steht im Design-Dokument 2.7.
 - **Mindestweg:** Bei jedem `absetzen` mit Gezogenem prüfen die Regeln zuerst die gerade Strecke vom Aufsetzpunkt zum letzten Fingerort. Ist sie kürzer als `gesten.ablegenMindestweg`, ist nichts geschehen: `gezogen` wird null, `stand` bleibt unverändert, es gibt kein Ereignis. Ist sie genau so lang, zählt der Zug schon.
   Der zurückgelegte Weg spielt keine Rolle. Den Aufsetzpunkt merken sich die Regeln neben dem Spielstand, er wird nicht gespeichert.
   Das Zurückgleiten ist weder `ablauf` noch Ereignis und sperrt nichts: Der Spieler darf sofort wieder zugreifen. Dabei zählt der Ort im Spielstand, nicht der, den das Bild gerade zeigt.
@@ -355,6 +382,18 @@ Was die Regeln beim `aufsetzen` ergreifen:
 | höchstens `ablegenZielradius` daneben | Der Handgriff ist fertig, mit Note und `versatz` | `handgriffFertig`, beim letzten danach `durchgangFertig` |
 | weiter daneben | `zwischenstand.ort` ist `gezogen.ort`, auf die Arbeitsfläche begrenzt | keines |
 
+  Kam der Gegenstand aus einer Schüssel, bleibt er im zweiten Fall nicht liegen, sondern gleitet zurück: Der Stand bleibt unverändert, es gibt keinen `zwischenstand`. Im ersten Fall wird dazu `rezept` gesetzt und die Zutat abgezogen.
+
+- **Die erste Zutat und die geholte,** ebenfalls ab dem Mindestweg und ohne Note:
+
+| Gezogen | Beim Loslassen | Im Spielstand | Ereignis |
+|---|---|---|---|
+| erste Zutat | höchstens `beginnenZielradius` neben `mitte` des ersten Handgriffs, der Platz steht in `passendePlaetze` | Zutat abgezogen, neuer `durchgang`, Lage `uebergang` | `durchgangBegonnen` |
+| erste Zutat | ebenso nah, aber es fehlt etwas | unverändert | `tuerWippt` |
+| erste Zutat | weiter daneben | unverändert | keines |
+| geholte Zutat | höchstens `ablegenZielradius` neben einem Platz aus `passendePlaetze`, der nächste zählt | eingeräumt, Lage `eingeraeumt` | `eingeraeumt` |
+| geholte Zutat | sonst irgendwo | unverändert | keines |
+
 - **Ablegen auf die Ablage** ist keine eigene Eingabe, sondern `aufsetzen`, `ziehen`, `absetzen` in der Lage `bereit`. Ab dem Mindestweg zählt beim Loslassen der Abstand von `gezogen.ort` zu `ablage.ort`:
 
 | Beim Loslassen | Im Spielstand | Ereignis |
@@ -364,7 +403,7 @@ Was die Regeln beim `aufsetzen` ergreifen:
 | ebenso, der Platz ist voll | unverändert | `ablageWippt` |
 | sonst irgendwo | unverändert | keines |
 
-- **Hinüberschieben (Sprint 4)** passt ohne Umbau dazu: `Gezogen.ziel` bekommt neben `{ art: 'ablage' }` einen Gast, `was` bekommt die Stücke von der Ablage, und aus „sonst irgendwo" wird bei genug Weg nach oben das Servieren.
+- **Hinüberschieben** zum Gast passt ohne Umbau dazu: `Gezogen.ziel` bekommt neben `{ art: 'ablage' }` einen Gast, `was` bekommt die Stücke von der Ablage, und aus „sonst irgendwo" wird bei genug Weg nach oben das Servieren.
 
 #### Was die Ansicht zeigt
 
@@ -372,34 +411,46 @@ Die Ansicht rechnet keine Regel nach. Je Bild stellt sie alles nach `stand`, `fi
 
 | Lage | Was zu sehen ist |
 |---|---|
-| `uebergang`, `handgriff` | `aufbau` des aktiven Handgriffs, dazu was der Finger bewegt (nächste Tabelle). Keine Ablage |
-| `blueten` | Teller bei `ziel` des letzten Handgriffs, darauf sein `gegenstand` bei `ziel` + `versatz` dieses Handgriffs. Keine Ablage. Beim Prachtstück leuchtet der Teller, siehe unten |
-| `zumRuheplatz` | Der Teller leuchtet nicht mehr. Teller und Sushi gleiten um denselben Weg in %B an `teller.ruheplatz`, die Ablage gleitet von rechts herein, alles andere aus dem letzten `aufbau` hinaus |
-| `bereit` | Teller am Ruheplatz, Sushi bei Ruheplatz + `versatz` des letzten Handgriffs, Ablage mit ihren Stücken |
-| `tellerHinaus` | Der leere Teller gleitet vom Ruheplatz nach links hinaus. Ablage |
-| `frei` | Ablage |
+| `uebergang`, `handgriff` | `aufbau` des aktiven Handgriffs, dazu was der Finger bewegt (nächste Tabelle). Beim ersten Übergang gleiten Ablage und Tür nach rechts hinaus, danach sind sie weg |
+| `blueten` | Teller bei `teller.ort`, darauf der `gegenstand` des letzten Handgriffs, um dessen `versatz` daneben. Beim Prachtstück leuchtet der Teller, siehe unten |
+| `ablageHerein` | ebenso, ohne Leuchten. Ablage und Tür gleiten von rechts herein |
+| `bereit` | Teller mit Sushi, Ablage mit ihren Stücken, Tür |
+| `tellerHinaus` | Der leere Teller gleitet nach unten hinaus. Ablage, Tür |
+| `frei` | Ablage, Tür |
+| `regalAuf`, `regal` | Regal mit `regal.modell` jeder Zutat auf ihrem Brett. In `regalAuf` gleitet es von rechts herein, Ablage und Tür hinaus |
+| `regalZu` | Das Regal gleitet nach rechts hinaus. Mit `geholt` kommt die Unterlage mit der Zutat von rechts, sonst Ablage und Tür |
+| `geholt`, `nachruecken`, `faechern` | `unterlage`, darauf die Zutat (unten) |
+| `eingeraeumt` | Die leere `unterlage` gleitet nach rechts hinaus, Ablage und Tür herein |
+
+- **Die Zutatenreihe** ist in jeder Lage zu sehen: je Platz sein `modell`, darin der letzte Füllstand mit `ab` ≤ `menge`. Die Plätze aus `passendePlaetze` leuchten, aber nur in `geholt` und `handgriff`.
+- **Die geholte Zutat:** Was nicht geschnitten wird, liegt als `modell` bei `unterlage.ort`. Beim Schneiden besteht der Block aus `holen` − `schnitte` Scheiben (`block.modell`), jede `block.breite` / `holen` breit, die rechte Kante immer an derselben Stelle.
+  Die übrigen liegen als `faecher.modell` um `faecher.ort`, von einer zur nächsten um `abstand` versetzt. Nach dem letzten Schnitt liegt der Fächer mit allen Scheiben bei `unterlage.ort` und wird als Ganzes gezogen.
+- **Die erste Zutat am Finger** sieht aus wie im ersten Handgriff ihres Rezepts: beim Kreisen die erste Stufe. Sie ist dasselbe Teil wie danach das Werkstück, so gleitet sie ohne Sprung an ihren Ort.
+- **Was aus einer Schüssel kommt,** wächst in `bewegung.wachsen` auf seine Größe und schrumpft auf dem Rückweg.
 
 | Geste | Woher die Ansicht es weiß |
 |---|---|
 | Kreisen | Modell bei `mitte`: die letzte Stufe mit `ab` ≤ `zwischenstand.winkel`, ohne Zwischenstand die erste. Gedreht um `zwischenstand.drehung`, links herum zählt dazu, also `rotation.y` mit demselben Vorzeichen. Fortschritt: `winkel` / (`runden` × 360). Fingerort: `Spiel.finger` |
-| Ablegen | Der Gegenstand liegt bei `gezogen.ort`, sonst bei `zwischenstand.ort`, sonst bei `start` |
+| Ablegen | Der Gegenstand liegt bei `gezogen.ort`, sonst bei `zwischenstand.ort`, sonst bei `start`. Nennt `start` eine Zutat, ist er nur am Finger zu sehen |
+| Linie folgen | Der Schnitt reicht von `von` bis `bis` der Messstrecke, aus `angeschnitten` |
 | Tippen | Markierung i ist zu sehen, solange `abstaende[i]` null ist oder es noch keinen Zwischenstand gibt |
 | Fertiges ziehen | Alle Stücke schweben bei `gezogen.ort`, klein und gerade. Ist `gezogen.ziel` gesetzt, leuchten auf der Ablage die nächsten freien Orte, so viele wie `ziel.stuecke` |
 
 - **Leuchten beim Prachtstück (B-024):** Der Teller leuchtet, solange die Lage `blueten` ist, `vorDemChef.stufe` die letzte Stufe aus `qualitaetsstufen` ist und `ablauf.seit` ≥ `vorDemChef.blueten` × `bluetenAbstand`. Das ist von der dritten Blüte bis zum Verblassen, 1 Sekunde lang, und kommt ohne Ereignis aus.
   Alle Modelle teilen sich ein Material. Zum Leuchten braucht der Teller darum eine eigene Kopie davon (`clone`), deren `emissive` zusätzlich leuchtet.
-- **Kein Ereignis** gibt es für „daneben losgelassen", „Mindestweg nicht erreicht", „abgebrochen" und „zurück auf den Teller" (nur beim belegten Platz kommt `ablageWippt`). Die Ansicht erkennt alle daran, dass `gezogen` null wird: Der Gegenstand gleitet dann in `bewegung.absinken` dorthin, wo er nach `stand` liegt.
-- **`gezogen.ziel`** sagt in Sprint 3 nur, ob auf der Ablage Platz ist, nicht ob der Finger richtig steht.
+- **Kein Ereignis** gibt es für „daneben losgelassen", „Mindestweg nicht erreicht", „abgebrochen" und „zurück auf den Teller" (nur beim belegten Platz kommt `ablageWippt`). Die Ansicht erkennt alle daran, dass `gezogen` null wird: Der Gegenstand gleitet dann in `bewegung.absinken` dorthin, wo er nach `stand` liegt, eine Zutat in ihre Schüssel.
+- **Wippen:** `platzWippt`, `tuerWippt`, `fertigesWippt` und `ablageWippt` dauern alle `bewegung.federn`.
+- **`gezogen.ziel`** sagt nur, ob auf der Ablage Platz ist, nicht ob der Finger richtig steht.
 - **Nach dem Kreisen** ist die Drehung des Reises nicht mehr im Spielstand, denn `zwischenstand` ist null. Fürs Querdrehen im Übergang zählt das zuletzt gezeigte Bild. Gibt es keines, liegt der Ballen gleich quer.
 - **Werkstück oder Modell:** Ein Name aus `aufbau` oder `gegenstand` wird zuerst in `werkstuecke` des Rezepts gesucht. Steht er dort, besteht das Werkstück aus diesen Teilen, sonst ist es ein Modell dieses Namens.
   `fassungNach` hängt die Note jenes Handgriffs an den Modellnamen (`reisballen-sauber`), `versatzNach` verschiebt das Teil um dessen `versatz`. Beides steht in `durchgang.handgriffe` und danach in `vorDemChef.handgriffe`, an der Stelle, die der Handgriff im Rezept hat.
 - **Übergänge:** Alles gleitet von dort, wo es im Bild davor stand, an seinen neuen Ort. Der Anteil ist `ablauf.seit` geteilt durch die Dauer. Dasselbe Teil erkennt sie am Modellnamen ohne Note, beim Kreisen an `wird`.
-  Neues kommt von `von`, ohne Angabe vom Bildrand: bei x bis 0 von links, sonst von rechts. Was im neuen `aufbau` fehlt, geht zum Rand auf derselben Seite. Beim ersten Übergang eines Durchgangs gleitet die Ablage nach rechts hinaus.
+  Neues kommt von `von`, ohne Angabe vom Bildrand: bei x bis 0 von links, sonst von rechts. Was im neuen `aufbau` fehlt, geht zum Rand auf derselben Seite.
   Gibt es kein Bild davor, etwa nach dem Laden, steht alles gleich am neuen Ort.
 - **Loslassen:** Im Spielstand ist es sofort geschehen, die Ansicht gleitet in Bildzeit nach (`bewegung`). Ein neuer Übergang beginnt dort, wo das Teil gerade zu sehen ist.
 - **Größe auf der Ablage:** Dort und am Finger liegt das Modell `ergibt.modell`, verkleinert auf `ergibt.breite`. Siehe „Kleine Stücke".
 - **Fehlt ein Modell,** steht ein Platzhalter da, 20 × 10 × 20, beim Teller in seinem Durchmesser aus den Daten. Ausnahme: Fehlt eine spätere Stufe beim Kreisen, bleibt die vorige stehen.
-- **Hilfe-Hand:** Sie zählt selbst in Bildzeit, wie lange `finger` null ist (`hilfeNach`). Sofort erscheint sie, wenn das Rezept nicht in `bekannteRezepte` steht. In der Lage `frei` zeigt sie auf den ersten Knopf, solange `bekannteRezepte` leer ist. In der Lage `bereit` zeigt sie das Ablegen, wenn auf der Ablage Platz ist, sofort bei `kenntAblage: false`.
+- **Hilfe-Hand:** Sie zählt selbst in Bildzeit, wie lange `finger` null ist (`hilfeNach`). Sofort erscheint sie, wenn das Rezept nicht in `bekannteRezepte` steht. Beim Holen, Schneiden und Einräumen erscheint sie sofort, wenn die Zutat nicht in `bekannteZutaten` steht. Was sie dort und in der Lage `frei` zeigt, steht im Design-Dokument 2.9: Ist `passendePlaetze` nicht leer, zieht sie von dort, sonst tippt sie auf die Tür. In der Lage `bereit` zeigt sie das Ablegen, wenn auf der Ablage Platz ist, sofort bei `kenntAblage: false`.
   Nach dem Laden eines Spielstands erscheint sie ebenfalls sofort (Design-Dokument 2.8). Woran die Ansicht das erkennt, legt B-028 fest, bis dahin wird nichts geladen.
 
 #### Hinweise aufstellen (in Prüfung, B-135)
@@ -412,12 +463,12 @@ Die Ansicht rechnet keine Regel nach. Je Bild stellt sie alles nach `stand`, `fi
 - **Ein- und ausblenden** über `material.opacity`, jedes Netz hat sein eigenes Material.
 - **Die Hilfe-Hand** hat ihren Ursprung in der Fingerkuppe: Wo sie steht, tippt sie.
 
-#### Was die Oberfläche zeigt und meldet
+#### Was die Oberfläche zeigt
 
-- **Knopf:** Er ist genau dann da, wenn `lage(stand)` `frei` ist, je Eintrag in `vorDemChef.knoepfe` einer, mit dem Text `knopf.<rezept>`. Antippen ruft `melde({ art: 'durchgangBeginnen', rezept })`. Mehr meldet die Oberfläche nie.
-  `#oberflaeche` lässt Berührungen durch, der Knopf braucht `pointer-events: auto`. So erreicht der Finger auf dem Knopf die Zeichenfläche nicht.
-- **Blüten:** In der Lage `blueten` ist Blüte n (ab 1) zu sehen, sobald `ablauf.seit` ≥ n × `bluetenAbstand` ist, höchstens `vorDemChef.blueten`. Der Name `stufe.<vorDemChef.stufe>` kommt mit der ersten. In `zumRuheplatz` verblassen beide, danach sind sie weg. Ort: über dem Teller bei `ziel` des letzten Handgriffs.
-- **Handgriffleiste:** aus `durchgang` und dem Rezept, Noten aus `durchgang.handgriffe`.
+Sie meldet nichts und lässt jede Berührung durch: Tür, Regal und Schüsseln sind Gegenstände im Bild, die Regeln erkennen den Finger darauf. Das Wort „Lager" gehört zum Modell der Tür.
+
+- **Blüten:** In der Lage `blueten` ist Blüte n (ab 1) zu sehen, sobald `ablauf.seit` ≥ n × `bluetenAbstand` ist, höchstens `vorDemChef.blueten`. Der Name `stufe.<vorDemChef.stufe>` kommt mit der ersten. In `ablageHerein` verblassen beide, danach sind sie weg. Ort: über dem Teller bei `teller.ort`.
+- **Handgriffleiste:** aus `durchgang` und `rezeptDesDurchgangs`, Noten aus `durchgang.handgriffe`.
 - **Orte:** `zuBildschirm` mit der Größe der Zeichenfläche, neu gerechnet, wenn sie sich ändert. CSS-Einheiten wie `vh` weichen auf manchen Handys davon ab.
 
 #### Vereinbarungen, die der spätere Ausbau braucht
@@ -433,7 +484,7 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 | **Qualität an einer Stelle:** `gameplay` rechnet Qualität, Stufe und Blüten in einer Funktion aus, mit Punkten, nicht mit Noten. Alle drei stehen in `vorDemChef` und `durchgangFertig`. Niemand leitet die Blüten selbst aus der Zahl ab, denn ein Durchgang ganz vom Chef trägt nie eine Blüte. | `gameplay` | gebaut (B-114, B-013) |
 | **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | gebaut (B-010), mit Gästen offen (B-015) |
 | **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | in Prüfung oder Arbeit (B-008, B-012, B-014, B-120), offen (B-016, B-018, B-119) |
-| **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Das Ablegen auf die Ablage benutzt sie schon so, Einräumen und Vorbereiten später. | `gameplay` | Tippen gebaut (B-010), Ablegen in Prüfung (B-118: `greift`, `losgelassen`), Linie folgen offen |
+| **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen sind eigene Bausteine, die weder Teller noch Note voraussetzen. Ablage, Schneiden und Einräumen benutzen sie so. | `gameplay` | `game/src/gameplay/gesten/` |
 | **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | gebaut (B-060, B-005, B-110) |
 
 **Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert den `ablauf`, dann Gäste, später Chef und Personal.
@@ -519,16 +570,16 @@ Streckung = (e, 1, e · 1,163) Breite, Höhe, Tiefe
 - **Stücke auf der Ablage** stehen in der `Group` der Ablage, als wären sie Teile von ihr. Ein Ort (x, y) aus `ablage.plaetze[].stuecke` liegt dort bei x − `ablage.ort[0]` nach rechts und y − `ablage.ort[1]` nach hinten (−z), beim Nigiri also 0 und 8. Das ist die Mitte seiner Mulde. Der Fuß steht auf dem Boden der Mulde, y = 2.
   Regel 1 und die Streckung aus Regel 2 gelten nur für die Ablage selbst, das Stück bekommt dazu bloß seinen Faktor aus „Kleine Stücke". So gleitet es auch von selbst mit ihr herein und hinaus.
   Ort und Streckung der Ablage kommen immer aus dem **leeren** Brettchen, h = 3. Wer die Höhe an der gefüllten `Group` misst, erhält 7,8, und das ganze Brettchen verrutscht, sobald etwas darauf liegt.
-  Grund: Legte man die Oberseite nach Regel 1 auf (30, −4), stünde das Nigiri rund 1 Einheit über den vorderen Rand der Mulde hinaus. So hat es ringsum Luft, und seine Oberseite erscheint knapp 3 %B höher, bei (29,8, −1,3). Das ist gewollt.
+  Grund: Legte man die Oberseite nach Regel 1 auf die Mitte der Mulde, stünde das Nigiri rund 1 Einheit über den vorderen Rand der Mulde hinaus. So hat es ringsum Luft, und seine Oberseite erscheint 3 %B höher, bei (29,8, −13,0). Das ist gewollt.
   Die 8 Maki stehen nach derselben Regel ganz in ihrer Mulde, mit 0,5 Luft zum Rand und 1 untereinander.
 - **Die Orte in `ablage.plaetze`** sagen damit, wo ein Stück auf dem Brettchen steht, nicht wo seine Oberseite im Bild erscheint. Die Regeln benutzen nur ihre Zahl, `fangbereich` misst zu `ablage.ort`. Dass unter jedem Ort Muldenboden liegt, prüft `game/src/grafik/ablage.test.ts` (B-121, in Prüfung).
 - **Der leuchtende Umriss auf der Ablage** liegt in derselben `Group` am selben Ort, 0,2 über dem Boden der Mulde, also bei y = 2,2. Das ist die Ausnahme von der Regel zum Zielumriss.
   `erzeugeZielumriss(modelle, breite)` bekommt `ergibt.breite` und ist dann schon klein, der Faktor aus „Kleine Stücke" kommt nicht noch einmal dazu. So rahmt er genau die Stelle, auf der das Stück aufsetzt. Im Probebild ist er für 1 Nigiri und 8 Maki gut zu erkennen, bei den Maki verdeckt die Wand der Mulde nur den äußeren Saum.
-- **Restblock und Scheibe (B-076)** werden im vollen Raster des Lachsblocks gebaut, 60 × 11 × 30, der fehlende Teil bleibt leer. Beide haben so denselben Ursprung wie der ganze Block, passen ohne Versatz aneinander und glänzen gleich.
+- **Der Lachsblock** ist eine Reihe gleicher Scheiben in einer `Group`, dicht an dicht. Eine Scheibe ist so breit, wie `block.breite` / `holen` sagt.
 - **Wird etwas Teil eines Werkstücks,** gleitet es beim Absinken auf die Mitte des unteren Teils, plus `versatz`. Die Scheibe rückt bei N3 dadurch im Bild um 2,2 %B nach oben. In der `Group` ist ein Versatz von (x, y) %B die Strecke x nach rechts und y nach hinten.
 - **Wird es nur daraufgestellt,** bleibt es nach Regel 1 dort, wo der Spieler es losgelassen hat: das Nigiri bei N5 auf dem Teller. In der Welt steht es dann 8,6 vor der Tellermitte, im Bild liegt seine Oberseite mitten über dem Teller. Auf die Tellermitte geschoben, spränge es beim Loslassen um 7 %B nach oben. Beides ist an Probebildern verglichen.
 
-#### Arbeitshöhen und Orte für N2 bis N5, Ruheplatz und Ablage
+#### Arbeitshöhen und Orte für N2 bis N5 und die Ablage
 
 Höhen der Modelle (Reis, Scheibe, Ballen und Ablage aus B-011 und B-121, in Prüfung): Reis in allen Stufen und Ballen 10, Scheibe 4, Ablage 3 mit Muldenboden bei 2, Teller 3, `lachs-nigiri` 14.
 Gerechnet mit Regel 1, für Tests auf 0,5 genau. Werden die Modelle anders, ändern sich nur h und damit Welt x und z:
@@ -536,7 +587,6 @@ Gerechnet mit Regel 1, für Tests auf 0,5 genau. Werden die Modelle anders, änd
 | Was | Ort in %B | Fuß | Arbeitshöhe h | Welt x | Welt z |
 |---|---|---|---|---|---|
 | N2 Reis, Führung | (0, 0) | 0 | 10 | 0 | 6,1 |
-| N2, N3 Scheibe wartet | (0, −30) | 0 | 4 | 0 | 35,2 |
 | N3 Ballen | (0, 10) | 0 | 10 | 0 | −5,4 |
 | N3 Scheibe schwebt über dem Ziel | (0, 10) | 12 | 16 | 0 | −1,6 |
 | N3 Scheibe liegt auf dem Ballen | erscheint bei (0, 12,2) | 10 | 14 | 0 | −5,4 |
@@ -546,23 +596,19 @@ Gerechnet mit Regel 1, für Tests auf 0,5 genau. Werden die Modelle anders, änd
 | N5 Nigiri wartet | (0, −26) | 0 | 14 | 0 | 36,3 |
 | N5 Nigiri schwebt über dem Ziel | (0, 16) | 5 | 19 | 0 | −6,5 |
 | N5 Nigiri auf dem Teller | (0, 16) | 2 | 16 | 0 | −8,5 |
-| Teller am Ruheplatz | (−14, −14) | 0 | 3 | −13,5 | 17,6 |
-| Nigiri darauf | (−14, −14) | 2 | 16 | −13,0 | 24,9 |
-| Ablage | (30, −12) | 0 | 3 | 29,1 | 15,4 |
-| Kleines Nigiri darauf, 5,8 hoch | erscheint bei (29,8, −1,3) | 2 | 7,8 | 29,1 | 6,2 |
+| Ablage | (30, −24) | 0 | 3 | 28,5 | 28,4 |
+| Kleines Nigiri darauf, 5,8 hoch | erscheint bei (29,8, −13,0) | 2 | 7,8 | 28,5 | 19,2 |
 
 So weit reicht es im Bild, mit der Vorderseite, die unter der Oberseite dazukommt:
 
 | | Oberseite von y bis y | Vorderseite bis |
 |---|---|---|
 | Reis, Stufe 1 | 15 bis −15 | −21 |
-| Scheibe wartet | −21 bis −39 | −41 |
 | Nigiri wartet bei N5 | −17 bis −35 | −42 |
 | Teller bei N5 | 36 bis −6 | −7 |
-| Teller am Ruheplatz | 8 bis −38 | −40 |
-| Kleines Nigiri auf der Ablage | 2 bis −5 | −8 |
+| Kleines Nigiri auf der Ablage | −10 bis −16 | −19 |
 
-Die Scheibe bleibt bei N2 also frei vom Reis, und nichts ragt unten aus der Arbeitsfläche.
+Nichts davon ragt unten aus der Arbeitsfläche.
 
 #### Kleine Stücke
 
@@ -571,7 +617,7 @@ Auf der Ablage und später beim Gast liegen fertige Stücke verkleinert. Es ist 
 - **Wert:** `ergibt.breite` im Rezept, 14 beim Nigiri, 6 beim Maki. Der Faktor ist `ergibt.breite` geteilt durch die Breite der gefärbten Voxel, beim Nigiri 14 / 34 = 0,41. Er gilt für alle drei Achsen und kommt zu Regel 2 dazu.
 - **Wo:** nur in `ansicht`, an der `Group` des Stücks. `groesse` in Szenendateien bleibt 1, das Schema braucht keine Ausnahme.
 - **Grund:** Das Nigiri schrumpft beim Aufnehmen vor den Augen des Spielers. Ein zweites Modell müsste dabei sichtbar wechseln. Im Probebild ist das verkleinerte Nigiri gut zu erkennen, auf dem Handy ist es nicht geprüft.
-- **Maki:** `gurken-maki` zeigt mehrere Stücke auf einmal. Für die Ablage braucht es ein Modell für ein einzelnes Stück, `gurken-maki-stueck`, das auch bei M6 achtmal daliegt.
+- **Maki:** Die Ablage braucht ein Modell für ein einzelnes Stück, das auch bei M6 achtmal daliegt. Das Modell `gurken-maki` zeigt mehrere auf einmal und taugt dafür nicht.
 
 #### Was der Spieler bei N1 sieht
 
@@ -579,9 +625,8 @@ Gerechnet, bei allen vier Formaten gleich. Die Höhe des Bretts ist an Probebild
 
 | | Bild in %B |
 |---|---|
-| Brett, Oberseite | 72 breit, 48 hoch, von y = 23 bis −25. Darunter die Vorderkante bis −27 |
-| Lachsblock, Oberseite | 60 breit, 30 hoch, von y = 15 bis −15. Darunter die Vorderseite bis −21 |
-| Kante im Modell bei x = 12 | hinten 11,7, in der Mitte 12,0, vorn 12,3 |
+| Brett, Oberseite | 72 breit, 48 hoch, Mitte (11, 0), von y = 23 bis −25. Darunter die Vorderkante bis −27 |
+| Lachsblock, Oberseite | zu Beginn 48 breit, 30 hoch, von y = 15 bis −15. Darunter die Vorderseite bis −21 |
 
 - **Die Maße gelten für die Oberseite.** Die Vorderseite kommt darunter dazu, für den Finger zählt sie nicht.
 - **Was bleibt:** Hinten erscheint alles etwas schmaler als vorn, das Brett 69 gegen 75. Das ist gewollt, sonst passte es nicht zum Raum. Am vorderen und hinteren Rand der Arbeitsfläche weichen Breiten darum um bis zu 8 % und Tiefen um bis zu 16 % ab, Orte nicht.
@@ -610,7 +655,6 @@ Zweitens wird das Bild senkrecht versetzt, bis der Punkt (0, 0, 0) in der Mitte 
 - Regel 1 teilt von selbst durch 1,2, weil der Strahl durch die herangerückte Kamera geht. `ansicht` rechnet immer mit der Kamera am Ende der Fahrt. Regel 2 bleibt unverändert.
 - **Lage des Bretts:** Mitte bei (0, −7), als Vorschlag (V) im Design-Dokument 2.5. Rolle, Teile, Linien und Messstrecken bleiben um (0, 0).
   Grund: Die Teile sind rund 12 hoch und rücken nach Regel 1 nach vorn. Läge auch das Brett bei (0, 0), stünde das vorderste der vier Viertel rund 5,6 Einheiten über die Brettkante hinaus.
-  `gurken-maki.json` nennt noch (0, 0) und die alten Schnitte, das Rezept wird mit B-083 angeglichen.
 
 ### Grenzen für das Handy
 
@@ -670,9 +714,9 @@ Maßgeblich sind die Dateien in `game/src/schema/`. Hier steht der Überblick. D
 | `game/assets/modelle/<id>.json` | `Modell` | Voxel-Bauplan, siehe unten |
 | `game/assets/szenen/<id>.json` | `Szene` | Hintergrund, Kamera, Modelle mit Ort, Drehung, Größe, wahlfrei `plaetze` der Gäste und ihr `eingang`, höchstens eine Spiegelfläche |
 | `game/content/rezepte/<id>.json` | `Rezept` | Zutaten, Ertrag, zusammengesetzte Werkstücke und Handgriffe in Reihenfolge, mit Aufbau und Maßen |
-| `game/content/zutaten.json` | `Zutaten` | Kennung und Art |
-| `game/content/balancing/balancing.json` | `Balancing` | Noten, Grenzwerte, Gesten, Versatz, Abläufe, Bewegungen, Platz vor dem Chef, Ablage, Gäste, Qualitätsstufen |
-| `game/content/texte/de.json` | `Texte` | Alles, was der Spieler liest. Schlüssel: `rezept.<id>`, `handgriff.<id>`, `stufe.<id>`, `knopf.<rezept>` |
+| `game/content/zutaten.json` | `Zutaten` | Was im Lager liegt: Mengen, Ort im Regal, Unterlage, Schnitte, Füllstände |
+| `game/content/balancing/balancing.json` | `Balancing` | Noten, Grenzwerte, Gesten, Versatz, Abläufe, Bewegungen, Teller, Zutatenreihe, Lager, Ablage, Gäste, Qualitätsstufen |
+| `game/content/texte/de.json` | `Texte` | Alles, was der Spieler liest. Schlüssel: `rezept.<id>`, `handgriff.<id>`, `stufe.<id>` |
 
 ### Modell
 
@@ -728,6 +772,17 @@ Die Hocker zu Beginn zählen von links nach rechts. Spätere kommen ans Ende der
 - Ob die Punkte gut liegen (verdeckt, auf dem Boden, hinter dem Hocker), prüft das Schema nicht. Für `theke` prüft das `theke.test.ts`.
 - Die Szene legt nur Anfang und Ende fest. Wie der Gast dazwischen läuft, bestimmt `ansicht`.
 
+### Zutaten
+
+Eine neue Zutat ist ein Eintrag in `zutaten.json`, dazu ihre Modelle. Alles, was dort steht, liegt im Regal und lässt sich holen.
+
+| Feld | Bedeutung |
+|---|---|
+| `holen`, `fasst` | So viel kommt je Holen dazu, so viel passt höchstens in die Schüssel. Geschnittenes muss ganz hineinpassen, alles andere füllt auf |
+| `modell` oder `schneiden` | Genau eines: wie es fertig auf der Unterlage liegt, oder wie daraus Scheiben werden |
+| `schneiden` | `block` und `faecher` nennen je eine Scheibe als Modell. Es sind `holen` Scheiben, also `holen` − 1 Schnitte. Die Linie liegt eine Scheibe neben der rechten Kante des Blocks, das prüft das Schema |
+| `fuellstaende` | Aussehen des Inhalts einer Schüssel, ab Menge 1 |
+
 ### Rezept
 
 Jeder Handgriff nennt seine `geste`: `ablegen`, `linie`, `kreisen`, `tippen`, `ausstreichen` oder `rollen`. Die Geste bestimmt, welche Maße dazugehören.
@@ -739,6 +794,9 @@ Weitere Felder, deren Name allein nicht reicht:
 
 | Feld | Bedeutung |
 |---|---|
+| `sushi` | Die Art, Nigiri oder Maki |
+| `zutaten` | Was ein Durchgang verbraucht. Die erste beginnt ihn, jede weitere nimmt genau ein Handgriff |
+| `start` (ablegen) | Ein Ort, oder `{ "zutat": … }` für die Schüssel mit dieser Zutat |
 | `ergibt` | Stücke je Durchgang, Modell eines einzelnen fertigen Stücks und seine Breite auf der Ablage |
 | `werkstuecke` | Was mehr ist als ein Modell, je Name eine Liste von Teilen von unten nach oben. `reisballen` hat drei Fassungen je Note, `nigiri` besteht aus Ballen und Scheibe. Siehe „Was die Ansicht zeigt" |
 | `von` | Woher etwas hereingleitet, das vorher nicht da war |
@@ -749,7 +807,7 @@ Weitere Felder, deren Name allein nicht reicht:
 Der letzte Handgriff ist immer `ablegen`, denn er bringt das Fertige auf den Teller. Das und die Verweise zwischen den Handgriffen prüft das Schema, auch dass `wird` im nächsten Handgriff vorkommt, im `aufbau` oder als `gegenstand`.
 
 `aufbau` und `gegenstand` nennen Werkstücke oder Modelle. „Inhalte prüfen" listet auf, welche Modelle noch fehlen. Das ist ein Hinweis, kein Fehler.
-Berücksichtigt sind auch `werkstuecke` mit ihren Fassungen, `stufen`, `ergibt`, Teller, Ablage und Gäste. Ein Fehler ist es, wenn ein Knopf oder ein Platz der Ablage ein unbekanntes Rezept nennt oder einem Knopf der Text fehlt.
+Berücksichtigt sind auch `werkstuecke` mit ihren Fassungen, `stufen`, `ergibt`, Zutaten, Schüsseln, Lager, Teller, Ablage und Gäste. Ein Fehler ist es, wenn ein Rezept eine unbekannte Zutat oder mehr davon verlangt, als eine Schüssel fasst, wenn für seine Art der Platz auf der Ablage fehlt, oder wenn sein letzter Handgriff nicht bei `teller.ort` endet.
 Das Schema sieht immer nur eine Datei. Was zwei Dateien verbindet, gehört in dieses Werkzeug.
 Solange ein Modell fehlt, zeigt `ansicht` einen einfachen Platzhalter (B-008, in Prüfung). `ladeModell` bricht bei einem fehlenden Modell mit einem Fehler ab.
 
@@ -771,7 +829,9 @@ Felder, deren Name allein nicht reicht:
 | `versatz.jeTipp` | Anteil des ursprünglichen Versatzes, um den ein gezählter Tipp zurechtrückt. Kleiner als 1 |
 | `ablauf` | Spielzeit, siehe „Der Spielstand". `bluetenAbstand` liegt auch vor der ersten Blüte |
 | `bewegung` | Bildzeit, nur für `ansicht` |
-| `vorDemChef.knoepfe` | Was der Spieler machen kann. Ein Rezept ohne Knopf lässt sich nicht beginnen, so ist das Maki bis zu seinem Sprint nur als leerer Platz zu sehen |
+| `gesten.reiheGreifradius`, `gesten.beginnenZielradius` | Wie nah der Finger an einer Schüssel aufsetzen muss, und wie nah an der Mitte die erste Zutat landen muss |
+| `teller.ort` | Dort wird angerichtet, und dort bleibt der Teller liegen. Gleich dem `ziel` des letzten Handgriffs |
+| `zutatenreihe.plaetze` | Ein neues Spiel hat so viele Schüsseln. Neue kommen ans Ende, damit Platz n im Spielstand Platz n bleibt |
 | `ablage.plaetze[].stuecke` | Ein Ort je Stück, in der Reihenfolge des Hinlegens: von hinten links nach vorn rechts. Ihre Zahl ist zugleich, wie viele hinpassen. Gemeint ist die Stelle auf dem Brettchen, siehe „Regel 3" |
 | `grenzwerte.rollen` | Eine Schräge in Grad über den ganzen Rollweg, nicht je Abschnitt |
 | `gaeste.ersterGastNach` | Vom ersten Bild, bis der erste Gast im Eingang steht |
@@ -795,8 +855,8 @@ Schemata entstehen, wenn das Design-Dokument den Teil beschreibt. Die Aufteilung
 | Güte unter 50, „Schlichter Teller" | 2 | neue Stufe in `balancing.json` | Der Spielstand erlaubt schon jede ganze Zahl. Das Schema der Stufen verlangt noch mindestens eine Blüte und muss dann 0 erlauben. Die Blüten-Anzeige kommt mit 0 zurecht. |
 | Geld und Erfahrung | 2 | Spielstand, Werte in `balancing.json` | Nur `gameplay` ändert sie. Für jeden Teller gilt dieselbe Regel, egal wer ihn gemacht hat (E-021, E-022): Grundwert × (90 + Qualität / 10) Prozent. Die Qualität ist der Durchschnitt aller Handgriffe des Tellers. Wer einen Handgriff gemacht hat, bleibt trotzdem festgehalten, denn davon hängen Qualität und Blüten ab. |
 | Mehr Hocker, später Tische | 2 und 3 | Liste `plaetze` im Spielstand, Orte in der Szene | Nirgends eine feste Zahl von Plätzen. Karten für mehr als drei Hocker passen nicht nebeneinander, das löst `ui` dann neu. |
-| Einkaufszettel, Einkauf, Einräumen, Lager | 2 | `gameplay` und `ui`, Lagerort als Feld in `zutaten.json` | Ziehen von Kisten benutzt den Baustein Ablegen, ohne Teller und ohne Note. |
-| Vorbereiten | 2 | eigene Abläufe aus Handgriffen in `game/content/` | Handgriffe hängen weder an einem Teller noch an einer Bestellung. |
+| Einkaufszettel, Einkauf, Lager mit begrenztem Vorrat | 2 | `gameplay` und `ui`, Lagerort als Feld in `zutaten.json` | Der Vorrat im Lager ist ein eigenes Feld im Spielstand, nicht die Zutatenreihe. |
+| Reis zubereiten | 2 | `zutaten.json` und `gameplay`, vor dem Einräumen | Gesten hängen weder an einem Teller noch an einer Bestellung. |
 | Lichtstimmung nach Uhrzeit | 3 | siehe unten | Die Regeln erfahren die Uhrzeit nie. |
 | Einrichten | 3 | eigenes Schema, eigener Dateibereich | Vom Spieler aufgestellte Dinge stehen im Spielstand, nicht in Szenendateien. |
 | Personal | 4 | `gameplay`, über `vergehen` | Mehrere arbeiten gleichzeitig, auch während der Spieler schneidet. Das trägt, weil Finger und Zeit getrennt in die Regeln gehen. |
@@ -825,7 +885,7 @@ Das Schema ist gebaut. Gespeichert und geladen wird noch nichts, das kommt mit B
 
 - **Ort:** `localStorage` des Browsers, Eintrag `cozy-sushi/spielstand`, als JSON. Er wird sofort geschrieben und passt so zum plötzlichen App-Wechsel.
 - **Wann:** nach jedem Absetzen, nach jedem Ereignis und wenn die Seite in den Hintergrund geht. Im letzten Fall erhält gameplay zuerst `abbrechen`.
-- **Laden:** `main.ts` liest, `gameplay` prüft gegen das Schema. Steht `ablauf` auf `blueten` oder `zumRuheplatz`, wird er beim Laden null: Das Sushi liegt dann schon am Ruheplatz (Design-Dokument 2.8).
+- **Laden:** `main.ts` liest, `gameplay` prüft gegen das Schema. Steht `ablauf` auf `blueten` oder `ablageHerein`, wird er beim Laden null: Das Sushi liegt dann gleich bereit (Design-Dokument 2.8).
 - **Mitten in der Geste:** Der Stand ist immer gültig, denn Gezogenes steht nicht darin. Auch ohne vorheriges `abbrechen` geht nichts verloren.
 - **Versionen:** Das Feld `version` zählt hoch, sobald sich der Aufbau ändert. Für jeden Schritt gibt es in `gameplay` eine Funktion von n nach n+1.
   Das gilt ab dem ersten ausgelieferten Build, der speichert (B-028). Bis dahin darf sich Version 1 noch ändern, ohne dass alte Stände umgewandelt werden.

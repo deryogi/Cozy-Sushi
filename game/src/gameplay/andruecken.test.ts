@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { leseInhalte } from '../../tools/inhalte-lesen.ts';
 import { type Inhalte, lage, type Ort } from '../schema/index.ts';
-import { beiHandgriff, fahre, geladen, legeAb, tippe } from './spielen.probe.ts';
+import { beiHandgriff, fahre, geladen, LACHS_PLATZ, legeAb, schuessel, tippe } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
 const beimAndruecken = () => beiHandgriff(inhalte, 'andruecken');
@@ -15,7 +15,7 @@ const abstaende = (spiel: Spiel) => {
 /** Beim Andrücken, mit der Scheibe `daneben` rechts vom Ziel aufgelegt. */
 function mitSchieferScheibe(daten: Inhalte, daneben: number): Spiel {
   const spiel = beiHandgriff(daten, 'fisch-auflegen');
-  legeAb(daten, spiel, [0, -30], [daneben, 10]);
+  legeAb(daten, spiel, schuessel(daten, LACHS_PLATZ), [daneben, 10]);
   spiel.vergehen(daten.balancing.ablauf.uebergang);
   return spiel;
 }
@@ -106,7 +106,7 @@ describe('die schiefe Scheibe rückt zurecht', () => {
 
   test('schräg bleibt die Richtung', () => {
     const spiel = beiHandgriff(inhalte, 'fisch-auflegen');
-    legeAb(inhalte, spiel, [0, -30], [-9, -2]);
+    legeAb(inhalte, spiel, schuessel(inhalte, LACHS_PLATZ), [-9, -2]);
     spiel.vergehen(inhalte.balancing.ablauf.uebergang);
     tippe(spiel, [-10, 0]);
 

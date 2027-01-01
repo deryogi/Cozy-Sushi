@@ -3,20 +3,20 @@ import type { Browser, Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { starteBrowser } from '../../tools/browser.ts';
-import type { Ort, Spielstand } from '../schema/index.ts';
-import { STAENDE } from './proben.probe.ts';
+import type { Gezogen, Ort, Spielstand } from '../schema/index.ts';
+import { ausPlatz, LACHSPLATZ, STAENDE } from './proben.probe.ts';
 
 /**
  * Misst am gerenderten Bild, ob Werkstücke dort und so groß erscheinen, wie die Regeln es erwarten. Das Bild
  * entsteht mit der echten Bühne der Szene `theke`, vom Bild zurück nach %B rechnet `zuFlaeche` aus `engine`.
  *
- * Statt der Lachsscheibe, die es noch nicht gibt, liegt ein Klotz in ihren Maßen da: dunkel, nur die oberste
- * halbe Einheit hellgrün. Was grün ist, ist also seine Oberseite.
+ * Statt der Lachsscheibe schwebt ein Klotz in ihren Maßen am Finger, aus der Schüssel gezogen: dunkel, nur die
+ * oberste halbe Einheit hellgrün. Was grün ist, ist also seine Oberseite.
  */
 type Farbe = 'gruen' | 'hell';
 type Reichweite = { links: number; rechts: number; unten: number; hinten: number; punkte: number };
 type Fenster = {
-  zeige(stand: Spielstand, breite: number, hoehe: number): void;
+  zeige(stand: Spielstand, gezogen: Gezogen | null, breite: number, hoehe: number): void;
   miss(farbe: Farbe, von: Ort, bis: Ort): Reichweite;
 };
 
@@ -55,11 +55,12 @@ beforeAll(async () => {
       let schirm;
       // Ohne Gäste: Der Frosch ist auch grün, und quer stehen sie mitten in der Arbeitsfläche.
       buehne.zeigeAuftritt(0);
-      window.zeige = (stand, breite, hoehe) => {
+      window.zeige = (stand, gezogen, breite, hoehe) => {
         schirm = { breite, hoehe };
         buehne.setzeGroesse(breite, hoehe, 1);
         // Mit einem Finger auf dem Glas: Gemessen werden die Werkstücke, die Hilfe-Hand läge sonst darüber.
-        arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen: null }, [], 0);
+        // Zwei Bilder mit viel Zeit: Jede Bewegung ist zu Ende.
+        for (let i = 0; i < 2; i++) arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen }, [], 10);
         buehne.zeichne();
         // Sofort abnehmen, später hat der Browser die Zeichenfläche schon geleert.
         const kopie = new OffscreenCanvas(breite, hoehe).getContext('2d');
@@ -96,10 +97,13 @@ afterAll(async () => {
   await server?.close();
 });
 
-async function zeige(stand: Spielstand, breite: number, hoehe: number) {
+async function zeige(stand: Spielstand, breite: number, hoehe: number, gezogen: Gezogen | null = null) {
   await seite.setViewportSize({ width: breite, height: hoehe });
-  await seite.evaluate(([s, b, h]) => (window as unknown as Fenster).zeige(s, b, h), [stand, breite, hoehe] as const);
+  await seite.evaluate(([s, g, b, h]) => (window as unknown as Fenster).zeige(s, g, b, h), [stand, gezogen, breite, hoehe] as const);
 }
+
+/** Beim Auflegen mit dem Lachs aus seiner Schüssel am Finger. */
+const scheibeBei = (ort: Ort, breite: number, hoehe: number) => zeige(STAENDE.auflegen(), breite, hoehe, ausPlatz(LACHSPLATZ, ort));
 
 /** Misst um `mitte` herum, mit 6 %B Luft um die erwarteten Maße. */
 async function miss(farbe: Farbe, [x, y]: Ort, breite: number, tiefe: number): Promise<Reichweite> {
@@ -137,7 +141,7 @@ describe('am gerenderten Bild', () => {
     [844, 390, QUER],
   ] as const)('bei %i × %i liegt die Scheibe mitten über ihrem Ort', async (breite, hoehe, orte) => {
     for (const ort of orte) {
-      await zeige(STAENDE.auflegen(ort), breite, hoehe);
+      await scheibeBei(ort, breite, hoehe);
       const bild = await miss('gruen', ort, 34, 16);
       expect(bild.punkte, `bei ${ort} ist nichts zu sehen`).toBeGreaterThan(100);
       const mitte = [(bild.links + bild.rechts) / 2, (bild.unten + bild.hinten) / 2];
@@ -153,21 +157,20 @@ describe('am gerenderten Bild', () => {
     [390, 844],
     [412, 915],
   ])('bei %i × %i haben Scheibe und Teller ihre Maße, auch in der Tiefe', async (breite, hoehe) => {
-    await zeige(STAENDE.auflegen([0, 0]), breite, hoehe);
+    await scheibeBei([0, 0], breite, hoehe);
     const scheibe = await miss('gruen', [0, 0], 34, 16);
     expect(Math.abs(scheibe.rechts - scheibe.links - 34 * (breite === 412 ? 1.024 : 1))).toBeLessThan(1);
     expect(Math.abs(scheibe.hinten - scheibe.unten - 16 * (breite === 412 ? 1.024 : 1))).toBeLessThan(1);
 
-    // Der helle Rand des Tellers am Ruheplatz. Laut Architektur reicht seine Oberseite von y = 8 bis −38,
-    // die Vorderseite darunter bis −40. In der Breite darf die Perspektive bis zu 8 % dazugeben.
+    // Der helle Rand des Tellers an seinem Platz (0, 16), am Bild gemessen von y = 36 bis −6: So weit hinten staucht
+    // die Perspektive ihn etwas. In der Breite darf sie bis zu 8 % dazugeben.
     await zeige(STAENDE.tellerHinaus(), breite, hoehe);
-    const teller = await miss('hell', [-14, -14], 44, 44);
-    expect(Math.abs((teller.links + teller.rechts) / 2 + 14), `${teller.links} bis ${teller.rechts}`).toBeLessThan(0.5);
+    const teller = await miss('hell', [0, 16], 38, 44);
+    expect(Math.abs((teller.links + teller.rechts) / 2), `${teller.links} bis ${teller.rechts}`).toBeLessThan(0.5);
     expect(teller.rechts - teller.links).toBeGreaterThan(44 * 0.97);
     expect(teller.rechts - teller.links).toBeLessThan(44 * 1.08);
-    expect(Math.abs(teller.hinten - 8), `hinten ${teller.hinten}`).toBeLessThan(1);
-    expect(teller.unten, 'vorn').toBeLessThan(-37);
-    expect(teller.unten, 'vorn').toBeGreaterThan(-41);
+    expect(Math.abs(teller.hinten - 36), `hinten ${teller.hinten}`).toBeLessThan(1);
+    expect(Math.abs(teller.unten + 6), `vorn ${teller.unten}`).toBeLessThan(2);
     expect(fehler).toEqual([]);
   }, 120_000);
 });

@@ -93,7 +93,7 @@ Regeln:
 | `gurken-maki` | vier Stücke, zusammen 28 × 10 × 28, jedes 13 im Durchmesser |
 | `teller` | 44 × 3 × 44. Speisen stehen bei Höhe 2 |
 | `ablage` | 32 × 3 × 30, zwei Mulden 1 tief: hinten 16 × 10 für 1 Nigiri, vorn 28 × 14 für 8 Maki. Stücke stehen bei Höhe 2 |
-| `lachsblock` | 60 × 11 × 30, obere Kanten gebrochen, Streifen schräg durch den ganzen Block |
+| `lachsblock` | 60 × 11 × 30, obere Kanten gebrochen, Streifen schräg durch den ganzen Block. Im Spiel ersetzt durch `lachsblock-scheibe`, bleibt Referenz |
 | `schneidebrett` | 72 × 4 × 48, eine Farbe, gerundete Ecken |
 | `messer` | 8 × 4 × 52, davon 34 Klinge. Liegt flach, Spitze hinten, die Schneide auf der Längsachse durch den Ursprung |
 | `hocker` | 36 × 32 × 36, Sitzfläche oben bei 32 |
@@ -119,6 +119,27 @@ Regeln:
 
 **Gebaut werden Modelle** mit `node game/assets/erzeuger/baue-modelle.mjs`. Die erzeugten JSON-Dateien nicht von Hand ändern.
 Ausnahme ist `hilfe-hand`: eine einzige Lage, von Hand gezeichnet. Ihre Zeilen sind das Bild.
+
+## Zutaten und Lager
+
+Design-Dokument 2.9. Alle Modelle `voxel` 1, Breite × Höhe × Tiefe. Alles liegt flach auf der Theke, in die Tiefe so lang, wie das Design es hoch nennt.
+
+| Modell | Maße | Wie es aussieht und wo etwas darin sitzt |
+|---|---|---|
+| `schuessel` | 18 × 5 × 18 | `porzellan` mit hellem Rand, innen ein Ring. Innenboden bei 1 |
+| `schuessel-reis-1` bis `-4` | 8 × 2 × 8, 10 × 3 × 10, 12 × 4 × 14, 14 × 10 × 14 | nur der Inhalt, steht in der Schüssel bei Höhe 1: Fleck, Boden bedeckt, bis zum Rand, Berg darüber |
+| `schuessel-lachs-1` bis `-4` | 6 × 2 × 10, 12 × 2 × 10, 14 × 6 × 10, 14 × 8 × 14 | ebenso: eine Scheibe, drei nebeneinander, gestapelt, Haufen kreuz und quer. Eine helle Längskante trennt die Scheiben |
+| `lagertuer` | 22 × 3 × 24 | Holztür, 18 breit, darüber ein Schild aus `stoff-creme` mit "LAGER" in `nacht` (Buchstaben 3 bis 4 × 5 Würfel). Das Schild ist 4 breiter als im Design, sonst wäre das Wort nicht zu lesen |
+| `regal` | 70 × 5 × 76 | Rahmen und Bretter in Holz, Rückwand `holz-nacht`, unter jedem Brett ein Schatten. Drei Fächer, Mitten 25 auseinander, Boden bei 2. 4 schmaler als im Design, sonst liefe der rechte Rahmen aus dem Bild |
+| `regal-reis` | 60 × 9 × 18 | Zuber mit Reis zwischen zwei Säcken, Mitte des Fachs, Höhe 2 |
+| `regal-lachs` | 60 × 8 × 18 | zwei Stücke Lachs auf einer Porzellanplatte, ebenso |
+| `holzzuber` | 30 × 8 × 30 | helle Dauben, zwei dunkle Reifen. Innenboden bei 2 |
+| `zuberreis` | 24 × 10 × 24 | lockerer Berg, steht im Zuber bei Höhe 2 und schaut über den Rand |
+| `lachsblock-scheibe` | 6 × 11 × 30 | 8 davon dicht an dicht sind der Block (48 breit). Die Streifen wiederholen sich alle 6, so laufen sie ohne Sprung durch |
+| `lachs-geschnitten` | 14 × 11 × 18 | **eine** abgeschnittene Scheibe, schräg: hinten hoch, alle 2 Reihen eine Stufe tiefer. Je 2 weiter vorn auf gleicher Höhe abgelegt, liegt jede genau 1 über der vorigen, 8 sind ein Fächer von 14 × 32. Die helle Hinterkante zählt die Scheiben |
+
+- Die Breite folgt dem Inhalt: Raster liegen eng um die Würfel, der Ursprung ist überall die Mitte der Unterseite.
+- Der Nori-Platz und das oberste Fach bleiben bis zum Lachs-Maki leer.
 
 ## Theke, Hocker und Sitzordnung
 

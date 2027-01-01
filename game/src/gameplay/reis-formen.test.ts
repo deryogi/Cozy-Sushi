@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { leseInhalte } from '../../tools/inhalte-lesen.ts';
 import { lage, type Ort } from '../schema/index.ts';
-import { begonnen, bogen, fahre, geladen } from './spielen.probe.ts';
+import { begonnen, bogen, fahre, geladen, LACHS_PLATZ, schuessel } from './spielen.probe.ts';
 
 const inhalte = leseInhalte();
 type Spiel = ReturnType<typeof begonnen>;
@@ -84,15 +84,16 @@ describe('N2 Reis formen', () => {
     expect(lage(spiel.stand)).toBe('handgriff');
     const stand = geladen(spiel);
 
-    // Der nächste Handgriff ist das Auflegen. Derselbe Finger fährt über die Scheibe.
-    for (const ort of [[0, -30], [0, 0]] as Ort[]) expect(spiel.eingabe({ art: 'ziehen', ort })).toEqual([]);
+    // Der nächste Handgriff ist das Auflegen. Derselbe Finger fährt über die Schüssel mit dem Lachs.
+    const lachs = schuessel(inhalte, LACHS_PLATZ);
+    for (const ort of [lachs, [0, 0]] as Ort[]) expect(spiel.eingabe({ art: 'ziehen', ort })).toEqual([]);
     expect(spiel.gezogen).toBeNull();
     expect(spiel.finger).toEqual([0, 0]);
     expect(spiel.eingabe({ art: 'absetzen' })).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
 
-    spiel.eingabe({ art: 'aufsetzen', ort: [0, -30] });
-    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [0, -20] });
+    spiel.eingabe({ art: 'aufsetzen', ort: lachs });
+    expect(spiel.gezogen).toEqual({ was: 'zutat', platz: LACHS_PLATZ, ort: [lachs[0], lachs[1] + 10] });
   });
 
   // Der Abstand zur Führung bestimmt nur die Note, nie den Fortschritt.

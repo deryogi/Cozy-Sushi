@@ -5,36 +5,25 @@
  */
 import { Box3, Group, type Mesh, type PerspectiveCamera, Raycaster, type Scene, Vector3 } from 'three';
 import { erzeugeZielumriss, type Hinweis } from '../grafik/index.ts';
-import { type Ereignis, type Gezogen, type Inhalte, lage, type Ort, type Spielstand } from '../schema/index.ts';
+import { type Ereignis, type Gezogen, type Inhalte, type Ort, type Spielstand, type Sushi } from '../schema/index.ts';
 import { AM_FINGER } from './aufstellung.ts';
+import { rechtsDa, vonRechts } from './lager.ts';
 import type { erzeugeNetze } from './netze.ts';
-import { hinterDemRand, weich, zwischen } from './weg.ts';
 import { TOLERANZ, UEBER } from './werte.ts';
 import { kippe, lege } from './werkstueck.ts';
 
 
 /** Ein Stück auf der Ablage, wie `bewegung` und `rueckmeldung` es brauchen. */
-export type Abgelegtes = { id: string; aus: string; rezept: string; netz: Mesh; gruppe: Group };
+export type Abgelegtes = { id: string; aus: string; sushi: Sushi; netz: Mesh; gruppe: Group };
 
 /**
- * Wo die Mitte des Brettchens in %B steht, null, solange es nicht zu sehen ist. Beginnt ein Durchgang, gleitet es
- * nach rechts hinaus, nach den Blüten wieder herein.
+ * Wo die Mitte des Brettchens in %B steht, null, solange es nicht zu sehen ist. Es kommt und geht gemeinsam mit der
+ * Lagertür nach rechts.
  */
-export function brettOrt(stand: Readonly<Spielstand>, { balancing }: Inhalte): Ort | null {
-  const { ablage, ablauf } = balancing;
-  const draussen: Ort = [hinterDemRand(1, ablage.breite), ablage.ort[1]];
-  switch (lage(stand)) {
-    case 'handgriff':
-    case 'blueten':
-      return null;
-    case 'uebergang':
-      if (stand.durchgang!.handgriffe.length > 0) return null;
-      return zwischen(ablage.ort, draussen, weich(stand.ablauf!.seit / ablauf.uebergang));
-    case 'zumRuheplatz':
-      return zwischen(draussen, ablage.ort, weich(stand.ablauf!.seit / ablauf.tellerGleitet));
-    default:
-      return ablage.ort;
-  }
+export function brettOrt(stand: Readonly<Spielstand>, inhalte: Inhalte): Ort | null {
+  const { ort, breite } = inhalte.balancing.ablage;
+  const da = rechtsDa(stand, inhalte);
+  return da === null ? null : vonRechts(ort, breite, da);
 }
 
 /**
@@ -48,7 +37,7 @@ export function erzeugeAblage(
   inhalte: Inhalte,
   netze: ReturnType<typeof erzeugeNetze>,
 ) {
-  const { ablage, vorDemChef, bewegung: zeiten } = inhalte.balancing;
+  const { ablage, bewegung: zeiten } = inhalte.balancing;
   const gruppe = new Group();
   gruppe.name = 'ablage';
   szene.add(gruppe);
@@ -66,13 +55,17 @@ export function erzeugeAblage(
   type Stellplatz = { netz: Mesh; ort: Vector3; faktor: number; umriss: Hinweis };
   const vorrat = new Map<string, Stellplatz | null>();
 
-  /** Der `nummer`-te Platz einer Sorte. null, wenn es das Rezept oder so viele Plätze nicht gibt. */
+  /** Wo die Stücke einer Art liegen, in der Reihenfolge des Hinlegens. */
+  const orteFuer = (sushi: Sushi | undefined): readonly Ort[] => ablage.plaetze.find((eintrag) => eintrag.sushi === sushi)?.stuecke ?? [];
+  const rezeptVon = (id: string | undefined) => inhalte.rezepte.find((eintrag) => eintrag.id === id);
+
+  /** Das Rezept `id` auf dem `nummer`-ten Platz seiner Art. null, wenn es das Rezept oder so viele Plätze nicht gibt. */
   function stellplatz(id: string, nummer: number): Stellplatz | null {
     const kennung = `${id} ${nummer}`;
     let platz = vorrat.get(kennung);
     if (platz !== undefined) return platz;
-    const rezept = inhalte.rezepte.find((eintrag) => eintrag.id === id);
-    const wo = ablage.plaetze.find((eintrag) => eintrag.rezept === id)?.stuecke[nummer];
+    const rezept = rezeptVon(id);
+    const wo = orteFuer(rezept?.sushi)[nummer];
     platz = null;
     if (rezept && wo) {
       const { modell, breite } = rezept.ergibt;
@@ -86,25 +79,22 @@ export function erzeugeAblage(
     vorrat.set(kennung, platz);
     return platz;
   }
-  for (const { rezept } of vorDemChef.knoepfe) {
-    const orte = ablage.plaetze.find((eintrag) => eintrag.rezept === rezept)?.stuecke ?? [];
-    orte.forEach((_, nummer) => stellplatz(rezept, nummer));
-  }
+  for (const { id, sushi } of inhalte.rezepte) orteFuer(sushi).forEach((_, nummer) => stellplatz(id, nummer));
 
-  let wippen: { rezept: string; seit: number } | null = null;
+  let wippen: { sushi: Sushi; seit: number } | null = null;
 
   return {
     gruppe,
-    /** Nach `bewegung`: Das Liegende einer Sorte wippt einmal, so lange wie das Federn (Design 2.7). */
+    /** Nach `bewegung`: Das Liegende einer Art wippt einmal, so lange wie das Federn (Design 2.7). */
     wippe(ereignisse: readonly Ereignis[], sekunden: number, liegt: readonly Abgelegtes[]): void {
       if (wippen) wippen.seit += sekunden;
-      for (const ereignis of ereignisse) if (ereignis.art === 'ablageWippt') wippen = { rezept: ereignis.rezept, seit: 0 };
+      for (const ereignis of ereignisse) if (ereignis.art === 'ablageWippt') wippen = { sushi: ereignis.sushi, seit: 0 };
       if (!wippen) return;
       if (wippen.seit >= zeiten.federn - TOLERANZ) {
         wippen = null;
         return;
       }
-      for (const { rezept, netz } of liegt) if (rezept === wippen.rezept) kippe([netz], wippen.seit / zeiten.federn);
+      for (const { sushi, netz } of liegt) if (sushi === wippen.sushi) kippe([netz], wippen.seit / zeiten.federn);
     },
     stelle(stand: Readonly<Spielstand>, gezogen: Gezogen | null): Abgelegtes[] {
       gruppe.clear();
@@ -113,10 +103,12 @@ export function erzeugeAblage(
       gruppe.add(brett);
       lege(gruppe, kamera, [], { ort });
 
-      const belegt = new Map<string, number>();
+      const belegt = new Map<Sushi, number>();
       const liegt = stand.ablage.flatMap(({ rezept }, nummer): Abgelegtes[] => {
-        const davor = belegt.get(rezept) ?? 0;
-        belegt.set(rezept, davor + 1);
+        const sushi = rezeptVon(rezept)?.sushi;
+        if (!sushi) return [];
+        const davor = belegt.get(sushi) ?? 0;
+        belegt.set(sushi, davor + 1);
         const platz = stellplatz(rezept, davor);
         if (!platz) return [];
         const { netz } = platz;
@@ -124,13 +116,13 @@ export function erzeugeAblage(
         netz.scale.setScalar(platz.faktor);
         netz.rotation.set(0, 0, 0);
         gruppe.add(netz);
-        return [{ id: `ablage-${nummer}`, aus: AM_FINGER, rezept, netz, gruppe }];
+        return [{ id: `ablage-${nummer}`, aus: AM_FINGER, sushi, netz, gruppe }];
       });
 
-      const sorte = stand.vorDemChef?.rezept;
-      if (gezogen?.was === 'fertiges' && gezogen.ziel && sorte) {
+      const rezept = rezeptVon(stand.vorDemChef?.rezept);
+      if (gezogen?.was === 'fertiges' && gezogen.ziel && rezept) {
         for (let i = 0; i < gezogen.ziel.stuecke; i++) {
-          const frei = stellplatz(sorte, (belegt.get(sorte) ?? 0) + i);
+          const frei = stellplatz(rezept.id, (belegt.get(rezept.sushi) ?? 0) + i);
           if (frei) gruppe.add(frei.umriss);
         }
       }

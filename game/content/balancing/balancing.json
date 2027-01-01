@@ -18,6 +18,8 @@
     "ablegenSchwebehoehe": 10,
     "ablegenZielradius": 20,
     "ablegenMindestweg": 5,
+    "reiheGreifradius": 10,
+    "beginnenZielradius": 30,
     "linieGreifabstand": 15,
     "kreisenHoechstabstand": 15,
     "kreisenToteZone": 3,
@@ -36,11 +38,17 @@
     "hilfeNach": 4,
     "bluetenAbstand": 0.3,
     "bluetenStehen": 1,
-    "tellerGleitet": 0.6,
-    "tellerHinaus": 0.4
+    "ablageHerein": 0.6,
+    "tellerHinaus": 0.4,
+    "regalAuf": 0.4,
+    "regalZu": 0.4,
+    "nachruecken": 0.2,
+    "faechern": 0.4,
+    "eingeraeumt": 0.4
   },
   "bewegung": {
     "aufnehmen": 0.1,
+    "wachsen": 0.2,
     "einrasten": 0.1,
     "absinken": 0.2,
     "federn": 0.2,
@@ -48,24 +56,33 @@
     "glanzstreifen": 0.5,
     "wackeln": 0.3
   },
-  "vorDemChef": {
-    "teller": { "modell": "teller", "durchmesser": 44, "ruheplatz": [-14, -14] },
-    "knopf": { "breite": 40, "hoehe": 14 },
-    "knoepfe": [{ "rezept": "lachs-nigiri", "ort": [-14, -5] }]
+  "teller": { "modell": "teller", "durchmesser": 44, "ort": [0, 16] },
+  "zutatenreihe": {
+    "breite": 18,
+    "plaetze": [
+      { "modell": "schuessel", "ort": [-35, 7] },
+      { "modell": "schuessel", "ort": [-35, -13] },
+      { "modell": "schuessel", "ort": [-35, -33] }
+    ]
+  },
+  "lager": {
+    "tuer": { "modell": "lagertuer", "ort": [38, 16], "breite": 18, "hoehe": 24 },
+    "regal": { "modell": "regal", "ort": [13, 0], "breite": 74, "hoehe": 76 },
+    "brett": { "breite": 70, "hoehe": 23 }
   },
   "ablage": {
     "modell": "ablage",
-    "ort": [30, -12],
+    "ort": [30, -24],
     "breite": 32,
     "hoehe": 30,
     "fangbereich": 20,
     "plaetze": [
-      { "rezept": "lachs-nigiri", "stuecke": [[30, -4]] },
+      { "sushi": "nigiri", "stuecke": [[30, -16]] },
       {
-        "rezept": "gurken-maki",
+        "sushi": "maki",
         "stuecke": [
-          [19.5, -14.5], [26.5, -14.5], [33.5, -14.5], [40.5, -14.5],
-          [19.5, -21.5], [26.5, -21.5], [33.5, -21.5], [40.5, -21.5]
+          [19.5, -26.5], [26.5, -26.5], [33.5, -26.5], [40.5, -26.5],
+          [19.5, -33.5], [26.5, -33.5], [33.5, -33.5], [40.5, -33.5]
         ]
       }
     ]

@@ -4,17 +4,21 @@ import { join } from 'node:path';
 import type { Browser, Page } from 'playwright-core';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { inhalte, texte, zuBildschirm } from '../src/engine/index.ts';
-import { ARBEITSFLAECHE, type Handgriff, type Ort } from '../src/schema/index.ts';
+import { ARBEITSFLAECHE, type Handgriff, type Ort, type Zutat } from '../src/schema/index.ts';
 import { starteBrowser } from '../tools/browser.ts';
 import { type Ausschnitt, ausschnitt, HOCH, liefereBuildAus, oeffneMitGestellterUhr, vergleiche } from './gebauter-stand.ts';
 
 /**
- * Ein ganzes Nigiri am fertigen Build, mit echten Berührungen (B-009). Alle Orte, Zeiten und Texte kommen aus den
+ * Vom leeren Lager zum Nigiri am fertigen Build, mit echten Berührungen (B-009, B-150). Alle Orte, Zeiten und Texte kommen aus den
  * Daten. Gespielt wird genau, darum ist das Ergebnis immer die höchste Stufe.
  */
-const { ablauf, bewegung, gesten, vorDemChef, ablage, qualitaetsstufen } = inhalte.balancing;
-const rezept = inhalte.rezepte.find(({ id }) => id === vorDemChef.knoepfe[0]!.rezept)!;
+const { ablauf, bewegung, gesten, teller, zutatenreihe, lager, ablage, qualitaetsstufen } = inhalte.balancing;
+const { zutaten } = inhalte.zutaten;
+const rezept = inhalte.rezepte.find(({ id }) => id === 'lachs-nigiri')!;
 const hoechste = qualitaetsstufen.at(-1)!;
+const [beginn] = rezept.handgriffe;
+/** Hierhin gehört die erste Zutat. */
+const MITTE: Ort = beginn?.geste === 'kreisen' ? beginn.mitte : [0, 0];
 const AUFTRITT = 5;
 /** Software-Rendering zeichnet langsam, und die Browsertests laufen nebeneinander. */
 const GEDULD = { timeout: 300_000 };
@@ -24,9 +28,16 @@ type Finger = { nummer: number; x: number; y: number };
 const DAUMEN: Finger = { nummer: 9, x: 8, y: 371 };
 
 const ARBEITSFLAECHE_BILD = ausschnitt([0, 0], ARBEITSFLAECHE.breite, ARBEITSFLAECHE.hoehe);
-const TELLER = ausschnitt(vorDemChef.teller.ruheplatz, vorDemChef.teller.durchmesser, vorDemChef.teller.durchmesser);
-const [platz] = ablage.plaetze.find((eintrag) => eintrag.rezept === rezept.id)!.stuecke;
+const TELLER = ausschnitt(teller.ort, teller.durchmesser, teller.durchmesser);
+const [platz] = ablage.plaetze.find((eintrag) => eintrag.sushi === rezept.sushi)!.stuecke;
 const AUF_DEM_BRETTCHEN = ausschnitt(platz!, rezept.ergibt.breite, rezept.ergibt.breite);
+
+/** In welche Schüssel der Test eine Zutat räumt: in der Reihenfolge von `zutaten.json` von hinten nach vorn. */
+const schuessel = (id: string): Ort => zutatenreihe.plaetze[zutaten.findIndex((zutat) => zutat.id === id)]!.ort;
+const LACHSSCHUESSEL = ausschnitt(schuessel('lachs'), zutatenreihe.breite, zutatenreihe.breite);
+
+/** Ein Zug des Spielers. `tue` wartet am Ende ab, was danach von selbst läuft. */
+type Zug = { name: string; tue(): Promise<void> };
 
 const ordner = join(tmpdir(), 'cozy-sushi');
 let build: Awaited<ReturnType<typeof liefereBuildAus>>;
@@ -97,6 +108,8 @@ async function setzeDichHin(liegen: Finger[] = []) {
   /** Gezogenes schwebt über dem Finger. */
   const fingerFuer = ([x, y]: Ort): Ort => [x, y - gesten.ablegenSchwebehoehe];
 
+  const anfang = (start: Ort | { zutat: string }): Ort => ('zutat' in start ? schuessel(start.zutat) : start);
+
   /** Ein Handgriff, danach der Übergang und der Glanz auf dem sauberen Werkstück. Beides beginnt zugleich. */
   const mache = async (handgriff: Handgriff) => {
     switch (handgriff.geste) {
@@ -110,7 +123,7 @@ async function setzeDichHin(liegen: Finger[] = []) {
         break;
       }
       case 'ablegen':
-        await ziehe(...gerade(handgriff.start, fingerFuer(handgriff.ziel)));
+        await ziehe(...gerade(anfang(handgriff.start), fingerFuer(handgriff.ziel)));
         break;
       case 'tippen':
         for (const ort of handgriff.markierungen) await ziehe(ort);
@@ -121,15 +134,42 @@ async function setzeDichHin(liegen: Finger[] = []) {
     await lassVergehen(Math.max(ablauf.uebergang, bewegung.glanzstreifen) + 0.1);
   };
 
-  const knopf = seite.getByRole('button', { name: texte[`knopf.${rezept.id}`]!, exact: true });
-  const tippeKnopf = async () => {
-    const { x, y, width, height } = (await knopf.boundingBox())!;
-    const finger = { nummer: 0, x: x + width / 2, y: y + height / 2 };
-    await setzeAuf(finger);
-    await hebeAb(finger);
-    expect(await knopf.isVisible(), 'nach dem Tipp ist der Knopf weg').toBe(false);
-    await lassVergehen(ablauf.uebergang + 0.1);
+  const tippe = async (ort: Ort, dauer: number) => {
+    await ziehe(ort);
+    await lassVergehen(dauer + 0.1);
   };
+  const schneide = async (von: Ort, bis: Ort) => {
+    await ziehe(...gerade(von, bis));
+    await lassVergehen(Math.max(ablauf.nachruecken, ablauf.faechern, bewegung.glanzstreifen) + 0.1);
+  };
+  /** Eine Zutat holen, schneiden und einräumen. */
+  const holen = ({ id, holen, regal, unterlage, schneiden }: Zutat): Zug[] => [
+    { name: `tuer-${id}`, tue: () => tippe(lager.tuer.ort, ablauf.regalAuf) },
+    { name: `regal-${id}`, tue: () => tippe(regal.ort, ablauf.regalZu) },
+    ...Array.from({ length: schneiden ? holen - 1 : 0 }, (_, nummer) => ({
+      name: `schnitt-${nummer + 1}`,
+      tue: () => schneide(schneiden!.linie.von, schneiden!.linie.bis),
+    })),
+    {
+      name: `einraeumen-${id}`,
+      tue: async () => {
+        await ziehe(...gerade(unterlage.ort, fingerFuer(schuessel(id))));
+        await lassVergehen(ablauf.eingeraeumt + 0.1);
+      },
+    },
+  ];
+  /** Die erste Zutat vor sich hinziehen, danach alle Handgriffe. */
+  const nigiri = (): Zug[] => [
+    {
+      name: 'nehmen',
+      tue: async () => {
+        await ziehe(...gerade(schuessel(rezept.zutaten[0]!.zutat), fingerFuer(MITTE)));
+        await lassVergehen(ablauf.uebergang + 0.1);
+      },
+    },
+    ...rezept.handgriffe.map((handgriff) => ({ name: handgriff.id, tue: () => mache(handgriff) })),
+  ];
+  const alles = () => [...zutaten.flatMap(holen), ...nigiri()];
 
   /** Blüten und Stufenname, wie sie gerade zu sehen sind. Lässt vorher die Blüten nacheinander erscheinen. */
   const ergebnis = async () => {
@@ -150,42 +190,41 @@ async function setzeDichHin(liegen: Finger[] = []) {
 
   if (liegen.length > 0) await beruehre('touchStart', ...liegen);
   await lassVergehen(AUFTRITT);
-  return { seite, fehler, geladen: () => geladen, lassVergehen, bei, setzeAuf, bewege, hebeAb, ziehe, gerade, fingerFuer, mache, knopf, tippeKnopf, ergebnis, handWinkt };
+  return { seite, fehler, geladen: () => geladen, lassVergehen, bei, setzeAuf, bewege, hebeAb, ziehe, gerade, fingerFuer, schneide, anfang, holen, nigiri, alles, ergebnis, handWinkt };
 }
 
 const PRACHTSTUECK = { blueten: hoechste.blueten, name: [texte[`stufe.${hoechste.id}`]!] };
 
-test('zwei Nigiri: machen, aufs Brettchen legen, das nächste machen, dann ist Schluss', GEDULD, async () => {
+test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sind beide zu sehen', GEDULD, async () => {
   const s = await setzeDichHin();
-  const { seite, knopf, lassVergehen } = s;
+  const { seite, lassVergehen } = s;
   let nummer = 0;
-  const fotografiere = (name: string) => seite.screenshot({ path: join(ordner, `nigiri-${++nummer}-${name}.png`) });
-  const legeAufsBrettchen = () => s.ziehe(...s.gerade(vorDemChef.teller.ruheplatz, s.fingerFuer(ablage.ort)));
-  const warteAufRuheplatz = () => lassVergehen(ablauf.bluetenStehen + ablauf.tellerGleitet + 1);
+  const fotografiere = (name: string) => seite.screenshot({ path: join(ordner, `nigiri-${String(++nummer).padStart(2, '0')}-${name}.png`) });
+  const legeAufsBrettchen = () => s.ziehe(...s.gerade(teller.ort, s.fingerFuer(ablage.ort)));
+  const warteBisBereit = () => lassVergehen(ablauf.bluetenStehen + ablauf.ablageHerein + 0.5);
   const lachs = async () => ({ brettchen: await lachsIn(seite, AUF_DEM_BRETTCHEN), teller: await lachsIn(seite, TELLER) });
 
-  // Beim ersten Mal macht die Hilfe-Hand alles vor.
-  expect(await s.handWinkt(), 'Hand am Knopf').toBe(true);
-  await fotografiere('knopf');
-  await s.tippeKnopf();
-  let vorher = await fotografiere('beginn');
-  for (const handgriff of rezept.handgriffe) {
-    expect(await s.handWinkt(), `Hand bei ${handgriff.id}`).toBe(true);
-    await s.mache(handgriff);
-    const nachher = await fotografiere(handgriff.id);
-    // Die Ansicht zeigt dasselbe Spiel: Mit jedem Handgriff liegt etwas anderes vor dem Spieler.
-    expect((await vergleiche(seite, nachher, vorher)).anteil, handgriff.id).toBeGreaterThan(0.01);
+  // Beim ersten Mal macht die Hilfe-Hand alles vor, auch jeden Schnitt.
+  let vorher = await fotografiere('anfang');
+  expect(await lachsIn(seite, LACHSSCHUESSEL), 'die Schüsseln sind leer').toBeLessThan(0.01);
+  for (const { name, tue } of s.alles()) {
+    expect(await s.handWinkt(), `Hand vor ${name}`).toBe(true);
+    await tue();
+    const nachher = await fotografiere(name);
+    // Die Ansicht zeigt dasselbe Spiel: Mit jedem Zug liegt etwas anderes vor dem Spieler.
+    const { anteil } = await vergleiche(seite, nachher, vorher);
+    expect(anteil, name).toBeGreaterThan(0.01);
     vorher = nachher;
+    if (name === 'einraeumen-lachs') expect(await lachsIn(seite, LACHSSCHUESSEL), 'der Lachs liegt in der Schüssel').toBeGreaterThan(0.1);
   }
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
   await fotografiere('blueten');
 
-  // Danach beginnt nichts von selbst, und solange das Nigiri vor ihm liegt, gibt es keinen Knopf.
-  await warteAufRuheplatz();
+  // Danach beginnt nichts von selbst.
+  await warteBisBereit();
   expect(await seite.locator('.blueten').isVisible()).toBe(false);
-  expect(await knopf.isVisible()).toBe(false);
   expect(await s.handWinkt(), 'Hand zum Brettchen').toBe(true);
-  await fotografiere('ruheplatz');
+  await fotografiere('bereit');
   const erstes = await lachs();
   expect(erstes.teller, 'das Nigiri liegt auf dem Teller').toBeGreaterThan(0.1);
   expect(erstes.brettchen, 'das Brettchen ist noch leer').toBeLessThan(0.01);
@@ -197,17 +236,15 @@ test('zwei Nigiri: machen, aufs Brettchen legen, das nächste machen, dann ist S
   expect(abgelegt.brettchen, 'das kleine Nigiri liegt auf dem Brettchen').toBeGreaterThan(0.15);
   expect(abgelegt.teller, 'vor ihm liegt nichts mehr').toBeLessThan(0.01);
 
-  // Beim zweiten Mal kennt er alles: Die Hand käme erst, wenn er eine Weile nichts tut.
-  expect(await s.handWinkt(), 'keine Hand am Knopf').toBe(false);
-  await s.tippeKnopf();
-  for (const handgriff of rezept.handgriffe) {
-    expect(await s.handWinkt(), `keine Hand bei ${handgriff.id}`).toBe(false);
-    await s.mache(handgriff);
+  // Für das zweite reicht, was in den Schüsseln liegt. Er kennt alles: Die Hand käme erst, wenn er eine Weile nichts tut.
+  for (const { name, tue } of s.nigiri()) {
+    expect(await s.handWinkt(), `keine Hand vor ${name}`).toBe(false);
+    await tue();
   }
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
-  await warteAufRuheplatz();
+  await warteBisBereit();
 
-  // Das Brettchen ist voll: Das zweite bleibt vor ihm liegen, ohne Knopf und ohne Text, und er sieht beide.
+  // Das Brettchen ist voll: Das zweite bleibt vor ihm liegen, ohne Text, und er sieht beide.
   await legeAufsBrettchen();
   await lassVergehen(ablauf.hilfeNach + 1);
   await fotografiere('beide');
@@ -215,7 +252,6 @@ test('zwei Nigiri: machen, aufs Brettchen legen, das nächste machen, dann ist S
   expect(beide.brettchen, 'das erste liegt auf dem Brettchen').toBeGreaterThan(0.15);
   expect(beide.teller, 'das zweite liegt auf dem Teller').toBeGreaterThan(0.1);
   expect(await s.handWinkt(), 'keine Hand am Schluss').toBe(false);
-  expect(await knopf.isVisible()).toBe(false);
   expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+(-[\w.]+)?$/);
 
   const browserTat = await seite.evaluate(() => ({
@@ -231,14 +267,13 @@ test('zwei Nigiri: machen, aufs Brettchen legen, das nächste machen, dann ist S
 
 test('ein Daumen, der die ganze Zeit am Rand ruht, stört nicht', GEDULD, async () => {
   const s = await setzeDichHin([DAUMEN]);
-  await s.tippeKnopf();
-  for (const handgriff of rezept.handgriffe) await s.mache(handgriff);
+  for (const { tue } of s.alles()) await tue();
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
   expect(s.fehler).toEqual([]);
   await s.seite.close();
 });
 
-test('App-Wechsel mitten im Ziehen: Der Gegenstand liegt wieder an seinem Platz, und es geht weiter', GEDULD, async () => {
+test('App-Wechsel mitten im Ziehen und mitten im Schnitt: Nichts geht verloren, und es geht weiter', GEDULD, async () => {
   const s = await setzeDichHin();
   const { seite } = s;
   const schalte = (hidden: boolean) =>
@@ -246,22 +281,43 @@ test('App-Wechsel mitten im Ziehen: Der Gegenstand liegt wieder an seinem Platz,
       Object.defineProperty(document, 'hidden', { value: wert, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     }, hidden);
+  /** Setzt bei `von` auf und verlässt bei `bis` die App. Danach geht der alte Finger noch nach `ziel` und hebt dort ab. */
+  const unterbrich = async (von: Ort, bis: Ort, ziel: Ort) => {
+    const weg = s.gerade(von, bis);
+    await s.setzeAuf(s.bei(von));
+    for (const ort of weg.slice(1)) await s.bewege(s.bei(ort));
+    await s.lassVergehen(0.1);
+    await schalte(true);
+    await seite.clock.fastForward(60_000);
+    await schalte(false);
+    await s.bewege(s.bei(ziel));
+    await s.hebeAb(s.bei(ziel));
+    await s.lassVergehen(0.3);
+  };
+  const halb = ([ax, ay]: Ort, [bx, by]: Ort): Ort => [(ax + bx) / 2, (ay + by) / 2];
+  /** Zählte der alte Finger noch, wäre der Zug hier schon fertig, und der wiederholte griffe ins Leere. */
+  const unterbrichZug = (von: Ort, ziel: Ort) => unterbrich(von, halb(von, s.fingerFuer(ziel)), s.fingerFuer(ziel));
 
-  await s.tippeKnopf();
-  for (const handgriff of rezept.handgriffe) {
-    if (handgriff.geste === 'ablegen') {
-      await s.setzeAuf(s.bei(handgriff.start));
-      await s.bewege(s.bei([-20, 10]));
-      await s.lassVergehen(0.1);
-      await schalte(true);
-      await seite.clock.fastForward(60_000);
-      await schalte(false);
-      // Zählte der alte Finger noch, läge der Gegenstand danach hier, und `mache` griffe am Startplatz ins Leere.
-      await s.bewege(s.bei([-38, 30]));
-      await s.hebeAb(s.bei([-38, 30]));
-      await s.lassVergehen(0.3);
+  for (const zutat of zutaten) {
+    for (const { name, tue } of s.holen(zutat)) {
+      if (name.startsWith('einraeumen')) await unterbrichZug(zutat.unterlage.ort, schuessel(zutat.id));
+      if (name !== 'schnitt-1') {
+        await tue();
+        continue;
+      }
+      // Der halbe Schnitt bleibt: Die untere Hälfte genügt. Wäre er verloren, fehlte am Ende ein Schnitt.
+      const { von, bis } = zutat.schneiden!.linie;
+      await unterbrich(von, halb(von, bis), [-38, 30]);
+      await s.schneide(halb(von, bis), bis);
     }
-    await s.mache(handgriff);
+  }
+  const [nehmen, ...handgriffe] = s.nigiri();
+  await unterbrichZug(schuessel(rezept.zutaten[0]!.zutat), MITTE);
+  await nehmen!.tue();
+  for (const [nummer, { tue }] of handgriffe.entries()) {
+    const handgriff = rezept.handgriffe[nummer]!;
+    if (handgriff.geste === 'ablegen') await unterbrichZug(s.anfang(handgriff.start), handgriff.ziel);
+    await tue();
   }
   expect(await s.ergebnis()).toEqual(PRACHTSTUECK);
   expect(s.fehler).toEqual([]);

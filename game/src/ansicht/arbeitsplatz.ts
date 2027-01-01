@@ -1,25 +1,28 @@
 /** Der Arbeitsplatz in 3D: stellt je Bild auf die Theke, was laut Spielstand dort liegt. */
-import { Box3, Group, type Mesh } from 'three';
+import { Box3, Group, MathUtils, type Mesh } from 'three';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import { type Buehne, erzeugeVoxelmaterial } from '../grafik/index.ts';
 import { type Anzeige, type Inhalte, type Modell, Note } from '../schema/index.ts';
 import { erzeugeAblage } from './ablage.ts';
-import { aufstellung } from './aufstellung.ts';
+import { aufstellung, ausSchuessel, type Stueck } from './aufstellung.ts';
 import { erzeugeBewegung } from './bewegung.ts';
 import { erzeugeFuehrungen, fuehrung } from './fuehrungen.ts';
 import { erzeugeHilfe, vormachen } from './hilfe.ts';
+import { IN_DER_SCHUESSEL, platzName } from './lager.ts';
 import { erzeugeNetze } from './netze.ts';
 import { erzeugeRueckmeldung } from './rueckmeldung.ts';
+import { erzeugeSchnitt } from './schnitt.ts';
+import { TOLERANZ } from './werte.ts';
 import { lege, staple } from './werkstueck.ts';
 
 /** So weit schwebt der Fuß des Gezogenen über dem Höchsten, was sonst daliegt (Architektur, Regel 3). */
 const SCHWEBT_UEBER = 2;
 
-const oberkante = (ding: Group): number => new Box3().setFromObject(ding).max.y;
+const oberkante = (ding: Group | Mesh): number => new Box3().setFromObject(ding).max.y;
 
-/** Je Modell so viele Netze, wie beim Machen dessen, was einen Knopf hat, höchstens zugleich daliegen. */
-function bedarf({ rezepte, balancing }: Inhalte): Map<string, number> {
-  const { knoepfe, teller } = balancing.vorDemChef;
+/** Je Modell so viele Netze, wie höchstens zugleich daliegen. */
+function bedarf({ rezepte, zutaten, balancing }: Inhalte): Map<string, number> {
+  const { teller, zutatenreihe, lager } = balancing;
   const anzahl = new Map<string, number>();
   /** `teile`: was zugleich daliegt, je Teil die Modelle, die es sein kann. */
   const merke = (teile: readonly string[][]) => {
@@ -27,8 +30,7 @@ function bedarf({ rezepte, balancing }: Inhalte): Map<string, number> {
     for (const modell of teile.flat()) zugleich.set(modell, (zugleich.get(modell) ?? 0) + 1);
     for (const [modell, n] of zugleich) anzahl.set(modell, Math.max(n, anzahl.get(modell) ?? 0));
   };
-  for (const { rezept: id } of knoepfe) {
-    const rezept = rezepte.find((eintrag) => eintrag.id === id)!;
+  for (const rezept of rezepte) {
     const teileVon = (name: string): string[][] =>
       rezept.werkstuecke[name]?.map(({ modell, fassungNach }) =>
         fassungNach ? Note.options.map((note) => `${modell}-${note}`) : [modell],
@@ -44,7 +46,37 @@ function bedarf({ rezepte, balancing }: Inhalte): Map<string, number> {
     }
     merke([[teller.modell], [rezept.ergibt.modell]]);
   }
+  merke(zutatenreihe.plaetze.map(({ modell }) => [modell]));
+  merke([[lager.tuer.modell]]);
+  merke([[lager.regal.modell]]);
+  for (const { regal, unterlage, modell, schneiden, fuellstaende, holen } of zutaten.zutaten) {
+    merke([[regal.modell]]);
+    merke([[unterlage.modell]]);
+    for (const stufe of fuellstaende) merke([[stufe.modell]]);
+    if (modell !== undefined) merke([[modell]]);
+    if (schneiden) {
+      merke(Array.from({ length: holen }, () => [schneiden.block.modell]));
+      merke(Array.from({ length: holen }, () => [schneiden.faecher.modell]));
+    }
+  }
   return anzahl;
+}
+
+/** Maße für Platzhalter, die schon in den Daten stehen. */
+function grundflaechen({ zutaten, balancing }: Inhalte): Record<string, { breite: number; tiefe: number }> {
+  const { teller, zutatenreihe, lager } = balancing;
+  const rund = (seite: number) => ({ breite: seite, tiefe: seite });
+  return {
+    [teller.modell]: rund(teller.durchmesser),
+    ...Object.fromEntries(zutatenreihe.plaetze.map(({ modell }) => [modell, rund(zutatenreihe.breite)])),
+    [lager.tuer.modell]: { breite: lager.tuer.breite, tiefe: lager.tuer.hoehe },
+    [lager.regal.modell]: { breite: lager.regal.breite, tiefe: lager.regal.hoehe },
+    ...Object.fromEntries(
+      zutaten.zutaten.flatMap(({ schneiden, holen }) =>
+        schneiden ? [[schneiden.block.modell, { breite: schneiden.block.breite / holen, tiefe: 30 }]] : [],
+      ),
+    ),
+  };
 }
 
 /**
@@ -58,28 +90,55 @@ export function erzeugeArbeitsplatz(
   const tisch = new Group();
   tisch.name = 'arbeitsplatz';
   buehne.szene.add(tisch);
-  const { teller } = inhalte.balancing.vorDemChef;
   const material = erzeugeVoxelmaterial();
-  const netze = erzeugeNetze(holeModell, material, {
-    [teller.modell]: { breite: teller.durchmesser, tiefe: teller.durchmesser },
-  });
-  // Alle Netze schon jetzt bauen: Das dauert spürbar und darf nicht mitten im Spiel passieren.
+  const netze = erzeugeNetze(holeModell, material, grundflaechen(inhalte));
+  // Alle Netze schon jetzt bauen: Das dauert spürbar und darf nicht mitten im Spiel passieren. Jedes doppelt, denn
+  // für die Höhe der Hinweise wird ein Werkstück ein zweites Mal zusammengesetzt.
   const vorrat = new Map(
-    [...bedarf(inhalte)].map(([modell, anzahl]) => [modell, Array.from({ length: anzahl }, () => netze.netz(modell))]),
+    [...bedarf(inhalte)].map(([modell, anzahl]) => [modell, Array.from({ length: 2 * anzahl }, () => netze.netz(modell))]),
   );
   const ablage = erzeugeAblage(buehne.szene, buehne.kamera, inhalte, netze);
   const zeigeFuehrungen = erzeugeFuehrungen(buehne.szene, buehne.kamera, inhalte, netze.bauplan);
+  const zeigeSchnitt = erzeugeSchnitt(buehne.szene, buehne.kamera, inhalte);
   const bewegung = erzeugeBewegung(inhalte);
   const teileJeWerkstueck = inhalte.rezepte.flatMap((rezept) => Object.values(rezept.werkstuecke).map((teile) => teile.length));
   const melde = erzeugeRueckmeldung(buehne.szene, inhalte, material, Math.max(1, ...teileJeWerkstueck));
   const hilf = erzeugeHilfe(buehne.szene, buehne.kamera, inhalte);
   /** Die Gruppen der Werkstücke, je Stelle in der Aufstellung eine. */
   const werkstuecke: Group[] = [];
+  /** Nur zum Messen einer Höhe, nie in der Szene. */
+  const probe = new Group();
+  /** Was im letzten Bild aus einer Schüssel am Finger hing. */
+  let inDerHand: { platz: number; ids: string[] } | null = null;
+  /** Nicht angenommen gleitet es zurück in seine Schüssel und ist dann wieder nur deren Inhalt. */
+  let rueckweg: { platz: number; ids: string[]; seit: number } | null = null;
 
   return {
     aktualisiere({ stand, finger, gezogen }, ereignisse, sekunden) {
       const liegt = aufstellung(stand, inhalte, gezogen, netze.vorhanden);
-      bewegung.bereiteVor(liegt, sekunden);
+      const da = new Set(liegt.flatMap(({ teile }) => teile.map((teil) => teil.id)));
+
+      if (rueckweg) rueckweg.seit += sekunden;
+      if (gezogen?.was === 'zutat') {
+        inDerHand = { platz: gezogen.platz, ids: ausSchuessel(stand, inhalte, gezogen.platz, gezogen.ort)?.teile.map((teil) => teil.id) ?? [] };
+        rueckweg = null;
+      } else if (inDerHand) {
+        // Ist es jetzt anderswo zu sehen, wurde es angenommen.
+        if (!inDerHand.ids.some((id) => da.has(id))) rueckweg = { ...inDerHand, seit: 0 };
+        inDerHand = null;
+      }
+      const ort = rueckweg && inhalte.balancing.zutatenreihe.plaetze[rueckweg.platz]?.ort;
+      const zurueck = ort ? ausSchuessel(stand, inhalte, rueckweg!.platz, ort) : null;
+      if (
+        !zurueck ||
+        rueckweg!.seit >= inhalte.balancing.bewegung.absinken - TOLERANZ ||
+        rueckweg!.ids.some((id) => da.has(id))
+      ) {
+        rueckweg = null;
+      }
+      const alles: Stueck[] = rueckweg ? [...liegt, { ...zurueck!, auf: platzName(rueckweg.platz), hoechstens: IN_DER_SCHUESSEL }] : liegt;
+
+      bewegung.bereiteVor(alles, sekunden);
       const hinweise = fuehrung(stand, inhalte, liegt);
       let arbeitshoehe = 0;
       const abgelegtes = ablage.stelle(stand, gezogen);
@@ -94,36 +153,70 @@ export function erzeugeArbeitsplatz(
         return (netzeDavon[nummer] ??= netze.netz(modell));
       };
       tisch.clear();
-      const gruppen = liegt.map(({ name, ort, teile, schwebt, breite }, nummer) => {
-        const werkstueck = (werkstuecke[nummer] ??= new Group()).clear();
-        werkstueck.name = name;
-        werkstueck.add(...teile.map((teil) => nimm(teil.modell)));
+      const gruppe = (name: string) => tisch.children.find((kind) => kind.name === name) as Group | undefined;
+
+      /** Baut das Stück in `ziel` zusammen und legt es auf das, was von `darunter` darunterliegt. */
+      const stelleAuf = (stueck: Stueck, ziel: Group, darunter = tisch.children as Group[]): Group => {
+        const { name, ort, teile, schwebt, breite, hoechstens, auf, flach } = stueck;
+        ziel.clear().name = name;
+        ziel.add(...teile.map((teil) => nimm(teil.modell)));
         // Vom letzten Bild kann das Netz noch gestaucht oder gedreht sein. Hingelegt wird es ungedreht: Der Kasten um
         // schräg gedrehten Reis reicht bis über die Scheibe daneben, und er läge plötzlich auf ihr.
-        for (const netz of werkstueck.children as Mesh[]) {
+        for (const netz of ziel.children as Mesh[]) {
           netz.scale.set(1, 1, 1);
           netz.rotation.set(0, 0, 0);
         }
-        staple(werkstueck, teile.map((teil) => teil.versatz));
-        if (hinweise?.stueck === nummer) {
-          lege(werkstueck, buehne.kamera, tisch.children, { ort: hinweise.dort });
-          arbeitshoehe = oberkante(werkstueck);
+        if (flach) {
+          // Nach hinten ist im Raum −z.
+          teile.forEach(({ versatz: [x, y] }, i) => ziel.children[i]!.position.set(x, 0, -y));
+        } else {
+          staple(ziel, teile.map((teil) => teil.versatz));
         }
-        const daliegt = [ablage.gruppe, ...(tisch.children as Group[])];
-        const fuss = schwebt ? Math.max(0, ...daliegt.map(oberkante)) + SCHWEBT_UEBER : undefined;
-        lege(werkstueck, buehne.kamera, tisch.children, { ort, fuss, ...(breite !== undefined && { breite }) });
+        const fuss = schwebt ? Math.max(0, ...[ablage.gruppe, ...darunter].map(oberkante)) + SCHWEBT_UEBER : undefined;
+        const traeger = auf === undefined ? darunter : darunter.filter((g) => g.name === auf);
+        lege(ziel, buehne.kamera, traeger, {
+          ort,
+          fuss,
+          ...(breite !== undefined && { breite }),
+          ...(hoechstens !== undefined && { hoechstens }),
+        });
+        return ziel;
+      };
+
+      const gruppen = alles.map((stueck, nummer) => {
+        const werkstueck = stelleAuf(stueck, (werkstuecke[nummer] ??= new Group()));
         tisch.add(werkstueck);
         return werkstueck;
       });
+      // Die Höhe für die Hinweise ist die, die das Werkstück an deren Ort hätte, auf dem, was vor ihm daliegt.
+      const mass = hinweise?.mass;
+      if (mass) {
+        const stelle = liegt.findIndex((stueck) => stueck.name === mass.name);
+        arbeitshoehe = oberkante(stelleAuf(mass, probe, (tisch.children as Group[]).slice(0, stelle < 0 ? liegt.length : stelle)));
+      }
+      // Erst jetzt, damit eine kippende Scheibe weder ihr Werkstück noch ihre Nachbarn verschiebt.
+      alles.forEach(({ teile }, nummer) =>
+        teile.forEach(({ kipp = 0, hub = 0 }, i) => {
+          const netz = gruppen[nummer]!.children[i] as Mesh;
+          netz.position.y += hub;
+          netz.rotation.z = MathUtils.degToRad(kipp);
+        }),
+      );
 
-      bewegung.bewege(stand, gezogen, ereignisse, liegt, gruppen, abgelegtes, buehne.kamera);
+      bewegung.bewege(stand, gezogen, ereignisse, alles, gruppen, abgelegtes, buehne.kamera);
       ablage.wippe(ereignisse, sekunden, abgelegtes);
-      zeigeFuehrungen(hinweise?.bilder ?? [], arbeitshoehe);
-      melde(stand, ereignisse, sekunden, liegt, gruppen);
+      // Der Rand einer Schüssel liegt über ihrem ersten Netz, der Inhalt darf höher ragen.
+      zeigeFuehrungen(hinweise?.bilder ?? [], arbeitshoehe, (name) => {
+        const schuessel = gruppe(name)?.children[0] as Mesh | undefined;
+        return schuessel ? oberkante(schuessel) : 0;
+      });
+      zeigeSchnitt(stand, arbeitshoehe);
+      melde(stand, ereignisse, sekunden, alles, gruppen);
       const vor = vormachen(stand, inhalte, liegt);
       // Die Hand liegt auf der Höhe dessen, was bearbeitet wird, beim Handgriff wie die übrigen Hinweise.
       const traegt = vor?.stueck ?? null;
-      const handhoehe = traegt === null ? 0 : hinweise?.stueck === traegt ? arbeitshoehe : oberkante(gruppen[traegt]!);
+      const daneben = traegt === null ? undefined : gruppe(traegt);
+      const handhoehe = traegt !== null && mass?.name === traegt ? arbeitshoehe : daneben ? oberkante(daneben) : 0;
       hilf(vor, finger, ereignisse, sekunden, handhoehe);
     },
   };

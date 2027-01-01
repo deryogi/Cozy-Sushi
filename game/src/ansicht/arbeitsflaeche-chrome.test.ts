@@ -134,8 +134,8 @@ afterAll(() => stand?.schliesse());
 describe('B-119: die Ablage', () => {
   const leer: Spielstand = { ...STAENDE.frei(), bekannteRezepte: ['lachs-nigiri'] };
   const belegt: Spielstand = { ...leer, ablage: [{ rezept: 'lachs-nigiri', qualitaet: 88 }] };
-  /** Das Brettchen mit etwas Luft: Mitte (30, −12), 32 × 30 (Design 5). */
-  const BRETT = { links: 12, rechts: 48, unten: -29, hinten: 7 };
+  /** Das Brettchen mit etwas Luft: Mitte (30, −24), 32 × 30 (Design 5). */
+  const BRETT = { links: 12, rechts: 48, unten: -41, hinten: -5 };
 
   test('Nigiri in der Mulde: 14 breit, hinten auf dem Brettchen, sonst bleibt das Bild gleich', async () => {
     await stand.nimmAuf('leer', [[leer]]);
@@ -143,13 +143,13 @@ describe('B-119: die Ablage', () => {
     const fisch = await stand.unterschied('leer', 'belegt', BRETT, 'lachs');
     const wo = JSON.stringify(fisch);
     expect(fisch.punkte, wo).toBeGreaterThan(200);
-    // Architektur, Regel 3: Seine Oberseite erscheint bei (29,8, −1,3).
+    // Architektur, Regel 3: Seine Oberseite erscheint bei (29,8, −13).
     expect(Math.abs((fisch.links + fisch.rechts) / 2 - 29.8), wo).toBeLessThan(1);
-    expect(Math.abs((fisch.unten + fisch.hinten) / 2 + 1.3), wo).toBeLessThan(1.5);
+    expect(Math.abs((fisch.unten + fisch.hinten) / 2 + 13), wo).toBeLessThan(1.5);
     expect(Math.abs(fisch.rechts - fisch.links - 14), wo).toBeLessThan(1.5);
     expect(Math.abs(fisch.hinten - fisch.unten - 7), wo).toBeLessThan(2);
     // Das Brettchen rückt nicht: Vorn, wo nichts liegt, ändert sich kein Bildpunkt.
-    expect((await stand.unterschied('leer', 'belegt', { ...BRETT, hinten: -12 })).punkte).toBe(0);
+    expect((await stand.unterschied('leer', 'belegt', { ...BRETT, hinten: -24 })).punkte).toBe(0);
     expect(stand.fehler).toEqual([]);
   }, 120_000);
 });
