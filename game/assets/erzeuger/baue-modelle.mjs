@@ -842,10 +842,10 @@ baue('servierbrett', 1, 30, 2, 16, (x, y, z) => {
     const [ax, az] = [Math.abs(x), Math.abs(z)];
     if (y === 0) return ax > 5 && az > 3 ? null : 'lack-rot';
     // Die große Münze: 8 x 8 mit gebrochenen Ecken, links.
-    const mx = x + 1.5;
+    const mx = x + 2;
     if (Math.abs(mx) < 4 && az < 4 && Math.abs(mx) + az <= 5) {
       if (y === 1) return 'muenze';
-      return ZEICHEN[z + 2.5]?.[mx + 2.5] === '#' ? 'nacht' : 'muenze';
+      return ZEICHEN[z + 2.5]?.[x + 4.5] === '#' ? 'nacht' : 'muenze';
     }
     if (KLEIN.some(([kx, kz, h]) => y <= h && Math.abs(x - kx) < 2 && Math.abs(z - kz) < 2 && Math.abs(x - kx) + Math.abs(z - kz) < 2.5)) {
       return 'muenze';

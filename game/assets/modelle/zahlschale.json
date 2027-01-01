@@ -1,7 +1,7 @@
 {
   "id": "zahlschale",
   "voxel": 1,
-  "farben": {"a":"lack-rot","b":"muenze"},
+  "farben": {"a":"lack-rot","b":"muenze","c":"nacht"},
   "schichten": [
     [
       ".aaaaaaaaaa.",
@@ -14,24 +14,24 @@
       ".aaaaaaaaaa."
     ],
     [
-      ".aabbbaaaaa.",
-      "a.bbbbb.bbba",
-      "abbbbbbbbbba",
-      "abbbbbbbbbba",
-      "abbbbbbb.bba",
-      "abbbbbbbbbbb",
-      "a.bbbbb.bbbb",
-      ".aabbbaaabb."
+      ".abbbbaaaaa.",
+      "abbbbbb.bbba",
+      "bbbbbbbbbbba",
+      "bbbbbbbbbbba",
+      "bbbbbbbb.bba",
+      "bbbbbbbbbbbb",
+      "abbbbbb.bbbb",
+      ".abbbbaaabb."
     ],
     [
-      "...bbb......",
-      "..bbbbb.....",
-      ".bbbbbbb....",
-      ".bbbbbbb....",
-      ".bbbbbbb....",
-      ".bbbbbbb....",
-      "..bbbbb.....",
-      "...bbb......"
+      "..bbbb......",
+      ".cbcbbb.....",
+      "bccccbbb....",
+      "bcbcbcbb....",
+      "bccccbbb....",
+      "bcbcbbbb....",
+      ".cbcbbb.....",
+      "..bbbb......"
     ]
   ]
 }
