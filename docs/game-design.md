@@ -200,7 +200,7 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7, bei den Zutaten in 2.9.
 
 **Ablegen** (Fisch auflegen, Noriblatt legen, Lachs einlegen, anrichten)
 
-- Der Spieler setzt den Finger höchstens 14 %B neben der Mitte des Gegenstands auf und zieht ihn.
+- Der Spieler setzt den Finger höchstens 20 %B neben der Mitte des Gegenstands auf und zieht ihn. Das deckt die ganze Maki-Gruppe bei M6 ab (bis 18 %B von ihrer Mitte), dazu 2 %B Spielraum. Für Zutaten aus der Zutatenreihe gilt ein eigener, kleinerer Wert (unten).
 - Der Gegenstand schwebt beim Ziehen mit seiner Mitte 10 %B über dem Finger, damit der Daumen ihn nicht verdeckt. Er gleitet beim Aufnehmen in 0,1 Sekunden dorthin.
 - Am Ziel liegt ein heller Umriss.
 - **Mindestweg (V):** Beim Loslassen zählt zuerst, wie weit der Finger von seinem Aufsetzpunkt entfernt ist, als gerade Strecke und nicht als zurückgelegter Weg. Sind es weniger als 5 %B, ist nichts geschehen: Der Gegenstand gleitet in 0,2 Sekunden dorthin zurück, wo er vor dem Aufnehmen lag. Es gibt keine Note, keinen Klang und keinen neuen Stand. Ab genau 5 %B gelten die nächsten beiden Punkte. Einzelheiten und Beispiele stehen unten.
@@ -228,7 +228,7 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7, bei den Zutaten in 2.9.
 | Er tippt auf den Gegenstand, auch mehrmals | Er hebt sich und gleitet zurück. Er wandert nicht |
 | Er trägt ihn herum und lässt fast am Aufsetzpunkt wieder los | Er gleitet zurück. Der Spieler hat ihn zurückgelegt |
 | Er zieht kurz, aber mindestens 5 %B | Es zählt wie jeder andere Zug |
-| Er setzt weiter als 14 %B neben der Mitte des Gegenstands auf | Nichts hebt sich, auch wenn der Finger danach darüberfährt. Er setzt neu auf |
+| Er setzt weiter als 20 %B neben der Mitte des Gegenstands auf | Nichts hebt sich, auch wenn der Finger danach darüberfährt. Er setzt neu auf |
 | Er wird mitten im Zug unterbrochen | Der Gegenstand liegt wieder dort, wo er aufgenommen wurde, egal wie lang der Weg war (2.8) |
 
 Beispiele zum Nachrechnen. Bei N5 liegt das Nigiri bei (0, −26), das Ziel ist (0, 16):
@@ -241,7 +241,7 @@ Beispiele zum Nachrechnen. Bei N5 liegt das Nigiri bei (0, −26), das Ziel ist 
 | Kurzer Zug, noch zu weit weg | (0, −26) | (0, −18) | 8 | (0, −8) | 24 | bleibt bei (0, −8) liegen |
 | Danach ein Tipp darauf | (0, −8) | (0, −8) | 0 | (0, 2) | 14 | zurück nach (0, −8), N5 bleibt offen |
 
-Warum 5 %B: Das sind rund 20 Pixel bei 390 Pixeln Breite, mehr als ein Daumen beim Tippen üblicherweise verrutscht (Annahme, am Handy zu prüfen). Vom Ausgangsort braucht „Ordentlich" bei N5 und M6 mindestens 9 %B Weg, aus der Zutatenreihe noch mehr. Der Mindestweg kostet also nie eine gute Note.
+Warum 5 %B: Das sind rund 20 Pixel bei 390 Pixeln Breite, mehr als ein Daumen beim Tippen üblicherweise verrutscht (Annahme, am Handy zu prüfen). Vom Ausgangsort braucht „Sauber" bei N5 und M6 mindestens 8 %B Weg. „Ordentlich" braucht mindestens 5 %B, wenn der Finger höchstens 18 %B neben der Mitte aufsetzt. Nur ganz außen, zwischen 18 und 20 %B oberhalb der Mitte, wären es 3 bis 5 %B: Dann gilt der Zug als Tipp, der Gegenstand gleitet zurück, und der Spieler zieht neu. Aus der Zutatenreihe ist der Weg immer länger. Der Mindestweg kostet also nie eine gute Note.
 
 *Das Spiel liest den Wert aus `gesten.ablegenMindestweg` in `balancing.json`.*
 
