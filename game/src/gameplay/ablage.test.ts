@@ -273,12 +273,9 @@ describe('der Nigiri-Platz ist belegt', () => {
     expect(zug(spiel, AM_TELLER, [9.99, -34])).toEqual([]);
   });
 
-  // Ein Maki-Rezept gibt es noch nicht, für den Platz zählt allein seine Art.
   test('Maki auf der Ablage belegt den Nigiri-Platz nicht', () => {
-    const daten = structuredClone(inhalte);
-    daten.rezepte.push({ ...daten.rezepte[0]!, id: 'lachs-maki', sushi: 'maki' });
     const stand = { ...geladen(bereit(inhalte)), ablage: [{ rezept: 'lachs-maki', qualitaet: 80 }] };
-    const spiel = erzeugeSpiel(daten, Spielstand.parse(stand), 1);
+    const spiel = erzeugeSpiel(inhalte, Spielstand.parse(stand), 1);
 
     expect(aufDieAblage(spiel)).toEqual([{ art: 'abgelegt', rezept: NIGIRI, stuecke: 1 }]);
     expect(spiel.stand.ablage).toEqual([{ rezept: 'lachs-maki', qualitaet: 80 }, NIGIRI_STUECK]);
