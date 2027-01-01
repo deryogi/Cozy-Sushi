@@ -15,9 +15,22 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-046**.
+Die nächste freie Nummer ist **E-047**.
 
 ## Einträge
+
+### E-046 · 2027-01-01 · Antwort
+Auf Frage 2 der Rückfrage zu E-044 („In Sprint 3 bestellt noch niemand. Nach zwei Nigiri wäre dann Schluss … Mein Vorschlag für diese eine Version: Ein Tipp aufs Brettchen räumt es leer, damit du weiter üben kannst. … Ist das in Ordnung?"). Der Lead hatte danach angekündigt, der game-designer lege dafür eine Übergangsregel fest.
+
+> 2. Nein wenn alles voll ist, kann man nichts weiter machen. Du brauchst keine Funktionalität bauen, die wir dann rückbauen müssen. Bald kommt ja das Sushi an den Gast rausgeben. Wenn's Brett voll ist, ist's voll 😊
+
+- Status: offen
+- Daraus wurde: (setzt der product-owner mit E-044)
+- Anmerkung: So liest es der Lead:
+  1. **Keine Übergangsregel.** Sind die Ablage und der Platz vor dem Sushi-Chef belegt, lässt sich nichts Neues machen, bis ein Gast etwas abnimmt. Ein Leeren per Tipp wird nicht gebaut.
+  2. **Folge für Sprint 3,** von ihm bewusst hingenommen: Ohne Gäste kann er zwei Nigiri machen (eines auf der Ablage, eines vor sich), dann ist Schluss. Weiter geht es erst nach dem Neuöffnen, weil noch nichts gespeichert wird, oder mit der nächsten Version, in der Gäste abnehmen.
+  3. **Grundsatz für das Team:** nichts bauen, was später zurückgebaut werden muss. Der Auftrag an den game-designer ist entsprechend berichtigt.
+  4. Ein Startwort für Sprint 3 enthält die Nachricht nicht.
 
 ### E-045 · 2027-01-01 · Antwort
 Auf die Rückfrage des Leads zu E-044, Frage 1: „Meint ‚Platz für 1 Maki' eine ganze Rolle, also 8 Stücke, oder ein einzelnes Stück?"
