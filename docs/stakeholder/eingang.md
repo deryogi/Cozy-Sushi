@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-085**.
+Die nächste freie Nummer ist **E-086**.
 
 ## Einträge
+
+### E-085 · 2027-01-01 · Antwort
+Zur Frage des Leads zum Tagesablauf (E-084): „1. Passt ‚du drehst das Schild, keine Uhr'?" (Vorschlag: Der Spieler dreht selbst ein Schild auf „geöffnet" und „geschlossen"; wer schon sitzt, isst zu Ende; das Licht folgt der Phase im Spiel statt der Handy-Uhr.)
+
+> Ja finde ich besser mit dem Schild
+
+- Status: offen
+- Daraus wurde: (offen; für den Tagesablauf, vorgeschlagen als Sprint 8; der product-owner sortiert in der nächsten Sitzung ein)
+- Anmerkung: Damit ist die Richtung bestätigt: Tagesablauf mit Öffnen und Schließen durch den Spieler, ohne Uhr. Das ändert E-005 (Licht nach der Uhrzeit des Handys; Vision, Design „Lichtstimmung", Roadmap, B-044) → als Entscheidung protokollieren, wenn der Tagesablauf geplant wird. Noch offen: Hat ein Tag ein natürliches Ende (Vorräte, saubere Teller)? Kommt das Speichern zusammen mit dem Tagesablauf?
 
 ### E-084 · 2027-01-01 · Richtungsänderung
 Zum Weiterdenken, nach dem Abschluss von Etappe 2 und der bestätigten Reihenfolge (E-083).
