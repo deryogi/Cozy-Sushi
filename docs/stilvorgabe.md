@@ -139,7 +139,8 @@ Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuf
 - **Wege:** `eingang` (0, −40, −184) liegt hinter der dunklen Türfläche, die Absprungpunkte (±22, −40, −106) hinter den Hockern.
 - **Aus dem Dunkel (B-126):** Wer hinten in der Türöffnung steht, ist nicht zu sehen. Nach vorn taucht zuerst ein einfarbiger Umriss im Ton `holz-hell` auf, dann kommen die eigenen Farben. Es gilt der Ort der ganzen Figur, darum erscheint nie ein Teil vor dem anderen. Das gilt für jede Figur und in beide Richtungen, hinein wie hinaus.
   - Gerechnet wird im Material (`game/src/grafik/voxelmaterial.ts`, `OEFFNUNG`). Ab dem Ort der Tür (z = −166): bis 8 dahinter (z = −174) unsichtbar, ab 24 davor (z = −142) volle Helligkeit, eigene Farben ab gut einem Drittel des Wegs zur vollen Helligkeit.
-  - Dunkel ist nur der Raum zwischen den Pfosten, über dem Boden und unter dem Vorhang. Die Tür selbst bleibt, wie sie ist.
+  - Dunkel ist nur der Raum zwischen den Pfosten, vom Boden an und unter dem Vorhang. Die Tür selbst bleibt, wie sie ist. Als Tür gilt nur, was genau wie sie steht (Ort, Drehung, Größe); ein Gast am selben Ort bleibt im Dunkel.
+  - Solange nur der Umriss gilt, leuchtet nichts in voller Farbe, auch nicht an den Füßen beim Aufkommen oder an schmalen Kanten.
   - Erkannt wird die Tür am Namen ihres Modells (`tuer`). Sie schaut nach +z, ungedreht. Wer ihre Maße ändert, ändert `OEFFNUNG` mit.
   - Ein Gast muss durch die Öffnung passen: unter 40 breit und samt Hüpfer und Strecken unter 56 hoch. Ein Test prüft das für alle Arten aus den Daten.
 - **Sicht schräg von oben:** Tür und Vorhang blenden mit der Rückwand zusammen aus.

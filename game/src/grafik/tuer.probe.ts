@@ -21,6 +21,8 @@ export type Messung = {
   flaeche: number;
   /** Anteil davon im größten zusammenhängenden Stück. */
   zusammen: number;
+  /** Größter Abstand eines einzelnen Bildpunkts zum Bild ohne Gast, in Stufen. */
+  hellste: number;
 };
 
 /** Anzahl der Bildpunkte im größten Stück, das über Kanten und Ecken zusammenhängt. */
@@ -110,14 +112,16 @@ export function miss(art: string, lagen: Lage[]): Messung[] {
     const maske = new Uint8Array(breite * hoehe);
     let deutlichkeit = 0;
     let flaeche = 0;
+    let hellste = 0;
     for (let i = 0; i < maske.length; i++) {
       const abstand = Math.max(...[0, 1, 2].map((k) => Math.abs(bild[4 * i + k]! - leer[4 * i + k]!)));
       deutlichkeit += abstand;
+      hellste = Math.max(hellste, abstand);
       if (abstand > SICHTBAR) {
         maske[i] = 1;
         flaeche++;
       }
     }
-    return { deutlichkeit, flaeche, zusammen: flaeche ? groesstesStueck(maske, breite) / flaeche : 1 };
+    return { deutlichkeit, flaeche, zusammen: flaeche ? groesstesStueck(maske, breite) / flaeche : 1, hellste };
   });
 }

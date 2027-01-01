@@ -1,4 +1,4 @@
-import { Color, MeshStandardMaterial, type Object3D, type Scene, Vector4, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
+import { Color, MeshStandardMaterial, Matrix4, type Object3D, type Scene, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { palette } from '../engine/index.ts';
 
 /**
@@ -29,8 +29,8 @@ const zahl = (wert: number): string => wert.toFixed(2);
  * Ein nur zugewiesenes `onBeforeCompile` ginge beim Kopieren verloren.
  */
 class Voxelmaterial extends MeshStandardMaterial {
-  /** Ort der Tür, dazu 1, wenn die Szene eine hat. */
-  private readonly tuer = { value: new Vector4() };
+  /** Lage der Tür in der Welt. Lauter Nullen, wenn die Szene keine hat. */
+  private readonly tuer = { value: new Matrix4() };
 
   constructor() {
     super({ name: 'voxel', vertexColors: true });
@@ -39,11 +39,8 @@ class Voxelmaterial extends MeshStandardMaterial {
   /** Läuft vor jedem Netz, also auch, bevor der Zeichner die Werte des Materials an die Grafikkarte gibt. */
   override onBeforeRender(_zeichner: WebGLRenderer, szene: Scene): void {
     const tuer: Object3D | undefined = szene.getObjectByName(TUER);
-    if (!tuer) this.tuer.value.set(0, 0, 0, 0);
-    else {
-      const ort = tuer.matrixWorld.elements;
-      this.tuer.value.set(ort[12]!, ort[13]!, ort[14]!, 1);
-    }
+    if (tuer) this.tuer.value.copy(tuer.matrixWorld);
+    else this.tuer.value.elements.fill(0);
   }
 
   override onBeforeCompile(shader: WebGLProgramParametersWithUniforms): void {
@@ -52,7 +49,7 @@ class Voxelmaterial extends MeshStandardMaterial {
     shader.uniforms['umrissfarbe'] = { value: new Color(UMRISS.farbe) };
     // Die gewölbte Normale bleibt länger als 1: Nur so rechnet die Grafikkarte zwischen weit entfernten Ecken richtig,
     // und ein großes verschmolzenes Rechteck glänzt wie viele einzelne Voxelflächen.
-    shader.vertexShader = `attribute vec4 eigen;\nvarying vec4 vEigen;\nuniform vec4 tuer;\nvarying float vHell;\nvarying vec3 vZurTuer;\n${shader.vertexShader}`
+    shader.vertexShader = `attribute vec4 eigen;\nvarying vec4 vEigen;\nuniform mat4 tuer;\nvarying float vHell;\ncentroid varying vec3 vZurTuer;\n${shader.vertexShader}`
       .replace(
         '#include <beginnormal_vertex>',
         `#include <beginnormal_vertex>
@@ -64,20 +61,23 @@ class Voxelmaterial extends MeshStandardMaterial {
       .replace(
         '#include <project_vertex>',
         `#include <project_vertex>
-        vZurTuer = (modelMatrix * vec4(position, 1.0)).xyz - tuer.xyz;
-        // Die Tür selbst bleibt, wie sie ist: An ihr richtet sich alles andere aus.
-        vHell = tuer.w > 0.5 && distance(modelMatrix[3].xyz, tuer.xyz) > 0.5
-          ? smoothstep(${zahl(OEFFNUNG.schwarz)}, ${zahl(OEFFNUNG.hell)}, modelMatrix[3].z - tuer.z)
+        vZurTuer = (modelMatrix * vec4(position, 1.0)).xyz - tuer[3].xyz;
+        // Die Tür selbst bleibt, wie sie ist: An ihr richtet sich alles andere aus. Als Tür gilt nur, was genau
+        // wie sie steht, also am selben Ort, gleich gedreht und gleich groß. Nah bei ihr zu stehen reicht nicht.
+        vHell = tuer[3].w > 0.5 && modelMatrix != tuer
+          ? smoothstep(${zahl(OEFFNUNG.schwarz)}, ${zahl(OEFFNUNG.hell)}, modelMatrix[3].z - tuer[3].z)
           : 1.0;`,
       );
+    // `centroid`: Sonst rechnet die Kantenglättung den Ort am Rand schmaler Flächen über die Fläche hinaus, und
+    // einzelne Bildpunkte fielen aus der Öffnung. Die untere Grenze liegt unter dem Boden, damit Füße darauf dazugehören.
     // Im Dunkel gleicht alles der Rückseite der Tür: Farbe, matte Oberfläche und die Richtung nach vorn.
     // `dunkel` führt dorthin, `eigenfarbe` vom einfarbigen Umriss zu den Farben des Netzes.
-    shader.fragmentShader = `varying vec4 vEigen;\nuniform vec3 dunkelfarbe;\nuniform vec3 umrissfarbe;\nvarying float vHell;\nvarying vec3 vZurTuer;\n${shader.fragmentShader}`
+    shader.fragmentShader = `varying vec4 vEigen;\nuniform vec3 dunkelfarbe;\nuniform vec3 umrissfarbe;\nvarying float vHell;\ncentroid varying vec3 vZurTuer;\n${shader.fragmentShader}`
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         float dunkel = abs(vZurTuer.x) < ${zahl(OEFFNUNG.halbeBreite - 0.1)}
-          && vZurTuer.y > 0.1 && vZurTuer.y < ${zahl(OEFFNUNG.hoehe - 0.1)} ? 1.0 - vHell : 0.0;
+          && vZurTuer.y > -1.0 && vZurTuer.y < ${zahl(OEFFNUNG.hoehe - 0.1)} ? 1.0 - vHell : 0.0;
         float eigenfarbe = dunkel > 0.0 ? smoothstep(${zahl(OEFFNUNG.farbeAb)}, 1.0, vHell) : 1.0;
         diffuseColor.rgb = mix(dunkelfarbe, mix(umrissfarbe, diffuseColor.rgb, eigenfarbe), 1.0 - dunkel);`,
       )
