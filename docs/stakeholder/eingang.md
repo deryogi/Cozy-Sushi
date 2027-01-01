@@ -30,10 +30,12 @@ Zum Weiterdenken, nach dem Abschluss von Etappe 2 und der bestätigten Reihenfol
 > Sondern einen Tagesablauf mit Öffnungszeiten. Außerhalb der Öffnungszeiten können wir im Großhandel einkaufen, etc. Aber das Restaurant hat zu d.h. keine Kunden. Wir können sauber machen, spülen, vorbereiten, Management modus verwenden
 >
 > Also mehr Komplexität ins Spiel bringen
+>
+> Deinen nächsten Etappen passen, wir sollten aber grob weiter in die Zukunft denken
 
 - Status: Rückfrage
 - Daraus wurde: (offen; Gespräch zum Weiterdenken, heute wird nichts gebaut und kein Agent gestartet)
-- Anmerkung: Der Tagesablauf mit Öffnungszeiten würde E-005 ändern (Lichtstimmung nach der Uhrzeit des Handys; Vision Zeile 47, Design „Lichtstimmung", Roadmap Phase 3, B-044) und berührt „cozy = kein Stress" (keine Uhr, die drängt). Betroffene Einträge: B-069 dritter Hocker (braucht B-034), B-041 Ausrüstung/Messer, B-047 Großhandel, B-185 Spülen, B-186 Geschirr-Inventar, B-178 bis B-184 Inventar mit Nachkaufen. Gedanken und Rückfragen des Leads an ihn: Wer beendet den Tag (Vorschlag: er selbst dreht ein Schild „geöffnet/geschlossen", keine Uhr); das Licht folgt der Phase im Spiel statt der Handy-Uhr; Nachkaufen per Tipp bleibt als Übergang, bis es den Großhandel gibt.
+- Anmerkung: Der Tagesablauf mit Öffnungszeiten würde E-005 ändern (Lichtstimmung nach der Uhrzeit des Handys; Vision Zeile 47, Design „Lichtstimmung", Roadmap Phase 3, B-044) und berührt „cozy = kein Stress" (keine Uhr, die drängt). Betroffene Einträge: B-069 dritter Hocker (braucht B-034), B-041 Ausrüstung/Messer, B-047 Großhandel, B-185 Spülen, B-186 Geschirr-Inventar, B-178 bis B-184 Inventar mit Nachkaufen. Die nächsten Etappen (Feinschliff, 0.5.0, Sprint 6 Sorten mit Upgrades, Sprint 7 Inventar) bleiben. Grober Ausblick des Leads an ihn, zum Besprechen: ein Tag in drei Teilen (morgens zu: Großhandel, einräumen, vorbereiten; geöffnet: Gäste; abends zu: spülen, sauber machen, Tagesabrechnung, Management mit Käufen wie drittem Hocker, Schüsseln, Messer); danach etwa Sprint 8 Tagesablauf mit Speichern, Sprint 9 Spülen und Geschirr, Sprint 10 Großhandel, Sprint 11 Management. Gedanken und Rückfragen des Leads an ihn: Wer beendet den Tag (Vorschlag: er selbst dreht ein Schild „geöffnet/geschlossen", keine Uhr); das Licht folgt der Phase im Spiel statt der Handy-Uhr; Nachkaufen per Tipp bleibt als Übergang, bis es den Großhandel gibt.
 
 ### E-083 · 2027-01-01 · Antwort
 Zum Vorschlag des Leads für die Reihenfolge: „1. Jetzt die Feinschliff-Etappe, danach Version 0.5.0. 2. Sprint 6: Gurke und Avocado mit ihren Sorten, dazu Schüsseln kaufen und ein größeres Brettchen. 3. Sprint 7: Inventar mit Nachkaufen. Passt das so?"
