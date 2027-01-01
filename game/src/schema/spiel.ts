@@ -14,7 +14,11 @@ export type Eingabe =
 /** Nimmt eine Eingabe entgegen. `main.ts` reicht sie sofort an `Spiel.eingabe` weiter. */
 export type MeldeEingabe = (eingabe: Eingabe) => void;
 
-/** Was gerade passiert ist. Ansicht und Oberfläche reagieren darauf mit Bewegung, Klang und Vibration. */
+/**
+ * Was gerade passiert ist. Ansicht und Oberfläche reagieren darauf mit Bewegung, Klang und Vibration.
+ * Schließt eine Eingabe einen Handgriff ab, kommen die Ereignisse immer so: `teilschritt`, `handgriffFertig`, `durchgangFertig`.
+ * Was nicht zutrifft, fehlt: Ablegen und Kreisen haben keinen Teilschritt, `durchgangFertig` kommt nur nach dem letzten Handgriff.
+ */
 export type Ereignis =
   | { art: 'durchgangBegonnen'; rezept: string }
   /** Ein Schnitt, ein gezählter Tipp, ein Rollabschnitt oder ein gelegter Streifen ist geschafft. `nummer` zählt ab 0, beim Tippen die Markierung. */
@@ -37,14 +41,20 @@ export type Ereignis =
 export type Gezogen =
   /** Der Gegenstand des aktiven Handgriffs */
   | { was: 'gegenstand'; ort: Ort }
-  /** Alles vom Teller vor dem Chef. `ziel` leuchtet: So viele Stücke passen auf die Ablage. null, wenn dort kein Platz ist. */
+  /**
+   * Alles vom Teller vor dem Chef. `ziel` leuchtet: So viele Stücke passen auf die Ablage. null, wenn dort kein Platz ist.
+   * Ob der Finger schon richtig steht, sagt es nicht.
+   */
   | { was: 'fertiges'; ort: Ort; ziel: { art: 'ablage'; stuecke: number } | null };
 
 /** Die Spielregeln. Kennen weder Bildschirm noch 3D und laufen deshalb auch in Tests und Bots. */
 export interface Spiel {
   /** Nur lesen. Nach jedem Aufruf unten aktuell und jederzeit speicherbar, auch mitten in einer Geste. */
   readonly stand: Readonly<Spielstand>;
-  /** Wo der Finger aufliegt, auch wenn er gerade nichts bewirkt, sonst null. Wird nicht gespeichert. */
+  /**
+   * Wo der eine zählende Finger ist (Design-Dokument 2.2), auch wenn er gerade nichts ergriffen hat, sonst null.
+   * Ein Finger, der außerhalb der Arbeitsfläche aufsetzt, zählt nicht, `engine` meldet ihn nie. Wird nicht gespeichert.
+   */
   readonly finger: Ort | null;
   /** null, solange nichts gezogen wird. Wird nicht gespeichert: `stand` zeigt so lange den alten Ort. */
   readonly gezogen: Gezogen | null;

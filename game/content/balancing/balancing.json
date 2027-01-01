@@ -17,6 +17,7 @@
     "ablegenGreifradius": 14,
     "ablegenSchwebehoehe": 10,
     "ablegenZielradius": 20,
+    "ablegenMindestweg": 5,
     "linieGreifabstand": 15,
     "kreisenHoechstabstand": 15,
     "kreisenToteZone": 3,

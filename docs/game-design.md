@@ -163,7 +163,12 @@ Nichts ist hakelig oder kompliziert. Das Sushi-Machen ist meditativ und akkurat:
 Das gilt für alle jetzigen und alle künftigen Handgriffe.
 
 1. Die Handgriffe eines Durchgangs haben eine feste Reihenfolge. Es ist immer genau einer aktiv.
-2. Es zählt ein Finger. Weitere Finger werden ignoriert.
+2. Es zählt ein Finger: der erste, der in der Arbeitsfläche aufsetzt (x von −50 bis 50, y von −44 bis 44, Rand eingeschlossen) (V).
+   - Er zählt, bis er abhebt, auch wenn er die Arbeitsfläche unterwegs verlässt. Solange werden alle anderen Finger ignoriert.
+   - Wer außerhalb aufsetzt, zählt nie und sperrt niemanden, auch nicht, wenn er später hineinrutscht. So stört ein Haltedaumen neben den Gästen oder ganz unten am Rand nicht.
+   - Hebt der zählende Finger ab, übernimmt keiner, der schon aufliegt. Es zählt der nächste, der neu in der Arbeitsfläche aufsetzt.
+   - Ein Finger, der nicht zählt, gilt überall als nicht da, auch für die Hilfe-Hand.
+   - Beispiel: Der Haltedaumen liegt bei (−48, 60). Setzt der andere Daumen bei (0, −30) auf, zählt dieser. Liegt der Haltedaumen dagegen bei (−48, 20), zählt er, und das Spiel wartet, bis er abhebt. Ob das am Handy stört, wird beim Anspielen beobachtet (Abschnitt 6).
 3. Tempo zählt nie. Mittelwerte über einen Fingerweg werden über die zurückgelegte Strecke gebildet, nicht über die Zeit.
 4. Ein Handgriff endet von selbst, sobald seine Bedingung „gilt als erledigt" erfüllt ist. Es gibt keinen Fertig-Knopf.
 5. Danach folgt ein Übergang von 0,4 Sekunden zum nächsten Handgriff. Eingaben in dieser Zeit werden ignoriert. Liegt der Finger noch auf, muss er neu aufsetzen. Im Übergang gleiten alle Werkstücke an die Positionen, die beim nächsten Handgriff unter „Aufbau" stehen.
@@ -196,7 +201,8 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7.
 - Der Spieler setzt den Finger höchstens 14 %B neben der Mitte des Gegenstands auf und zieht ihn.
 - Der Gegenstand schwebt beim Ziehen mit seiner Mitte 10 %B über dem Finger, damit der Daumen ihn nicht verdeckt. Er gleitet beim Aufnehmen in 0,1 Sekunden dorthin.
 - Am Ziel liegt ein heller Umriss.
-- Gemessen wird beim Loslassen: Abstand der Mitte des Gegenstands zur Zielmitte.
+- **Mindestweg (V):** Beim Loslassen zählt zuerst, wie weit der Finger von seinem Aufsetzpunkt entfernt ist, als gerade Strecke und nicht als zurückgelegter Weg. Sind es weniger als 5 %B, ist nichts geschehen: Der Gegenstand gleitet in 0,2 Sekunden dorthin zurück, wo er vor dem Aufnehmen lag. Es gibt keine Note, keinen Klang und keinen neuen Stand. Ab genau 5 %B gelten die nächsten beiden Punkte. Einzelheiten und Beispiele stehen unten.
+- Gemessen wird dann der Abstand der Mitte des Gegenstands zur Zielmitte.
 - Bis 20 %B Abstand gilt der Handgriff als erledigt. Darüber bleibt der Gegenstand liegen, wo er losgelassen wurde, und kann neu aufgenommen werden. Außerhalb der Arbeitsfläche losgelassen, gleitet er an den nächsten Rand der Arbeitsfläche.
 - Bei „Sauber" rückt der Gegenstand in 0,1 Sekunden genau in die Zielmitte. Sonst bleibt er sichtbar versetzt liegen, aber nur ein wenig. Die Note richtet sich immer nach dem gemessenen Abstand, das Bild nach dieser Tabelle (V):
 
@@ -210,7 +216,33 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7.
 
 - Die Richtung des Versatzes ist die, in der die Mitte des Gegenstands beim Loslassen neben der Zielmitte lag. Dorthin gleitet er beim Absinken in 0,2 Sekunden. Der Versatz gehört mit Richtung zum Stand des Durchgangs, damit er nach einer Unterbrechung gleich aussieht.
 - Das Noriblatt rückt im Übergang zu M2 genau in die Mitte, damit Reisfeld und Linie passen. Was beim Nigiri vom Versatz bleibt, steht in 2.4.
-- Dieselbe Geste bringt fertiges Sushi auf die Ablage (2.7), dort ohne Note und mit drei Abweichungen: Der Finger darf überall auf dem Teller aufsetzen, das Sushi rückt immer genau auf seinen Platz, und daneben losgelassen gleitet es zurück auf den Teller.
+- Dieselbe Geste bringt fertiges Sushi auf die Ablage (2.7), dort ohne Note und mit drei Abweichungen: Der Finger darf überall auf dem Teller aufsetzen, das Sushi rückt immer genau auf seinen Platz, und daneben losgelassen gleitet es zurück auf den Teller. Der Mindestweg gilt auch dort.
+
+**Zum Mindestweg beim Ablegen (V).** Zweck: Ein Tipp legt nie etwas ab, auch wenn der Gegenstand dabei schon 10 %B über dem Finger schwebt. Dass er sich beim Antippen sofort hebt, bleibt so: Der Spieler sieht daran, dass er ihn ziehen kann.
+
+| Was der Spieler tut | Was geschieht |
+|---|---|
+| Er tippt auf den Gegenstand, auch mehrmals | Er hebt sich und gleitet zurück. Er wandert nicht |
+| Er trägt ihn herum und lässt fast am Aufsetzpunkt wieder los | Er gleitet zurück. Der Spieler hat ihn zurückgelegt |
+| Er zieht kurz, aber mindestens 5 %B | Es zählt wie jeder andere Zug |
+| Er setzt weiter als 14 %B neben der Mitte des Gegenstands auf | Nichts hebt sich, auch wenn der Finger danach darüberfährt. Er setzt neu auf |
+| Er wird mitten im Zug unterbrochen | Der Gegenstand liegt wieder dort, wo er aufgenommen wurde, egal wie lang der Weg war (2.8) |
+
+Beispiele zum Nachrechnen. Bei N3 liegt die Scheibe bei (0, −30), das Ziel ist (0, 10):
+
+| Fall | Aufsetzen | Loslassen | Fingerabstand | Mitte beim Loslassen | Abstand zum Ziel | Ergebnis |
+|---|---|---|---|---|---|---|
+| Tipp | (0, −17) | (0, −17) | 0 | (0, −7) | 17 | zurück nach (0, −30), N3 bleibt offen |
+| Verwackelter Tipp | (0, −17) | (3, −14) | 4,2 | (3, −4) | 14,3 | zurück nach (0, −30), N3 bleibt offen |
+| Genau der Mindestweg | (0, −17) | (3, −13) | 5 | (3, −3) | 13,3 | erledigt, Eigenwillig |
+| Kurzer Zug | (0, −17) | (0, −8) | 9 | (0, 2) | 8 | erledigt, Ordentlich |
+| Kurzer Zug, noch zu weit weg | (0, −30) | (0, −24) | 6 | (0, −14) | 24 | bleibt bei (0, −14) liegen |
+| Danach ein Tipp darauf | (0, −14) | (0, −14) | 0 | (0, −4) | 14 | zurück nach (0, −14), N3 bleibt offen |
+| Tipp bei N5, Nigiri bei (0, −26), Ziel (0, 16) | (0, −13) | (0, −13) | 0 | (0, −3) | 19 | zurück nach (0, −26), N5 bleibt offen |
+
+Warum 5 %B: Das sind rund 20 Pixel bei 390 Pixeln Breite, mehr als ein Daumen beim Tippen üblicherweise verrutscht (Annahme, am Handy zu prüfen). Liegt der Gegenstand noch an seinem Ausgangsort, braucht „Ordentlich" bei N3, N5, M1 und M6 mindestens 7 %B Weg. Der Mindestweg kostet dort also nie eine gute Note.
+
+*Das Spiel soll den Wert aus `gesten.ablegenMindestweg` in `balancing.json` lesen. Das Feld legt der architekt noch an.*
 
 **Linie folgen** (Gurke legen, Maki schneiden, später Lachs schneiden)
 
@@ -449,6 +481,7 @@ Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich
 | Nigiri-Platz ist belegt | Kein Umriss. Das Nigiri gleitet in 0,2 Sekunden zurück auf den Teller, das liegende wippt einmal. Der Spieler gibt zuerst eines der beiden einem Gast |
 | Maki-Platz ist teilweise belegt | Es gleiten so viele Stücke hinüber, wie Platz haben. Der Rest gleitet auf den Teller zurück. Erst wenn auch der weg ist, ist der Platz vor dem Chef frei |
 | Maki-Platz ist voll | wie beim belegten Nigiri-Platz |
+| Nur angetippt oder weniger als 5 %B neben dem Aufsetzpunkt losgelassen (Mindestweg, 2.3) | Alles gleitet in 0,2 Sekunden zurück auf den Teller, auch wenn die Gruppe schon über der Ablage war. Das wird vor allen anderen Zeilen geprüft, auf der Ablage wippt also nichts. Beispiel: aufgesetzt bei (7, −18), losgelassen bei (11, −18), also 4 %B. Die Gruppe ist 19,4 %B neben der Mitte der Ablage und gleitet trotzdem zurück. Bei (13, −18), also 6 %B, wird abgelegt |
 | Weder über der Ablage noch weit genug nach oben losgelassen | Alles gleitet in 0,2 Sekunden zurück auf den Teller und sieht dort wieder aus wie vorher, in voller Größe |
 | Von der Ablage zurück auf den Teller | Das gibt es nicht und ist nie nötig |
 
@@ -709,6 +742,8 @@ Alles aus 2.7 gilt unverändert, mit diesen Ausnahmen:
 | Ist alles belegt, geht nichts Neues. Keine Regel zum Leeren, ohne Gäste ist nach zwei Nigiri Schluss | [V1] | E-046 |
 | Jeder Durchgang beginnt über den Knopf, auch im Probierstand | [V1] | (V), ohne Rückbau nach E-046 |
 | Reis in vier Stufen, drei Fassungen des Ballens, höchstens 4 %B sichtbarer Versatz | [V1] | (V) |
+| Mindestweg 5 %B beim Ablegen, ein Tipp legt nichts ab | [V1] | (V) |
+| Es zählt der erste Finger, der in der Arbeitsfläche aufsetzt | [V1] | (V) |
 | Lachs in Scheiben schneiden als Vorbereitung | [Später, Phase 2] | E-042, E-043 |
 | Reis waschen, kochen, würzen, abkühlen lassen | [Später, Phase 2 (V)] | E-042 |
 | Eine Rolle ergibt 8 Maki, durch Halbieren | [V1] | E-035 |
@@ -1198,6 +1233,8 @@ Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als s
 | Platz vor dem Chef belegt | Nigiri | Sucht der Spieler den Knopf, statt das Nigiri wegzulegen? | Die Hilfe-Hand erscheint hier nach 2 statt 4 Sekunden |
 | Sichtbarer Versatz | Nigiri | Ist der Unterschied zwischen 2 und 4 %B nicht zu erkennen, oder wirkt das Nigiri misslungen? | Die Zahlen in 2.3 ändern, höchstens aber 4 %B |
 | Ablage oder Gast | Bedienen | Landet ein Nigiri auf der Ablage, das für einen Gast gedacht war, oder umgekehrt? | Der Fangbereich schrumpft von 20 auf 15 %B |
+| Mindestweg beim Ablegen | Nigiri | Gleitet etwas zurück, obwohl der Spieler es wirklich gezogen hat? | 3 statt 5 %B |
+| Welcher Finger zählt | Nigiri | Reagiert das Spiel manchmal nicht, weil der Haltedaumen oder der Handballen in der Arbeitsfläche aufliegt? Oder geht bei N4 der zweite Tipp verloren, weil der erste Finger noch liegt? | Setzt ein neuer Finger auf, übernimmt er, solange der bisherige noch keine 5 %B von seinem Aufsetzpunkt entfernt war |
 | N2 Reis formen | Nigiri | Will der Spieler zuerst die Lachsscheibe ziehen, statt den Reis zu formen? | Die Scheibe kommt erst im Übergang zu N3 von rechts herein |
 | Hinüberschieben | Bedienen | Landen Stücke beim anderen Gast als gedacht? | Der Gast wechselt erst, wenn der Finger 8 %B über die Mitte hinaus ist |
 | Nigiri-Runde | Bedienen | Wird es eintönig, immer nur Nigiri zu machen? | Gäste bestellen nur 2 oder 3 statt 2 bis 4 Nigiri. Dieselbe Zahl darf dann zweimal nacheinander kommen, sonst wechselten sich 2 und 3 nur ab |
