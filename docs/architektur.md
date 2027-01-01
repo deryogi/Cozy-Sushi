@@ -294,7 +294,7 @@ Streckung = (e, 1, e · 1,163) Breite, Höhe, Tiefe
 
 #### Was der Spieler bei N1 sieht
 
-Gerechnet und an einem Probebild gemessen, bei allen vier Formaten gleich:
+Gerechnet, bei allen vier Formaten gleich. Die Höhe des Bretts ist an Probebildern in allen vier Formaten nachgemessen:
 
 | | Bild in %B |
 |---|---|
