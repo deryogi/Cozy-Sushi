@@ -1,6 +1,9 @@
-import { Box3, MeshStandardMaterial, type Object3D, PerspectiveCamera, Raycaster, Vector3 } from 'three';
+import { Box3, MathUtils, Matrix4, type Mesh, MeshStandardMaterial, type Object3D, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
+import { auftritt, type Haltung } from '../ansicht/index.ts';
 import { baueModell, baueSzene, inhalte, ladeModell, ladeSzene, palette } from '../engine/index.ts';
+import { beimSpiegelbild } from './spiegelflaeche.probe.ts';
+import { erzeugeSpiegelflaeche, GAST } from './spiegelflaeche.ts';
 
 /** Was Design (2.4, 2.7, 5) und Architektur von der Theke verlangen. Wie sie aussieht, zeigt nur das Referenzbild. */
 const szene = ladeSzene('theke');
@@ -53,21 +56,6 @@ describe('Szene theke: Bild auf dem Handy', () => {
     for (const [nummer, { karte }] of hocker.entries()) {
       const x = 50 * new Vector3(...szene.plaetze[nummer]!.ort).project(kamera).x;
       expect(Math.abs(x - karte[0])).toBeLessThan(2);
-    }
-  });
-
-  test('spiegelt jeden Gast samt Gesicht auf der Lackfläche', () => {
-    const spiegel = szene.spiegelflaechen[0]!;
-    const [hinten, vorn] = [spiegel.ort[2] - spiegel.tiefe / 2, spiegel.ort[2] + spiegel.tiefe / 2];
-    // Der Spiegel liegt tiefer als der Lack: Was hinter der Theke steht, spiegelt sich nach vorn gezogen.
-    const hub = -2 * spiegel.ort[1];
-    expect(hub).toBeGreaterThan(0);
-    const [, augeY, augeZ] = szene.kamera.ort;
-    for (const [nummer, { ort }] of szene.plaetze.entries()) {
-      const hoehe = masse(arten[nummer % arten.length]!).y;
-      const spiegelZ = augeZ - ((augeZ - ort[2]) * augeY) / (augeY + ort[1] + hoehe + hub);
-      expect(spiegelZ).toBeGreaterThan(hinten + 15);
-      expect(spiegelZ).toBeLessThan(vorn);
     }
   });
 });
@@ -177,6 +165,109 @@ describe('Szene theke: Weg der Gäste', () => {
       // Der Eingang liegt noch weiter hinten, der gerade Weg dorthin also auch.
       expect(eingang[2]).toBeLessThan(absprung![2]);
     }
+  });
+});
+
+describe('Szene theke: Spiegelbild der Gäste', () => {
+  const daten = szene.spiegelflaechen[0]!;
+  const [hinten, vorn] = [daten.ort[2] - daten.tiefe / 2, daten.ort[2] + daten.tiefe / 2];
+  const kamera = new PerspectiveCamera(szene.kamera.bildwinkel, 390 / 844);
+  kamera.position.copy(auge);
+  kamera.lookAt(new Vector3(...szene.kamera.ziel));
+
+  /** Die Spiegelfläche der Szene und je Platz ein Gast, dazu das Aufstellen wie in `ansicht`. */
+  function buehne() {
+    const flaeche = erzeugeSpiegelflaeche(daten.breite, daten.tiefe, daten.staerke);
+    flaeche.position.set(...daten.ort);
+    const netze: Mesh[] = szene.plaetze.map((_, nummer) =>
+      baueModell(ladeModell(arten[nummer % arten.length]!), palette, new MeshStandardMaterial()),
+    );
+    const welt = new Scene().add(flaeche, ...netze);
+    const stelleAuf = (haltungen: Haltung[]) =>
+      haltungen.forEach(({ ort, drehung, streckung }, nummer) => {
+        const quer = 1 - (streckung - 1) / 2;
+        netze[nummer]!.position.set(...ort);
+        netze[nummer]!.rotation.y = MathUtils.degToRad(drehung);
+        netze[nummer]!.scale.set(quer, streckung, quer);
+      });
+    /** Wo jeder Gast steht, während sein Spiegelbild gezeichnet wird. */
+    const imSpiegel = (): Matrix4[] => {
+      let lagen: Matrix4[] = [];
+      beimSpiegelbild(flaeche, welt, kamera, () => (lagen = netze.map((netz) => netz.matrixWorld.clone())));
+      return lagen;
+    };
+    return { netze, stelleAuf, imSpiegel };
+  }
+
+  /** Wo auf dem Lack (Höhe 0) die Kamera das Spiegelbild von `punkt` sieht. */
+  function aufDemLack(punkt: Vector3): Vector3 {
+    const bild = new Vector3(punkt.x, -punkt.y, punkt.z);
+    return auge.clone().lerp(bild, auge.y / (auge.y - bild.y));
+  }
+
+  test('jede Art aus den Daten heißt so, dass die Lackschicht sie als Gast erkennt', () => {
+    for (const art of arten) expect(art.startsWith(GAST)).toBe(true);
+  });
+
+  test('am Tresen liegt es direkt unter jedem Gast, samt Gesicht und Halstuch', () => {
+    const { netze, stelleAuf, imSpiegel } = buehne();
+    stelleAuf(auftritt(szene, inhalte.balancing.gaeste));
+    const lagen = imSpiegel();
+    // Direkt hinter der hinteren Kante zeigt der Lack nur das Spiegelbild der Holzleiste.
+    const leiste = kasten(teile('arbeitstheke')[0]!).max.y;
+    const leisteBild = auge.z - ((auge.z - hinten) * auge.y) / (auge.y + leiste);
+
+    for (const [nummer, netz] of netze.entries()) {
+      // Vom wirklichen Standort zu dem beim Spiegeln: Das ist das Anheben, das die Spiegelfläche benutzt.
+      const hebung = lagen[nummer]!.clone().multiply(netz.matrixWorld.clone().invert());
+      const spiegle = (punkt: Vector3) => aufDemLack(punkt.applyMatrix4(hebung));
+
+      const { ort, drehung } = szene.plaetze[nummer]!;
+      const farben = ['nacht', 'wange', 'lack-rot', 'stoff-indigo'];
+      const gesicht = vorneSichtbar(arten[nummer % arten.length]!, ort, drehung, farben).map(spiegle);
+      for (const punkt of gesicht) {
+        expect(punkt.z).toBeGreaterThan(leisteBild);
+        expect(punkt.z).toBeLessThan(vorn);
+      }
+      const mitte = new Box3().setFromPoints(gesicht).getCenter(new Vector3());
+      expect(Math.abs(50 * mitte.project(kamera).x - hocker[nummer]!.karte[0])).toBeLessThan(3);
+
+      // Wie weit das Spiegelbild nach vorn reicht. Gilt für das bestätigte Bild: wenig weiter oder kürzer,
+      // und der Kopf läge sichtbar anders im Lack (ohne Anheben bei -35, bei vollem Anheben bei +9).
+      const ecken = netz.geometry.getAttribute('position');
+      let spitze = -Infinity;
+      for (let i = 0; i < ecken.count; i++) {
+        spitze = Math.max(spitze, spiegle(new Vector3().fromBufferAttribute(ecken, i).applyMatrix4(netz.matrixWorld)).z);
+      }
+      expect(spitze).toBeGreaterThan(-30);
+      expect(spitze).toBeLessThan(-25);
+    }
+  });
+
+  test('läuft mit dem Gast: In jedem Moment des Auftritts ist er gleich weit angehoben', () => {
+    const { netze, stelleAuf, imSpiegel } = buehne();
+    const weg = { z: [] as number[], y: [] as number[] };
+    let erwartet: number[] | undefined;
+    // Vom Eintritt bis alle sitzen, in Schritten von 1/50 Sekunde.
+    for (let bild = 0; bild <= 225; bild++) {
+      const sekunden = bild / 50;
+      stelleAuf(auftritt(szene, inhalte.balancing.gaeste, sekunden));
+      const lagen = imSpiegel();
+      const hebungen = netze.flatMap((netz, nummer) => {
+        const hebung = lagen[nummer]!.elements.map((wert, i) => wert - netz.matrixWorld.elements[i]!);
+        weg.z.push(netz.position.z);
+        weg.y.push(netz.position.y);
+        return hebung;
+      });
+      erwartet ??= hebungen;
+      // Nur die Höhe ändert sich, und zwar immer gleich: weder Drehung noch Streckung noch Ort in der Fläche.
+      hebungen.forEach((wert, i) => expect(wert, `bei ${sekunden} s`).toBeCloseTo(i % 16 === 13 ? erwartet![13]! : 0, 9));
+    }
+    expect(erwartet![13]).toBeGreaterThan(0);
+    // Der Lauf war wirklich dabei: von der Tür bis zum Platz, mit dem Hüpfer über die Sitzfläche.
+    expect(Math.min(...weg.z)).toBe(szene.eingang![2]);
+    expect(Math.max(...weg.z)).toBe(szene.plaetze[0]!.ort[2]);
+    expect(Math.max(...weg.y)).toBeGreaterThan(szene.plaetze[0]!.ort[1] + 8);
   });
 });
 

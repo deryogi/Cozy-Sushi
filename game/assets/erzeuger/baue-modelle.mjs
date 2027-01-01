@@ -251,11 +251,11 @@ baue('noren-eingang', 2, 62, 16, 2, (x, y, z) => {
   const seite = Math.abs(x);
   if (seite < 15) {
     if (y < 4) return null;
-    return FISCH[11 - y]?.[Math.floor(x + 7)] === '#' ? 'porzellan-rand' : 'stoff-indigo';
+    return FISCH[11 - y]?.[Math.floor(x + 7)] === '#' ? 'stoff-creme' : 'stoff-indigo';
   }
   if (seite < 16 && y < 9) return null;
   if (y === 0 && (seite < 17 || seite > 29)) return null;
-  return y === 2 ? 'porzellan-rand' : 'stoff-indigo';
+  return y === 2 ? 'stoff-creme' : 'stoff-indigo';
 });
 
 // Eingang in der Rückwand, 56 breit und 80 hoch: Pfosten und Sturz, obenauf ein überstehendes Brett.

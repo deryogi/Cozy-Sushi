@@ -1,7 +1,7 @@
 {
   "id": "noren-eingang",
   "voxel": 2,
-  "farben": {"a":"stoff-indigo","b":"porzellan-rand","c":"holz-dunkel"},
+  "farben": {"a":"stoff-indigo","b":"stoff-creme","c":"holz-dunkel"},
   "schichten": [
     [
       "..............................................................",

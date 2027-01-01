@@ -44,7 +44,8 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 | stahl | `#c3c9d0` | Messerklinge (Metall) |
 | porzellan | `#2f5d73` | Teller, Schalen |
 | porzellan-hell | `#5d8c9c` | Glasurring und Sprenkel |
-| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster, Schneide des Messers, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag |
+| porzellan-rand | `#e6d8bd` | heller Tellerrand, Stoffmuster an `noren` und `tuer`, Schneide des Messers, Kartengrund, Schrift auf Dunkel, Hintergrund am Tag |
+| stoff-creme | `#e6d8bd` | heller Stoff ohne Glanz: Saum und Fisch am Vorhang der Theke (`noren-eingang`). Der glasierte Ton warf dort im Lack einen Lichtfleck |
 | stoff-indigo | `#2c3a60` | Vorhang, Halstuch des Froschs |
 | wange | `#e8837a` | Wangen, Katzennase, Herzen |
 | gast-gruen | `#65855f` | Frosch |
@@ -109,7 +110,7 @@ Die Szene `theke` ist der Platz, an dem gearbeitet wird.
 Der Stakeholder hat dafür die Vorschau „Fassung A“ gewählt, samt Tür, Boden und tiefer hängenden Laternen (E-033). Das ist gebaut (B-101).
 Geändert gegenüber der Vorschau: Die Tür sitzt höher und weiter hinten, sie war ihm „bisschen tief und nah“. **Ob sie jetzt passt, ist noch nicht gefragt.**
 Die Gäste stehen nicht mehr fest in der Szene (B-105): Die Ansicht stellt je Hocker einen auf seinen Platz (B-110).
-Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen ist in der Ansicht gebaut, im Spiel läuft es erst, wenn die Bildschleife die Zeit weitergibt (B-111).
+Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuft im Spiel bei jedem Öffnen (B-110, B-111); der Bild-Befehl zeigt mit `--zeit` einen Moment daraus.
 
 - **Theke:** ein ganzes Möbel mit Korpus aus dunklen Latten, schwarzroter Lackfläche und hinten einer Holzleiste. Sie stimmt aus jeder Richtung.
 - **Arbeitsfläche bleibt leer.** Keine Dekoration auf dem Lack, dort liegt nur, was zu einem Handgriff gehört. Die Spiegelung ist der Schmuck.
@@ -123,9 +124,9 @@ Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen ist i
 - **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur der servierte Teller steht unten vor der Brust.
 - **Seitlich:** Jeder Gast sitzt über seiner Bestellkarte, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
 - **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, beide gleich. Er bleibt Modell und Platz und steht halb unter der Überkragung der Theke. In der Sicht schräg von oben ist er ganz zu sehen.
-- **Besetzt** verdeckt ihn der Gast, seitlich schaut höchstens ein schmaler Rand des Polsters hervor.
+- **Besetzt** verdeckt ihn der Gast. Nur seitlich bleibt ein schmaler Rand von Polster und Holzplatte zu sehen.
 - **Leer** schaut die hintere Hälfte des roten Polsters über die Holzleiste. Zu sehen ist das, bis der Gast sitzt. Tiefer unter die Theke passt der Hocker nicht, weil der Gast darauf sitzt.
-- **Oberfläche:** Handgriffleiste (V) und Tellerzähler liegen oben, über Vorhang, Rückwand und Laternen. Eine Sprechblase sitzt 2 %B über dem Kopf, samt Zipfel 16 breit und 14 hoch, liegt vor den Gästen und verdeckt weder Gesicht noch Laterne.
+- **Oberfläche:** Handgriffleiste (V) und Gästezähler liegen oben, über Vorhang, Rückwand und Laternen. Eine Sprechblase sitzt 2 %B über dem Kopf, samt Zipfel 16 breit und 14 hoch, liegt vor den Gästen und verdeckt weder Gesicht noch Laterne.
 - **Servierter Teller** (Vorschlag des Teams (V), Design-Dokument 2.7): schrumpft samt Speise von 44 auf 18 %B und steht vor seinem Gast auf Höhe der Holzleiste, hinten bündig mit der Theke, nirgends unter y = 36. Er lässt Halstuch und Gesicht frei. Weil er vorn über die schmale Leiste ragt, wird beim Bauen am Bild geprüft, dass er nicht zu schweben scheint.
 
 **Eingang, Boden und Laternen (E-033)**
@@ -146,6 +147,7 @@ Darum ist die Spiegelfläche der Szene `theke` ein **tiefer Spiegel**:
 - **Eingestellt** wird er über die Höhe der Spiegelfläche in der Szenendatei. `ort` mit y = 0,05 ist ein gewöhnlicher Spiegel. y unter 0 heißt: Die Lackschicht liegt weiter auf der Theke, und was ganz hinter der Theke steht, spiegelt sich, als läge der Spiegel so tief. In `theke` ist y = −42, knapp unter den Füßen der Hocker (−40).
 - **Was auf dem Lack liegt,** spiegelt sich richtig, direkt an seiner Unterkante.
 - **Was hinter der Theke steht,** wird nur für das Spiegelbild angehoben (um 84 Einheiten). Das ist ein Kunstgriff und soll nicht auffallen.
+- **Gäste** sind davon ausgenommen: Sie werden überall um dieselben 12 Einheiten angehoben, ob sie sitzen, hoppeln oder hüpfen. So läuft ihr Spiegelbild mit ihnen, rutscht nicht und springt nicht (B-102). Erkannt werden sie am Namen ihres Modells (`gast-…`).
 - **Nach vorn** wird das Spiegelbild weicher und schwächer, direkt unter der Holzleiste setzt es gedämpft an.
 - **Lichtbahn und Schimmer:** Warmes, helles Licht zieht sich im Lack zum Spieler hin in die Länge. Weißlicher Glanz tut das nicht und wird gekappt.
 - **Freier Lack:** zwei leise Lampenflecken vorn links und rechts und ein schmaler Glanzstreifen quer. Die Mitte bleibt ruhig, damit Werkstücke sich abheben.
@@ -154,8 +156,8 @@ Darum ist die Spiegelfläche der Szene `theke` ein **tiefer Spiegel**:
 Am Tresen zeigt auch ein gewöhnlicher Spiegel die Köpfe der Gäste. Der tiefe Spiegel bleibt trotzdem:
 Ohne Anheben liegen die Spiegelbilder der Laternen direkt hinter denen der Gäste, und die Lichtbahnen gehören zum tiefen Spiegel.
 
-- Gäste am Tresen werden nur schwach angehoben (heute 11 bis 13 Einheiten, rund ein Siebtel des vollen Werts).
-- Beim Gehen, Hinsetzen und Hoppeln darf das Spiegelbild nicht springen und nicht gegen den Gast rutschen. Heute hängt das Anheben vom Abstand zur Theke ab (B-102, noch offen).
+- **Am Tresen** liegt das Spiegelbild direkt unter dem Gast und zeigt Halstuch und Gesicht.
+- **Beim Hereinhoppeln** ist es noch nicht zu sehen: Wer weit hinten steht, spiegelt sich nicht im Lack vorn. Beim Hüpfer auf den Hocker kommt es unter der Holzleiste hervor, der Kopf zuerst.
 
 `stil-referenz` benutzt den gewöhnlichen Spiegel.
 
@@ -247,8 +249,8 @@ Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt,
 |---|---|---|
 | Verschieben und Drehen, weich an- und auslaufend | Teller gleitet zum Gast (und schrumpft dabei, V), Scheibe kippt | Zeiten aus dem Design-Dokument |
 | Kurzes Stauchen oder Strecken, höchstens 10 % | Fisch federt beim Andrücken, Teller setzt auf | 0,2 bis 0,3 Sekunden |
-| Hereinkommen mit Hoppeln (Vorgabe E-032, gebaut in der Ansicht) | Gast kommt zur Tür herein | 2 Sekunden in 4 Schritten zu je 0,5 Sekunden (Design-Dokument 2.7). Je Schritt ein weicher Bogen, 4 Einheiten hoch und rund 20 bis 23 weit (so weit ist es von der Tür): in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen |
-| Hinsetzen (Vorgabe E-032, gebaut in der Ansicht) | Gast hüpft auf den Hocker | 0,5 Sekunden (Design-Dokument 2.7): ein Hüpfer von hinten auf den Sitz, Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und noch innerhalb der Zeit zurück, ohne Nachwippen |
+| Hereinkommen mit Hoppeln (Vorgabe E-032, gebaut in der Ansicht) | Gast kommt zur Tür herein | 2 Sekunden in 4 Schritten zu je 0,5 Sekunden (Design-Dokument 2.7). Je Schritt ein weicher Bogen, am Anfang und Ende weich an- und auslaufend, 4 Einheiten hoch und rund 20 bis 23 weit (so weit ist es von der Tür): in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen |
+| Hinsetzen (Vorgabe E-032, gebaut in der Ansicht) | Gast hüpft auf den Hocker | 0,5 Sekunden (Design-Dokument 2.7): ein Hüpfer von hinten auf den Sitz, Fluganteil 0,6 (0,3 Sekunden in der Luft, der Rest ist die Landung), Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und noch innerhalb der Zeit zurück, ohne Nachwippen |
 | Winken und Hinausgehen (Vorschlag des Teams (V), nicht bestätigt, noch nicht gebaut) | Gast verabschiedet sich und geht | 0,5 Sekunden Winken: die ganze Figur wiegt sich einmal hin und her, höchstens 8°. Dann 2 Sekunden auf demselben Weg hinaus: ein Schritttakt für den Hüpfer vom Hocker, drei Schritte wie beim Hereinkommen |
 | Hüpfen und Nicken | Gast freut sich | 1,5 Sekunden |
 | Ruhiges Schaukeln | Laterne höchstens 3°, Gast atmet 1 Einheit | 3 bis 5 Sekunden je Schwung |
@@ -261,7 +263,7 @@ Strecken und Stauchen skaliert das ganze Modell um die Mitte seiner Unterseite; 
 
 - **Weg herein:** Der Gast taucht aus dem Dunkel der Tür auf, hoppelt hinter den Hockern entlang zu seiner Seite (Katze links, Frosch rechts) bis hinter seinen Hocker und hüpft von dort auf den Sitz. Mindestens die letzten 3 Schritte sind zu sehen. Die Wege der beiden kreuzen sich nicht.
 - **Weg hinaus (V):** ein Hüpfer vom Hocker nach hinten, dann denselben Weg zurück ins Dunkel.
-- **Blick:** Herein schaut er zum Spieler, höchstens leicht in die Laufrichtung gedreht. Hinaus dreht er sich in 0,3 Sekunden zur Tür.
+- **Blick:** Herein schaut er zum Spieler, beim Hoppeln höchstens 15° in die Laufrichtung gedreht. Hinaus dreht er sich in 0,3 Sekunden zur Tür.
 - **Cozy:** Alle Bewegungen laufen weich an und aus. Kein Rennen, kein Zittern, kein Staub. Wirkt das Hoppeln im Spiel unruhig, werden zuerst Höhe und Strecken kleiner.
 
 ## Oberfläche
@@ -271,8 +273,8 @@ Noch nicht gebaut und nicht im Referenzbild zu sehen. Vorgabe für den ui-entwic
 - **Schrift:** nur Systemschrift, nichts wird nachgeladen: `ui-rounded, "SF Pro Rounded", system-ui, -apple-system, Roboto, sans-serif`.
 - **Größen:** Name des Handgriffs 20 px fett, Kartentext 16 px, nichts unter 14 px.
 - **Bestellkarten:** Grund `porzellan-rand`, Schrift `nacht`, Rand 3 px `holz-dunkel`, Ecken 12 px.
-- **Anzeigen auf dunklem Grund** (Handgriffleiste, Tellerzähler): Schrift und Symbole `porzellan-rand`, aktiver Handgriff und Blüten `laterne`.
-- **Tellerzähler und Handgriffleiste:** bringen ihren dunklen Grund selbst mit (`nacht`, Ecken 12 px), denn oben leuchten die Laternen.
+- **Anzeigen auf dunklem Grund** (Handgriffleiste, Gästezähler): Schrift und Symbole `porzellan-rand`, aktiver Handgriff und Blüten `laterne`.
+- **Gästezähler und Handgriffleiste:** bringen ihren dunklen Grund selbst mit (`nacht`, Ecken 12 px), denn oben leuchten die Laternen.
 - **Schaltflächen:** mindestens 48 × 48 px, Ecken 12 px, `holz-dunkel` mit Schrift `porzellan-rand`.
 - **Abstände:** in Schritten von 8 px. Die Aufteilung des Bildschirms steht im Design-Dokument, Abschnitt 5.
 - **Sprechblasen:** `porzellan-rand`, darin das Bild der Sorte.

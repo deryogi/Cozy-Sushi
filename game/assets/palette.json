@@ -22,6 +22,7 @@
     "porzellan": { "farbe": "#2f5d73", "rauheit": 0.18, "metall": 0, "leuchten": 0, "woelbung": 0.012 },
     "porzellan-hell": { "farbe": "#5d8c9c", "rauheit": 0.18, "metall": 0, "leuchten": 0, "woelbung": 0.012 },
     "porzellan-rand": { "farbe": "#e6d8bd", "rauheit": 0.14, "metall": 0, "leuchten": 0, "woelbung": 0.012 },
+    "stoff-creme": { "farbe": "#e6d8bd", "rauheit": 0.9, "metall": 0, "leuchten": 0, "woelbung": 0 },
     "stoff-indigo": { "farbe": "#2c3a60", "rauheit": 0.95, "metall": 0, "leuchten": 0 },
     "wange": { "farbe": "#e8837a", "rauheit": 0.7, "metall": 0, "leuchten": 0 },
     "gast-gruen": { "farbe": "#65855f", "rauheit": 0.85, "metall": 0, "leuchten": 0 },
