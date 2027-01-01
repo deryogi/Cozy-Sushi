@@ -28,6 +28,8 @@ Zum Weiterdenken, nach dem Abschluss von Etappe 2 und der bestätigten Reihenfol
 > Einkaufen im Großhandel
 > Tageszeiten - vllt machen wir doch nicht restaurant = echte Zeit
 > Sondern einen Tagesablauf mit Öffnungszeiten. Außerhalb der Öffnungszeiten können wir im Großhandel einkaufen, etc. Aber das Restaurant hat zu d.h. keine Kunden. Wir können sauber machen, spülen, vorbereiten, Management modus verwenden
+>
+> Also mehr Komplexität ins Spiel bringen
 
 - Status: Rückfrage
 - Daraus wurde: (offen; Gespräch zum Weiterdenken, heute wird nichts gebaut und kein Agent gestartet)
