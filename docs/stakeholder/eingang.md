@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-054**.
+Die nächste freie Nummer ist **E-055**.
 
 ## Einträge
+
+### E-054 · 2027-01-01 · Feedback
+Nach dem Anspielen des Probierstands 0.4.0-probe.1 (Etappe 1: Zutaten):
+
+> Alles supi fürs erste! Keine crashes alles top, weiter mit Etappe 2
+
+- Status: erledigt
+- Daraus wurde: Etappe 1 (B-144 bis B-150) abgenommen, keine höhere Teststufe nötig. Startfreigabe für Etappe 2 (erstes Maki mit Lachs: B-082, B-151 bis B-154).
+- Anmerkung: Die Einzelfragen (sieben Striche, Zurück-Geste am linken Rand, Fächer, Tür) hat er nicht einzeln beantwortet; „alles top" gilt, die Vorschläge bleiben.
 
 ### E-053 · 2027-01-01 · Antwort
 Auf die drei Geschmacksfragen zu Etappe 1 (1: Soll schön geschnittener Lachs das Sushi besser machen? Vorschlag: nein, der Schnitt glänzt nur und wird nicht bewertet. 2: Lager als hereingleitendes Regal oder eigener Raum? Vorschlag: Regal. 3: Sieben Striche je Lachs? Vorschlag: im Probierstand ausprobieren, sonst fünf Striche für 6 Scheiben.)
