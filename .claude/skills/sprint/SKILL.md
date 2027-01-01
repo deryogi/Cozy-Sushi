@@ -18,7 +18,8 @@ Ein Sprint liefert einen lauffähigen, getesteten Stand und einen Bericht. Liebe
 1. **product-owner:** offene Einträge im Eingang einsortieren, Sprintziel und Einträge vorschlagen. Der Zuschnitt: ein Paket je Rolle und Sprintziel (siehe `docs/team/arbeitsregeln.md`, „Aufträge und Berichte").
 2. Prüfe den Vorschlag: Passt er in einen Durchgang? Berühren Einträge mehrere Bereiche, dann **architekt** die Schnittstellen vorab klären lassen.
 3. Lege `docs/sprints/sprint-<NNN>.md` nach der Vorlage an: Ziel, Einträge, wer was macht, was parallel läuft.
-4. Nenne dem Stakeholder das Sprintziel in einem Satz. Warte nicht auf Freigabe, außer der Plan enthält eine Richtungsänderung.
+4. Schlage dem Stakeholder den **Testplan** des Sprints in zwei, drei Zeilen vor (`docs/team/arbeitsregeln.md`, „Testen in Stufen"). Ohne anderen Wunsch gilt Stufe 1 mit Probierstand.
+5. Nenne dem Stakeholder das Sprintziel in einem Satz. Warte nicht auf Freigabe, außer der Plan enthält eine Richtungsänderung.
 
 ## 2. Vorarbeit
 
@@ -42,7 +43,11 @@ Für jede fertige Entwickleraufgabe:
 2. Bei „Nachbessern": zurück an denselben Entwickler mit der Liste. Höchstens zwei Runden, danach den Eintrag kleiner schneiden lassen.
 3. Bei „Freigegeben": zusammenführen, alle Tests ausführen.
 
-## 5. Gesamttest
+## 5. Probierstand und Rückmeldung
+
+Sobald das Neue spielbar ist und der automatische Komplettlauf grün ist, veröffentlicht **build-release** einen Probierstand (Version `<nächste Version>-probe.<N>`, im `CHANGELOG.md` als Probierstand gekennzeichnet). Der Lead nennt dem Stakeholder zwei, drei gezielte Fragen. Seine Rückmeldung entscheidet: passt, nachbessern oder eine höhere Teststufe. Die Schritte 4 (Review) und 5a (Gesamttest) laufen nur, wenn der Testplan oder dieser Beschluss sie vorsieht.
+
+## 5a. Gesamttest (nur laut Testplan)
 
 1. **qa-tester** prüft den zusammengeführten Stand.
 2. Blockierende Befunde gehen sofort an die zuständige Rolle, danach erneut Review und QA.

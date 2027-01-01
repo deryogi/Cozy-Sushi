@@ -14,9 +14,17 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-008**.
+Die nächste freie Nummer ist **FA-009**.
 
 ## Einträge
+
+### FA-008 · 2027-01-01 · für alle
+- Was: Testen in drei Stufen nach Aufwand, Testplan je Sprint, Probierstand. Stufe 1 (Tests des Entwicklers am Feature, sein eigener Blick, ein automatischer Komplettlauf vor jeder Veröffentlichung) läuft immer; danach bekommt der Stakeholder einen Probierstand. Stufe 2 (gezieltes Review, Sonderfälle) nur, wenn seine Rückmeldung es nahelegt. Stufe 3 (gründliches Review, Gesamttest, Analyse des Spielgefühls) nur auf gemeinsamen Beschluss; der Lead schlägt sie vor, wenn etwas nicht nachträglich reparierbar ist. Der Gesamttest am Sprintende ist keine Pflicht mehr. Geht über FA-007 (Prüfen nach Risiko) hinaus und ersetzt dessen Grundsatz, dass jedes Code-Paket ein Review bekommt.
+- Anlass: Sprint 3. Der Stakeholder (E-047, E-048): Qualität gut, Tempo „sehr ernüchternd"; „Statt selber auswendig alles dreifach abzusichern"; „Du gibst mir erstmal eine Testversion mit den billigen basic tests. Ich feedbacke Qualität. Damit entscheiden wir, ob wir weitere Tests fahren". Erster Probierstand: 0.3.0-probe.1, veröffentlicht vor dem Gesamttest.
+- Auf Probe wie FA-007; der Stakeholder dreht den Testplan je Sprint hoch oder herunter.
+- Für build-release gelernt: Vorab-Version `-probe.N` vorher gegen Tests abgleichen, die eine feste Form der Version erwarten; Nachsehen auf der Seite braucht rund 2 Minuten.
+- Dateien: docs/team/arbeitsregeln.md, .claude/skills/sprint/SKILL.md
+- Zurückgemeldet: nein (erst nach Bewährung)
 
 ### FA-007 · 2027-01-01 · für alle
 - Was: Der Ablauf wird schlanker, in acht Punkten. (1) Ein Paket je Rolle und Sprintziel statt vieler kleiner Einträge. (2) Prüfen nach Risiko in vier Stufen: gründlich (Regeln, Spielstand, Verträge, Eingabe, schwer Umkehrbares), normal (übriger Code), leicht (Modelle, Aussehen, Texte: Tests und Blick des Leads aufs Bild, kein code-reviewer), ohne (Dokumente). (3) Der volle Testlauf einmal durch den Entwickler vor der Übergabe und einmal durch den Lead nach dem Zusammenführen; wer prüft, führt nur betroffene Tests aus. (4) Zuerst der durchgehende Faden: Am Sprintanfang werden die Teile dünn verbunden, sodass das Neue im laufenden Spiel zu sehen ist. (5) Berichte höchstens etwa 25 Zeilen; die Architektur wird einmal am Sprintende nachgezogen (Verträge sofort); Stände stehen nur im Backlog. (6) Meldungen an den Stakeholder nur bei Sichtbarem, bei Entscheidungen und am Sprintende. (7) Dokumente klein halten: Aufträge nennen Abschnitte statt ganzer Dokumente, erledigte Backlog-Einträge wandern nach `docs/backlog-erledigt.md`, Dokumente über etwa 400 Zeilen werden nach Bereichen geteilt. (8) Während der Arbeit laufen nur die betroffenen Tests.

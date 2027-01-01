@@ -9,13 +9,29 @@ Ein Backlog-Eintrag ist erst erledigt, wenn alles davon zutrifft:
 - [ ] Jedes Akzeptanzkriterium ist erfüllt und im laufenden Spiel oder per Test belegt.
 - [ ] Es gibt Tests, die fehlschlagen würden, wenn die Funktion kaputtgeht.
 - [ ] Alle bestehenden Tests sind grün.
-- [ ] Die Prüfung, die zu seinem Risiko passt, ist bestanden (siehe „Prüfen nach Risiko").
+- [ ] Die Tests der Stufe, die der Testplan des Sprints vorsieht, sind bestanden (siehe „Testen in Stufen").
 - [ ] Zahlenwerte und Texte liegen in den Datendateien.
 - [ ] Das Design-Dokument stimmt mit dem Gebauten überein. Die Architektur wird spätestens am Sprintende nachgezogen.
 - [ ] Die Änderung ist committet, mit der Backlog-ID in der Commit-Nachricht.
 
 Kann ein Kriterium nur der Stakeholder an seinem eigenen Gerät belegen (etwa: Bild erscheint auf seinem Handy, gefällt ihm), bleibt der Eintrag nach der Veröffentlichung offen, mit dem Vermerk „gebaut, wartet auf den Stakeholder" und der genauen Frage an ihn.
 Ein solcher Eintrag hält den nächsten Sprint nicht auf. Im `CHANGELOG.md` steht er getrennt von den erledigten Einträgen.
+
+## Testen in Stufen, Testplan je Sprint
+
+Grundsatz des Stakeholders (E-048): neue Features effizient bauen; getestet wird nur, wo eine Änderung sinnvollerweise Seiteneffekte haben kann; Aussehen und Gefühl prüft, wer das Feature baut, am Feature selbst, nicht am ganzen Spiel.
+
+| Stufe | Was | Wann |
+|---|---|---|
+| 1, billig | Tests, die der Entwickler zu seinem Feature schreibt; sein eigener Blick auf das Feature im Spiel; ein automatischer Komplettlauf vor jeder Veröffentlichung | immer; danach geht ein **Probierstand** an den Stakeholder |
+| 2, mittel | gezieltes Review des Bereichs, den die Rückmeldung des Stakeholders nahelegt; Sonderfälle (App-Wechsel, Drehen, langsames Gerät) | nur, wenn seine Rückmeldung es nahelegt |
+| 3, teuer | gründliches Review mit Gegenproben, Gesamttest des ganzen Spiels, Analyse von Spielgefühl und Balance | nur auf gemeinsamen Beschluss |
+
+- Zu Beginn jedes Sprints schlägt der Lead dem Stakeholder den **Testplan** in zwei, drei Zeilen vor (welche Stufe wofür); der Stakeholder dreht ihn hoch oder herunter.
+- Ablauf: bauen, Stufe 1, Probierstand, Rückmeldung des Stakeholders. Danach entscheiden beide: passt, nachbessern oder höhere Stufe.
+- Der Lead schlägt von sich aus Stufe 3 vor, bevor etwas veröffentlicht wird, das sich nachträglich nicht reparieren lässt (etwa Speichern und Laden von Spielständen).
+- Größere Fragen zum Aussehen gehen an den Stakeholder statt in interne Analysen.
+- Die Tabelle „Prüfen nach Risiko" unten beschreibt, wie ein Review der Stufen 2 und 3 zugeschnitten wird.
 
 ## Prüfen nach Risiko
 

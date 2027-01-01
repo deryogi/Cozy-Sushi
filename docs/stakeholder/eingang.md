@@ -15,9 +15,33 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-048**.
+Die nächste freie Nummer ist **E-050**.
 
 ## Einträge
+
+### E-049 · 2027-01-01 · Richtungsänderung
+Auf die Frage des Leads, ob Sprint 4 neben dem Bedienen zwei weitere Nigiri-Sorten bringen soll, und die Rückfrage zur Reihenfolge (Bedienen zuerst, Zutaten zuerst oder beides):
+
+> Würde eher sagen wir führen Zutaten zubereiten ein und mehr Zutaten. Daraus folgen ja mehr Sorten.
+
+> Zutaten zubereiten für die vorhandenen sushis. Danach erweitern wir dann beides.
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: So liest es der Lead und hat es dem Stakeholder so gesagt: Sprint 4 bringt das Zubereiten der Zutaten für das Vorhandene (Lachs in Scheiben schneiden, Reis vorbereiten: waschen, kochen, würzen, abkühlen); danach mehr Zutaten und mehr Sorten; das Bedienen rückt hinter Sprint 4. Hinweis an ihn: Ohne Bedienen bleibt nach zwei Nigiri Schluss; stört ihn das, kommt das Bedienen in kleiner Form mit. Ändert die Reihenfolge aus E-042 (dort: Bedienen, dann Maki, dann Zutaten vorbereiten).
+
+### E-048 · 2027-01-01 · Wunsch
+Zum Ablauf (Testen), in mehreren Nachrichten:
+
+> Wir sollten beim testen selektiver sein. Nur wo Änderungen auch sinnvoll Seiteneffekte haben können testen wir. Das look & feel schaust du dir beim entwickeln des jeweiligen Features an, nicht jeweils das komplette Spiel im Ablauf bitte. Das können wir dediziert sonst mal in einem expliziten review Schritt machen. Focus sollte sein: neue Features effizient implementieren. Die sollen sauber kommen und spaß machen. Für größere Analysen im Look kannst du auch mich fragen
+
+> Ich würde sagen, wir legen je Sprint den Testplan fest. Manchmal habe ich Zeit zu warten oder bei den Features die kommen macht es Sinn. Gerade will ich aber lieber Funktionalität dazu bewogen
+
+> Lass uns mal die tests nach Aufwand sortieren. Du gibst mir erstmal eine Testversion mit den billigen basic tests. Ich feedbacke Qualität. Damit entscheiden wir, ob wir weitere Tests fahren womit du dann nachbesserst oder ob das Ergebnis bereits passt
+
+- Status: erledigt
+- Daraus wurde: FA-008 (Teststufen nach Aufwand, Testplan je Sprint, Probierstand), siehe `docs/factory-aenderungen.md` und `docs/team/arbeitsregeln.md`.
+- Anmerkung: Kein Backlog-Eintrag, betrifft den Ablauf.
 
 ### E-047 · 2027-01-01 · Wunsch
 > Wir kriegen relativ wenig Features jeweils umgesetzt - die Qualität stimmte aber bisher, das muss man definitiv sagen. Woran hängt das so lange? Testen wir zu ausgiebig? Machen wir es genau richtig? Ich würde gerne die Anzahl an features hochfahren. Oder kriegen wir später zB weitere nigiris und so dann sehr schnell gemacht, ein neues Feature wie Sushi rollen dauert aber einmalig zu Beginn?
