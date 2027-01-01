@@ -6,6 +6,18 @@ Gepflegt vom product-owner. Offenes steht in `docs/backlog.md`. Die vollen Krite
 
 | ID | Titel | Version | Ergebnis |
 |---|---|---|---|
+| B-144 | Vertrag: Lager, Vorrat, Schneiden, erste Zutat | v0.4.0 | Entscheidung 0013. |
+| B-145 | Daten: Zutaten, Mengen, Lage, Texte | v0.4.0 | Drei Schüsseln, Reis und Lachs im Lager. |
+| B-146 | Regeln: Holen, Schneiden, Schüsseln, erste Zutat | v0.4.0 | Samt Baustein „Linie folgen". |
+| B-147 | Ansicht: Regal, Schneiden, Schüsseln | v0.4.0 | Abgenommen (E-054). |
+| B-148 | Modelle: Lachsblock, Schüsseln, Regal | v0.4.0 | 17 Modelle. |
+| B-149 | Oberfläche: Knopf ausgebaut | v0.4.0 | Blüten zur neuen Tellerlage. |
+| B-150 | Verbinden: Zutaten am Handy spielbar | v0.4.0 | Abgenommen (E-054). |
+| B-082 | Vertrag: erstes Maki | v0.4.0 | Entscheidung 0014; nähere Sicht verschoben (B-165). |
+| B-151 | Daten: Lachs-Maki und Nori | v0.4.0 | Ersetzt das Gurken-Maki. |
+| B-152 | Regeln: Maki | v0.4.0 | M1 bis M6. |
+| B-153 | Ansicht: Maki | v0.4.0 | Teile rücken nach dem Schnitt auseinander (E-056). |
+| B-154 | Modelle: Maki | v0.4.0 | Abgenommen (E-057). |
 | B-006 | Das Spiel spürt den Finger | v0.3.0 | Aufsetzen, Ziehen, Absetzen kommen an; es zählt der erste Finger in der Arbeitsfläche. |
 | B-008 | Nahansicht, Grundgerüst | v0.3.0 | Dinge erscheinen dort, wo die Regeln sie erwarten. |
 | B-009 | Nigiri machen ist am Handy spielbar | v0.3.0 | Am Handy abgenommen (E-050, E-052). |
@@ -73,4 +85,8 @@ Gepflegt vom product-owner. Offenes steht in `docs/backlog.md`. Die vollen Krite
 | B-123 | Regeln: gemischte Bestellungen | In B-015; eine reine Nigiri-Runde gibt es nicht mehr. |
 | B-138 | Regeln: Hinüberschieben | In B-015. |
 | B-141 | Daten: Maki-Runde | In B-104, ohne Maki-Knopf. |
-| B-081 | Prüfung: Modelle in Rezepten | In B-080. |
+| B-081 | Prüfung: Modelle in Rezepten | In B-080, jetzt in B-019. |
+| B-080 | „Inhalte prüfen" für Gäste und Rezepte | In B-019. |
+| B-087 | Test der Gäste an der Theke | In B-018. |
+| B-143 | Vorab: nie festsitzen | Durchs Design gelöst (2.7, „Falsches Essen"), Regel in B-015. |
+| B-039 | Geld für Sushi | Preis und Trinkgeld in B-104 und B-015 (E-058, E-060); beim Chef in B-059. |

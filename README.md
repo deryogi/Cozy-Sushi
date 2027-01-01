@@ -4,11 +4,11 @@ Ein Spiel, entwickelt von einem KI-Agententeam. Der Stakeholder gibt Richtung un
 
 ## Stand
 
-**Phase 1: Prototyp.** Sprint 3 ist seit dem 2027-01-01 abgeschlossen, Bericht in `docs/sprints/sprint-003.md`. Sprint 4 läuft, in zwei Etappen mit je einem Probierstand: erst Zutaten (Lager, Lachs schneiden, drei Schüsseln, die erste Zutat bestimmt das Sushi, der Knopf entfällt), dann das erste Maki mit Lachs. Danach Bedienen, weitere Zutaten und Sorten, Reiszubereitung (Reihenfolge des Stakeholders, E-049 bis E-052).
+**Phase 1: Prototyp.** Sprint 4 ist seit dem 2027-01-01 abgeschlossen, Bericht in `docs/sprints/sprint-004.md`. Sprint 5 läuft: Bedienen (Gäste bestellen, essen, zahlen und gehen, neue kommen), danach in einer zweiten Etappe weitere Zutaten und Sorten. Später Speichern, Reiszubereitung (Reihenfolge des Stakeholders, E-049 bis E-060).
 
 Ein cozy Sushi-Restaurant fürs Handy: Du fängst mit einer Theke und zwei Hockern an, machst Sushi von Hand und baust mit dem Verdienten in Ruhe dein Restaurant aus. Kein Zeitdruck, kein Scheitern.
 
-- **Letzte Version: 0.3.0.** Du tippst auf „Nigiri machen", formst den Reis durch Kreisen, legst den Lachs auf, drückst mit zwei Tipps an und setzt das Nigiri auf den Teller. Es gibt 1 bis 3 Blüten und einen Namen für die Stufe. Das fertige Nigiri ziehst du rechts aufs Brettchen und machst ein zweites; danach ist Schluss, bis die App neu geöffnet wird. Eine Hilfe-Hand macht beim ersten Mal jeden Schritt vor. Katze und Frosch treten aus dem Dunkel der Tür und sitzen am Tresen.
+- **Letzte Version: 0.4.0.** Du holst Reis, Lachs und Nori aus dem Lager hinter der Holztür, schneidest den Lachs in Scheiben und räumst alles links in Schüsseln ein. Die erste Zutat bestimmt das Sushi: Reis zuerst ergibt ein Nigiri (Reis kreisen, Lachs auflegen, andrücken, auf den Teller), ein Nori-Blatt ein Maki (Reis verteilen, eine Lachsscheibe in zwei Streifen schneiden und einlegen, rollen, dreimal halbieren, acht Stücke anrichten). Es gibt 1 bis 3 Blüten und einen Namen für die Stufe. Fertiges ziehst du rechts aufs Brettchen; ist es voll, ist Schluss, bis die App neu geöffnet wird (Gäste bestellen ab der nächsten Version). Eine Hilfe-Hand macht beim ersten Mal jeden Schritt vor.
 - **So spielst du den aktuellen Build an (Android, Chrome):**
   1. `https://deryogi.github.io/Cozy-Sushi/` öffnen.
   2. Im Chrome-Menü (drei Punkte) „App installieren" oder „Zum Startbildschirm hinzufügen" wählen, nicht „Verknüpfung erstellen".

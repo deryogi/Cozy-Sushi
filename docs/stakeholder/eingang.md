@@ -15,9 +15,36 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-059**.
+Die nächste freie Nummer ist **E-061**.
 
 ## Einträge
+
+### E-060 · 2027-01-01 · Antwort
+Zum Entwurf fürs Bedienen (Sprint 5), in mehreren Nachrichten; dazwischen Vorschläge des Leads (Probierhappen: halber Preis, keine Wartezeit, höchstens zwei je Gast; Währung „Pfötchen"; Avatar mit Level erst, wenn es Erfahrung gibt).
+
+> Der Gast darf auch essen nehmen was er nicht wollte. Also falls wir ihm was falsches geben. Was wäre dann eine gute Mechanik? Wir wollten ja keine Strafen. Vielleicht zahlt er ein ganz bisschen was, d.h. es bringt was, aber dafür ist er 20s blockiert und isst so lange nichts?
+
+> Lass ne Währung erfinden, ne süße dollar ähnliche Währung die Tiere verwenden würden
+
+> Oben rechts Geld, oben links level bzw. Der avatar - also der sushi chef, man selbst?
+
+> Finde Mischung aus deinem und meinem Vorschlag gut bei falschem essen: er zahlt etwas zwischen 10 und 30% und ist blockiert
+
+> Und ja, er winkt dann irgendwann ab.
+> Pfötchen klingt gut, symbol P mit doppeltem strich wie bei $ durch das P
+
+> Sushi chef können wir wählen aus verschiedenen vorgefertigten tier avatar n. Aber das ist für später
+
+- Status: eingeplant
+- Daraus wurde: Sprint 5, Etappe 1: B-103, B-104, B-015, B-018, B-140, B-016, B-019; später Avatar mit Level und Chef-Wahl: B-163
+- Anmerkung: Entschieden: (1) Falsches Essen nimmt der Gast an, zahlt dafür 10 bis 30 % und ist danach eine Weile blockiert (isst nichts); Dauer noch offen (seine erste Zahl: 20 s; Vorschlag des Leads: mit 10 s beginnen, als Zahl in den Daten, Urteil am Probierstand); die Bestellung bleibt offen. Nach einigen falschen Stücken winkt der Gast ab, und das Stück gleitet zurück (Vorschlag des Leads: nach zwei). (2) Die Währung heißt **Pfötchen**; Zeichen: ein P mit doppeltem senkrechtem Strich, wie beim Dollarzeichen. (3) Geld oben rechts (bestätigt); oben links der Avatar (der Sushi-Chef, man selbst) mit Level: kommt, sobald es Erfahrung gibt; Aussehen des Chefs: Der Spieler wählt später aus mehreren vorgefertigten Tier-Avataren. Gilt für den Entwurf von Sprint 5 (game-designer zieht vor der Planung nach).
+
+### E-059 · 2027-01-01 · Wunsch
+> Man sollte nicht mehr benötigte Zutaten ins Lager räumen können. Also die wirft man nicht weg, Deckel auf die schüssel und dann ab ins Lager schieben
+
+- Status: eingeplant
+- Daraus wurde: B-156 (Sprint 5, Etappe 2)
+- Anmerkung: Löst die offene Frage, wie Schüsseln frei werden, sobald es mehr Zutaten als Schüsseln gibt (B-156): Deckel auf die Schüssel, ins Lager schieben, nichts geht verloren. Vorschlag des Leads: zusammen mit den weiteren Zutaten (Sprint 5, Etappe 2). An den game-designer weitergegeben.
 
 ### E-058 · 2027-01-01 · Wunsch
 Auf den Vorschlag des Leads für Sprint 5 (Bedienen: Gäste bestellen, Stücke rüberschieben, essen, hinaushoppeln). Davor: „Für mich sieht alles gut auf. Was kommt im nächsten Sprint?"
@@ -26,17 +53,21 @@ Auf den Vorschlag des Leads für Sprint 5 (Bedienen: Gäste bestellen, Stücke r
 >
 > Gäste bezahlen am Ende, man muss sie abkassieren. Wir machen später auch dafür ein cozy mini Spiel. Erst wenn sie abkassiert wurden (Trinkgeld abhängig von Wartezeit und Qualität und erfüllten wünschen und Kreativität) gehen sie raus und das Geld wird gutgeschrieben.
 
-- Status: offen
-- Daraus wurde:
-- Anmerkung: Vorgaben fürs Bedienen (Sprint 5): satte Gäste gehen; neue kommen nach einer Weile zufällig auf freie Plätze; Gäste zahlen am Ende und müssen abkassiert werden (später als eigenes gemütliches Minispiel), erst danach gehen sie, und das Geld wird gutgeschrieben; Trinkgeld hängt ab von Wartezeit, Qualität, erfüllten Wünschen und Kreativität. Rückfrage des Leads: Wartezeit beim Trinkgeld berührt den Grundsatz „kein Druck" aus der Vision (Kickoff: „Gar keiner"); Vorschlag: nur als kleiner Bonus für flinkes Bedienen, nie als Abzug, und kein Gast geht verärgert. Zu E-057 (Lachsstreifen) und zur Frage „Sprint 5 = Bedienen" kam keine ausdrückliche Antwort; der Lead wertet die Einzelheiten zum Bedienen als Ja zu Sprint 5 und baut die Lachsstreifen wie empfohlen noch in Sprint 4 (er hatte sie selbst vorgeschlagen), Urteil am Probierstand.
+Nachtrag, auf die Rückfrage des Leads (Wartezeit nur als kleiner Bonus, nie als Abzug? Oder soll langes Warten das Trinkgeld spürbar senken?):
+
+> Dann kein Stress, Trinkgeld ist einfach bisschen zufällig
+
+- Status: eingeplant
+- Daraus wurde: Sprint 5, Etappe 1: B-103, B-104, B-015, B-018, B-140, B-016, B-019; später Abkassieren als Minispiel: B-164
+- Anmerkung: Vorgaben fürs Bedienen (Sprint 5): satte Gäste gehen; neue kommen nach einer Weile zufällig auf freie Plätze; Gäste zahlen am Ende und müssen abkassiert werden (später als eigenes gemütliches Minispiel), erst danach gehen sie, und das Geld wird gutgeschrieben; Trinkgeld hängt ab von Wartezeit, Qualität, erfüllten Wünschen und Kreativität. Entschieden (Nachtrag): Die Wartezeit wirkt nicht aufs Trinkgeld; es hängt an Qualität, erfüllten Wünschen und Kreativität, mit einem kleinen zufälligen Anteil; kein Druck. Zu E-057 (Lachsstreifen) und zur Frage „Sprint 5 = Bedienen" kam keine ausdrückliche Antwort; der Lead wertet die Einzelheiten zum Bedienen als Ja zu Sprint 5 und baut die Lachsstreifen wie empfohlen noch in Sprint 4 (er hatte sie selbst vorgeschlagen), Urteil am Probierstand.
 
 ### E-057 · 2027-01-01 · Wunsch
 Nach dem Anspielen des Probierstands 0.4.0-probe.2 (erstes Maki):
 
 > Okay ist Klasse! Für maki schneidet man den Lachs ja nochmal in Streifen. Wollen wir das umsetzen? Oder ist das doof? Würde dann 1 Lachs was sonst aufs nigiri gehen würde davor legen, schneiden dann auf den Reis schieben
 
-- Status: Rückfrage
-- Daraus wurde:
+- Status: eingeplant
+- Daraus wurde: Etappe 2 (B-082, B-151 bis B-154) erledigt mit v0.4.0; Lachsstreifen: B-162 (noch in Sprint 4)
 - Anmerkung: Etappe 2 abgenommen („ist Klasse"). Neuer Wunsch als Frage: Fürs Maki eine Lachsscheibe (wie fürs Nigiri) vor die Matte legen, in Streifen schneiden, auf den Reis schieben. Empfehlung des Leads: ja, passt zum ruhigen, genauen Sushi-Machen und braucht nur Vorhandenes (Ablegen, Linie); Vorschlag: 1 Scheibe, 1 Längsschnitt, beide Streifen in einem Zug auf den Reis, Verbrauch 1 statt 2 Scheiben je Rolle. Wartet auf sein Wort.
 
 ### E-056 · 2027-01-01 · Antwort
@@ -50,7 +81,7 @@ Nachtrag, nachdem der Lead erklärt hatte, was gemeint ist (der Reis wächst bei
 
 > Achso das mit Treppenkante beim Reis ist okay. 😊
 
-- Status: eingeplant
+- Status: erledigt
 - Daraus wurde: B-153 (Ansicht): Teile rücken nach jedem Schnitt leicht auseinander, noch in Etappe 2. Reiskante: bleibt stufig (Nachtrag).
 - Anmerkung:
 
@@ -63,8 +94,8 @@ Nachtrag, zur Frage nach der Bambusmatte (so hell oder ruhiger und dunkler):
 
 > Bambusmatte ist toll so
 
-- Status: offen
-- Daraus wurde:
+- Status: erledigt
+- Daraus wurde: Teile bleiben ungedreht, Bambusmatte bleibt; der Ablauf mit den Lachsstreifen ist mit E-057 zu B-162 geworden
 - Anmerkung: Kein Schrägdrehen der Teile nötig. Er beschreibt den Ablauf mit „1 Lachs in 2 Streifen schneiden, dann die zwei Streifen reinlegen". Gebaut ist (Etappe 2): Die Rolle nimmt 2 der geschnittenen Scheiben aus der Lachsschüssel, in einem Zug als ein langer Streifen eingelegt. Ob er zwei einzelne Züge oder ein eigenes Streifenschneiden will, klärt sich am Probierstand (ihm so gesagt).
 
 ### E-054 · 2027-01-01 · Feedback
@@ -81,7 +112,7 @@ Auf die drei Geschmacksfragen zu Etappe 1 (1: Soll schön geschnittener Lachs da
 
 > Deine Vorschläge passen
 
-- Status: eingeplant
+- Status: erledigt
 - Daraus wurde: gilt für B-145 bis B-147 (Schnitt ohne Note, Lager als Regal, sieben Striche bis zum Urteil am Probierstand).
 - Anmerkung:
 
