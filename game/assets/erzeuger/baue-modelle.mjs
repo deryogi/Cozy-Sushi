@@ -616,7 +616,7 @@ const rund = (x, y, z, rx, ry, rz, p = 3) =>
 
 // Je Art drei Haltungen mit demselben Raster und demselben Sitz: gewöhnlich (ohne Zusatz), `-satt` (beide Pfoten
 // am Bauch, Augen zufrieden zu) und `-winkt` (eine Pfote neben dem Kopf). Die Pfoten am Bauch liegen hoch, auf
-// Höhe des Halstuchs: Tiefer verdeckten sie Servierbrett und Holzleiste.
+// Höhe des Halstuchs: Tiefer verdeckten sie Teller und Holzleiste.
 const HALTUNGEN = ['', '-satt', '-winkt'];
 
 /** Zufrieden geschlossene Augen als Bogen, drei Würfel breit: `dx` ab der Augenmitte, `oben` die Lage des Scheitels. */
@@ -827,15 +827,81 @@ baue('regal-nori', 1, 58, 7, 18, (x, y, z) => {
 // Bedienen (voxel 1), Design-Dokument 2.7 und 5
 // ---------------------------------------------------------------------------
 
-// Servierbrett, 30 x 16 x 2, vor jedem Gast. Unten eine eingerückte dunkle Lage: Der Schatten darunter zeigt, dass
-// es auf der Holzleiste aufliegt. Oben ein heller Rand. Stücke und Schale stehen bei Höhe 2.
-baue('servierbrett', 1, 30, 2, 16, (x, y, z) => {
+// Teller des Gasts, quadratisch aus Keramik, 22 x 22, Ecken gebrochen. Oben bei 2 ist er bis zum Rand eben: Darauf
+// liegen Stücke und Zahlschale. Nur der helle Rand steht 1 höher. Der Fuß ist eingerückt, sein Schatten hebt ihn an.
+const ecke = (ax, az, halb) => ax > halb - 1 && az > halb - 1;
+
+function gaesteteller(id, reste) {
+  baue(id, 1, 22, 3, 22, (x, y, z) => {
+    const [ax, az] = [Math.abs(x), Math.abs(z)];
+    const rand = Math.max(ax, az);
+    if (y === 0) return rand > 10 ? null : 'porzellan';
+    if (ecke(ax, az, 11)) return null;
+    // Auch die Ecke innen ist gefüllt, so läuft der Rand rund.
+    if (y === 1) return rand === 8.5 && Math.min(ax, az) < 8 ? 'porzellan-hell' : 'porzellan';
+    if (rand > 10 || ecke(ax, az, 10)) return 'porzellan-rand';
+    return reste[`${x + 10.5},${z + 10.5}`] ?? null;
+  });
+}
+gaesteteller('gaesteteller', {});
+// Benutzt: derselbe Teller mit ein paar liegengebliebenen Reiskörnern und zwei Krümeln Lachs. Spalte und Zeile ab
+// der hinteren linken Ecke.
+gaesteteller(
+  'gaesteteller-benutzt',
+  Object.fromEntries(
+    [
+      ['reis', ['4,5', '5,5', '8,11', '8,12', '13,7', '14,8', '16,14', '6,16', '12,15', '11,15']],
+      ['reis-schatten', ['5,6', '9,12', '17,14', '15,4']],
+      ['lachs', ['11,9', '12,9', '7,15']],
+    ].flatMap(([farbe, orte]) => orte.map((ort) => [ort, farbe])),
+  ),
+);
+
+// Tellerstapel, 16 x 16: drei Teller. Jeder hat einen eingerückten Fuß in Blau und darüber eine helle Kante, so
+// zählt man sie von vorn. Obenauf der Rand wie beim Teller des Gasts.
+baue('tellerstapel', 1, 16, 7, 16, (x, y, z) => {
   const [ax, az] = [Math.abs(x), Math.abs(z)];
-  if (y === 0) return ax > 14 || az > 7 ? null : 'holz-dunkel';
-  if (ax > 14 && az > 7) return null;
-  if (ax > 14 || az > 7) return 'holz-hinoki';
-  return 'holz-hell';
+  const rand = Math.max(ax, az);
+  if (y < 6 && y % 2 === 0) return rand > 6 ? null : 'porzellan';
+  if (ecke(ax, az, 8)) return null;
+  const aussen = rand > 7 || ecke(ax, az, 7);
+  if (y === 6) return aussen ? 'porzellan-rand' : null;
+  if (aussen) return 'porzellan-rand';
+  return y === 5 && rand === 5.5 && Math.min(ax, az) < 5 ? 'porzellan-hell' : 'porzellan';
 });
+
+// Mülleimer aus Holz, 16 breit, 8 tief: von schräg oben ein runder Eimer. Dauben, zwei dunkle Reifen, an den Seiten
+// zwei Ösen. Zu liegt ein dunkler Deckel mit hellem Knopf darauf. Offen steht der Deckel hinten, innen ist es dunkel.
+// Das offene Modell ist im Raster um 2 nach hinten und vorn größer, so bleibt der Eimer am selben Ort.
+{
+  const oval = (x, z, a, b) => (x / a) ** 2 + (z / b) ** 2 <= 1;
+  const eimer = (x, y, z) => {
+    const schmal = y < 2 ? 1 : 0;
+    const [a, b] = [7.6 - schmal, 4.2 - schmal / 2];
+    if (Math.abs(x) === 7.5 && Math.abs(z) < 1 && (y === 4 || y === 5)) return 'nacht';
+    if (!oval(x, z, a, b)) return null;
+    if (y === 1 || y === 5) return 'holz-dunkel';
+    return rest(Math.floor((x + 8) / 2), 2) ? 'holz-hell' : 'holz-hinoki';
+  };
+  baue('muell', 1, 16, 10, 8, (x, y, z) => {
+    if (y < 7) return eimer(x, y, z);
+    if (y === 7) return oval(x, z, 8, 4.5) ? (oval(x, z, 6, 3) ? 'holz-hell' : 'holz-dunkel') : null;
+    return Math.abs(x) < (y === 8 ? 1 : 2) && Math.abs(z) < 1 ? 'holz-hinoki' : null;
+  });
+  baue('muell-offen', 1, 16, 14, 12, (x, y, z) => {
+    // Der Deckel, hochgeklappt: seine helle Unterseite schaut zum Spieler.
+    if (z === -4.5 || z === -3.5) {
+      const imDeckel = oval(x, y - 10, 7.6, 3.8);
+      if (imDeckel && y >= 7) {
+        if (z === -4.5) return 'holz-dunkel';
+        return oval(x, y - 10, 6, 2.6) ? 'holz-hinoki' : 'holz-dunkel';
+      }
+    }
+    if (y >= 7) return null;
+    if (y >= 3 && oval(x, z, 6, 3)) return y === 3 ? 'nacht' : null;
+    return eimer(x, y, z);
+  });
+}
 
 // Zahlschale, 12 x 8 x 3: ein rotes Lacktablett mit ein paar Münzen, flach, damit das Gesicht darüber frei bleibt.
 // Auf der großen Münze liegt das Pfotentaler-Zeichen, verkürzt auf 5 x 6. Zwischen ihr und den kleinen bleibt eine
