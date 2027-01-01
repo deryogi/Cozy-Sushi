@@ -30,7 +30,7 @@ const UEBER_DEM_KOPF = 2;
 /** So weit neben der Mitte des Gasts zählt, was hoch ragt, in %B: unter der Spitze der Kopf, über ihr die Laternen. */
 const KOPF_BREIT = 4;
 /** Deckung, solange er nichts annimmt. */
-const BLASS = 0.5;
+const BLASS = 0.55;
 /** So klein ploppt sie auf. */
 const PLOPP = 0.6;
 
