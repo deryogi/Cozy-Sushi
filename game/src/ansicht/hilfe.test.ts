@@ -262,6 +262,25 @@ describe('wann sie zu sehen ist', () => {
     expect(zeige(STAENDE.auflegen(), 0.1)).not.toBeNull();
   });
 
+  // Seit Entscheidung 0016 liegt kein Ablauf dazwischen: Was den alten Anlass erledigt, kommt im selben Bild wie der neue.
+  test.each([
+    ['teilschritt', STAENDE.andruecken([0, 0], [2, null]), STAENDE.bereit(), { art: 'teilschritt', nummer: 1 }],
+    [
+      'tellerHingestellt',
+      mitGaesten([GAST.sitzt({ teller: null }), GAST.leer]),
+      mitGaesten([GAST.sitzt({ teller: 'frisch' }), GAST.leer], { vorDemChef: STAENDE.bereit().vorDemChef }),
+      { art: 'tellerHingestellt', platz: 0 },
+    ],
+  ] as [string, Spielstand, Spielstand, Ereignis][])('wechselt der Anlass mit %s im selben Bild, ist sie sofort da', (_, alt, neu, ereignis) => {
+    expect(vor(neu)!.sofort).toBe(true);
+    const { zeige } = baue();
+    zeige(alt, 0, [0, 0]);
+    expect(zeige(neu, 0.02, null, [ereignis])).not.toBeNull();
+    // Ein Finger beim neuen Anlass nimmt sie weiterhin weg.
+    expect(zeige(neu, 0.02, [0, 0])).toBeNull();
+    expect(zeige(neu, NACH - 0.1)).toBeNull();
+  });
+
   test('an der Tür vor dem ersten Holen und am Teller, danach wieder nach 4 Sekunden', () => {
     const { zeige } = baue();
     expect(zeige(STAENDE.anfang())).not.toBeNull();
