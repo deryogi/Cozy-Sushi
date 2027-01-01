@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046 und E-049 bis E-051. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051 und E-053. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -422,7 +422,7 @@ Rechenbeispiele:
 | Maki | 3 Sauber, 3 Ordentlich | 525 / 6 = 87,5 | 88, Schöner Teller |
 | Maki | 6 Eigenwillig | 300 / 6 | 50, Hausgemacht |
 
-Das Schneiden des Lachses (N1) zählt nicht zur Qualität (V, 2.9).
+Das Schneiden des Lachses (N1) zählt nicht zur Qualität (E-053, 2.9).
 
 **Anzeige:** Nach dem letzten Handgriff erscheinen die Blüten nacheinander über dem Teller, alle 0,3 Sekunden eine, darunter der Name der Stufe.
 Die erste Blüte kommt 0,3 Sekunden nach dem Loslassen, der Name mit ihr. In den ersten 0,1 oder 0,2 Sekunden davon sinkt das Sushi auf den Teller (2.3), es liegt also schon, wenn sie erscheint.
@@ -693,6 +693,8 @@ Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 
 **Ablauf:** Lagergriff antippen → Zutat im Regal antippen, sie liegt vor dem Chef → Lachs schneiden (Reis und Nori sind fertig) → nach links in eine Schüssel ziehen, Nori auf seinen Platz → erste Zutat vor sich hinziehen, das Sushi beginnt.
 Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf die mit E-Nummer.
+**Bestätigt (E-053):** Das Lager ist ein Regal, und der Schnitt (N1) zählt nicht zur Qualität. Sieben Schnitte gelten, bis der Stakeholder sie am Probierstand beurteilt hat.
+**Nori kommt erst mit dem Lachs-Maki** (Sprint 4, Etappe 2). Bis dahin gibt es weder den Nori-Platz noch Nori im Regal, und alles, was hier zu Nori und Maki steht, entfällt.
 
 #### Holen
 
@@ -708,7 +710,7 @@ Maße und Orte stehen in Abschnitt 5. Alle Einzelheiten hier sind (V), bis auf d
 - Geste: einmal senkrecht über den Block wischen, **siebenmal**. Das ergibt 8 Scheiben, je 6 breit.
 - Nach jedem Schnitt kippt die Scheibe nach rechts zu den anderen, aufgefächert um (38, 0), höchstens 16 breit und 34 hoch. Der Block rückt um 6 nach rechts nach. Die Linie bleibt also, wo sie ist, und die Bewegung ist jedes Mal dieselbe. Das dauert 0,2 Sekunden, solange zählt keine Eingabe. Danach setzt der Finger neu auf.
 - Nach dem siebten Schnitt gleiten alle 8 Scheiben in 0,4 Sekunden als Fächer in die Mitte des Bretts.
-- Jeder Schnitt bekommt sofort seine Note mit Glanz, Klang und Vibration wie in 2.2. Sie zählt nicht für die Blüten, und alle Scheiben sehen gleich aus.
+- Der Schnitt wird nicht bewertet (E-053). Der Spieler spürt nur sofort, wie genau er war: Glanz, Klang und Vibration wie in 2.2, nach den Grenzwerten für Schnitte. Es gibt kein Symbol und keine Punkte, für die Blüten zählt es nicht, und alle Scheiben sehen gleich aus.
 
 #### Einräumen
 
@@ -1080,23 +1082,23 @@ Beschreibt die erste spielbare Version [V1].
 
 | Element | Mitte | Größe | Reicht in x | Reicht in y | Zu sehen |
 |---|---|---|---|---|---|
-| Nori-Platz, quadratisch | (−38, 28) | 18 × 18 | −47 bis −29 | 19 bis 37 | immer, außer bei M4 bis M6 |
-| Schüssel oben | (−38, 7) | 18 im Durchmesser | −47 bis −29 | −2 bis 16 | ebenso |
-| Schüssel Mitte | (−38, −13) | 18 im Durchmesser | −47 bis −29 | −22 bis −4 | ebenso |
-| Schüssel unten | (−38, −33) | 18 im Durchmesser | −47 bis −29 | −42 bis −24 | ebenso |
+| Nori-Platz, quadratisch | (−35, 28) | 18 × 18 | −44 bis −26 | 19 bis 37 | erst mit dem Lachs-Maki (Sprint 4, Etappe 2), dann wie die Schüsseln |
+| Schüssel oben | (−35, 7) | 18 im Durchmesser | −44 bis −26 | −2 bis 16 | immer, außer bei M4 bis M6 |
+| Schüssel Mitte | (−35, −13) | 18 im Durchmesser | −44 bis −26 | −22 bis −4 | ebenso |
+| Schüssel unten | (−35, −33) | 18 im Durchmesser | −44 bis −26 | −42 bis −24 | ebenso |
 | Teller mit fertigem Sushi | (0, 16) | 44 im Durchmesser | −22 bis 22 | −6 bis 38 | wenn vor dem Chef etwas liegt |
 | Lagergriff, eine kleine Holztür mit dem Wort „Lager" | (38, 16) | 18 breit, 24 hoch | 29 bis 47 | 4 bis 28 | zwischen zwei Durchgängen |
 | Ablage | (30, −24) | 32 breit, 30 hoch | 14 bis 46 | −39 bis −9 | zwischen zwei Durchgängen |
 | darauf der Nigiri-Platz, hinten | (30, −16) | 1 Nigiri, 14 breit, 7 hoch | 23 bis 37 | −19,5 bis −12,5 | wie die Ablage |
 | darauf der Maki-Platz, vorn | (30, −30) | 8 Maki, 4 nebeneinander und 2 hintereinander, zusammen 27 breit, 13 hoch | 16,5 bis 43,5 | −36,5 bis −23,5 | wie die Ablage |
 | Regal, offen | (13, 0) | 74 breit, 76 hoch | −24 bis 50 | −38 bis 38 | nach Tipp auf den Griff |
-| darin drei Bretter: Nori, Reis, Lachs | (13, 25), (13, 0), (13, −25) | je 70 breit, 23 hoch, ganz antippbar | −22 bis 48 | | wie das Regal |
-| geholter Reis im Holzzuber, geholter Nori-Stapel | (0, 0) | Zuber 30 im Durchmesser, Stapel 16 × 16 | | | bis sie eingeräumt sind |
+| darin drei Bretter: Nori, Reis, Lachs | (13, 25), (13, 0), (13, −25) | je 70 breit, 23 hoch, ganz antippbar | −22 bis 48 | | wie das Regal. Das Nori-Brett bleibt bis zum Lachs-Maki leer, ein Tipp darauf bewirkt nichts |
+| geholter Reis im Holzzuber, geholter Nori-Stapel | (0, 0) | Zuber 30 im Durchmesser, Stapel 16 × 16 | | | bis sie eingeräumt sind, Nori erst mit dem Lachs-Maki |
 
 *Das Spiel liest die Orte aus `balancing.json`.*
 
-- **Abstände:** Teller zu Schüsseln 7 %B, Teller zu Ablage gut 6, Teller zu Lagergriff 7.
-- **Linker Rand:** Die Mitte der Schüsseln liegt 12 %B vom Bildrand, rund 47 Pixel bei 390. Wer dort aufsetzt, löst nicht die Zurück-Geste des Handys aus (Annahme, am Handy zu prüfen).
+- **Abstände:** Teller zu Schüsseln 4 %B, Regal zu Schüsseln 2, Schneidebrett zu Schüsseln 1, Teller zu Ablage gut 6, Teller zu Lagergriff 7.
+- **Linker Rand:** Die Mitte der Schüsseln liegt 15 %B vom Bildrand, das sind 54 bis 59 Pixel bei 360 bis 390 Pixeln Breite, ihre linke Kante 6 %B, 22 bis 23 Pixel. Die Zurück-Geste von Android greift in einer Randzone von etwa 18 bis 40 Pixeln. Wer die Mitte trifft, löst sie nicht aus, am linken Rand einer Schüssel kann es noch geschehen (am Handy zu prüfen). Weiter rechts ist kein Platz, denn dort liegt beim Schneiden das Brett.
 - **Daumenweg:** Alles, was der Spieler oft greift, liegt unter y = 28. Der Nori-Platz liegt am weitesten oben, denn ihn braucht er nur einmal je Rolle.
 - Der Teller bleibt, wo angerichtet wurde.
 - Die beiden Plätze der Ablage sind als flache Mulden zu erkennen, auch wenn sie leer sind (V). Das Brettchen ist 3 dick, die Mulden sind 1 tief. Die für Nigiri ist 16 breit und 10 hoch, die für Maki 28 breit und 14 hoch, beide um die Mitte ihres Platzes. So bleiben ringsum mindestens 2 Rand und dazwischen ein Steg von 2.
@@ -1126,7 +1128,7 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 | Maße | 72 breit, 48 tief (auf dem Bildschirm die Höhe), 4 dick |
 | Lage | flach auf dem Lack, nicht gedreht. Mitte bei M5 (0, −7) (V, siehe 2.5), bei N1 (11, 0) (V) |
 | Sichtbarer Lack bei M5 (Sicht 1,2-fach) | links und rechts je rund 7 %B, oben rund 22 %B, unten rund 8 %B (V) |
-| Sichtbarer Lack bei N1 (V) | rechts 3 %B, oben und unten je 20 %B, zu den Schüsseln 4 %B |
+| Sichtbarer Lack bei N1 (V) | rechts 3 %B, oben und unten je 20 %B, zu den Schüsseln 1 %B |
 | Farbe | helles Holz nach Stilvorgabe |
 
 - **Kommen und Gehen:** Es gleitet in den 0,4 Sekunden des Übergangs von rechts herein und nach rechts hinaus.
@@ -1193,8 +1195,8 @@ Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als s
 | Ablage, ein Platz je Sorte | Bedienen | Ist ein Platz je Sorte zu wenig, um Freude am Vorarbeiten zu haben? | Ein zweiter Nigiri-Platz von Anfang an, aber nur, wenn der Stakeholder zustimmt (E-044) |
 | Ablegen nach rechts | Nigiri | Fühlt sich das Ablegen wie ein lästiger Extraweg an statt wie ein guter Handgriff? | Der Fangbereich wächst von 20 auf 25 %B, das Aufsetzen wird deutlicher zu sehen und zu hören |
 | Platz vor dem Chef belegt | Nigiri | Greift der Spieler immer wieder zum Reis, statt das Nigiri wegzulegen? | Die Hilfe-Hand erscheint hier nach 2 statt 4 Sekunden |
-| N1 Lachs schneiden | Zutaten | Werden sieben Schnitte lästig? | Fünf Schnitte, 6 Scheiben, je 8 breit |
-| Zutatenreihe | Zutaten | Löst das Greifen am linken Rand die Zurück-Geste des Handys aus? | Die Zutatenreihe rückt 3 %B nach rechts |
+| N1 Lachs schneiden | Zutaten | Werden sieben Schnitte lästig? Das beurteilt der Stakeholder am Probierstand (E-053) | Fünf Schnitte, 6 Scheiben, je 8 breit |
+| Zutatenreihe | Zutaten | Löst das Greifen am linken Rand die Zurück-Geste des Handys aus? | Die Schüsseln werden 16 statt 18 breit, Mitte bei x = −34. So rückt ihre linke Kante 2 %B weiter vom Rand weg, die rechte bleibt |
 | Vorrat an Zutaten | Zutaten | Ist das Lager zu oft oder zu selten dran? | Die Mengen in 2.9 ändern |
 | Sichtbarer Versatz | Nigiri | Ist der Unterschied zwischen 2 und 4 %B nicht zu erkennen, oder wirkt das Nigiri misslungen? | Die Zahlen in 2.3 ändern, höchstens aber 4 %B |
 | Ablage oder Gast | Bedienen | Landet ein Nigiri auf der Ablage, das für einen Gast gedacht war, oder umgekehrt? | Der Fangbereich schrumpft von 20 auf 15 %B |

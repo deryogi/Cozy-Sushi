@@ -1,8 +1,40 @@
 {
   "zutaten": [
-    { "id": "reis", "art": "reis" },
-    { "id": "lachs", "art": "fisch" },
-    { "id": "noriblatt", "art": "blatt" },
-    { "id": "gurke", "art": "gemuese" }
+    {
+      "id": "reis",
+      "art": "reis",
+      "holen": 20,
+      "fasst": 20,
+      "regal": { "modell": "regal-reis", "ort": [13, 0] },
+      "unterlage": { "modell": "holzzuber", "ort": [0, 0] },
+      "modell": "zuberreis",
+      "durchmesser": 30,
+      "fuellstaende": [
+        { "ab": 1, "modell": "schuessel-reis-1" },
+        { "ab": 5, "modell": "schuessel-reis-2" },
+        { "ab": 11, "modell": "schuessel-reis-3" },
+        { "ab": 16, "modell": "schuessel-reis-4" }
+      ]
+    },
+    {
+      "id": "lachs",
+      "art": "fisch",
+      "holen": 8,
+      "fasst": 16,
+      "regal": { "modell": "regal-lachs", "ort": [13, -25] },
+      "unterlage": { "modell": "schneidebrett", "ort": [11, 0] },
+      "schneiden": {
+        "linie": { "von": [23, 20], "bis": [23, -20], "messVon": [23, 15], "messBis": [23, -15] },
+        "block": { "modell": "lachsblock-scheibe", "ort": [5, 0], "breite": 48 },
+        "faecher": { "modell": "lachs-geschnitten", "ort": [38, 0], "abstand": [0, -2] }
+      },
+      "durchmesser": 34,
+      "fuellstaende": [
+        { "ab": 1, "modell": "schuessel-lachs-1" },
+        { "ab": 3, "modell": "schuessel-lachs-2" },
+        { "ab": 6, "modell": "schuessel-lachs-3" },
+        { "ab": 9, "modell": "schuessel-lachs-4" }
+      ]
+    }
   ]
 }
