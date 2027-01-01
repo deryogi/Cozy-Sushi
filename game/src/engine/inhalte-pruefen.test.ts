@@ -10,8 +10,9 @@ beforeEach(() => {
 });
 
 const nigiri = () => daten.rezepte.find((r) => r.id === 'lachs-nigiri')!;
-function handgriff<G extends Handgriff['geste']>(geste: G) {
-  return nigiri().handgriffe.find((h): h is Extract<Handgriff, { geste: G }> => h.geste === geste)!;
+const maki = () => daten.rezepte.find((r) => r.id === 'lachs-maki')!;
+function handgriff<G extends Handgriff['geste']>(geste: G, rezept = nigiri()) {
+  return rezept.handgriffe.find((h): h is Extract<Handgriff, { geste: G }> => h.geste === geste)!;
 }
 const zutat = (id: string) => daten.zutaten.zutaten.find((z) => z.id === id)!;
 /** Nur, was durch die Änderung dazukam: Welche Modelle gerade wirklich fehlen, ändert sich laufend. */
@@ -38,25 +39,45 @@ function thunfisch() {
   return rezept;
 }
 
-test('eine zweite Sorte mit anderem Belag ist in Ordnung', () => {
+/** Dasselbe beim Maki. Von der Füllung darf es auch eine andere Menge sein. */
+function gurkenMaki() {
+  const rezept = structuredClone(maki());
+  rezept.id = 'gurken-maki';
+  rezept.zutaten[2] = { zutat: 'gurke', menge: 3 };
+  Object.assign(rezept.handgriffe[2]!, { id: 'gurke-einlegen', start: { zutat: 'gurke' } });
+  daten.rezepte.push(rezept);
+  daten.zutaten.zutaten.push({ ...structuredClone(zutat('lachs')), id: 'gurke' });
+  Object.assign(daten.texte, { 'rezept.gurken-maki': 'Gurken-Maki', 'handgriff.gurke-einlegen': 'Gurke einlegen' });
+  return rezept;
+}
+
+test('eine zweite Sorte mit anderem Belag oder anderer Füllung ist in Ordnung', () => {
   thunfisch();
+  Rezept.parse(gurkenMaki());
   expect(pruefeVerweise(daten).fehler).toEqual([]);
 });
 
 test.each<[string, () => void]>([
-  ['Rezept lachs-nigiri: Zutat "reis" fehlt', () => daten.zutaten.zutaten.shift()],
-  ['Rezept lachs-nigiri: Zutat "lachs" fehlt', () => daten.zutaten.zutaten.pop()],
+  ['Rezept lachs-nigiri: Zutat "tippfehler" fehlt', () => (nigiri().zutaten[0]!.zutat = 'tippfehler')],
+  ['balancing: zutatenreihe.plaetze: Zutat "tippfehler" fehlt', () => (daten.balancing.zutatenreihe.plaetze[3]!.nur = 'tippfehler')],
   ['Rezept lachs-nigiri: braucht 17 "lachs", eine Schüssel fasst nur 16', () => (nigiri().zutaten[1]!.menge = 17)],
-  ['Rezept lachs-nigiri: lässt sich nicht beginnen, der erste Handgriff muss kreisen sein', () => nigiri().handgriffe.shift()],
   ['Rezept lachs-nigiri: balancing: ablage.plaetze hat keinen Platz für "nigiri"', () => daten.balancing.ablage.plaetze.shift()],
-  ['Rezept lachs-nigiri, anrichten: ziel ist nicht teller.ort aus balancing', () => (daten.balancing.teller.ort = [0, 15])],
+  ['Rezept lachs-nigiri, anrichten: ziel ist nicht teller.ort aus balancing', () => Object.assign(nigiri().handgriffe.at(-1)!, { ziel: [0, 15] })],
   [
-    'Rezept thunfisch-nigiri: Erste Zutat und Handgriffe bis zum Belag müssen dieselben sein wie bei lachs-nigiri',
+    'Rezept thunfisch-nigiri: Zutaten und Handgriffe vor Belag oder Füllung müssen dieselben sein wie bei lachs-nigiri',
     () => (thunfisch().zutaten[0]!.menge = 2),
   ],
   [
-    'Rezept thunfisch-nigiri: Erste Zutat und Handgriffe bis zum Belag müssen dieselben sein wie bei lachs-nigiri',
+    'Rezept thunfisch-nigiri: Zutaten und Handgriffe vor Belag oder Füllung müssen dieselben sein wie bei lachs-nigiri',
     () => Object.assign(thunfisch().handgriffe[0]!, { runden: 3 }),
+  ],
+  [
+    'Rezept gurken-maki: Zutaten und Handgriffe vor Belag oder Füllung müssen dieselben sein wie bei lachs-maki',
+    () => (gurkenMaki().zutaten[1]!.menge = 3),
+  ],
+  [
+    'Rezept gurken-maki: Zutaten und Handgriffe vor Belag oder Füllung müssen dieselben sein wie bei lachs-maki',
+    () => Object.assign(gurkenMaki().handgriffe[1]!, { noetig: 50 }),
   ],
 ])('ein Fehler, den nur beide Dateien zusammen zeigen: %s', (meldung, aendere) => {
   aendere();
@@ -66,8 +87,7 @@ test.each<[string, () => void]>([
 test('ein Werkstück zählt nicht als Modell, auch wenn es kein Modell dieses Namens gibt', () => {
   daten.modelle = [];
   const namen = pruefeVerweise(daten).fehlendeModelle.map((zeile) => zeile.split(' ')[0]);
-  expect(namen).not.toContain('nigiri');
-  expect(namen).not.toContain('reisballen');
+  for (const werkstueck of ['nigiri', 'reisballen', 'maki-bluete']) expect(namen).not.toContain(werkstueck);
 });
 
 test('ein Teil mit fassungNach braucht ein Modell je Note, ein Teil ohne nur das eine', () => {
@@ -98,12 +118,19 @@ test.each<[string, () => void]>([
   ['rezepte/lachs-nigiri: andruecken.aufbau', () => (handgriff('tippen').aufbau[0]!.modell = 'tippfehler')],
   ['rezepte/lachs-nigiri: fisch-auflegen.gegenstand', () => (handgriff('ablegen').gegenstand = 'tippfehler')],
   ['rezepte/lachs-nigiri: werkstuecke.nigiri', () => (nigiri().werkstuecke.nigiri![1]!.modell = 'tippfehler')],
+  ['rezepte/lachs-maki: reis-verteilen.haufen', () => (handgriff('ausstreichen', maki()).haufen = 'tippfehler')],
+  ['rezepte/lachs-maki: rollen.rolle', () => (handgriff('rollen', maki()).rolle = 'tippfehler')],
+  ['rezepte/lachs-maki: schneiden.schnitte', () => (handgriff('linie', maki()).schnitte[1]!.modell = 'tippfehler')],
+  [
+    'rezepte/lachs-maki: rollen.wird; rezepte/lachs-maki: schneiden.schnitte',
+    () => (handgriff('rollen', maki()).wird = handgriff('linie', maki()).schnitte[0]!.modell = 'tippfehler'),
+  ],
 ])('ein Tippfehler im Modell erscheint mit seiner Fundstelle: %s', (stelle, vertippe) => {
   vertippe();
   // Das Schema allein merkt es nicht.
   Balancing.parse(daten.balancing);
   Zutaten.parse(daten.zutaten);
-  Rezept.parse(nigiri());
+  for (const rezept of daten.rezepte) Rezept.parse(rezept);
   expect(neuOhneModell()).toContain(`tippfehler (${stelle})`);
   expect(pruefeVerweise(daten).fehler).toEqual([]);
 });

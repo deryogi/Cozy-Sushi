@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { z } from 'zod';
-import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, rezeptDesDurchgangs, Szene, Texte, Zutaten } from '../src/schema/index.ts';
+import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, rezeptDesDurchgangs, sortenhandgriff, Szene, Texte, Zutaten } from '../src/schema/index.ts';
 
 const wurzel = join(import.meta.dirname, '..');
 
@@ -67,6 +67,10 @@ function genannteModelle({ rezepte, zutaten, balancing }: Inhalte): Map<string, 
       for (const { modell } of handgriff.aufbau) merkeName(modell, `${stelle}.aufbau`);
       if (handgriff.geste === 'ablegen') merkeName(handgriff.gegenstand, `${stelle}.gegenstand`);
       if (handgriff.geste === 'kreisen') for (const { modell } of handgriff.stufen) merke(modell, `${stelle}.stufen`);
+      if (handgriff.geste === 'ausstreichen') merke(handgriff.haufen, `${stelle}.haufen`);
+      if (handgriff.geste === 'rollen') merke(handgriff.rolle, `${stelle}.rolle`);
+      if (handgriff.geste === 'linie') for (const { modell } of handgriff.schnitte) merkeName(modell, `${stelle}.schnitte`);
+      if ('wird' in handgriff) merkeName(handgriff.wird, `${stelle}.wird`);
     }
   }
   for (const { id, regal, unterlage, modell, schneiden, fuellstaende } of zutaten.zutaten) {
@@ -89,10 +93,9 @@ function genannteModelle({ rezepte, zutaten, balancing }: Inhalte): Map<string, 
   return genannt;
 }
 
-/** Erste Zutat und Handgriffe bis vor den Belag: Solange die Sorte offen ist, gelten die der ersten Sorte dieser Art. */
-function vorDemBelag({ zutaten, handgriffe }: Rezept) {
-  const belag = handgriffe.findIndex((h) => h.geste === 'ablegen' && 'zutat' in h.start);
-  return [zutaten[0], handgriffe.slice(0, belag < 0 ? undefined : belag)];
+/** Zutaten und Handgriffe vor Belag oder Füllung: Solange die Sorte offen ist, gelten die der ersten Sorte dieser Art. */
+function vorDemBelag(rezept: Rezept) {
+  return [rezept.zutaten.slice(0, -1), rezept.handgriffe.slice(0, sortenhandgriff(rezept))];
 }
 
 /** `fehlendeModelle` nennt je Modell auch, wo es gebraucht wird. Das ist ein Hinweis, kein Fehler. */
@@ -127,6 +130,9 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
   for (const stufe of balancing.qualitaetsstufen) {
     verlange(`stufe.${stufe.id}` in texte, `Text "stufe.${stufe.id}" fehlt`);
   }
+  for (const { nur } of balancing.zutatenreihe.plaetze) {
+    verlange(nur === undefined || fassung.has(nur), `balancing: zutatenreihe.plaetze: Zutat "${nur}" fehlt`);
+  }
   for (const rezept of rezepte) {
     verlange(`rezept.${rezept.id}` in texte, `Text "rezept.${rezept.id}" fehlt`);
     for (const { zutat, menge } of rezept.zutaten) {
@@ -134,8 +140,6 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
       verlange(fasst !== undefined, `Rezept ${rezept.id}: Zutat "${zutat}" fehlt`);
       verlange(menge <= (fasst ?? menge), `Rezept ${rezept.id}: braucht ${menge} "${zutat}", eine Schüssel fasst nur ${fasst}`);
     }
-    // Die erste Zutat landet in der Mitte des ersten Handgriffs, und nur Kreisen hat eine.
-    verlange(rezept.handgriffe[0]!.geste === 'kreisen', `Rezept ${rezept.id}: lässt sich nicht beginnen, der erste Handgriff muss kreisen sein`);
     verlange(
       balancing.ablage.plaetze.some(({ sushi }) => sushi === rezept.sushi),
       `Rezept ${rezept.id}: balancing: ablage.plaetze hat keinen Platz für "${rezept.sushi}"`,
@@ -148,16 +152,10 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
     const erstes = rezeptDesDurchgangs({ sushi: rezept.sushi, rezept: null }, rezepte);
     verlange(
       isDeepStrictEqual(vorDemBelag(rezept), vorDemBelag(erstes)),
-      `Rezept ${rezept.id}: Erste Zutat und Handgriffe bis zum Belag müssen dieselben sein wie bei ${erstes.id}`,
+      `Rezept ${rezept.id}: Zutaten und Handgriffe vor Belag oder Füllung müssen dieselben sein wie bei ${erstes.id}`,
     );
     for (const handgriff of rezept.handgriffe) {
       verlange(`handgriff.${handgriff.id}` in texte, `Text "handgriff.${handgriff.id}" fehlt`);
-      if (handgriff.geste === 'ausstreichen') {
-        verlange(
-          handgriff.noetig <= handgriff.spalten * handgriff.zeilen,
-          `Rezept ${rezept.id}, ${handgriff.id}: noetig ist größer als die Zahl der Kästchen`,
-        );
-      }
     }
   }
 
