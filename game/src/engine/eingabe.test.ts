@@ -235,6 +235,7 @@ test.each<[string, () => void]>([
   ['das System nimmt den Finger weg (pointercancel)', () => zeiger('pointercancel', 0, 0)],
   ['der Browser hält den Finger nicht mehr fest', () => zeiger('lostpointercapture', 0, 0)],
   ['das Fenster verliert den Fokus', () => fenster.dispatchEvent(new Event('blur'))],
+  ['die Seite wird verlassen', () => fenster.dispatchEvent(new Event('pagehide'))],
   ['die Bildgröße ändert sich', () => fenster.dispatchEvent(new Event('resize'))],
   ['der Grafikkontext geht verloren', () => flaeche.dispatchEvent(new Event('webglcontextlost'))],
   [
@@ -298,6 +299,7 @@ test('nach dem Abmelden kommt nichts mehr', () => {
   zeiger('lostpointercapture', 240, 560);
   flaeche.dispatchEvent(new Event('webglcontextlost'));
   fenster.dispatchEvent(new Event('blur'));
+  fenster.dispatchEvent(new Event('pagehide'));
   fenster.dispatchEvent(new Event('resize'));
   dokument.hidden = true;
   dokument.dispatchEvent(new Event('visibilitychange'));

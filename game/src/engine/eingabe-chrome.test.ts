@@ -9,8 +9,9 @@ import type { Fingereingabe } from './eingabe.ts';
 
 /**
  * Was kommt aus echten Berührungen in Chrome an? Gemessen wird die Seite des Spiels als fertiger Build, mit allem,
- * was darin läuft. Einziger Zusatz: ein Leser auf der Zeichenfläche, der die Meldungen aufschreibt. Das Spiel selbst
- * liest den Finger noch nicht. Der Build entsteht hier neu, `dist` bleibt unberührt.
+ * was darin läuft. Dazu kommt ein zweiter Leser auf der Zeichenfläche, der die Meldungen aufschreibt, und der Knopf
+ * der Oberfläche fehlt: Er läge über den Orten, an denen hier die Finger aufsetzen. Der Build entsteht hier neu,
+ * `dist` bleibt unberührt.
  */
 type Fenster = { gemeldet: Fingereingabe[] };
 const MITSCHRIFT = `
@@ -38,7 +39,10 @@ beforeAll(async () => {
         name: 'mitschrift',
         transformIndexHtml: {
           order: 'pre',
-          handler: () => [{ tag: 'script', attrs: { type: 'module' }, children: MITSCHRIFT, injectTo: 'body' }],
+          handler: () => [
+            { tag: 'script', attrs: { type: 'module' }, children: MITSCHRIFT, injectTo: 'body' },
+            { tag: 'style', children: '.knopf { visibility: hidden }', injectTo: 'head' },
+          ],
         },
       },
     ],
@@ -65,7 +69,15 @@ async function oeffne(pixeldichte: number) {
   sitzung = await seite.context().newCDPSession(seite);
 }
 
-beforeEach(() => setzeFormat(390, 844), 30_000);
+/** Ein roter Test kann mitten in einer Geste enden. Der nächste beginnt trotzdem ohne Finger und mit leerer Mitschrift. */
+beforeEach(async () => {
+  // Liegt kein Finger auf, lehnt Chrome das Wegnehmen ab.
+  await beruehre('touchCancel').catch(() => undefined);
+  await seite.mouse.up();
+  await setzeFormat(390, 844);
+  await wartebild();
+  await gemeldet();
+}, 30_000);
 afterEach(() => expect(fehler.splice(0)).toEqual([]));
 
 /**
