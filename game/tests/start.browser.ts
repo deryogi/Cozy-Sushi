@@ -249,6 +249,35 @@ describe('Gesten', () => {
   });
 });
 
+test('die Seite nennt dem iPhone ein Symbol, das ausgeliefert wird und deckend ist (B-099)', async () => {
+  // Ohne Skripte: Es zählt, was in der ausgelieferten Seite selbst steht.
+  const seite = await browser.newPage({ javaScriptEnabled: false });
+  await seite.goto(adresse);
+  const verweise = await seite.$$eval('link[rel="apple-touch-icon"]', (links) => links.map((link) => link.getAttribute('href') ?? ''));
+  expect(verweise, 'Verweis apple-touch-icon').not.toEqual([]);
+
+  for (const verweis of verweise) {
+    // Mit / am Anfang ginge die Adresse am Unterordner vorbei. data: ist ein in die Seite eingebettetes Bild.
+    expect(verweis.startsWith('/'), verweis).toBe(false);
+    const ziel = new URL(verweis, adresse).href;
+    expect(ziel.startsWith(adresse) || ziel.startsWith('data:image/png;'), ziel).toBe(true);
+    // Das iPhone füllt durchsichtige Stellen dunkel, darum muss jeder Bildpunkt ganz deckend sein.
+    const bild = await seite.evaluate(async (url) => {
+      const antwort = await fetch(url);
+      if (!antwort.ok) return { status: antwort.status, durchsichtig: null };
+      const foto = await createImageBitmap(await antwort.blob());
+      const flaeche = new OffscreenCanvas(foto.width, foto.height).getContext('2d')!;
+      flaeche.drawImage(foto, 0, 0);
+      const { data } = flaeche.getImageData(0, 0, foto.width, foto.height);
+      let durchsichtig = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i]! < 255) durchsichtig += 1;
+      return { status: antwort.status, durchsichtig };
+    }, ziel);
+    expect(bild, verweis).toEqual({ status: 200, durchsichtig: 0 });
+  }
+  await seite.close();
+});
+
 test('Chrome hält den Build für installierbar, als App im Hochformat', async () => {
   // Im gewöhnlichen Testfenster meldet Chrome immer "in-incognito", darum ein eigenes Profil.
   const profil = mkdtempSync(join(tmpdir(), 'cozy-sushi-profil-'));
