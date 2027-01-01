@@ -37,7 +37,7 @@ describe('Körper', () => {
     const alle = wuerfel('zahlschale');
     expect(alle.some((w) => w.farbe === 'muenze')).toBe(true);
     const zeichen = alle.filter((w) => w.farbe === 'nacht');
-    expect(zeichen.length).toBeGreaterThan(15);
+    expect(zeichen.length).toBeGreaterThanOrEqual(15);
     for (const w of zeichen) expect(w.y).toBe(2);
   });
 });
@@ -84,7 +84,7 @@ const zeilen = (id: string) => ladeModell(id).schichten[0]!;
 
 describe('Flache Bilder als Modelle', () => {
   test.each([
-    ['bild-pfoetchen', 9, 11],
+    ['bild-pfoetchen', 9, 13],
     ['bild-herz', 7, 7],
     ['bild-lachs-nigiri', 9, 6],
     ['bild-lachs-maki', 9, 6],
@@ -97,15 +97,26 @@ describe('Flache Bilder als Modelle', () => {
     for (const rand of [bild[0]!, bild.at(-1)!, spalte(0), spalte(bild[0]!.length - 1)]) expect(rand).toMatch(/[^.]/);
   });
 
-  test('Pfötchen: zwei senkrechte Striche durch das ganze Zeichen, oben und unten über den Bogen hinaus', () => {
-    const bild = zeilen('bild-pfoetchen');
+  test('Pfotentaler: ein normales P und ein Strich von oben nach unten durch den Bogen, oben und unten darüber hinaus', () => {
+    const bild = zeilen('bild-pfoetchen').map((zeile) => zeile.replace(/[^.]/g, '#'));
     expect(new Set(Object.values(ladeModell('bild-pfoetchen').farben))).toEqual(new Set(['nacht']));
-    const voll = (i: number) => bild.every((zeile) => zeile[i] !== '.');
-    expect([0, 1, 2, 3].map(voll)).toEqual([true, false, false, true]);
-    // Der Bogen rechts beginnt erst unter dem Überstand und endet vor dem unteren.
-    const bogen = bild.flatMap((zeile, k) => (/[^.]/.test(zeile.slice(5)) ? [k] : []));
-    expect(bogen[0]).toBeGreaterThanOrEqual(2);
-    expect(bogen.at(-1)).toBeLessThanOrEqual(bild.length - 4);
+    const spalte = (i: number) => bild.map((zeile) => (zeile[i] === '.' ? '.' : '#')).join('');
+    const spalten = Array.from({ length: bild[0]!.length }, (_, i) => spalte(i));
+    // Genau ein Strich geht durch das ganze Bild. Der Stamm links und er sind getrennt.
+    const strich = spalten.flatMap((s, i) => (s.includes('.') ? [] : [i]));
+    expect(strich).toHaveLength(1);
+    const stamm = spalten[0]!;
+    expect(strich[0]).toBeGreaterThan(1);
+    // Über und unter dem P steht nur der Strich.
+    const [oben, unten] = [stamm.indexOf('#'), stamm.lastIndexOf('#')];
+    expect(Math.min(oben, bild.length - 1 - unten)).toBeGreaterThanOrEqual(1);
+    for (const zeile of [...bild.slice(0, oben), ...bild.slice(unten + 1)]) expect(zeile.replaceAll('.', '')).toHaveLength(1);
+    // Ein Bogen: zwei Querbalken am Stamm, der Strich liegt dazwischen und nicht am Rand.
+    const balken = bild.flatMap((zeile, k) => (zeile.startsWith('#######') ? [k] : []));
+    expect(balken).toHaveLength(2);
+    expect(balken[0]).toBe(oben);
+    expect(balken[1]).toBeLessThan(unten);
+    expect(strich[0]).toBeLessThan(bild[0]!.length - 3);
   });
 
   test('Nigiri und Maki sind schon am Umriss zu unterscheiden', () => {

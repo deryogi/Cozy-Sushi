@@ -4,17 +4,19 @@
   "farben": {"a":"nacht"},
   "schichten": [
     [
-      "a..a....",
-      "a..a....",
-      "aaaaaaa.",
-      "a..a..aa",
-      "a..a..aa",
-      "a..a..aa",
-      "aaaaaaa.",
-      "a..a....",
-      "aaaa....",
-      "a..a....",
-      "a..a...."
+      "....a....",
+      "....a....",
+      "aaaaaaaa.",
+      "aa..a..aa",
+      "aa..a..aa",
+      "aa..a..aa",
+      "aaaaaaaa.",
+      "aa..a....",
+      "aa..a....",
+      "aa..a....",
+      "aa..a....",
+      "....a....",
+      "....a...."
     ]
   ]
 }

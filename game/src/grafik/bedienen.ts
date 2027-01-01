@@ -189,7 +189,7 @@ function zeilenBild(zeilen: readonly Blasenzeile[], mitte: number): Flaeche[] {
   const hoehe = zeilen.length > 1 ? INNEN.doppelt : INNEN.einzeln;
   const paare = zeilen.map(({ bild, zahl }) => {
     const pixel = raster(bild);
-    // Das Zeichen ist 11 Zeilen hoch, neben ihm stehen die Ziffern genauso hoch. Stückbilder sind breiter als hoch.
+    // Zeichen und Bilder füllen die Zeile, beim Zeichen samt Überstand des Strichs. Stückbilder sind breiter als hoch.
     const bildteil = teil(bild === PFOETCHEN ? pixel.map((zeile) => zeile.map((f) => f && DUNKEL)) : pixel, hoehe);
     const zahlteil = zahl === undefined ? undefined : teil(ziffern(zahl), hoehe * 0.9);
     const zuerstBild = ZEICHEN_ZUERST.includes(bild);
