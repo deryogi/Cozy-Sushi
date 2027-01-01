@@ -1,0 +1,86 @@
+import { describe, expect, test } from 'vitest';
+import { leseInhalte } from '../../tools/inhalte-lesen.ts';
+import { type Ereignis, lage, type Spiel } from '../schema/index.ts';
+import { erzeugeSpiel } from './index.ts';
+import {
+  bogen,
+  fahre,
+  geladen,
+  hole,
+  LACHS_PLATZ,
+  legeAb,
+  NIGIRI,
+  nimmReis,
+  raeumeEin,
+  REIS_PLATZ,
+  schneideFertig,
+  schuessel,
+  tippe,
+  zug,
+} from './spielen.probe.ts';
+
+const inhalte = leseInhalte();
+const { ablauf, teller, ablage } = inhalte.balancing;
+
+// Der ganze Weg aus Design 2.9 und 2.4, vom ersten Öffnen bis aufs Brettchen, nur mit Fingereingaben und Zeit.
+describe('vom leeren Spiel bis zum Nigiri auf dem Brettchen', () => {
+  test('holen, schneiden, einräumen, Reis nehmen, Nigiri machen, ablegen', () => {
+    const spiel: Spiel = erzeugeSpiel(inhalte, null, 1);
+    const ereignisse: Ereignis['art'][] = [];
+    const merke = (neue: Ereignis[]) => {
+      ereignisse.push(...neue.map((e) => e.art));
+      expect(geladen(spiel)).toEqual(spiel.stand);
+    };
+
+    merke(hole(inhalte, spiel, 'reis'));
+    merke(raeumeEin(inhalte, spiel, REIS_PLATZ));
+    merke(hole(inhalte, spiel, 'lachs'));
+    merke(schneideFertig(inhalte, spiel));
+    merke(raeumeEin(inhalte, spiel, LACHS_PLATZ));
+    expect(lage(spiel.stand)).toBe('frei');
+    expect(spiel.stand.zutatenreihe).toEqual([{ zutat: 'reis', menge: 20 }, { zutat: 'lachs', menge: 8 }, null]);
+    expect(spiel.stand.bekannteZutaten).toEqual(['reis', 'lachs']);
+
+    merke(nimmReis(inhalte, spiel));
+    spiel.vergehen(ablauf.uebergang);
+    merke(fahre(spiel, bogen(0, 725)));
+    merke(spiel.eingabe({ art: 'absetzen' }));
+    spiel.vergehen(ablauf.uebergang);
+    merke(legeAb(inhalte, spiel, schuessel(inhalte, LACHS_PLATZ), [0, 10]));
+    spiel.vergehen(ablauf.uebergang);
+    merke(tippe(spiel, [-10, 0]));
+    merke(tippe(spiel, [10, 0]));
+    spiel.vergehen(ablauf.uebergang);
+    merke(legeAb(inhalte, spiel, [0, -26], teller.ort));
+    spiel.vergehen(100);
+    merke(zug(spiel, teller.ort, [ablage.ort[0], ablage.ort[1] - inhalte.balancing.gesten.ablegenSchwebehoehe]));
+    spiel.vergehen(ablauf.tellerHinaus);
+
+    expect(ereignisse).toEqual([
+      'regalGeoeffnet',
+      'geholt',
+      'eingeraeumt',
+      'regalGeoeffnet',
+      'geholt',
+      ...Array(7).fill('geschnitten'),
+      'eingeraeumt',
+      'durchgangBegonnen',
+      'handgriffFertig',
+      'handgriffFertig',
+      'teilschritt',
+      'teilschritt',
+      'handgriffFertig',
+      'handgriffFertig',
+      'durchgangFertig',
+      'abgelegt',
+    ]);
+    expect(lage(spiel.stand)).toBe('frei');
+    expect(spiel.stand).toMatchObject({
+      zutatenreihe: [{ zutat: 'reis', menge: 19 }, { zutat: 'lachs', menge: 7 }, null],
+      ablage: [{ rezept: NIGIRI, qualitaet: 100 }],
+      geholt: null,
+      durchgang: null,
+      vorDemChef: null,
+    });
+  });
+});

@@ -4,24 +4,22 @@ import { TOLERANZ } from './toleranz.ts';
 
 type Art = NonNullable<Spielstand['ablauf']>['art'];
 
+/** Jeder Abschnitt heißt in den Daten wie seine Art, nur die Dauer der Blüten wird gerechnet. */
 function dauer(art: Art, { vorDemChef }: Spielstand, { ablauf }: Balancing): number {
-  switch (art) {
-    case 'uebergang':
-      return ablauf.uebergang;
-    case 'blueten':
-      return vorDemChef!.blueten * ablauf.bluetenAbstand + ablauf.bluetenStehen;
-    case 'zumRuheplatz':
-      return ablauf.tellerGleitet;
-    case 'tellerHinaus':
-      return ablauf.tellerHinaus;
-  }
+  return art === 'blueten' ? vorDemChef!.blueten * ablauf.bluetenAbstand + ablauf.bluetenStehen : ablauf[art];
 }
 
-const DANACH: Record<Art, Spielstand['ablauf']> = {
-  uebergang: null,
-  blueten: { art: 'zumRuheplatz', seit: 0 },
-  zumRuheplatz: null,
-  tellerHinaus: null,
+/** Was sich am Ende eines Abschnitts ändert. */
+const DANACH: Record<Art, Partial<Spielstand>> = {
+  uebergang: { ablauf: null },
+  blueten: { ablauf: { art: 'ablageHerein', seit: 0 } },
+  ablageHerein: { ablauf: null },
+  tellerHinaus: { ablauf: null },
+  regalAuf: { ablauf: null },
+  regalZu: { ablauf: null },
+  nachruecken: { ablauf: null },
+  faechern: { ablauf: null },
+  eingeraeumt: { ablauf: null, geholt: null },
 };
 
 /**
@@ -37,7 +35,7 @@ export function vergangen(stand: Spielstand, sekunden: number, balancing: Balanc
     const ende = dauer(art, jetzt, balancing);
     if (seit < ende - TOLERANZ) return { ...jetzt, ablauf: { art, seit } };
     rest = Math.max(0, seit - ende);
-    jetzt = { ...jetzt, ablauf: DANACH[art] };
+    jetzt = { ...jetzt, ...DANACH[art] };
   }
   const { durchgang } = jetzt;
   return durchgang ? { ...jetzt, durchgang: { ...durchgang, seit: durchgang.seit + rest } } : jetzt;
