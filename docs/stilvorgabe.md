@@ -120,7 +120,7 @@ Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuf
 
 **Am Tresen (E-032)**
 
-- **Abstand:** Die Vorderseite des Gasts reicht bis an die Hinterkante der Theke, vom Boden dazwischen ist nichts zu sehen (Plätze bei z = −72, Theke hinten bei z = −62).
+- **Abstand:** Die Vorderseite des Gasts reicht bis an die Hinterkante der Theke, vom Boden dazwischen ist nichts zu sehen (Plätze bei z = −73, Theke hinten bei z = −62). Der Bauch ragt dabei nicht in die Holzleiste (B-127).
 - **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur der servierte Teller steht unten vor der Brust.
 - **Seitlich:** Jeder Gast sitzt über seiner Bestellkarte, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
 - **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, beide gleich. Er bleibt Modell und Platz und steht halb unter der Überkragung der Theke. In der Sicht schräg von oben ist er ganz zu sehen.
