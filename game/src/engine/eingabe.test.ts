@@ -141,6 +141,88 @@ test('ging das Abheben verloren, bricht der nächste erste Finger die alte Geste
   expect(arten()).toEqual(['aufsetzen', 'abbrechen', 'aufsetzen', 'absetzen']);
 });
 
+test('wer außerhalb der Arbeitsfläche aufsetzt, zählt nicht und sperrt den nächsten Finger nicht', () => {
+  zeiger('pointerdown', 8, 320); // (-48, 60), der haltende Daumen
+  zeiger('pointerdown', 200, 680, ZWEITER);
+  zeiger('pointermove', 12, 320);
+  zeiger('pointermove', 240, 680, ZWEITER);
+  zeiger('pointerup', 240, 680, ZWEITER);
+  expect(arten()).toEqual(['aufsetzen', 'ziehen', 'absetzen']);
+  expect(orte()).toEqual([[0, -30], [10, -30]]);
+  expect(flaeche.gehalten).toEqual([2]);
+});
+
+test('hebt der Daumen außerhalb ab und setzt dort neu auf, läuft die Geste des zählenden weiter', () => {
+  zeiger('pointerdown', 8, 320);
+  zeiger('pointerdown', 200, 680, ZWEITER);
+  zeiger('pointerup', 8, 320);
+  // Nicht „primär", denn der zählende Finger liegt noch auf.
+  zeiger('pointerdown', 8, 320, { pointerId: 3, isPrimary: false });
+  zeiger('pointermove', 240, 680, ZWEITER);
+  zeiger('pointerup', 240, 680, ZWEITER);
+  expect(arten()).toEqual(['aufsetzen', 'ziehen', 'absetzen']);
+});
+
+test.each(['touch', 'mouse'])('außerhalb aufgesetzt und hineingezogen meldet nichts (%s)', (pointerType) => {
+  const angaben = { ...ERSTER, pointerType };
+  zeiger('pointerdown', 200, 320, angaben);
+  zeiger('pointermove', 200, 560, angaben);
+  zeiger('pointerup', 200, 560, angaben);
+  expect(gemeldet).toEqual([]);
+  expect(flaeche.gehalten).toEqual([]);
+
+  zeiger('pointerdown', 200, 560, angaben);
+  expect(arten()).toEqual(['aufsetzen']);
+});
+
+test('ist ein draußen aufgesetzter Finger hineingerutscht, zählt trotzdem der nächste, der drinnen aufsetzt', () => {
+  zeiger('pointerdown', 8, 320);
+  zeiger('pointermove', 200, 560);
+  zeiger('pointerdown', 200, 680, ZWEITER);
+  zeiger('pointermove', 240, 560);
+  zeiger('pointerup', 240, 560);
+  expect(arten()).toEqual(['aufsetzen']);
+  expect(orte()).toEqual([[0, -30]]);
+});
+
+test.each<[number, number, number[][]]>([
+  [400, 384, [[50, 44]]],
+  [0, 736, [[-50, -44]]],
+  [200, 383, []],
+  [200, 737, []],
+])('der Rand der Arbeitsfläche gehört dazu, knapp daneben zählt nicht: Pixel (%i, %i)', (px, py, erwartet) => {
+  zeiger('pointerdown', px, py);
+  expect(orte()).toEqual(erwartet);
+});
+
+test('setzt der Daumen zuerst drinnen auf, zählt er, der zweite auch nach dem Abheben des Daumens nicht', () => {
+  zeiger('pointerdown', 8, 480);
+  zeiger('pointerdown', 200, 680, ZWEITER);
+  zeiger('pointermove', 240, 680, ZWEITER);
+  zeiger('pointerup', 8, 480);
+  zeiger('pointermove', 200, 680, ZWEITER);
+  zeiger('pointerup', 200, 680, ZWEITER);
+  expect(arten()).toEqual(['aufsetzen', 'absetzen']);
+  expect(orte()).toEqual([[-48, 20]]);
+});
+
+test('drinnen aufgesetzt zählt der Finger bis zum Abheben, auch außerhalb der Arbeitsfläche', () => {
+  zeiger('pointerdown', 200, 560);
+  zeiger('pointermove', 200, 320);
+  zeiger('pointermove', 200, 280);
+  zeiger('pointerup', 200, 280);
+  expect(arten()).toEqual(['aufsetzen', 'ziehen', 'ziehen', 'absetzen']);
+  expect(orte()).toEqual([[0, 0], [0, 60], [0, 70]]);
+});
+
+test('ging das Abheben verloren, beendet auch ein erster Finger außerhalb die alte Geste, ohne selbst zu zählen', () => {
+  zeiger('pointerdown', 200, 560);
+  zeiger('pointerdown', 8, 320, { pointerId: 7, isPrimary: true });
+  expect(arten()).toEqual(['aufsetzen', 'abbrechen']);
+  zeiger('pointerdown', 200, 680, { pointerId: 8, isPrimary: false });
+  expect(arten()).toEqual(['aufsetzen', 'abbrechen', 'aufsetzen']);
+});
+
 test('die Maus stört eine Geste mit dem Finger nicht, und nur ihre linke Taste zählt', () => {
   zeiger('pointerdown', 200, 560);
   zeiger('pointerdown', 100, 400, { pointerId: 9, isPrimary: true, pointerType: 'mouse' });
