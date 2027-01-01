@@ -14,7 +14,7 @@ Was „für alle" gilt, kann der Vorlage vorgeschlagen werden. Übernommen wird 
 ```
 
 Markierung: **nur hier** (Zuschnitt auf dieses Spiel) oder **für alle** (würde jedem Projekt nützen).
-Die nächste freie Nummer ist **FA-006**.
+Die nächste freie Nummer ist **FA-007**.
 
 ## Einträge
 
