@@ -220,9 +220,23 @@ export function verstreiche(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereign
   return [...ereignisse, ...fahre(spiel, schlange(inhalte)), ...absetzen(spiel)];
 }
 
-export function legeLachs(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
-  const [x, y] = makiHandgriff(inhalte, 'ablegen', 'lachs-einlegen').ziel;
+/** Zieht eine Scheibe Lachs aus der Schüssel vor die Matte, `daneben` rechts neben das Ziel. */
+export function legeScheibe(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const [x, y] = makiHandgriff(inhalte, 'ablegen', 'lachs-hinlegen').ziel;
   return legeAb(inhalte, spiel, schuessel(inhalte, LACHS_PLATZ), [x + daneben, y]);
+}
+
+/** Der Schnitt durch die Scheibe. Er liegt waagerecht, darum ist `daneben` nach hinten verschoben. */
+export function schneideLachs(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const { messVon, messBis } = makiHandgriff(inhalte, 'linie', 'lachs-schneiden').schnitte[0]!.linie;
+  return zug(spiel, [messVon[0], messVon[1] + daneben], [messBis[0], messBis[1] + daneben]);
+}
+
+/** Schiebt die Streifen auf den Reis, `daneben` rechts neben das Ziel. */
+export function legeStreifen(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
+  const handgriff = makiHandgriff(inhalte, 'ablegen', 'lachs-einlegen');
+  const [x, y] = handgriff.ziel;
+  return legeAb(inhalte, spiel, handgriff.start as Ort, [x + daneben, y]);
 }
 
 /** Ein Zug über den ganzen Rollweg, dabei um `grad` schräg nach rechts. */
@@ -235,7 +249,7 @@ export function rolle(inhalte: Inhalte, spiel: Spiel, grad = 0): Ereignis[] {
 export function halbiere(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[] {
   const bisher = spiel.stand.durchgang?.zwischenstand;
   const nummer = bisher?.geste === 'linie' ? bisher.abstaende.length : 0;
-  const { messVon, messBis } = makiHandgriff(inhalte, 'linie').schnitte[nummer]!.linie;
+  const { messVon, messBis } = makiHandgriff(inhalte, 'linie', 'schneiden').schnitte[nummer]!.linie;
   const ereignisse = zug(spiel, [messVon[0] + daneben, messVon[1]], [messBis[0] + daneben, messBis[1]]);
   if (lage(spiel.stand) === 'umlegen') spiel.vergehen(inhalte.balancing.ablauf.umlegen);
   return ereignisse;
@@ -247,14 +261,16 @@ export function richteAn(inhalte: Inhalte, spiel: Spiel, daneben = 0): Ereignis[
   return legeAb(inhalte, spiel, anrichten.start as Ort, [x + daneben, y]);
 }
 
-/** Womit jeder der sechs Handgriffe die Note trifft, mit den Grenzwerten aus den Daten. */
+/** Womit jeder der acht Handgriffe die Note trifft, mit den Grenzwerten aus den Daten. */
 const MAKI_HANDGRIFFE: ((inhalte: Inhalte, spiel: Spiel, note: Note) => Ereignis[])[] = [
   (i, s, note) => legeNori(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
   (i, s, note) => {
     legeHaufen(i, s);
     return verstreiche(i, s, { sauber: 0, ordentlich: 60, eigenwillig: 240 }[note]);
   },
-  (i, s, note) => legeLachs(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
+  (i, s, note) => legeScheibe(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
+  (i, s, note) => schneideLachs(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 12 }[note]),
+  (i, s, note) => legeStreifen(i, s, { sauber: 0, ordentlich: 7, eigenwillig: 15 }[note]),
   (i, s, note) => rolle(i, s, { sauber: 0, ordentlich: 20, eigenwillig: 35 }[note]),
   (i, s, note) => {
     const daneben = { sauber: 0, ordentlich: 7, eigenwillig: 12 }[note];

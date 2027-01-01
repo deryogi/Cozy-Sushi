@@ -12,8 +12,9 @@ import {
   LACHS_PLATZ,
   legeAb,
   legeHaufen,
-  legeLachs,
   legeNori,
+  legeScheibe,
+  legeStreifen,
   macheMaki,
   macheMakiBis,
   macheNigiri,
@@ -26,6 +27,7 @@ import {
   REIS_PLATZ,
   richteAn,
   rolle,
+  schneideLachs,
   schuessel,
   tippe,
   verstreiche,
@@ -36,9 +38,11 @@ const inhalte = leseInhalte();
 const { ablauf, gesten, ablage, teller, versatz, noten, lager } = inhalte.balancing;
 const NORI = makiHandgriff(inhalte, 'ablegen', 'noriblatt-legen');
 const REIS = makiHandgriff(inhalte, 'ausstreichen');
-const LACHS = makiHandgriff(inhalte, 'ablegen', 'lachs-einlegen');
+const SCHEIBE = makiHandgriff(inhalte, 'ablegen', 'lachs-hinlegen');
+const LACHSSCHNITT = makiHandgriff(inhalte, 'linie', 'lachs-schneiden').schnitte[0]!.linie;
+const STREIFEN = makiHandgriff(inhalte, 'ablegen', 'lachs-einlegen');
 const ROLLEN = makiHandgriff(inhalte, 'rollen');
-const SCHNITTE = makiHandgriff(inhalte, 'linie').schnitte;
+const SCHNITTE = makiHandgriff(inhalte, 'linie', 'schneiden').schnitte;
 const rezept = inhalte.rezepte.find((r) => r.id === MAKI)!;
 const STUECKE = rezept.ergibt.stuecke;
 const bedarf = (zutat: string) => rezept.zutaten.find((z) => z.zutat === zutat)!.menge;
@@ -239,29 +243,125 @@ describe('M2 Reis verteilen', () => {
   });
 });
 
-describe('M3 Lachs einlegen', () => {
-  test('nur der Lachs geht, mit ihm steht die Sorte fest, und zwei Scheiben sind weg', () => {
+describe('M3a Lachs hinlegen', () => {
+  test('nur der Lachs geht, mit ihm steht die Sorte fest, und eine Scheibe ist weg', () => {
     const spiel = beimMaki(inhalte, 2);
     expect(tippe(spiel, schuessel(inhalte, REIS_PLATZ))).toEqual([{ art: 'platzWippt', platz: REIS_PLATZ }]);
     expect(tippe(spiel, schuessel(inhalte, NORI_PLATZ))).toEqual([{ art: 'platzWippt', platz: NORI_PLATZ }]);
+    expect(spiel.stand.durchgang?.rezept).toBeNull();
 
-    expect(legeLachs(inhalte, spiel)).toMatchObject([{ art: 'handgriffFertig', handgriff: LACHS.id, note: 'sauber' }]);
+    expect(legeScheibe(inhalte, spiel)).toMatchObject([{ art: 'handgriffFertig', handgriff: SCHEIBE.id, note: 'sauber' }]);
 
+    expect(bedarf('lachs')).toBe(1);
     expect(spiel.stand.durchgang?.rezept).toBe(MAKI);
-    expect(mengen(spiel)).toEqual([9, 16, 6]);
+    expect(mengen(spiel)).toEqual([9, 16, 7]);
+    expect(lage(spiel.stand)).toBe('uebergang');
   });
 
-  test('weit daneben gleitet er zurück, nichts ist verbraucht', () => {
+  test('die letzte Scheibe reicht, danach ist die Schüssel leer', () => {
+    const spiel = mitMenge(LACHS_PLATZ, 1);
+    macheMakiBis(inhalte, spiel, 2);
+
+    legeScheibe(inhalte, spiel);
+
+    expect(spiel.stand.zutatenreihe[LACHS_PLATZ]).toBeNull();
+    expect(spiel.stand.durchgang?.rezept).toBe(MAKI);
+  });
+
+  test('weit daneben gleitet sie zurück, nichts ist verbraucht, und die Sorte bleibt offen', () => {
     const spiel = beimMaki(inhalte, 2);
     const stand = geladen(spiel);
 
-    expect(legeLachs(inhalte, spiel, gesten.ablegenZielradius + 0.1)).toEqual([]);
+    expect(legeScheibe(inhalte, spiel, gesten.ablegenZielradius + 0.1)).toEqual([]);
     expect(geladen(spiel)).toEqual(stand);
   });
 });
 
-describe('M4 Rollen', () => {
+describe('M3b Lachs schneiden', () => {
   const offen = () => beimMaki(inhalte, 3);
+  const { messVon, messBis } = LACHSSCHNITT;
+
+  test('ein Schnitt genügt, ohne Umlegen, und es geht kein Lachs mehr ab', () => {
+    const spiel = offen();
+    const vorher = mengen(spiel);
+
+    expect(schneideLachs(inhalte, spiel)).toMatchObject([
+      { art: 'teilschritt', nummer: 0 },
+      { art: 'handgriffFertig', handgriff: 'lachs-schneiden', note: 'sauber', abweichung: 0 },
+    ]);
+
+    expect(geladen(spiel)).toMatchObject({ durchgang: { zwischenstand: null }, ablauf: { art: 'uebergang', seit: 0 } });
+    expect(mengen(spiel)).toEqual(vorher);
+  });
+
+  test.each([
+    [0, 'sauber'],
+    [7, 'ordentlich'],
+    [12, 'eigenwillig'],
+  ] as [number, Note][])('%i %%B neben der Linie: %s', (daneben, note) => {
+    expect(schneideLachs(inhalte, offen(), daneben).at(-1)).toMatchObject({ note, abweichung: expect.closeTo(daneben) });
+  });
+
+  test('ein halber Schnitt bleibt stehen, und die andere Hälfte genügt', () => {
+    const spiel = offen();
+    const mitte: Ort = [(messVon[0] + messBis[0]) / 2, messVon[1]];
+
+    zug(spiel, messVon, mitte);
+
+    expect(zwischenstand(spiel)).toMatchObject({ geste: 'linie', abstaende: [], angeschnitten: { von: 0, bis: 0.5 } });
+    expect(zug(spiel, mitte, messBis).map((e) => e.art)).toEqual(['teilschritt', 'handgriffFertig']);
+  });
+});
+
+describe('M3c Lachs einlegen', () => {
+  const offen = () => beimMaki(inhalte, 4);
+  const start = STREIFEN.start as Ort;
+
+  test('die Streifen hängen am Finger und liegen auf dem Reis, ohne dass noch etwas abgeht', () => {
+    const spiel = offen();
+    const vorher = mengen(spiel);
+    spiel.eingabe({ art: 'aufsetzen', ort: start });
+    expect(spiel.gezogen).toMatchObject({ was: 'gegenstand' });
+    absetzen(spiel);
+
+    expect(legeStreifen(inhalte, spiel)).toMatchObject([{ art: 'handgriffFertig', handgriff: STREIFEN.id, note: 'sauber' }]);
+
+    expect(mengen(spiel)).toEqual(vorher);
+  });
+
+  test('aus der Schüssel geht jetzt nichts mehr', () => {
+    const spiel = offen();
+
+    expect(tippe(spiel, schuessel(inhalte, LACHS_PLATZ))).toEqual([]);
+    expect(spiel.gezogen).toBeNull();
+  });
+
+  test('auch an ihren Enden, 28 %B neben der Mitte, lassen sie sich greifen', () => {
+    const spiel = offen();
+
+    for (const seite of [-1, 1]) {
+      spiel.eingabe({ art: 'aufsetzen', ort: [start[0] + seite * 28, start[1]] });
+      expect(spiel.gezogen).toMatchObject({ was: 'gegenstand' });
+      spiel.eingabe({ art: 'abbrechen' });
+    }
+    spiel.eingabe({ art: 'aufsetzen', ort: [start[0] + gesten.ablegenGreifradius + 0.1, start[1]] });
+    expect(spiel.gezogen).toBeNull();
+  });
+
+  test('weit daneben bleiben sie liegen und lassen sich dort wieder greifen', () => {
+    const spiel = offen();
+    const [x, y] = STREIFEN.ziel;
+
+    expect(legeStreifen(inhalte, spiel, gesten.ablegenZielradius + 0.1)).toEqual([]);
+
+    const liegt: Ort = [x + gesten.ablegenZielradius + 0.1, y];
+    expect(zwischenstand(spiel)).toMatchObject({ geste: 'ablegen', ort: [expect.closeTo(liegt[0]), liegt[1]] });
+    expect(legeAb(inhalte, spiel, liegt, STREIFEN.ziel)).toMatchObject([{ art: 'handgriffFertig', handgriff: STREIFEN.id }]);
+  });
+});
+
+describe('M4 Rollen', () => {
+  const offen = () => beimMaki(inhalte, 5);
   const stueck = ROLLEN.weg / ROLLEN.abschnitte;
 
   test('es zählt nur neuer Weg nach oben, jeder Zug von dort, wo er aufsetzt', () => {
@@ -333,7 +433,7 @@ describe('M4 Rollen', () => {
 });
 
 describe('M5 Schneiden', () => {
-  const offen = () => beimMaki(inhalte, 4);
+  const offen = () => beimMaki(inhalte, 6);
 
   test('dreimal halbieren, dazwischen legen sich die Teile um', () => {
     const spiel = offen();
@@ -389,7 +489,7 @@ describe('M5 Schneiden', () => {
 
 describe('umlegen sperrt jede Eingabe', () => {
   test.each([1, 2])('nach Schnitt %i', (schnitte) => {
-    const spiel = beimMaki(inhalte, 4);
+    const spiel = beimMaki(inhalte, 6);
     for (let i = 1; i < schnitte; i++) halbiere(inhalte, spiel);
     const { messVon, messBis } = SCHNITTE[schnitte - 1]!.linie;
     fahre(spiel, [messVon, messBis]);
@@ -421,7 +521,7 @@ describe('umlegen sperrt jede Eingabe', () => {
   });
 
   test('die Zeit dafür zählt nicht zur Dauer des Handgriffs', () => {
-    const spiel = beimMaki(inhalte, 4);
+    const spiel = beimMaki(inhalte, 6);
     const seit = spiel.stand.durchgang!.seit;
     const { messVon, messBis } = SCHNITTE[0]!.linie;
     zug(spiel, messVon, messBis);
@@ -433,8 +533,8 @@ describe('umlegen sperrt jede Eingabe', () => {
 });
 
 describe('M6 Anrichten und Qualität', () => {
-  test('alle 8 Stücke bleiben auf dem Teller, mit der Note aller sechs Handgriffe', () => {
-    const spiel = beimMaki(inhalte, 5);
+  test('alle 8 Stücke bleiben auf dem Teller, mit der Note aller acht Handgriffe', () => {
+    const spiel = beimMaki(inhalte, 7);
 
     const ereignisse = richteAn(inhalte, spiel);
 
@@ -445,7 +545,7 @@ describe('M6 Anrichten und Qualität', () => {
       vorDemChef: { rezept: MAKI, stuecke: STUECKE, qualitaet: 100 },
       bekannteRezepte: [MAKI],
     });
-    expect(spiel.stand.vorDemChef!.handgriffe).toHaveLength(6);
+    expect(spiel.stand.vorDemChef!.handgriffe).toHaveLength(8);
   });
 
   const S: Note = 'sauber';
@@ -454,8 +554,8 @@ describe('M6 Anrichten und Qualität', () => {
 
   // Die Rechenbeispiele aus Design 2.6.
   test.each([
-    ['3 Sauber, 3 Ordentlich', [S, O, S, O, S, O], 88, 'schoener-teller', 2],
-    ['6 Eigenwillig', [E, E, E, E, E, E], 50, 'hausgemacht', 1],
+    ['4 Sauber, 4 Ordentlich', [S, O, S, O, S, O, S, O], 88, 'schoener-teller', 2],
+    ['8 Eigenwillig', [E, E, E, E, E, E, E, E], 50, 'hausgemacht', 1],
   ] as [string, Note[], number, string, number][])('%s', (_, gewollt, qualitaet, stufe, blueten) => {
     const spiel = mitMakiVorrat(inhalte);
 
@@ -463,8 +563,8 @@ describe('M6 Anrichten und Qualität', () => {
 
     expect(ereignisse.flatMap((e) => (e.art === 'handgriffFertig' ? [e.note] : []))).toEqual(gewollt);
     expect(spiel.stand.vorDemChef).toMatchObject({ qualitaet, stufe, blueten });
-    expect(Math.round(gewollt.reduce((summe, note) => summe + noten[note].punkte, 0) / 6)).toBe(qualitaet);
-    expect(mengen(spiel)).toEqual([9, 16, 6]);
+    expect(Math.round(gewollt.reduce((summe, note) => summe + noten[note].punkte, 0) / 8)).toBe(qualitaet);
+    expect(mengen(spiel)).toEqual([9, 16, 7]);
   });
 });
 
@@ -505,7 +605,7 @@ describe('Maki und Ablage', () => {
 
     expect(aufDieAblage(spiel)).toEqual([{ art: 'ablageWippt', sushi: 'maki' }]);
     expect(geladen(spiel)).toEqual(stand);
-    expect(mengen(spiel)).toEqual([8, 12, 4]);
+    expect(mengen(spiel)).toEqual([8, 12, 6]);
   });
 
   test('liegen schon Stücke da, geht nur hinüber, was Platz hat', () => {
@@ -555,7 +655,7 @@ describe('abbrechen', () => {
   test.each([
     ['beim Noriblatt', 0, NORI_PLATZ, NORI.ziel],
     ['beim Haufen', 1, REIS_PLATZ, [11, 1] as Ort],
-    ['beim Lachs', 2, LACHS_PLATZ, LACHS.ziel],
+    ['bei der Lachsscheibe', 2, LACHS_PLATZ, SCHEIBE.ziel],
   ])('%s: Es liegt wieder in seiner Schüssel', (_, nummer, platz, [x, y]) => {
     const spiel = beimMaki(inhalte, nummer);
     const vorher = mengen(spiel);
@@ -565,6 +665,33 @@ describe('abbrechen', () => {
     bricht(spiel);
 
     expect(mengen(spiel)).toEqual(vorher);
+  });
+
+  test('beim Lachsschnitt bleibt der halbe Schnitt stehen, und es geht dort weiter', () => {
+    const spiel = beimMaki(inhalte, 3);
+    const { messVon, messBis } = LACHSSCHNITT;
+    const mitte: Ort = [(messVon[0] + messBis[0]) / 2, messVon[1]];
+    fahre(spiel, [messVon, mitte]);
+
+    const stand = bricht(spiel);
+
+    expect(stand.durchgang?.zwischenstand).toEqual({
+      geste: 'linie',
+      abstaende: [],
+      angeschnitten: { von: 0, bis: 0.5, abstandssumme: 0 },
+    });
+    expect(zug(spiel, mitte, messBis).map((e) => e.art)).toEqual(['teilschritt', 'handgriffFertig']);
+  });
+
+  test('gezogene Streifen liegen wieder, wo sie aufgenommen wurden', () => {
+    const spiel = beimMaki(inhalte, 4);
+    const start = STREIFEN.start as Ort;
+    fahre(spiel, [start, [start[0], start[1] + 10]]);
+    expect(spiel.gezogen).not.toBeNull();
+
+    const stand = bricht(spiel);
+
+    expect(stand.durchgang?.zwischenstand).toBeNull();
   });
 
   test('beim Reis bleibt `bedeckt` samt Weg stehen, und es geht dort weiter', () => {
@@ -578,7 +705,7 @@ describe('abbrechen', () => {
   });
 
   test('beim Rollen bleiben `weg` und `seitlich` stehen', () => {
-    const spiel = beimMaki(inhalte, 3);
+    const spiel = beimMaki(inhalte, 5);
     fahre(spiel, [[0, -20], [5, 0]]);
 
     const stand = bricht(spiel);
@@ -589,7 +716,7 @@ describe('abbrechen', () => {
   });
 
   test('beim Schneiden bleiben `abstaende` und `angeschnitten` stehen', () => {
-    const spiel = beimMaki(inhalte, 4);
+    const spiel = beimMaki(inhalte, 6);
     halbiere(inhalte, spiel, 2);
     const { messVon } = SCHNITTE[1]!.linie;
     fahre(spiel, [messVon, [0, 0]]);
@@ -605,7 +732,7 @@ describe('abbrechen', () => {
   });
 
   test('beim Anrichten liegen die Stücke, wo sie aufgenommen wurden', () => {
-    const spiel = beimMaki(inhalte, 5);
+    const spiel = beimMaki(inhalte, 7);
     fahre(spiel, [[0, -26], [0, 0]]);
 
     bricht(spiel);
@@ -637,7 +764,7 @@ describe('die Zahlen des Maki kommen aus den Daten', () => {
       makiHandgriff(d, 'rollen').abschnitte = 2;
       d.balancing.grenzwerte.rollen = { sauber: 1, ordentlich: 2 };
     });
-    const spiel = beimMaki(daten, 3);
+    const spiel = beimMaki(daten, 5);
 
     expect(fahre(spiel, [[0, 0], [0.5, 10], [1, 20]])).toMatchObject([
       { art: 'teilschritt', nummer: 0 },
@@ -648,11 +775,11 @@ describe('die Zahlen des Maki kommen aus den Daten', () => {
 
   test('Zahl der Schnitte, Dauer des Umlegens und Grenzwerte', () => {
     const daten = mit((d) => {
-      makiHandgriff(d, 'linie').schnitte.pop();
+      makiHandgriff(d, 'linie', 'schneiden').schnitte.pop();
       d.balancing.ablauf.umlegen = 3;
       d.balancing.grenzwerte.schnitt = { sauber: 0.5, ordentlich: 1 };
     });
-    const spiel = beimMaki(daten, 4);
+    const spiel = beimMaki(daten, 6);
     const { messVon, messBis } = SCHNITTE[0]!.linie;
     zug(spiel, [messVon[0] + 2, messVon[1]], [messBis[0] + 2, messBis[1]]);
     spiel.vergehen(2.9);
