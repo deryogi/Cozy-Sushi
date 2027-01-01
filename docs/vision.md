@@ -1,6 +1,6 @@
 # Vision
 
-> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039, E-042, E-044, E-045, E-049 bis E-051, E-058 und E-059.**
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039, E-042, E-044, E-045, E-049 bis E-051 und E-058 bis E-060.**
 > Jede spätere Entscheidung wird an diesem Dokument gemessen.
 > *(A)* = Annahme des Teams. *(V)* = Vorschlag des Teams. *(vielleicht)* = Idee des Stakeholders, noch nicht fest.
 
@@ -17,7 +17,7 @@ Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt
 
 **Zur Auflockerung:** Einkaufszettel schreiben, einkaufen, ins Kühlhaus oder in die Vorräte einräumen.
 
-**Was antreibt:** Jedes servierte Stück bringt Geld und Erfahrung, ein schöneres etwas mehr. Satte Gäste kassierst du ab, dann hoppeln sie hinaus. Trinkgeld gibt es für Qualität, erfüllte Wünsche und Kreativität, dazu ein bisschen Zufall. Wie lange jemand gewartet hat, zählt nie. Die Erfahrungsleiste schaltet Neues frei. Qualität kommt aus Geschick und Ausrüstung.
+**Was antreibt:** Jedes servierte Stück bringt Pfötchen, das Geld der Tiere, und Erfahrung, ein schöneres etwas mehr. Auch Falsches wird gern gegessen, bringt aber nur wenig. Satte Gäste kassierst du ab, dann hoppeln sie hinaus. Trinkgeld gibt es für Qualität, erfüllte Wünsche und Kreativität, dazu ein bisschen Zufall. Wie lange jemand gewartet hat, zählt nie. Die Erfahrungsleiste schaltet Neues frei. Qualität kommt aus Geschick und Ausrüstung.
 
 **Was den Druck nimmt:** Nichts verdirbt, keine laufende Miete (auch nicht für gemietete Restaurants *(V)*), keine Löhne. Einfache Zutaten gibt es auch ohne Geld *(A)*.
 
@@ -25,7 +25,7 @@ Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt
 
 **Worum es dabei geht:** nicht darum, viel zu automatisieren. Du suchst dir die Ecke des Restaurants aus, in der du es gemütlich haben willst: dekorieren, Tische anbauen oder einfach Sushi machen. Lästiges gibst du ab, wenn du magst.
 
-- **Der Chef bist du**, als Avatar, der mit dir hochlevelt *(vielleicht)*. Verlässt du die Theke, macht er weiter und füllt auch die Ablage, anfangs sehr langsam und schlecht. Geld und Erfahrung bringt sein Sushi nach derselben Regel wie deins, er braucht nur viel länger.
+- **Der Chef bist du**, als Tier-Avatar, den du dir später aussuchst und der mit dir hochlevelt. Verlässt du die Theke, macht er weiter und füllt auch die Ablage, anfangs sehr langsam und schlecht. Geld und Erfahrung bringt sein Sushi nach derselben Regel wie deins, er braucht nur viel länger.
 - **Personal** gibt es erst in größeren Restaurants. Es nimmt dir weitere Arbeiten ab, zum Beispiel Gurken schneiden, einkaufen oder einräumen. Alles geht auch selbst, und dann schneller. Es ist sehr teuer. Wen du zuerst holst, ist eine echte Entscheidung. Personal und Upgrades kaufst du einmal (endgültig im Balancing).
 - **Obergrenze:** Selbst der Drei-Sterne-Chef spät im Spiel ist höchstens halb so schnell und halb so gut wie du.
 

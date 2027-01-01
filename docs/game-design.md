@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053, E-058 und E-059. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053 und E-058 bis E-060. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -8,7 +8,7 @@
 > **(V)** = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt.
 > Alle Zahlen sind Startwerte des Teams und werden am Prototyp überprüft. Ausnahmen: Die Obergrenze der Automatik in Abschnitt 3 ist fest, ebenso der Ertrag, 8 Maki je Rolle und 1 Nigiri je Durchgang (E-035).
 
-**Begriffe (E-034, E-035, E-044, E-045)**
+**Begriffe (E-034, E-035, E-044, E-045, E-060)**
 
 | Begriff | Bedeutung |
 |---|---|
@@ -22,6 +22,7 @@
 | Portion | so viel Reis, wie ein Nigiri braucht |
 | Bestellung | die Stückzahlen, die ein Gast möchte, eine Sorte oder beide |
 | Teller | der Anrichte-Teller, auf dem ein Durchgang endet und seine Blüten bekommt. Er gehört zu keinem Gast |
+| Pfötchen | die Währung der Tiere, auch die einzelne runde Münze. Ihr Zeichen ist ein P mit doppeltem senkrechtem Strich, wie beim Dollarzeichen. Es wird gezeichnet und nicht aus der Schrift genommen (V) |
 
 ## 1. Kernschleife
 
@@ -432,7 +433,7 @@ Das Schneiden des Lachses (N1) zählt nicht zur Qualität (E-053, 2.9).
 Die erste Blüte kommt 0,3 Sekunden nach dem Loslassen, der Name mit ihr. In den ersten 0,1 oder 0,2 Sekunden davon sinkt das Sushi auf den Teller (2.3), es liegt also schon, wenn sie erscheint.
 Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken gezeigt. 1 Sekunde nach der letzten Blüte verblassen Blüten und Name in 0,6 Sekunden. Später erscheinen sie nicht wieder, weder vor dem Spieler noch auf der Ablage (V).
 
-**Qualität einer Bestellung (V):** Durchschnitt aller Stücke, die der Gast bekommen hat, kaufmännisch gerundet. Danach richten sich nach denselben Stufen seine Freude und ein Teil des Trinkgelds (2.7).
+**Qualität einer Bestellung (V):** Durchschnitt aller bestellten Stücke, die der Gast bekommen hat, kaufmännisch gerundet. Falsches Essen (2.7) zählt nicht mit. Danach richten sich nach denselben Stufen seine Freude und ein Teil des Trinkgelds (2.7).
 Beispiel: 2 Nigiri mit 94 und 81, dazu 2 Maki mit je 88, sind 351 / 4 = 87,75, gerundet 88, also 2 Blüten.
 
 ### 2.7 Ablage, Gäste und Bestellungen
@@ -482,7 +483,7 @@ Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich
 Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 **Alles belegt (E-046):** Liegt vor dem Chef etwas und passt es nicht auf die Ablage, geht nichts Neues, bis ein Gast etwas abnimmt. Der Stakeholder: „Wenn's Brett voll ist, ist's voll". Eine Regel zum Leeren gibt es nicht. Nichts blinkt, nichts mahnt, kein Text erscheint.
-**Festsetzen kann sich der Spieler nicht (V):** Ein hungriger Gast nimmt auch, was er sich nicht gewünscht hat (unten, „Ersatz"). Ist niemand hungrig, wird gegessen oder gezahlt, und danach kommt ein neuer, hungriger Gast.
+**Festsetzen kann sich der Spieler nicht (V):** Ein hungriger Gast nimmt auch, was er nicht bestellt hat, und winkt nicht ab, wenn sonst nichts mehr ginge (unten, „Falsches Essen"). Ist niemand hungrig, wird gegessen oder gezahlt, und danach kommt ein neuer, hungriger Gast.
 
 #### Einen Durchgang beginnen [V1]
 
@@ -502,7 +503,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 - Die Bestellung steht in dem Moment fest, in dem der Gast sitzt. Danach ändert sie sich nur noch durch das, was der Spieler hinüberreicht. Dann erscheint über ihm die Sprechblase.
 - Sie zeigt je Sorte ein Bild und die Zahl der Stücke, die **noch fehlen**. Hat der Gast alles von einer Sorte, entfällt die Zeile. Eigene Bestellkarten gibt es nicht (V).
 - Ein Gast ist **hungrig**, solange in seiner Sprechblase etwas fehlt.
-- **Ohne Druck (E-058):** Gäste warten unbegrenzt. Sie zeigen nie Ungeduld, haben keine Warteanzeige und gehen nie hungrig oder verärgert. Wie lange sie warten, hat auf nichts Einfluss. Kommt das Gewünschte nie, bleibt der Gast zufrieden sitzen oder nimmt einen Ersatz.
+- **Ohne Druck (E-058):** Gäste warten unbegrenzt. Sie zeigen nie Ungeduld, haben keine Warteanzeige und gehen nie hungrig oder verärgert. Wie lange sie warten, hat auf nichts Einfluss. Kommt das Gewünschte nie, bleibt der Gast zufrieden sitzen.
 
 #### Servieren: von der Ablage und vom Platz vor dem Chef [V1, E-034, E-044]
 
@@ -515,19 +516,28 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 **Wie viele schweben (V):**
 - **Von der Ablage** heben sich gleich nur so viele, wie dem Gast fehlen. Zuerst gehen die, die am längsten liegen. Die Sorte bestimmt das Stück, das dem Finger am nächsten liegt.
 - **Vom Teller** heben sich zuerst alle, denn der Spieler könnte sie auch auf die Ablage legen wollen. Ist der Finger 12 %B nach oben gekommen und die Gruppe nicht über der Ablage, schweben nur noch die fehlenden weiter. Der Rest gleitet in 0,1 Sekunden auf den Teller zurück. Ist niemand hungrig, schweben weiter alle.
-- **Als Ersatz** (unten) schwebt von beiden Orten genau ein Stück.
+- **Hat der Gast die Sorte nicht bestellt** oder schon alles davon bekommen, schwebt von beiden Orten genau ein Stück (unten, „Falsches Essen").
 
 **Ablage oder Gast? (V)** Das entscheidet sich nur bei Stücken vom Teller, erst beim Loslassen: Ist die Gruppe über der Ablage (höchstens 20 %B neben deren Mitte), gilt das Ablegen, sonst bei mindestens 12 %B nach oben das Servieren. Vorher sieht der Spieler, was geschehen wird: Entweder leuchtet der Umriss auf der Ablage oder die Sprechblase des Gasts.
 
-- **Wer bekommt sie?** Fehlt die Sorte nur einem Gast, bekommt er sie immer, egal wohin der Spieler schiebt. Fehlt sie beiden, entscheidet die Seite, auf der der Finger gerade ist: x unter 0 links, x über 0 rechts, bei genau 0 bleibt es beim bisherigen. Die Sprechblase des Gasts leuchtet, solange die Stücke zu ihm unterwegs sind. Wechselt der Finger die Seite, passt sich die Zahl der schwebenden Stücke in 0,1 Sekunden an.
-- **Ersatz (V):** Der Gast isst, was der Chef ihm hinüberreicht (E-037). Wünscht gerade niemand die Sorte, geht ein Stück an den hungrigen Gast auf der Seite des Fingers, sonst an den anderen hungrigen. Es zählt anstelle eines gewünschten: In der Sprechblase sinkt die Sorte, von der am meisten fehlt, um 1, bei Gleichstand Nigiri. Solange das Stück schwebt, leuchtet diese Zeile. Der Gast freut sich genauso, nur das Trinkgeld fällt etwas kleiner aus.
-  Beispiel: Vor dem Chef und auf der Ablage liegt je ein Nigiri, beide Gäste wünschen nur noch 3 Maki. Der Spieler schiebt der Katze ein Nigiri hinüber, sie möchte jetzt noch 2 Maki, und der Platz vor dem Chef ist frei.
-- Solange ein Gast die Sorte wünscht, geht sie an ihn. Niemand bekommt mehr Stücke, als er bestellt hat.
-- **Zu kurz geschoben, niemand hungrig oder auf dem Servierbrett kein Platz:** Die Stücke gleiten in 0,2 Sekunden dorthin zurück, wo sie lagen. Ist niemand hungrig, heben sich Stücke auf der Ablage gar nicht erst, es wippt einmal die Art, deren Stück dem Finger am nächsten liegt.
+- **Wer bekommt sie? (V)** Der Gast auf der Seite, auf der der Finger gerade ist: x unter 0 links, x über 0 rechts, bei genau 0 wie zuletzt, zu Beginn links. Zwei Ausnahmen helfen beim Zielen: Ist der Finger in der Mitte (x von −10 bis 10) und fehlt die Sorte nur einem Gast, bekommt er sie. Sitzt auf der Seite des Fingers kein hungriger Gast, bekommt sie der andere, aber nur, wenn sie ihm fehlt.
+- Fehlt dem Gast die Sorte, leuchtet seine Sprechblase, solange die Stücke zu ihm unterwegs sind. Fehlt sie ihm nicht, leuchtet sie nicht. Wechselt der Gast, passt sich die Zahl der schwebenden Stücke in 0,1 Sekunden an.
+- **Zu kurz geschoben, kein Gast für die Stücke oder auf dem Servierbrett kein Platz:** Die Stücke gleiten in 0,2 Sekunden dorthin zurück, wo sie lagen. Ist niemand hungrig, heben sich Stücke auf der Ablage gar nicht erst, es wippt einmal die Art, deren Stück dem Finger am nächsten liegt.
 - **Servieren in Teilen (E-037):** Liegt weniger da, als der Gast möchte, bekommt er, was da ist, und fängt gleich an zu essen. Die Sprechblase zeigt, was noch fehlt, und er freut sich in Ruhe auf den Rest. Der Spieler muss nichts zurückhalten.
 - Ab dem Loslassen zählen die Stücke für diesen Gast. Ein schneller zweiter Schub gibt ihm also nichts doppelt.
 - **Bedient** ist eine Bestellung, wenn das letzte Stück angekommen ist. Dann verschwindet die Sprechblase.
 - Diese Geste wird nicht bewertet.
+
+**Falsches Essen (E-060), Einzelheiten (V).** Falsch ist ein Stück, das dem Gast nicht fehlt. Ein hungriger Gast nimmt es trotzdem gern:
+
+1. Er isst das angefangene Stück auf, dann gleich das falsche und erst danach den Rest auf seinem Brett. Für das falsche zahlt er am Ende 10 bis 30 Prozent des Preises, ohne Trinkgeld darauf.
+2. Danach ist er satt für den Moment und **10 Sekunden blockiert:** Er hält sich zufrieden den Bauch und isst nichts. Vom Loslassen des falschen Stücks bis zum Ende der Blockade nimmt er auch nichts an, Stücke gleiten zurück. Seine Sprechblase ist so lange blasser, eine Uhr gibt es nicht. Das trifft nur ihn, beim anderen Gast geht alles weiter.
+3. Seine Bestellung bleibt unverändert offen.
+4. **Nach zwei falschen Stücken winkt er ab:** Beim dritten winkt er 0,5 Sekunden freundlich, und das Stück gleitet in 0,2 Sekunden dorthin zurück, wo es lag. Bestelltes nimmt er weiter. Der nächste Gast zählt wieder von vorn.
+5. **Er winkt nicht ab, wenn der Spieler sonst festsäße.** Das ist so, wenn alle drei Punkte zutreffen: Vor dem Chef liegt etwas, davon passt kein Stück auf die Ablage, und keinem Gast fehlt etwas, das vor dem Chef oder auf der Ablage liegt. Dann nimmt jeder hungrige Gast weitere falsche Stücke, mit Blockade wie sonst.
+
+Beispiel: Vor dem Chef und auf der Ablage liegt je ein Nigiri, beide Gäste wünschen nur noch 3 Maki. Der Spieler schiebt der Katze ein Nigiri hinüber, und der Platz vor dem Chef ist frei für eine Rolle. Die Katze möchte weiter 3 Maki.
+Der längste Fall: 8 Maki vor dem Chef, 8 auf der Ablage, beide Gäste wünschen nur Nigiri. Nach gut 40 Sekunden ist der Platz frei.
 
 **Das Servierbrett (V):**
 - 30 breit und 16 hoch, direkt vor dem Gast, bei dessen x-Position. Die Hinterkante schließt mit der Theke ab, es steht auf Höhe der Holzleiste.
@@ -537,9 +547,9 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 **Hilfe-Hand zwischen zwei Durchgängen (V).** Es gilt der erste Fall, der zutrifft:
 1. Ein Gast möchte zahlen: Sie tippt auf seine Zahlschale.
-2. Vor dem Chef oder auf der Ablage liegt etwas, das sich ein Gast wünscht: Sie macht das Hinüberschieben vor, zuerst vom Teller.
+2. Vor dem Chef oder auf der Ablage liegt etwas, das einem Gast fehlt, der nicht blockiert ist: Sie macht das Hinüberschieben zu ihm vor, zuerst vom Teller.
 3. Vor dem Chef liegt etwas, das auf die Ablage passt: Sie macht das Ablegen nach rechts vor.
-4. Vor dem Chef liegt etwas, das nicht auf die Ablage passt, und ein Gast ist hungrig: Sie schiebt es ihm als Ersatz hinüber.
+4. Der Spieler säße sonst fest („Falsches Essen", Punkt 5), und ein hungriger Gast ist nicht blockiert: Sie schiebt ihm ein Stück vom Teller hinüber. Sonst zeigt sie nie falsches Essen.
 5. Der Platz vor dem Chef ist frei: Sie zeigt den nächsten Schritt mit den Zutaten (2.9).
 6. Sonst erscheint sie nicht.
 
@@ -594,24 +604,25 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 
 - **Essen (E-037):** Der Gast isst, was ihm hinübergereicht wird. Er beginnt, sobald das erste Stück auf seinem Servierbrett liegt, auch wenn der Rest noch fehlt. Er isst eins nach dem anderen, 3 Sekunden je Stück (V). Das Stück verschwindet, wenn er damit fertig ist. Ist das Brett leer und fehlt noch etwas, sitzt er zufrieden da und wartet.
 - **Freuen:** Ist die Bestellung bedient, reagiert er 1,5 Sekunden lang, immer erfreut: bei 1 Blüte lächelt er, bei 2 Blüten nickt er und strahlt, bei 3 Blüten hüpft er und 5 Herzen steigen auf. Die Blüten kommen aus der Qualität der Bestellung (2.6). Das Essen macht so lange Pause und geht danach weiter. Bei einem Teil der Bestellung lächelt er nur kurz und isst.
-- **Zahlen (E-058), Einzelheiten (V):** Ist die Bestellung bedient und alles aufgegessen, steht auf seinem Servierbrett eine kleine Zahlschale mit Münzen, und die Sprechblase kommt mit dem Bild einer Münze zurück. Sie ploppt einmal auf und bleibt dann ruhig, nichts blinkt.
+- **Zahlen (E-058), Einzelheiten (V):** Ist die Bestellung bedient und alles aufgegessen, steht auf seinem Servierbrett eine kleine Zahlschale mit Pfötchen, und die Sprechblase kommt mit dem Bild eines Pfötchens zurück. Sie ploppt einmal auf und bleibt dann ruhig, nichts blinkt. Schale und Münze tragen das Zeichen (E-060).
 - **Abkassieren:** ein Tipp auf den Gast, seine Sprechblase oder die Schale. Das ist die einfachste Form, später wird daraus ein eigenes gemütliches Minispiel (E-058).
   - Es zählt ein Finger, der höchstens 16 %B links oder rechts der Gastmitte aufsetzt, von der Oberkante der Arbeitsfläche (y über 44) bis zur Oberkante der Sprechblase, und weniger als 5 %B daneben wieder abhebt.
   - Das geht jederzeit, auch mitten in einem Durchgang, solange kein anderer Finger zählt (2.2). Am laufenden Handgriff ändert es nichts.
-  - Mit dem Tipp wird das Geld gutgeschrieben. Die Münzen fliegen in 0,6 Sekunden zur Geldanzeige, und diese zählt hoch. Statt der Sprechblase stehen 1 Sekunde lang zwei Zeilen: Münze und Preis, Herz und Trinkgeld.
+  - Mit dem Tipp wird das Geld gutgeschrieben. Die Pfötchen fliegen in 0,6 Sekunden zur Geldanzeige, und diese zählt hoch. Statt der Sprechblase stehen 1 Sekunde lang zwei Zeilen: Pfötchen-Zeichen und Preis, Herz und Trinkgeld.
 - **Kassiert der Spieler nicht,** bleibt der Gast zufrieden sitzen, so lange es dauert. Sein Platz bleibt belegt, sonst geschieht nichts. Preis und Trinkgeld stehen fest und sinken nicht.
 - **Gehen, 2,5 Sekunden:** Mit dem Tipp winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033). Brett und Schale verschwinden, sobald er aufsteht.
 
-#### Preis und Trinkgeld [V1, E-058], Zahlen (V)
+#### Preis und Trinkgeld [V1, E-058, E-060], Zahlen (V)
 
-**Preis = Summe über alle Stücke, die er bekommen hat: Grundpreis × (90 + Qualität / 10) Prozent,** am Ende einmal kaufmännisch auf ganze Münzen gerundet (E-022, Abschnitt 3).
-Grundpreis: **Nigiri 40, ein Maki 10 Münzen.**
+**Preis = Summe über alle bestellten Stücke: Grundpreis × (90 + Qualität / 10) Prozent,** am Ende einmal kaufmännisch auf ganze Pfötchen gerundet (E-022, Abschnitt 3).
+Grundpreis: **Nigiri 40, ein Maki 10 Pfötchen.**
+**Dazu je falsches Stück:** sein Preis nach derselben Formel × 10 bis 30 Prozent, einzeln auf ganze Pfötchen aufgerundet, also immer mindestens 1. Der Anteil ist eine ganze Zahl, jede gleich wahrscheinlich, und wird beim Loslassen des Stücks gewählt.
 
-**Trinkgeld = Summe der Grundpreise × Summe der Prozente aus dieser Tabelle,** auf ganze Münzen aufgerundet:
+**Trinkgeld = Summe der Grundpreise der bestellten Stücke × Summe der Prozente aus dieser Tabelle,** auf ganze Pfötchen aufgerundet:
 
 | Bestandteil | Prozent | Wonach |
 |---|---|---|
-| Erfüllte Wünsche | 0 bis 10 | 10 × gewünschte Stücke / alle Stücke. Nur Ersatz gilt als nicht gewünscht |
+| Erfüllte Wünsche | 10 | immer, denn er zahlt erst, wenn alle Wünsche erfüllt sind. Falsches Essen zieht nichts ab |
 | Qualität | 0, 5 oder 10 | 1, 2 oder 3 Blüten für die Bestellung (2.6) |
 | Zufall | 0 bis 10 | eine ganze Zahl, jede gleich wahrscheinlich |
 | Kreativität | 0 oder 15 | erst mit mehr Sorten (Abschnitt 4), bis dahin immer 0 |
@@ -624,7 +635,9 @@ Grundpreis: **Nigiri 40, ein Maki 10 Münzen.**
 |---|---|---|---|
 | 1+2. Nigiri mit 94, 2 Maki mit 88 | 39,76 + 19,76 = 59,52, also 60 | 10 + 10 + 5 = 25 Prozent von 60 = 15 | 75 |
 | 1+2. Alles mit 50 | 38 + 19 = 57 | 10 + 0 + 3 = 13 Prozent von 60 = 7,8, also 8 | 65 |
-| 2+0. Nigiri mit 81, als Ersatz ein Maki mit 88 | 39,24 + 9,88 = 49,12, also 49 | 5 + 5 + 0 = 10 Prozent von 50 = 5 | 54 |
+| 0+3. 3 Maki mit 88, dazu ein falsches Nigiri mit 94 zu 20 Prozent | 29,64, also 30. Dazu 39,76 × 20 Prozent = 7,95, also 8. Zusammen 38 | 10 + 10 + 5 = 25 Prozent von 30 = 7,5, also 8 | 46 |
+
+- **Falsch lohnt sich nie mehr als richtig:** Ein falsches Nigiri bringt höchstens 12 Pfötchen, ein bestelltes mit Trinkgeld mindestens 42. Bei einem Maki sind es höchstens 3 gegen gut 10. Das Nigiri aus dem Beispiel hätte bestellt bei 25 Prozent Trinkgeld rund 50 gebracht statt 8.
 
 - **Wofür das Geld ist:** vorerst nur zum Sammeln. Ausgeben lässt es sich mit dem Planen, zuerst für den dritten Hocker (Abschnitt 3).
 
@@ -644,6 +657,9 @@ Grundpreis: **Nigiri 40, ein Maki 10 Münzen.**
 | Hereinkommen, Hinsetzen | 2 / 0,5 Sekunden |
 | Reaktion | 1,5 Sekunden |
 | Essen je Stück (V) | 3 Sekunden |
+| Blockade nach falschem Essen (V), Urteil des Stakeholders am Probierstand, seine erste Zahl war 20 | 10 Sekunden |
+| Falsche Stücke je Gast, bis er abwinkt (V) | 2 |
+| Abwinken (V) | 0,5 Sekunden |
 | Gehen | 2,5 Sekunden, davon 0,5 Winken (V) |
 
 *Das Spiel liest die Werte zu Ablage, Teller und Auftritt aus `ablage`, `vorDemChef`, `ablauf`, `bewegung` und `gaeste` in `balancing.json`, die Stücke je Durchgang aus `ergibt` im Rezept. Die Werte zu Bestellungen, Essen und Gehen stehen dort noch nicht oder nach altem Stand, sie folgen mit dem Bedienen.*
@@ -654,9 +670,9 @@ Wirkt der Weg im Bild zu eilig, dürfen Hereinkommen und Hinausgehen auf je 2,5 
 
 **Sonderfall:** Hat der Spieler beide Gäste bedient, ist einen Moment lang keine Bestellung da. Er sieht den Gästen beim Essen zu oder macht in Ruhe Nachschub. Das ist eine Belohnung fürs Vorarbeiten und kein Leerlauf.
 
-#### Zufall [V1, E-033, E-058]
+#### Zufall [V1, E-033, E-058, E-060]
 
-Zufällig sind nur drei Dinge: die Bestellungen ab der dritten, die Pause, bis ein freier Platz wieder besetzt wird, und ein kleiner Teil des Trinkgelds. Nicht zufällig sind Tier, Platz, Wege, alle anderen Zeiten, Noten, Qualität und Preis: Was der Spieler mit der Hand macht, hängt allein von ihm ab.
+Zufällig sind nur vier Dinge: die Bestellungen ab der dritten, die Pause, bis ein freier Platz wieder besetzt wird, ein kleiner Teil des Trinkgelds und was ein Gast für ein falsches Stück zahlt. Nicht zufällig sind Tier, Platz, Wege, alle anderen Zeiten, Noten, Qualität und der Preis bestellter Stücke: Was der Spieler mit der Hand macht, hängt allein von ihm ab.
 Aller Zufall folgt aus dem Zufallsstart des Spiels, die Regeln haben keinen eigenen. Gleicher Start und gleiche Eingaben ergeben dasselbe Spiel.
 
 **Die Pause** wird einmal gewählt, wenn der Gast draußen ist, jede Dauer zwischen 5 und 15 Sekunden gleich wahrscheinlich.
@@ -675,7 +691,7 @@ Aus Sicht des Spielers muss gelten:
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
-- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten und sichtbarer Versatz des laufenden Durchgangs, was auf der Ablage und was vor dem Chef liegt, jeweils mit Qualität und Reihenfolge der Stücke, der Inhalt der Zutatenreihe, eine gerade geholte Zutat samt fertigen Schnitten (2.9), Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, offene Preise und Trinkgelder, das Geld. Bei Gästen gehört dazu, wer gerade kommt, isst, zahlen möchte oder geht und wie weit er ist.
+- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten und sichtbarer Versatz des laufenden Durchgangs, was auf der Ablage und was vor dem Chef liegt, jeweils mit Qualität und Reihenfolge der Stücke, der Inhalt der Zutatenreihe, eine gerade geholte Zutat samt fertigen Schnitten (2.9), Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, offene Preise und Trinkgelder, das Geld. Bei Gästen gehört dazu, wer gerade kommt, isst, blockiert ist, zahlen möchte oder geht und wie weit er ist, dazu seine falschen Stücke und was er für sie zahlt.
 - Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder dort, wo der Spieler ihn zuletzt aufgenommen hat. Hatte er ihn vorher schon einmal daneben losgelassen, ist das diese Stelle und nicht der Platz aus dem Aufbau. Stücke, die der Spieler gerade schiebt, liegen wieder dort, wo er sie aufgenommen hat, auf dem Teller vor ihm oder auf der Ablage. Stücke, die schon von selbst gleiten, gelten als angekommen.
 - Kommt die Unterbrechung während der Blüten oder kurz danach, hängt es davon ab, ob das Spiel offen geblieben ist:
   - **App gewechselt oder Anruf, ohne neu zu laden:** Blüten und Teller machen dort weiter, wo sie waren. So verpasst der Spieler seine Blüten nicht.
@@ -892,8 +908,11 @@ Die Qualität ist die des Durchgangs, aus dem das Stück kommt (2.6). Der Sockel
 
 #### Der Chef
 
-**Bevorzugte Lösung (vom Stakeholder als „vielleicht" genannt):** Der Chef ist der Avatar des Spielers und zugleich sein erstes Personal, von Anfang an da und kostenlos.
-Er levelt mit der Erfahrungsleiste des Spielers hoch, bis zum Drei-Sterne-Chef. Entscheidet sich der Stakeholder dagegen, gelten dieselben Regeln für einen angestellten Chef.
+**Der Chef ist der Avatar des Spielers (E-060)** und zugleich sein erstes Personal, von Anfang an da und kostenlos.
+Er levelt mit der Erfahrungsleiste des Spielers hoch, bis zum Drei-Sterne-Chef.
+
+- **Anzeige:** Sobald es Erfahrung gibt, steht er mit seinem Level oben links.
+- **Aussehen:** Der Spieler wählt ihn später aus mehreren vorgefertigten Tier-Avataren.
 
 **Im ersten Restaurant (E-015, E-038):** Der Chef ist dort der Einzige, der arbeitet, denn nur für ihn ist Platz. Seine langsame Automatik gilt trotzdem schon dort: Der Spieler und der Chef teilen sich denselben Platz an der Theke. Steht der Spieler dort, macht er selbst Sushi. Plant er, macht der Chef allein langsam weiter. Eine zweite Person kommt nie dazu.
 
@@ -904,7 +923,7 @@ Empfehlung für den Zeitpunkt: Phase 2, zusammen mit der Sicht schräg von oben,
 
 **Was er tut (E-015, mit der Ablage aus E-044, Einzelheiten (V)):**
 1. Er macht den angefangenen Durchgang fertig. Für ihn gelten dieselbe Ablage und derselbe Platz vor dem Chef wie für den Spieler (2.7).
-2. Er serviert von beiden Orten, auch Stücke, die der Spieler vorbereitet hat. Der Gast, der am längsten sitzt, kommt zuerst. Er kassiert auch ab. Ein Schub und ein Abkassieren kosten ihn je so viel Zeit wie ein Handgriff. Ersatz gibt er nur, wenn sonst nichts geht.
+2. Er serviert von beiden Orten, auch Stücke, die der Spieler vorbereitet hat. Der Gast, der am längsten sitzt, kommt zuerst. Er kassiert auch ab. Ein Schub und ein Abkassieren kosten ihn je so viel Zeit wie ein Handgriff. Falsches Essen gibt er nur, wenn er sonst festsäße.
 3. Lässt sich nichts servieren, legt er, was vor ihm liegt, auf die Ablage. Ist der Platz vor ihm frei, beginnt er einen Durchgang der Sorte, die dem am längsten sitzenden Gast fehlt.
 4. Fehlt niemandem etwas, arbeitet er nur vor, solange der Platz der Sorte auf der Ablage leer ist. Den Platz vor dem Chef hält er frei, damit der Spieler gleich anfangen kann.
    *Später neu zu denken:* Mit nur zwei Plätzen kann der Chef kaum vorarbeiten, und wenn er die Ablage füllt, findet der Spieler sie belegt vor. Das hängt daran, wie weit sie sich aufwerten lässt.
@@ -1076,7 +1095,7 @@ Beschreibt die erste spielbare Version [V1].
 | Bereich | Lage | Inhalt |
 |---|---|---|
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
-| Obere Leiste | 14 %B hoch, direkt unter dem freien Rand | in der Mitte die Handgriffleiste (V), rechts die Geldanzeige (V) |
+| Obere Leiste | 14 %B hoch, direkt unter dem freien Rand | links frei für den Avatar mit Level [Später, E-060], in der Mitte die Handgriffleiste (V), rechts die Geldanzeige (E-060) |
 | Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen die Servierbretter. Ein Hocker ist bis auf einen schmalen Rand an den Seiten verdeckt, solange ein Gast darauf sitzt |
 | Arbeitsfläche | 88 %B hoch | Lack der Theke, links die Zutatenreihe, in der Mitte der Platz vor dem Chef, rechts zwischen zwei Durchgängen der Lagergriff und die Ablage |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
@@ -1147,11 +1166,11 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
   **Lage [V1, E-032] (V):** in der oberen Leiste, 60 breit, Mitte bei x = 0, auf eigenem dunklem Grund. Bisher lag sie direkt über der Arbeitsfläche. Dort säßen jetzt die Gäste dahinter, und sie verdeckte Halstuch, Brust und Servierbrett. Oben verdeckt sie nur Rückwand und Laternen.
   Der Spieler muss sie zum Spielen nicht lesen: Was zu tun ist, zeigt die Hilfe-Hand, und die Note zeigt sich sofort am Werkstück.
 - **Ablage, Teller und Schüsseln [V1, E-044, E-050]:** siehe Tabelle oben. Der Inhalt liegt sichtbar da, eine Zahl gibt es nicht (V).
-- **Sprechblasen [V1, E-032, E-034]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen je Sorte eine Zeile mit der Zahl der noch fehlenden Stücke und dem Bild, sonst keinen Text. Höchstens sind das zwei Zeilen. Möchte der Gast zahlen, zeigt sie nur eine Münze, nach dem Tipp 1 Sekunde lang Preis und Trinkgeld.
+- **Sprechblasen [V1, E-032, E-034]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen je Sorte eine Zeile mit der Zahl der noch fehlenden Stücke und dem Bild, sonst keinen Text. Höchstens sind das zwei Zeilen. Möchte der Gast zahlen, zeigt sie nur ein Pfötchen, nach dem Tipp 1 Sekunde lang Preis und Trinkgeld.
   Sie bleiben unter der oberen Leiste und überdecken weder ein Gesicht noch eine Laterne. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch.
 - **Qualität:** 1 bis 3 Blüten über dem Teller am Ende eines Durchgangs, der Name der Stufe darunter, siehe 2.6.
 - **Zahlschale (V):** 12 breit, 8 hoch, hinten auf dem Servierbrett, Mitte bei y = 49. So bleiben Gesicht und Halstuch frei, und die Schale liegt ganz im Tippbereich.
-- **Geldanzeige (V):** rechts in der oberen Leiste, ab x = 32, höchstens 16 breit: eine Münze und der Geldstand, am Anfang 0. Immer zu sehen. Kein Ziel, kein Höchstwert. Einen Gästezähler gibt es nicht.
+- **Geldanzeige (E-060), Maße (V):** rechts in der oberen Leiste, ab x = 32, höchstens 16 breit: das Pfötchen-Zeichen und der Geldstand, am Anfang 0. Immer zu sehen. Kein Ziel, kein Höchstwert. Einen Gästezähler gibt es nicht.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Erfahrungsleiste, Menü, Einstellungen.
 
 **Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht, und sie rückt auch beim Schneiden nicht heran (2.5).
@@ -1178,7 +1197,7 @@ Die Ziele prüfen das Spiel, nicht den Spieler. Er sieht sie nie.
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
 
-Dafür hält das Spiel je Handgriff Sorte, Note, gemessene Abweichung und Dauer fest, je Durchgang Nummer, Sorte, Qualität, Dauer und was zu Beginn auf der Ablage liegt, je Ablegen und je Schub die Stückzahl und den Ort, von dem die Stücke kommen, je Bestellung die Stückzahlen, den Ersatz, Preis, Trinkgeld und die Zeit vom Hinsetzen bis zum letzten Stück (nur zum Auswerten, im Spiel zählt sie nicht).
+Dafür hält das Spiel je Handgriff Sorte, Note, gemessene Abweichung und Dauer fest, je Durchgang Nummer, Sorte, Qualität, Dauer und was zu Beginn auf der Ablage liegt, je Ablegen und je Schub die Stückzahl und den Ort, von dem die Stücke kommen, je Bestellung die Stückzahlen, die falschen Stücke, Preis, Trinkgeld und die Zeit vom Hinsetzen bis zum letzten Stück (nur zum Auswerten, im Spiel zählt sie nicht).
 
 Stellschrauben: Liegen Nr. 3 bis 5 daneben, zuerst die Grenzwerte der Handgriffe ändern, nicht die Punkte.
 Liegt Nr. 1 daneben, zuerst die Hilfe-Hand verbessern. Liegt Nr. 7 daneben, zuerst die Liste der Bestellungen ändern. Liegt Nr. 9 darüber, zuerst mehr Scheiben je Block.
@@ -1216,7 +1235,8 @@ Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als s
 | M5 Schneiden | Maki | Ist der dritte Schnitt über alle vier Viertel (44 %B) zu lang für einen ruhigen Wisch? | Messstrecke nur y = 16,5 bis −16,5, der Rest schneidet sich von selbst |
 | M5 Schneiden | Maki | Wirkt die Rolle beim Schneiden zu klein? Das beurteilt der Stakeholder am Probierstand | Die Sicht rückt auf das 1,2-Fache heran |
 | Bestellungen | Maki | Macht der Spieler zu oft dasselbe hintereinander, vor allem Nigiri? | 2+2 aus der Liste streichen |
-| Ersatz | Bedienen | Verschenkt der Spieler Wünsche, ohne es zu wollen? | Ersatz nur, wenn vor dem Chef etwas liegt, das nicht auf die Ablage passt |
+| Falsches Essen | Bedienen | Gibt der Spieler oft etwas Falsches, ohne es zu wollen? | Fehlt die Sorte einem Gast, geht sie immer an ihn, egal wohin der Spieler schiebt |
+| Blockade nach falschem Essen | Bedienen | Passen 10 Sekunden, oder wirkt es wie eine Strafe oder wie gar nichts? Das beurteilt der Stakeholder am Probierstand (E-060) | Eine andere Zahl in den Daten, 5 bis 20 Sekunden |
 | Pause am freien Platz | Bedienen | Wartet der Spieler ungern auf neue Gäste? | 3 bis 8 statt 5 bis 15 Sekunden |
 
 ## 7. Ideen (nicht Teil der Spezifikation)
