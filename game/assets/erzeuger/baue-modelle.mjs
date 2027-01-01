@@ -838,10 +838,10 @@ baue('servierbrett', 1, 30, 2, 16, (x, y, z) => {
 });
 
 // Zahlschale, 12 x 8 x 3: ein rotes Lacktablett mit ein paar Münzen, flach, damit das Gesicht darüber frei bleibt.
-// Auf der großen Münze liegt das Pfötchen-Zeichen, verkürzt auf 5 x 6. Zwischen ihr und den kleinen bleibt eine
+// Auf der großen Münze liegt das Pfotentaler-Zeichen, verkürzt auf 5 x 6. Zwischen ihr und den kleinen bleibt eine
 // Spalte Rot, sonst liefe alles Gold zusammen.
 {
-  const ZEICHEN = ['#.#..', '####.', '#.#.#', '####.', '#.#..', '#.#..'];
+  const ZEICHEN = ['..#..', '####.', '#.#.#', '####.', '#.#..', '..#..'];
   baue('zahlschale', 1, 12, 3, 8, (x, y, z) => {
     const [ax, az] = [Math.abs(x), Math.abs(z)];
     if (y === 0) return ax > 5 && az > 3 ? null : 'lack-rot';
@@ -866,11 +866,26 @@ function bild(id, zeilen, farben) {
   });
 }
 
-// Das Zeichen der Währung Pfötchen: ein P mit doppeltem senkrechtem Strich, der wie beim Dollarzeichen oben und
-// unten übersteht. Der Querstrich unten ist der Fuß des P. Eine Farbe, die Oberfläche darf sie ersetzen.
+// Das Zeichen der Währung Pfotentaler: ein normales P (Stamm 2 breit, ein Bogen) und ein dünner Strich von oben nach
+// unten mitten durch den Bogen, der wie beim Dollarzeichen oben und unten übersteht. Eine Farbe, die Oberfläche darf
+// sie ersetzen. Der interne Name heißt weiter `bild-pfoetchen`.
 bild(
   'bild-pfoetchen',
-  ['#..#....', '#..#....', '#######.', '#..#..##', '#..#..##', '#..#..##', '#######.', '#..#....', '####....', '#..#....', '#..#....'],
+  [
+    '....#....',
+    '....#....',
+    '########.',
+    '##..#..##',
+    '##..#..##',
+    '##..#..##',
+    '########.',
+    '##..#....',
+    '##..#....',
+    '##..#....',
+    '##..#....',
+    '....#....',
+    '....#....',
+  ],
   { '#': 'nacht' },
 );
 bild('bild-herz', ['.##.##.', '#o#####', '#######', '.#####.', '..###..', '...#...'], { '#': 'wange', o: 'lachs-fett' });
