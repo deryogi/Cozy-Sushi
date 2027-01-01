@@ -48,13 +48,51 @@ export async function oeffneMitGestellterUhr(browser: Browser, adresse: string, 
   seite.on('console', (m) => m.type() === 'error' && fehler.push(m.text()));
   await seite.clock.install({ time: 0 });
   await seite.clock.pauseAt(1000);
+  await seite.addInitScript(zaehleLast);
   await seite.goto(adresse);
   await seite.waitForSelector('.version');
   /** Zeichnet Bild für Bild weiter, `sekunden` Bildzeit lang. */
   const lassVergehen = async (sekunden: number) => {
     for (let zehntel = 0; zehntel < Math.round(sekunden * 10); zehntel++) await seite.clock.fastForward(100);
   };
-  return { seite, fehler, lassVergehen };
+  /** Die höchsten Werte eines einzelnen Bilds bisher, über alle Durchläufe des Zeichners. */
+  const last = () => seite.evaluate(() => (window as unknown as { last: Last }).last);
+  return { seite, fehler, lassVergehen, last };
+}
+
+type Last = { zeichenaufrufe: number; dreiecke: number };
+
+/** Läuft in der Seite vor dem Spiel und zählt mit. Ein neues Bild beginnt, wenn die gestellte Uhr weitergegangen ist. */
+function zaehleLast() {
+  const last: Last = { zeichenaufrufe: 0, dreiecke: 0 };
+  Object.assign(window, { last });
+  let bild = -1;
+  let jetzt = { ...last };
+  const zaehle = (art: number, ecken: number, mal = 1) => {
+    if (performance.now() !== bild) [bild, jetzt] = [performance.now(), { zeichenaufrufe: 0, dreiecke: 0 }];
+    jetzt.zeichenaufrufe += 1;
+    if (art === WebGL2RenderingContext.TRIANGLES) jetzt.dreiecke += (ecken / 3) * mal;
+    last.zeichenaufrufe = Math.max(last.zeichenaufrufe, jetzt.zeichenaufrufe);
+    last.dreiecke = Math.max(last.dreiecke, jetzt.dreiecke);
+  };
+  const zeichner = WebGL2RenderingContext.prototype;
+  const { drawArrays, drawElements, drawArraysInstanced, drawElementsInstanced } = zeichner;
+  zeichner.drawArrays = function (...a) {
+    zaehle(a[0], a[2]);
+    return drawArrays.apply(this, a);
+  };
+  zeichner.drawElements = function (...a) {
+    zaehle(a[0], a[1]);
+    return drawElements.apply(this, a);
+  };
+  zeichner.drawArraysInstanced = function (...a) {
+    zaehle(a[0], a[2], a[3]);
+    return drawArraysInstanced.apply(this, a);
+  };
+  zeichner.drawElementsInstanced = function (...a) {
+    zaehle(a[0], a[1], a[4]);
+    return drawElementsInstanced.apply(this, a);
+  };
 }
 
 /** Ein Teil des Bilds bei `HOCH`, in CSS-Pixeln. */
@@ -110,4 +148,42 @@ export function vergleiche(seite: Page, bild: Buffer, vorlage: Buffer, { nur, oh
     // `breite` ist nur bei `HOCH` richtig, und nur dort gibt es Ausschnitte.
     { a: bild.toString('base64'), b: vorlage.toString('base64'), nur, ohne, breite: HOCH.width },
   );
+}
+
+/**
+ * Das satte Orange des Lachses in einem Ausschnitt: sein Anteil und die Zahl getrennter Flecken. Laternenschein und
+ * Holz sind gelber. Ein Maki hat genau einen Fleck in der Mitte, rundum Reis.
+ */
+export async function lachsIn(seite: Page, { links: x, oben: y, rechts, unten }: Ausschnitt): Promise<{ anteil: number; flecken: number }> {
+  const bild = await seite.screenshot({ clip: { x, y, width: rechts - x, height: unten - y } });
+  return seite.evaluate(async (daten) => {
+    const foto = await createImageBitmap(await (await fetch(`data:image/png;base64,${daten}`)).blob());
+    const flaeche = new OffscreenCanvas(foto.width, foto.height).getContext('2d')!;
+    flaeche.drawImage(foto, 0, 0);
+    const { data } = flaeche.getImageData(0, 0, foto.width, foto.height);
+    const lachs = new Set<number>();
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!];
+      if (r > 190 && r - g > 105 && r - b > 90 && g - b < 50) lachs.add(i / 4);
+    }
+    const anteil = lachs.size / (data.length / 4);
+    let flecken = 0;
+    for (const beginn of lachs) {
+      // Helle Streifen im Lachs sind einen Bildpunkt breit, darum zählt auch der übernächste Nachbar dazu.
+      const offen = [beginn];
+      lachs.delete(beginn);
+      let groesse = 0;
+      for (let punkt = offen.pop(); punkt !== undefined; punkt = offen.pop()) {
+        groesse += 1;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const nachbar = punkt + dy * foto.width + dx;
+            if (lachs.delete(nachbar)) offen.push(nachbar);
+          }
+        }
+      }
+      if (groesse >= 8) flecken += 1;
+    }
+    return { anteil, flecken };
+  }, bild.toString('base64'));
 }
