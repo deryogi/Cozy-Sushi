@@ -4,7 +4,7 @@ Ein Spiel, entwickelt von einem KI-Agententeam. Der Stakeholder gibt Richtung un
 
 ## Stand
 
-**Phase 1: Prototyp.** Sprint 2 ist seit dem 2027-01-01 abgeschlossen, Bericht in `docs/sprints/sprint-002.md`. Nächster Schritt ist Sprint 3 (Lachs schneiden mit dem Finger), er startet auf das Wort des Stakeholders.
+**Phase 1: Prototyp.** Sprint 2 ist seit dem 2027-01-01 abgeschlossen, Bericht in `docs/sprints/sprint-002.md`. Nächster Schritt ist Sprint 3 (dein erstes Nigiri, mit dem Finger geformt), er startet auf das Wort des Stakeholders. Die Reihenfolge hat er am 2027-01-01 geändert (E-042): erst Nigiri machen und bedienen, dann Maki mit Schneiden, später Zutaten vorbereiten und Reis zubereiten.
 
 Ein cozy Sushi-Restaurant fürs Handy: Du fängst mit einer Theke und zwei Hockern an, machst Sushi von Hand und baust mit dem Verdienten in Ruhe dein Restaurant aus. Kein Zeitdruck, kein Scheitern.
 

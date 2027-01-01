@@ -24,8 +24,8 @@ Auf die Rückfrage des Leads zu E-042. Der Lead hatte seine Lesart in fünf Punk
 
 > Jau
 
-- Status: offen
-- Daraus wurde: (setzt der product-owner mit dem neuen Zuschnitt)
+- Status: eingeplant
+- Daraus wurde: Bestätigung von E-042, dort die Einträge. Neuer Zuschnitt für Sprint 3 und 4 im Backlog unter „Als Nächstes", Roadmap „Reihenfolge der Inhalte"; Lachsschneiden als Vorbereitung: B-137, B-076; Reiszubereitung: B-136
 - Anmerkung: Damit ist die Richtungsänderung aus E-042 in der Lesart des Leads bestätigt, auch Punkt 4. Sprint 3 bleibt ungestartet, bis er den neuen Zuschnitt gesehen und „passt" gesagt hat.
 
 ### E-042 · 2027-01-01 · Richtungsänderung
@@ -37,8 +37,8 @@ Antwort auf die Frage des Leads, ob Sprint 3 (Lachs schneiden mit dem Finger) st
 >
 > Später machen wir auch Reiszubereitung : waschen, im Reiskocher kochen, würzen, abkühlen lassen.
 
-- Status: offen
-- Daraus wurde: (noch nichts; erst nach seiner Bestätigung bereiten game-designer, architekt und product-owner den neuen Zuschnitt vor)
+- Status: eingeplant
+- Daraus wurde: Bestätigt mit E-043. (1) Nigiri ohne Schneiden, Sprint 3: B-134, B-114, B-115, B-116, B-006, B-008 bis B-014, B-024, B-118 bis B-121, B-135. (2) Bedienen, Sprint 4: B-103, B-104, B-117, B-015, B-138 bis B-140, B-106, B-018, B-019. (3) Maki mit Rollen und Schneiden: B-007, B-020 bis B-022, B-082, B-083, B-141. (4) Zutaten vorbereiten: B-037, B-137, B-076. (5) Reis zubereiten: B-136. Roadmap: Reihenfolge der Inhalte, M1, M1b. Noch nicht gebaut
 - Anmerkung: Widerspricht dem Design (2.4: Das Nigiri beginnt mit N1 „Fisch schneiden"), der Roadmap (M1 „Du schneidest mit dem Finger deinen ersten Lachs") und dem Vorschlag für Sprint 3. Sprint 3 ist deshalb **nicht gestartet**. So liest es der Lead, mit Rückfrage an ihn gestellt:
   1. **Neue Reihenfolge:** zuerst Nigiri machen und Bestellungen bedienen; danach Maki (aufwendiger, mit Schneiden); später Zutaten vorbereiten; später auch Reis zubereiten (waschen, im Reiskocher kochen, würzen, abkühlen lassen).
   2. **Nigiri ohne Schneiden:** Die Lachsscheibe liegt fertig bereit, die Zutaten sind in dieser Version einfach da. Das Nigiri besteht aus Reis formen und Lachs auflegen (im Design heute N2 bis N5: Reis formen, Fisch auflegen, andrücken, anrichten). N1 „Fisch schneiden" gehört nicht mehr zu jedem Nigiri, sondern später zur Zutatenvorbereitung.
@@ -50,8 +50,8 @@ Auf die Fragen zur Version 0.2.0 (Sprintbericht 2, „Offene Fragen an dich").
 
 > Bei mir passt alles, iOS checken wir. Sieht auch gut aus. Passt wirklich alles, läuft auch flüssig.
 
-- Status: offen
-- Daraus wurde: (setzt der product-owner bei der Planung von Sprint 3)
+- Status: erledigt
+- Daraus wurde: Fragen zu Hoppeln, Flüssigkeit und Theke beantwortet (Backlog „Wartet auf den Stakeholder", Ergebnis bei B-101, B-102, B-110); keine Änderung an den Sprüngen, kein neuer Eintrag. iPhone bleibt offen bei B-099 und B-098, das kurze Format bei B-075
 - Anmerkung: So liest es der Lead:
   1. **Android, sein Handy:** Version 0.2.0 sieht gut aus und läuft flüssig. Damit ist erstmals am echten Gerät bestätigt, dass das Hereinhoppeln flüssig läuft. Frage 1 aus dem Sprintbericht ist beantwortet: Es macht Spaß, an den Sprüngen soll sich nichts ändern.
   2. **Spiegelbild erst beim Hinsetzen (Frage 3):** Er war direkt danach gefragt und sagt zweimal, dass alles passt. Der Lead liest das als „stört nicht"; ausdrücklich genannt hat er das Spiegelbild nicht.
@@ -63,8 +63,8 @@ Nach der Veröffentlichung von Version 0.2.0.
 
 > Ja sieht toll aus. Wann kommt das erste Sushi machen?
 
-- Status: offen
-- Daraus wurde: (setzt der product-owner bei der Planung von Sprint 3)
+- Status: eingeplant
+- Daraus wurde: Erstes Sushi-Machen in Sprint 3 (B-009, M1), nach der Richtungsänderung E-042 als Nigiri statt Lachsschneiden; Sprint 3 ist noch nicht gestartet. Das Lob braucht keinen Eintrag
 - Anmerkung: So liest es der Lead:
   1. **Lob für Version 0.2.0** (Hereinhoppeln, neue Theke). Damit ist die Frage „Macht das Hereinhoppeln Spaß?" im Kern mit Ja beantwortet. Nicht ausdrücklich beantwortet sind: ob es auf seinem Handy flüssig läuft, ob ihn das fehlende Spiegelbild beim Hoppeln stört, und das Symbol samt iOS-Version auf dem iPhone (B-099, B-098).
   2. **Frage, wann das erste Sushi-Machen kommt.** Vom Lead beantwortet nach Roadmap und Backlog: Der erste eigene Handgriff (Lachs schneiden mit dem Finger, M1) ist das Ziel von Sprint 3; das erste vollständige Nigiri folgt nach dem Vorschlag in Sprint 4; Maki, Vorrat und Servieren bis zum Ende von Phase 1 (M2). Sprint 3 ist nicht gestartet, er wartet auf sein Wort.
@@ -253,8 +253,8 @@ Mit drei Bildern: ein Foto des iPhones und zwei Screenshots seines Android-Handy
 ### E-027 · 2026-12-31 · Feedback
 > Ich sehe da nur ein Standbild
 
-- Status: Rückfrage
-- Daraus wurde: Kein neuer Eintrag: Bewegung kam mit v0.2.0 (B-110), etwas zum Anfassen ist für Sprint 3 vorgeschlagen (B-006 bis B-009). Welches Handy ist beantwortet (E-028); ob ihm das Bild gefällt, steht aus und wird bei B-009 geführt
+- Status: erledigt
+- Daraus wurde: Kein neuer Eintrag: Bewegung kam mit v0.2.0 (B-110), etwas zum Anfassen ist für Sprint 3 vorgeschlagen (B-006, B-008, B-009). Welches Handy ist beantwortet (E-028), dass ihm das Bild gefällt mit E-041
 - Anmerkung: Erste Rückmeldung nach dem Öffnen von Version 0.1.0 (Link aus E-026). Der Stand ist so gebaut: In 0.1.0 bewegt sich nichts und es gibt nichts zu tun, das Sprintziel war nur das Bild der Theke. Der Lead hatte das beim Abschluss von Sprint 1 gesagt; die Nachricht klingt trotzdem so, als habe er mehr erwartet.
   - **Was daraus folgt, ohne Deutung:** Auf mindestens einem Handy erscheint ein Bild. Auf welchem (sein Android oder das iPhone der Playtesterin, E-026), ob es die Theke mit Katze, Frosch und Laternen zeigt, ob unten rechts v0.1.0 steht und ob es ihm gefällt, hat er nicht gesagt. B-001 und B-002 sind damit noch nicht belegt.
   - **Rückfrage an ihn, Antwort steht aus:** auf welchem Handy, und ob ihm das Bild gefällt. Dazu das Angebot, Sprint 2 zu starten, mit dem der erste Handgriff (Lachs schneiden mit dem Finger) kommt.

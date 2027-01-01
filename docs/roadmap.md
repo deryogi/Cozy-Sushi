@@ -8,12 +8,20 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 
 *(V)* = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt. Auch die Verteilung auf die Phasen kommt vom Team (E-014 überlässt sie ihm).
 
-**Stand Phase 1 (2027-01-01):** Sprint 2 ist gebaut und wird als Version 0.2.0 veröffentlicht: Katze und Frosch hoppeln zur Tür herein und setzen sich direkt vor dir an den Tresen. M0 ist erreicht. Noch gibt es nichts zu tun. Als Nächstes schlägt das Team Sprint 3 mit M1 vor, dem Lachsschneiden; er startet erst auf dein Wort. Seit E-034 bis E-037 gilt: Eine Rolle ergibt 8 Maki, ein Durchgang 1 Nigiri, fertige Stücke liegen in einem Vorrat, und daraus bedienst du deine Gäste. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
+**Stand Phase 1 (2027-01-01):** Version 0.2.0 ist veröffentlicht: Katze und Frosch hoppeln zur Tür herein und setzen sich direkt vor dir an den Tresen. Auf deinem Android-Handy passt alles und läuft flüssig (E-041), das iPhone wird noch angesehen. M0 ist erreicht. Noch gibt es nichts zu tun. Als Nächstes schlägt das Team Sprint 3 vor, dein erstes Nigiri (M1); er startet erst auf dein Wort. Seit E-034 bis E-037 gilt: Eine Rolle ergibt 8 Maki, ein Durchgang 1 Nigiri, fertige Stücke liegen in einem Vorrat, und daraus bedienst du deine Gäste. Fürs Drehen ist nichts zu bauen: Die installierte App bleibt auf Android hochkant (E-031).
+
+**Reihenfolge der Inhalte (E-042, bestätigt mit E-043):**
+
+1. **Nigiri machen,** ohne Schneiden: Reis und Lachsscheibe liegen fertig bereit (Phase 1).
+2. **Bedienen:** Die Gäste bestellen, du schiebst ihnen die Nigiri über die Theke (Phase 1).
+3. **Maki** mit Rollen und Schneiden; hier schneidest du zum ersten Mal mit dem Finger (Phase 1).
+4. **Zutaten vorbereiten,** auch den Lachs in Scheiben schneiden (später, Phase 2).
+5. **Reis zubereiten:** waschen, im Reiskocher kochen, würzen, abkühlen lassen (später, Phase 2 *(V)*).
 
 | Phase | Ziel | Status |
 |---|---|---|
 | 0. Einrichtung | Factory eingerichtet, Kickoff durchgeführt: Vision, Stil, Plattform und Weg aufs Handy stehen. | erledigt (2026-12-31) |
-| 1. Prototyp | Am Handy an einer Theke mit zwei Hockern Lachs-Nigiri und Gurken-Maki von Hand machen, einen kleinen Vorrat aufbauen und den Gästen daraus ihre Stücke über die Theke schieben, rund fünf Minuten, mit Platzhaltergrafik. Frage: Ist das Sushi-Machen von Hand ruhig, genau und macht es Spaß? | **aktuell** |
+| 1. Prototyp | Am Handy an einer Theke mit zwei Hockern zuerst Lachs-Nigiri, dann Gurken-Maki von Hand machen, einen kleinen Vorrat aufbauen und den Gästen daraus ihre Stücke über die Theke schieben, rund fünf Minuten, mit Platzhaltergrafik. Frage: Ist das Sushi-Machen von Hand ruhig, genau und macht es Spaß? | **aktuell** |
 | 2. Kernschleife | Der Kreis schließt sich einmal: Mit Sushi Geld verdienen, den dritten Hocker kaufen und selbst aufstellen, danach wird Deko frei (erste Stücke *(V)*), mehr Gäste bedienen. Dazu Vorbereiten sowie zur Auflockerung Einkaufszettel, Einkauf und Einräumen. | offen |
 | 3. Erste Inhalte *(V: Zuschnitt)* | Das kleine Restaurant an der Straße wird fertig und gemütlich: Rezepte und Deko für eine halbe Stunde Spielzeit im endgültigen Stil. Mehr Hocker oder Tische gibt es dort nicht. | offen |
 | 4a. Das nächste Restaurant *(V: Teilung)* | Du mietest ein anderes Restaurant mit mehr Platz, nimmst Freigeschaltetes mit und stellst es dort auf, dazu weitere Hocker und Tische. | offen |
@@ -35,7 +43,7 @@ Die bisherige Phase 4 ist in 4a, 4b und 4c geteilt *(V)*. Verweise auf „Phase 
 | Vorrat fertiger Stücke: vorarbeiten und daraus bedienen | 1 | Soll sich befriedigend anfühlen (E-034, E-037). |
 | Gäste direkt am Tresen, sie hoppeln zur Tür herein und wieder hinaus | 1 | (E-032, E-033, E-036). Das Hereinhoppeln kommt in Sprint 2 als Auftritt beim Öffnen, Bestellen und Hinaushoppeln kommen mit den Gästen. |
 | Blickfang durch Spiegelung, Glanz und Leuchten statt mehr Geometrie | ab 1, in jeder Phase | Gäste und Laternen spiegeln sich seit 0.1.0 im Lack (E-023). |
-| Schattierung in Ecken und Fugen, vorab eingerechnet | 1 *(V: Zeitpunkt)* | Dein Wunsch (E-024). Kommt direkt nach dem Lachsschneiden. |
+| Schattierung in Ecken und Fugen, vorab eingerechnet | 1 *(V: Zeitpunkt)* | Dein Wunsch (E-024). Kommt nach der Nigiri-Runde, zusammen mit Klang und Speichern. |
 | Sicht schräg von oben, nahtloser Wechsel in beide Richtungen | 2 | (E-012, E-015) |
 | Geld, Geldstand und Erfahrungsleiste | 2 | Geld und Erfahrung kommen aus der Arbeit als Chef (E-018). |
 | Dritter Hocker als erster und zunächst einziger Kauf, selbst aufstellen | 2 | Daran lernst du das Platzieren, „vielleicht" später als Tutorial (E-039). |
@@ -43,7 +51,8 @@ Die bisherige Phase 4 ist in 4a, 4b und 4c geteilt *(V)*. Verweise auf „Phase 
 | Der Chef macht langsam weiter und füllt den Vorrat | 2 *(V)* | Er braucht deutlich länger. Geld und Erfahrung nach derselben Regel wie bei deinem Sushi: mindestens 90 Prozent, die Qualität entscheidet über den Rest (E-021, E-022). Dass er der eigene Avatar ist, ist ein „vielleicht" von dir (E-015). |
 | Einkaufszettel, einfacher Einkauf, Lieferung einräumen | 2 | Auflockerung (E-007, E-011). |
 | Kühlhaus und Vorräte, am Anfang wenig Platz | 2 | Volles Lager: Es wird nur gekauft, was hineinpasst (E-008, E-016). |
-| Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden | 2 | |
+| Vorbereiten: Lachs in Scheiben schneiden, andere Zutaten klein schneiden | 2 | Erst nach Nigiri, Bedienen und Maki; Sushi machen ist das Wichtigste (E-042). |
+| Reis zubereiten: waschen, im Reiskocher kochen, würzen, abkühlen lassen | 2 *(V)* | (E-042) Bis dahin ist der Reis einfach da. |
 | Ausrüstung | **offen:** 2 erste Verbesserung, 3 Auswahl *(V)* | Gilt, wenn besseres Werkzeug im ersten Restaurant erlaubt ist, sonst erst ab 4a (siehe „Offen"). |
 | Weitere Rezepte | 3 | |
 | Kühlhaus ausbauen | 4a *(V)* | (E-008) Nicht im ersten Restaurant; wörtlich nach E-039 ausgegraut, noch nicht bestätigt (siehe „Offen"). |
@@ -89,7 +98,8 @@ Die Fragen zum heutigen Stand des Spiels stehen im Backlog unter „Wartet auf d
 | Nr. | Was du dann am Handy tun kannst | Phase |
 |---|---|---|
 | M0 | Du öffnest deine Sushi-Theke mit zwei Hockern auf dem Handy und siehst, wie sie dort aussieht. | 1 |
-| M1 | Du schneidest mit dem Finger deinen ersten Lachs. | 1 |
+| M1 | Du machst mit dem Finger dein erstes Nigiri. | 1 |
+| M1b | Katze und Frosch bestellen, und du schiebst ihnen ihre Nigiri über die Theke. | 1 |
 | M2 | Du machst Nigiri und Maki, legst dir einen kleinen Vorrat an, schiebst deinen Tiergästen ihre Stücke über die Theke und entscheidest, ob das ruhig ist, Spaß macht und sich befriedigend anfühlt. | Ende 1 |
 | M3 | Du verdienst Geld, kaufst den dritten Hocker, stellst ihn selbst auf und stellst dein erstes Stück Deko dazu. Du bedienst mehr Gäste, und zwischendurch kaufst du ein, räumst ein und bereitest vor. | Ende 2 |
 | M4 | Du machst dein kleines Restaurant an der Straße mit Deko gemütlich und spielst eine halbe Stunde mit neuen Rezepten, tagsüber hell und abends im Laternenlicht. | Ende 3 |

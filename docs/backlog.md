@@ -16,13 +16,13 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-134**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-142**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
 `grafik` meint die Bereiche des technical-artist (`game/assets/`, `game/src/grafik/`, `game/src/klang/`), je Eintrag einen davon.
 `test` meint `game/tests/` oder `game/tools/analyse/`. `build` ist der Bereich von build-release.
-„Design 2.4" verweist auf `docs/game-design.md`, Abschnitt 2.4.
+„Design 2.4" verweist auf `docs/game-design.md`, Abschnitt 2.4. N1 bis N5 und M1 bis M6 sind dort die Handgriffe (nicht die Meilensteine der Roadmap).
 
 ## In Arbeit
 
@@ -36,16 +36,17 @@ Nach Wichtigkeit, je mit dem Eintrag, der daran hängt.
 
 | Nr. | Frage | Hängt daran |
 |---|---|---|
-| 1 | Macht das Hoppeln Spaß und wirkt es gemütlich, läuft es auf seinem Handy flüssig, und stört das Warten auf den zweiten Gast? Sollen Höhe und Strecken einstellbar werden (heute fest im Code, als Stil eingestuft)? Unter 10 Bildern je Sekunde läuft der Auftritt langsamer als die Uhr. | B-110 (gebaut), B-106, B-090 |
-| 2 | Wie soll das Bild im kurzen Format seines Chrome-Browsers aussehen? Die geplante Kamerakorrektur schneidet dort Fisch, Vorhang, Türoberkante und knapp die Hälfte der Laternen ab (simuliert). | B-075 (Sprint 3), damit B-008 und B-009 |
-| 3 | Stört es ihn, dass sich die Gäste erst beim Hinsetzen im Lack spiegeln? Gefällt ihm (und der Playtesterin) die Theke samt Spiegelbildern? | B-102, B-101 (gebaut) |
-| 4 | Erscheint am iPhone das Nigiri-Symbol statt des „C", und welche iOS-Version hat es? | B-099, B-098 |
-| 5 | Darf die geplante Handgriffleiste oben Türoberkante und einen Teil des Fischs verdecken, solange gearbeitet wird? | B-023 (Sprint 6), B-014 |
-| 6 | Später, sobald er einen Teller sieht: Durch den Ausgleich der schrägen Kamera erscheinen Teller rund statt oval. Passt das? | B-012, Entscheidung 0011 |
-| 7 | Was soll gelten, falls ein frei stehendes App-Symbol nicht geht (E-030)? | B-097 |
-| 8 | Vor Phase 2: Bleibt das Kühlhaus im ersten Restaurant klein, ist besseres Werkzeug dort erlaubt, und heißt „mieten" einmal bezahlen? | B-041, B-056, B-046 (Roadmap „Offen") |
+| 1 | Passt der neue Zuschnitt? Sprint 3 startet erst auf sein „passt". | Sprint 3 (E-042, E-043) |
+| 2 | Solange es kein Maki gibt, bestellen Gäste zufällig 2 bis 4 Nigiri (innerhalb seiner 2 bis 6). Passt das? | B-104, B-015 (Sprint 4) |
+| 3 | In Sprint 3 bestellt noch niemand: Darf er ein volles Brett (6 Nigiri) mit einem Tipp selbst leeren? | B-134, B-118, B-120 |
+| 4 | Spielt er vom Startbildschirm oder im Browser? Die Korrektur fürs kurze Format im Browser schneidet Vorhang und Laternen teilweise ab; er bekommt das Ergebnis am Bild gezeigt. | B-075 |
+| 5 | Erscheint am iPhone das Nigiri-Symbol statt des „C", und welche iOS-Version hat es? („iOS checken wir", E-041) | B-099, B-098 |
+| 6 | Sobald er einen Teller sieht (Sprint 3): Durch den Ausgleich der schrägen Kamera erscheinen Teller rund statt oval. Passt das? | B-009, Entscheidung 0011 |
+| 7 | Darf die geplante Handgriffleiste oben Türoberkante und einen Teil des Fischs verdecken, solange gearbeitet wird? | B-023 (Sprint 5) |
+| 8 | Was soll gelten, falls ein frei stehendes App-Symbol nicht geht (E-030)? | B-097 |
+| 9 | Vor Phase 2: Bleibt das Kühlhaus im ersten Restaurant klein, ist besseres Werkzeug dort erlaubt, und heißt „mieten" einmal bezahlen? | B-041, B-056, B-046 (Roadmap „Offen") |
 
-E-027 („nur ein Standbild") steht noch auf Rückfrage; seine Antwort zu Frage 1 und 3 klärt sie mit.
+Beantwortet mit E-041: Das Hoppeln macht Spaß und bleibt, wie es ist; auf seinem Android-Handy läuft es flüssig; ihm gefällt die Theke. Dass sich die Gäste erst beim Hinsetzen spiegeln, stört nicht (Lesart des Leads, er hat es nicht eigens genannt). Höhe und Strecken beim Hoppeln werden nicht einstellbar gemacht.
 
 ### B-099 Auf dem iPhone zeigt der Startbildschirm unser Symbol statt eines „C"
 - Art: Fehler
@@ -63,11 +64,11 @@ E-027 („nur ein Standbild") steht noch auf Rückfrage; seine Antwort zu Frage 
 ### B-098 Die Version aus Sprint 2 auch auf dem iPhone ansehen lassen
 - Art: Aufräumen
 - Bereich: build
-- Status: offen (Prüfliste geht mit v0.2.0 an ihn, wartet auf den Stakeholder)
+- Status: offen (Prüfliste ging mit v0.2.0 an ihn, wartet auf den Stakeholder)
 - Frage an ihn: Was zeigt das iPhone bei den Punkten der Prüfliste?
-- Herkunft: E-031 („mit ziehen wäre gut, aber ist nicht oberstes credo"), E-026, E-029
+- Herkunft: E-031 („mit ziehen wäre gut, aber ist nicht oberstes credo"), E-026, E-029, E-041
 - Hängt ab von: B-099, B-101, B-110, B-111
-- Ausgangslage: Android bleibt das Ziel (E-005). Das iPhone der Playtesterin läuft mit, ohne Vorrang. Eigene automatische Tests fürs iPhone gibt es vorerst nicht. Nach Kenntnis des Teams (nicht geprüft) kann eine Webseite das iPhone nicht vibrieren lassen.
+- Ausgangslage: Android bleibt das Ziel (E-005). Das iPhone der Playtesterin läuft mit, ohne Vorrang. Eigene automatische Tests fürs iPhone gibt es vorerst nicht. Eine Webseite kann das iPhone nach Angabe des architekt nicht vibrieren lassen (nicht selbst geprüft).
 - Akzeptanzkriterien:
   - Mit der Veröffentlichung bekommt der Stakeholder eine kurze Prüfliste fürs iPhone: Symbol auf dem Startbildschirm, Start ohne Browserleisten, Bild beim Drehen der installierten App, Theke mit beiden Gästen vollständig, beide hoppeln herein.
   - Er erfährt, was auf dem iPhone nicht geprüft ist.
@@ -75,36 +76,142 @@ E-027 („nur ein Standbild") steht noch auf Rückfrage; seine Antwort zu Frage 
 
 ## Als Nächstes
 
-Alles für Phase 1.
+Alles für Phase 1. Reihenfolge der Inhalte nach E-042, bestätigt mit E-043: Nigiri machen (ohne Schneiden), dann bedienen, dann Maki (hier wird zum ersten Mal geschnitten), später Zutaten vorbereiten, später Reis zubereiten.
 
 **Vorschlag an den Stakeholder, Sprint 3 ist nicht gestartet.** Start erst auf sein Wort.
-Jeder Sprint bringt etwas, das Spaß macht (E-036, Roadmap „Regeln").
+Jeder Sprint bringt etwas, das Spaß macht (E-036, Roadmap „Regeln"). Grundlage: `docs/sprints/sprint-003-vorbereitung.md`.
 
-**Sprint 3** (B-126, B-127, B-114, B-115, B-116, B-075, B-076, B-006, B-007, B-078, B-008, B-009).
-Ziel: Du schneidest auf deinem Handy mit dem Finger den Lachs und sagst uns, ob es sich ruhig, genau und flüssig anfühlt.
-Das macht Spaß: der erste eigene Handgriff, mit Messer am Finger, kippender Scheibe, Glanzstreifen und Vibration bei „Sauber". Dazu treten die Gäste sauber aus der Tür (E-025).
+### Sprint 3: Nigiri machen
+
+**Ziel:** Du formst auf deinem Handy mit dem Finger deine ersten Lachs-Nigiri, bekommst Blüten und füllst dir ein Brett.
+**Das macht Spaß:** Reis formen und Lachs auflegen reagieren sofort auf den Finger, Blüten zeigen, wie schön es wurde, und das Brett füllt sich.
+
+Einträge: B-134, B-114, B-115, B-116, B-006, B-011, B-135, B-126, B-008, B-010, B-013, B-012, B-014, B-024, B-009, B-118, B-121, B-120, B-119. Zugaben ohne Zusage: B-127, B-075, B-128.
 
 Reihenfolge und was gleichzeitig geht:
 
-1. B-114 (architekt), dann gleichzeitig B-115 (game-designer) und B-116 (gameplay-entwickler). Alle drei werden zusammen übernommen. Gleichzeitig dazu B-126 mit B-127 (technical-artist, ein Auftrag) und B-006 (engine-entwickler).
-2. Gleichzeitig: B-075 und danach B-076 (technical-artist), B-007 (gameplay-entwickler, nach B-116), B-078 (architekt, blockiert das Ziel nicht).
-3. B-008 (gameplay-entwickler), nach B-007, B-075, B-076, B-077 und B-101.
-4. B-009 (engine-entwickler), zuletzt Veröffentlichung (build-release).
+1. B-134 (game-designer), dann B-114 (architekt), dann B-115 (game-designer) und B-116 (gameplay-entwickler). B-114, B-115 und B-116 werden zusammen übernommen. Gleichzeitig B-006 (engine-entwickler), B-011, B-135 und B-126 (technical-artist).
+2. Gleichzeitig: Regeln B-010, dann B-013; Ansicht B-008, dann B-012 (zweiter gameplay-entwickler, gegen von Hand geschriebene Spielstände); B-014 (ui-entwickler).
+3. B-024, dann **Stufe 1** von B-009: Ein einzelnes Nigiri nach dem anderen ist am Handy spielbar, noch ohne Brett und Knopf. Dieser Probierstand geht an den Stakeholder, weil sich nur am Handy zeigt, ob das Reisformen unter dem Daumen trägt.
+4. **Stufe 2:** B-118 (gameplay, Regeln), B-121 (technical-artist), B-120 (ui), dann B-119 (gameplay, Ansicht), Abschluss von B-009, Gesamttest, Veröffentlichung (build-release).
 
-Wird es eng, rutscht zuerst B-078, dann B-127. B-126 wird nicht gestrichen.
-B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn sie die Datei ohnehin anfasst.
+**Umfang:** 19 Einträge gegenüber 14 in Sprint 2, davon allein 8 beim gameplay-entwickler, dazu erstmals Anfassen. Dass alles in einem Durchgang fertig wird, ist nicht sicher. Deshalb die zwei Stufen: Stufe 1 ist für sich fertig und spielbar.
 
-**Für alle künftigen Änderungen am Auftritt:** `game/tests/auftritt.test.ts` und `game/src/main.test.ts` werden nicht ausgedünnt (der Bildtest am Build allein merkt Gangart, Aufblitzen und Zeitumrechnung nicht). Wer die Zeiten ändert, zieht Design 2.7 und `game/tests/auftritt.test.ts` mit.
+**Wird es eng,** fällt in dieser Reihenfolge weg: (1) die Zugaben B-128, B-127, B-075; (2) die Zwischenstufen beim Reis (B-011, B-012); (3) Stufe 2 als Ganzes, sie rückt dann an den Anfang von Sprint 4 und Sprint 3 endet mit dem Probierstand. Nicht gestrichen: Hilfe-Hand, Blüten, B-126. Das Brett wird nur mit Stufe 2 als Ganzes verschoben, nie halb gebaut.
 
-**Grober Ausblick, noch nicht geschnitten.** Die Reihenfolge „erst die Nigiri-Runde, dann Maki" ist die Empfehlung des game-designers (V). Jeder Sprint wird vor seinem Start neu geschnitten.
+### Sprint 4: Bedienen
+
+**Ziel:** Katze und Frosch bestellen Nigiri, du schiebst sie hinüber, sie essen, freuen sich und hoppeln satt hinaus.
+**Das macht Spaß:** Der Vorrat wird zum Schub über die Theke, der Gast freut sich und isst sofort los.
+
+Einträge: B-103, B-104, B-117, B-140, B-015, B-138, B-106, B-018, B-139, B-016, B-080, B-107, B-087, B-019.
+
+Reihenfolge und was gleichzeitig geht:
+
+1. B-103, B-104 und B-117 zusammen übernehmen (nur die Nigiri-Runde), gleichzeitig B-140 (technical-artist).
+2. Gleichzeitig: Regeln B-015, dann B-138; Ansicht B-106, dann B-018 und B-139; B-016 (ui); B-080 (engine).
+3. B-107, B-087, B-019, Gesamttest, Veröffentlichung.
+
+**Wird es eng:** (1) B-016 (die Sprechblase zeigt dasselbe), (2) B-107 (der Gast bestellt dann vorerst am Platz neu), (3) der Zufall in B-015 (dann reihum 2, 3, 4; er erfährt das). Größtes Risiko: Hier laufen zum ersten Mal Regeln, Zeit, Gäste und Finger zusammen.
+
+### Danach, grob und noch nicht geschnitten
+
+Jeder Sprint wird vor seinem Start neu geschnitten. 5 und 6 lassen sich tauschen, falls er Maki früher will; Speichern vor Maki ist technisch günstiger.
 
 | Sprint | Ziel aus Spielersicht | Einträge (grob) |
 |---|---|---|
-| 4 | Du machst dein erstes ganzes Nigiri vom Lachsblock bis auf den Teller, mit Klang, und die Theke wirkt durch Schatten plastischer. | B-010 bis B-012, B-024 bis B-026, B-050, B-079 |
-| 5 | Du legst dir einen kleinen Nigiri-Vorrat an und schiebst Katze und Frosch ihre zwei Stück hinüber, die sie dann essen. | B-103, B-104, B-117, B-013, B-118, B-015, B-121, B-122, B-080, B-017, B-018, B-119, B-120, B-087, B-106 (damit das Hereinhoppeln nicht wegfällt, wenn die Vorstufe endet) |
-| 6 | Deine Gäste freuen sich, hoppeln satt hinaus und neue kommen herein, so lange du magst, auch nach dem Schließen. | B-107, B-014, B-016, B-023, B-019, B-027, B-028 |
-| 7 | Du rollst dein erstes Maki, halbierst es mit drei Schnitten zu 8 Stück und legst sie in den Vorrat. | B-020, B-021, B-082, B-083, B-022 |
-| 8 | Deine Gäste bestellen jedes Mal etwas anderes, auch gemischt, und du bedienst sie aus beiden Brettern. | B-123, B-029 bis B-032 |
+| 5 | Die Runde klingt, sieht plastischer aus und geht nach dem Schließen weiter. | B-025, B-026, B-027, B-028, B-023, B-078, B-050, B-079 |
+| 6 | Du rollst dein erstes Maki und schneidest es mit drei Wischern in 8 Stücke. | B-082, B-083, B-141, B-007, B-020, B-021, B-022, B-122, B-081 (eventuell zwei Sprints) |
+| 7 | Deine Gäste bestellen gemischt, und du bedienst sie aus beiden Brettern. | B-123, B-029 bis B-032 |
+| später (Phase 2) | Du schneidest den Lachs selbst und bereitest den Reis zu. | B-037, B-136, B-137, B-076 |
+
+**Für alle Änderungen am Auftritt:** `game/tests/auftritt.test.ts` und `game/src/main.test.ts` werden nicht ausgedünnt (der Bildtest am Build allein merkt Gangart, Aufblitzen und Zeitumrechnung nicht). Wer die Zeiten ändert, zieht Design 2.7 und `game/tests/auftritt.test.ts` mit.
+B-129 bis B-132 gehören zu keinem Sprintumfang; die Rolle nimmt sie mit, wenn sie die Datei ohnehin anfasst.
+
+### Sprint 3, Stufe 1
+
+### B-134 Vorarbeit: Was das Design vor dem ersten Nigiri noch festlegen muss
+- Art: Aufräumen
+- Bereich: design
+- Status: offen
+- Herkunft: Team (architekt, Vorbereitungsblatt Abschnitt 5), E-042
+- Hängt ab von: nichts (vor B-114)
+- Akzeptanzkriterien:
+  - Das Design sagt, wie weit der Lachs sichtbar höchstens versetzt auf dem Reis liegt, sodass er nie daneben liegt oder über den Teller hängt (Vorschlag architekt: rund 4 %B, die Note bleibt), und was davon bei N4, N5 und im Vorrat bleibt.
+  - Es sagt, wie viele sichtbare Stufen der Reis beim Kreisen hat.
+  - Es entscheidet, was in Sprint 3 bei vollem Brett geschieht, solange niemand bestellt. Vorschlag des product-owner (V): Der Knopf zeigt „Brett ist voll"; ein Tipp schickt das volle Brett seitlich hinaus, es kommt leer zurück, dann beginnt das nächste Nigiri. Nichts verschwindet ohne sein Zutun. Gleiten und Knopf bleiben dauerhaft, nur die eine Regel „Tipp leert" entfällt in Sprint 4. Alternative: die Fassung ohne Brett aus Design 2.7 „Zwischenstand".
+  - Es sagt, ob ein Nigiri im fertigen Sprint über den Knopf beginnt (Vorschlag: ja).
+  - Rechenbeispiele und die Maße von N1 sind schon nachgezogen; sie werden nur gegengelesen.
+
+### B-114 Schema: Durchgang, Ablaufzeit und Vorrat
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: E-034, E-035, E-042, Team (architekt: kleiner Umbau, Vorabklärungen)
+- Hängt ab von: B-134 (wird mit B-115 und B-116 übernommen)
+- Akzeptanzkriterien:
+  - Der Spielstand kennt `durchgang` (Rezept, Handgriffe, Zwischenstand) statt `teller`; `platz` entfällt. Die Eingabe `durchgangBeginnen` ersetzt `bestellungWaehlen`; `platzBei` und „Karte angetippt" entfallen.
+  - Der Spielstand hält die Ablaufzeit (Übergang 0,4 Sekunden, Blüten, Gleiten), weil währenddessen Eingaben gesperrt sind.
+  - Die Ansicht erfährt beim Kreisen während der Bewegung Fingerort und Fortschritt.
+  - Sie kann den versetzt aufgelegten Fisch auch nur aus dem Spielstand zeigen (Versatz speichern oder je Note ein fester; das entscheidet der architekt).
+  - Der Vorrat ist eine Liste aus Rezept und Qualität, älteste zuerst; Lage und Plätze des Bretts stehen in den Daten. Vorschlag: Nur Sorten mit Brett sind machbar, so bleibt Maki ohne Sonderregel verborgen.
+  - Ein Rezept nennt die Stücke je Durchgang. `ui` kann `durchgangBeginnen` melden.
+  - Die Architektur nennt die Arbeitshöhen für N2 bis N5 und beschreibt den neuen Stand; eine Entscheidung zu Durchgang, Ablaufzeit und Vorrat ist protokolliert. `schritte` kommt erst mit dem Maki (B-082).
+
+### B-115 Datendateien: Nigiri ohne Schneiden, Stücke je Durchgang, Vorratsbrett
+- Art: Aufräumen
+- Bereich: design
+- Status: offen
+- Herkunft: E-035, E-042, Design 2.4, 2.7
+- Hängt ab von: B-114 (wird zusammen übernommen)
+- Akzeptanzkriterien:
+  - `lachs-nigiri` hat vier Handgriffe ohne `fisch-schneiden` und ergibt 1 Stück. Bei `reis-formen` liegt `lachsscheibe` im `aufbau` bei [0, −30]; Schale (−39, 18) und Stapel (39, 18) sind wahlfrei.
+  - `gurken-maki` nennt 8 Stücke (Schnitte und Brettlage folgen mit B-083).
+  - Lage und Plätze (6) des Nigiri-Bretts und der Text des Knopfs samt „Brett ist voll" stehen in den Daten.
+  - Die Prüfungen der Datendateien laufen durch.
+
+### B-116 Regeln: Spielstand auf Durchgang und Vorrat umstellen
+- Art: Aufräumen
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: E-034, E-035, Team (architekt)
+- Hängt ab von: B-114 (wird mit B-114 und B-115 übernommen)
+- Akzeptanzkriterien:
+  - Der Spielstand hält einen Durchgang ohne Platz und das Feld `vorrat`, die Eingaben folgen B-114. Stücke je Durchgang kommen aus den Rezeptdaten.
+  - Die Tests zum Spielstand sind angeglichen und laufen durch. `version` bleibt 1, es ist noch nichts gespeichert worden.
+  - Für den Spieler ändert sich nichts.
+
+### B-006 Das Spiel spürt den Finger
+- Art: Feature
+- Bereich: engine
+- Status: offen
+- Herkunft: E-002 (selbst Hand anlegen), Design 2.2
+- Hängt ab von: B-001 (gebaut)
+- Akzeptanzkriterien:
+  - Aufsetzen, Ziehen und Absetzen des Fingers kommen sofort und an der richtigen Stelle der Arbeitsfläche an (`LeseFinger` laut Architektur).
+  - Legt der Spieler weitere Finger auf, ändert sich nichts.
+  - Nimmt er einen Anruf an, wechselt die App oder ändert sich mitten in der Geste die Bildgröße, gilt die Geste als abgebrochen.
+
+### B-011 Modelle für das Lachs-Nigiri
+- Art: Feature
+- Bereich: grafik (`game/assets/`)
+- Status: offen
+- Herkunft: Design 2.4, E-042, Team (architekt, game-designer)
+- Hängt ab von: B-005
+- Akzeptanzkriterien:
+  - Der Spieler erkennt Reishäufchen, 1 bis 2 Zwischenstufen (Zahl nach B-134), Reisballen in drei Fassungen je Note und die Lachsscheibe; die Modellnamen passen zum Rezept `lachs-nigiri`.
+  - Ab N3 besteht das Nigiri auf dem Bild aus Ballen und Scheibe, der Fisch kann einzeln nachgeben und versetzt liegen. Das fertige Modell `lachs-nigiri` wird im Vorrat benutzt; `teller` ist vorhanden.
+  - Wahlfrei, zuerst verzichtbar: Reisschale und Lachsstapel am Rand.
+
+### B-135 Führungen und Hilfe-Hand
+- Art: Feature
+- Bereich: grafik (`game/src/grafik/`; braucht es Modelldateien in `game/assets/`, meldet der technical-artist das dem Lead)
+- Status: offen
+- Herkunft: Design 2.2 bis 2.4, Team (architekt: hatte keinen Eintrag)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Der Spieler erkennt die Führungsellipse ums Reishäufchen, den hellen Zielumriss und die zwei Markierungen zum Andrücken, jeweils deutlich auf dem Lack.
+  - Die Hilfe-Hand ist durchscheinend und verdeckt das Ziel nicht ganz (das heutige Material kennt keine Durchsichtigkeit, sie braucht ein eigenes).
 
 ### B-126 Die Gäste treten aus dem Dunkel der Tür, statt aufzuploppen
 - Art: Fehler
@@ -112,12 +219,148 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
 - Status: offen
 - Herkunft: Team (qa-tester, Gesamttest Sprint 2, Befund „störend"), E-025, E-032, B-105
 - Hängt ab von: nichts
-- Ausgangslage: Bei rund 0,69 Sekunden (Katze) und 1,68 Sekunden (Frosch) schweben zuerst einzelne Teile in der dunklen Türfläche (Gesicht und Bauchfleck, beim Frosch Augen und Maul), rund 0,05 Sekunden später steht die ganze, voll beleuchtete Figur da. Vermutung, nicht belegt: Die vorderen Modellteile stoßen zuerst durch die Fläche. Das Material kennt keine Durchsichtigkeit.
+- Ausgangslage: Bei rund 0,69 Sekunden (Katze) und 1,68 Sekunden (Frosch) schweben zuerst einzelne Teile in der dunklen Türfläche (Gesicht und Bauchfleck, beim Frosch Augen und Maul), rund 0,05 Sekunden später steht die ganze, voll beleuchtete Figur da. Vermutung, nicht belegt: Die vorderen Modellteile stoßen zuerst durch die Fläche. Das Material kennt keine Durchsichtigkeit. Muss vor Sprint 4 fertig sein, dann gehen Gäste ständig durch die Tür.
 - Akzeptanzkriterien:
   - Der Spieler sieht jeden Gast als zusammenhängende Figur aus dem Dunkel der Tür treten. In keinem Moment schweben nur Gesicht, Bauchfleck, Augen oder Maul ohne den Körper darin, und die ganze Figur erscheint nicht schlagartig.
   - Bilder in dichten Abständen um beide Eintritte (höchstens 0,05 Sekunden) zeigen das vorher und nachher.
   - Ein Test schlägt ohne die Korrektur fehl.
   - Zeiten, Weg und die Tür, die er in Ordnung findet (E-038), bleiben. Braucht die Lösung Änderungen in Schema oder Ansicht, meldet der technical-artist das dem Lead.
+
+### B-008 Ansicht: Nahansicht, Grundgerüst
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: E-002, E-042, Design 2.1, 2.2, 5, Entscheidung 0011
+- Hängt ab von: B-114
+- Akzeptanzkriterien:
+  - Auch beim Arbeiten bleiben beide Gäste am Tresen zu sehen, nichts von der Arbeit verdeckt Gesicht oder Halstuch (E-032).
+  - Gegenstände erscheinen auf dem Bildschirm genau dort, wo die Regeln sie erwarten (Koordinaten nach Design 2.1, trotz schräger Kamera, nach Entscheidung 0011). Ein Test belegt das für mehrere Punkte am Rand und in der Mitte (Toleranz Orte 0,5 %B).
+  - Reis, Scheibe und Teller erscheinen in den Maßen aus Design 2.4, auch in der Tiefe.
+  - Fehlt ein Modell, sieht der Spieler einen einfachen Platzhalter, und das Spiel läuft weiter (heute bricht `ladeModell` ab).
+  - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Ansicht den richtigen Stand.
+- Hinweise (architekt, code-reviewer, Sprint 2): je Werkstück eine `Group`, gedreht und gekippt wird das Netz darin; der Fuß steht auf der wirklichen Auflage, nur x und z kommen aus der Arbeitshöhe; der Platzhalter braucht eine angenommene Höhe. Die Kriterien zu Brett, Messer und Linie stehen jetzt bei B-022.
+
+### B-010 Regeln: Lachs-Nigiri, vier Handgriffe
+- Art: Feature
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: E-006, E-010, E-042, Design 2.2, 2.3, 2.4 (N2 bis N5)
+- Hängt ab von: B-061, B-116
+- Akzeptanzkriterien:
+  - Ein Durchgang ergibt genau 1 Nigiri (E-035). Geschnitten wird nicht, Reis und Lachsscheibe liegen bereit.
+  - Der Spieler formt den Reis durch Kreisen, legt den Fisch auf, drückt durch Tippen an und richtet auf dem Teller an, in fester Reihenfolge mit 0,4 Sekunden Übergang; Eingaben darin werden ignoriert.
+  - Beim Reisformen zählt jedes Kreisen um den Reis, bis 720 Grad erreicht sind; der Abstand zur Führung bestimmt nur die Note. Liegt der Finger danach noch auf, muss er neu aufsetzen (eigener Test).
+  - Beim Andrücken tippt er zwei Markierungen je einmal an. Ein Tipp auf schon Gedrücktes lässt das Nigiri nur federn.
+  - Ablegen, Tippen und Kreisen werden nach Design 2.3 und 2.4 gemessen und benotet, je mit Tests. Ablegen und Tippen sind wiederverwendbar, auch ohne Teller und Note.
+  - Beim Unterbrechen bleibt der Kreisfortschritt, Gezogenes kehrt zurück.
+
+### B-013 Regeln: Qualität je Durchgang berechnen
+- Art: Feature
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: E-003 (beides zählt), E-034, E-042, Design 2.6
+- Hängt ab von: B-010, B-116
+- Akzeptanzkriterien:
+  - Jeder fertige Durchgang bekommt Qualität, Stufe und Blüten nach Design 2.6, berechnet an einer Stelle. Jedes Stück daraus trägt diese Qualität (V).
+  - Die vier Rechenbeispiele aus Design 2.6 (Nigiri mit vier Handgriffen) bestehen als Tests.
+
+### B-012 Ansicht: Nigiri von Reis formen bis Anrichten
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: Design 2.3, 2.4, E-042
+- Hängt ab von: B-008, B-010, B-011, B-135
+- Akzeptanzkriterien:
+  - Beim Anfang eines Durchgangs sieht der Spieler Reishäufchen und fertige Lachsscheibe bereitliegen.
+  - Er sieht bei N2 bis N5 die Führung, das Ziel und die sofortige Reaktion wie in Design 2.4: Der Reis dreht sich und wird kompakter, der Fisch schmiegt sich an, er gibt beim Tippen nach.
+  - Gezogene Gegenstände schweben über dem Finger, sodass der Daumen sie nicht verdeckt (Design 2.3).
+  - Er kann am Handy ein Nigiri vom Reis bis auf den Teller machen.
+  - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Ansicht den richtigen Stand.
+
+### B-014 Blüten und Stufenname
+- Art: Feature
+- Bereich: ui
+- Status: offen
+- Herkunft: Design 2.6 und 5
+- Hängt ab von: B-013, B-114
+- Akzeptanzkriterien:
+  - Nach dem letzten Handgriff erscheinen nacheinander 1 bis 3 Blüten mit dem Namen der Stufe, ohne Zahl und ohne leere Plätze.
+  - Die Anzeige hält den freien Rand oben und unten ein und verdeckt kein Gesicht und kein Halstuch.
+  - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Anzeige das Richtige.
+
+### B-024 Ansicht: Rückmeldung und Hilfe-Hand
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: Design 2.2, E-010
+- Hängt ab von: B-012, B-135
+- Akzeptanzkriterien:
+  - Jede Note zeigt ihre sichtbare Reaktion (Glanzstreifen, Funken, Wackeln) und Vibration nach Design 2.2, sofort beim Handgriff. „Sauber" hat immer auch ein sichtbares Zeichen, weil nicht jedes Handy vibriert.
+  - Die Hilfe-Hand macht die Geste nach den Regeln in Design 2.2 vor und verschwindet, sobald der Finger aufsetzt.
+
+### B-009 Nigiri machen ist auf dem Handy spielbar
+- Art: Feature
+- Bereich: engine
+- Status: offen
+- Herkunft: E-001, E-005, E-006, E-010, E-020, E-042
+- Hängt ab von: B-006, B-012, B-014, B-024, B-074 (erledigt); für den Abschluss auch B-119, B-120
+- Akzeptanzkriterien:
+  - Stufe 1 (Probierstand): Beim Öffnen liegen die Zutaten ohne Antippen bereit; 1 Sekunde nach den Blüten verschwindet der Teller und das nächste Nigiri liegt bereit. Katze und Frosch hoppeln herein und schauen zu. Diese Selbststart-Regel entfällt mit dem Knopf aus B-120.
+  - Abschluss: Der Spieler beginnt Nigiri über den Knopf, sie landen auf dem Brett, und er kann so weitermachen, wie B-134 es für das volle Brett festlegt.
+  - Beim Arbeiten lösen Doppeltippen, Herunterziehen und Kreisen weder Zoomen noch Neuladen aus. Er wird gefragt, ob auf seinem Handy etwas davon passiert, auch ob die Zurück-Geste am Rand beim großen Kreisen auslöst.
+  - Nach dem Anspielen urteilt er, dass sich das Nigiri weder hakelig noch kompliziert anfühlt, ruhig und genau reagiert und flüssig läuft (E-010). Bei Ruckeln folgt B-090.
+  - Er wird gefragt, ob der Daumen beim Reisformen den Reis so verdeckt, dass es stört (größtes Risiko), ob er zuerst die Lachsscheibe ziehen will, ob Kanten flimmern und ob die Lichtbahnen gestreift wirken (B-089).
+  - Er meldet, ob es auf seinem Android-Handy bei „Sauber" vibriert, und wird gefragt, ob die runden Teller passen.
+  - Mit der Veröffentlichung bekommt er den Prüfpunkt fürs iPhone: Nigiri machen, ohne dass die Seite scrollt oder zoomt (E-031).
+  - Er erfährt, dass es noch keinen Klang gibt und nichts gespeichert wird.
+
+### Sprint 3, Stufe 2
+
+### B-118 Regeln: Vorrat fertiger Nigiri
+- Art: Feature
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: E-034, E-035, E-037, Design 2.7 „Vorrat"
+- Hängt ab von: B-013, B-116
+- Akzeptanzkriterien:
+  - Jedes fertige Nigiri kommt in den Vorrat, der Spieler darf ohne Bestellung vorarbeiten, nichts verdirbt. Platz ist für 6.
+  - Ist das Brett voll, beginnt kein Durchgang; es gibt keinen Fehlerton. Was ein Tipp dann tut, folgt B-134 (Vorschlag (V): Er leert das Brett, nur bis Sprint 4; Test dafür).
+  - Nichts verschwindet, ohne dass der Spieler es auslöst.
+
+### B-121 Modell: Nigiri-Vorratsbrett
+- Art: Feature
+- Bereich: grafik (`game/assets/`, Stilvorgabe)
+- Status: offen
+- Herkunft: E-034, E-037, Design 2.7 und 5
+- Hängt ab von: B-101, B-011
+- Akzeptanzkriterien:
+  - Der Spieler erkennt ein Vorratsbrett links auf der Theke mit Platz für 6 Nigiri (2 nebeneinander, 3 hintereinander), jedes klar zu erkennen. Halstuch und Gesicht der Gäste bleiben frei.
+  - Die Stilvorgabe ist angeglichen („Arbeitsfläche bleibt leer" gilt nur während eines Durchgangs).
+
+### B-120 Knopf „Nigiri machen"
+- Art: Feature
+- Bereich: ui
+- Status: offen
+- Herkunft: E-034, Design 2.7 und 5 (Knopf: Vorschlag des Teams (V))
+- Hängt ab von: B-114, B-115, B-118
+- Akzeptanzkriterien:
+  - Ein Tipp beginnt nach 0,4 Sekunden ein Nigiri, auch ohne Bestellung. Der Knopf sitzt links unter dem Brett und ist während eines Durchgangs ausgeblendet.
+  - Ist das Brett voll, sagt der Knopf das freundlich und ist blasser; ein Tipp tut, was B-134 festlegt.
+
+### B-119 Ansicht: Vorratsbrett
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: E-034, E-037, Design 2.7 und 5
+- Hängt ab von: B-012, B-118, B-121
+- Akzeptanzkriterien:
+  - 1 Sekunde nach den Blüten sieht der Spieler das Nigiri in 0,6 Sekunden auf das Brett gleiten; dort liegen seine fertigen Stücke.
+  - Beginnt ein Durchgang, gleitet das Brett seitlich hinaus und die Arbeitsfläche ist frei.
+  - Auch nur aus dem Spielstand liegen die richtigen Stücke auf dem Brett.
+
+### Zugaben in Sprint 3
+
+Nur wenn Luft ist, nicht zugesagt. Sonst Sprint 4.
 
 ### B-127 Kein Fleck unter der Tür, kein Bauch in der Holzleiste
 - Art: Fehler
@@ -130,131 +373,251 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
   - Der Bauch der sitzenden Gäste ragt nicht mehr in die Holzleiste der Theke (heute 1 bis 2 helle Bildpunkte an ihrer Oberkante).
   - Die Referenzbilder zeigen den neuen Stand.
 
-### B-114 Schema: Durchgang statt Teller, Stücke je Durchgang, Schritte
-- Art: Aufräumen
-- Bereich: architektur
-- Status: offen
-- Herkunft: E-034, E-035, E-037, Team (architekt: kleiner Umbau 1)
-- Hängt ab von: nichts (wird mit B-115 und B-116 übernommen)
-- Akzeptanzkriterien:
-  - Der Spielstand kennt `durchgang` (Rezept, Handgriffe, Zwischenstand) statt `teller`; `platz` entfällt. Ein Durchgang gehört zu keinem Gast.
-  - Die Eingabe `durchgangBeginnen` mit Rezept ersetzt `bestellungWaehlen`; `platzBei(ort)` und „Karte angetippt" entfallen.
-  - Ein Rezept nennt die Stücke je Durchgang. Die Geste `linie` hat `schritte`, jeder mit eigenem Aufbau und eigenen Linien.
-  - Die Architektur beschreibt den neuen Stand.
-
-### B-115 Datendateien: Stücke je Durchgang und Schneideschritte in den Rezepten
-- Art: Aufräumen
-- Bereich: design
-- Status: offen
-- Herkunft: E-035, E-037, Design 2.4 und 2.5
-- Hängt ab von: B-114 (wird zusammen übernommen)
-- Akzeptanzkriterien:
-  - `lachs-nigiri` ergibt 1 Stück, „Fisch schneiden" hat genau einen Schritt mit der Linie bei x = 12.
-  - `gurken-maki` ergibt 8 Stücke. „Gurke legen" hat einen Schritt, „Schneiden" drei Halbierungen mit je einem Wisch (E-037: ganz, Hälften, Viertel, jeweils alles mit einem Schnitt), nach Design 2.5.
-  - Das Brett liegt bei M5 mit der Mitte bei [0, −7] (Vorschlag aus dem Design (V)); Rolle, Teile, Linien und Messstrecken bleiben um (0, 0). Heute steht im Rezept noch [0, 0] mit den alten Schnitten.
-  - Die Prüfungen der Datendateien laufen durch.
-
-### B-116 Regeln: Spielstand auf Durchgänge umstellen
-- Art: Aufräumen
-- Bereich: gameplay (`game/src/gameplay/`)
-- Status: offen
-- Herkunft: E-034, E-035, Team (architekt: kleiner Umbau 1)
-- Hängt ab von: B-114 (wird mit B-114 und B-115 übernommen)
-- Akzeptanzkriterien:
-  - Der Spielstand hält einen Durchgang ohne Platz, die Eingaben folgen B-114. Stücke je Durchgang und Schritte kommen aus den Rezeptdaten.
-  - Die Tests zum Spielstand sind angeglichen und laufen durch. `version` bleibt 1, es ist noch nichts gespeichert worden.
-  - Für den Spieler ändert sich nichts.
-
 ### B-075 Die Arbeitsfläche sitzt bei jedem Hochformat richtig
 - Art: Fehler
 - Bereich: grafik (`game/src/grafik/`)
 - Status: offen
 - Herkunft: Design 2.1, Team (technical-artist, architekt), E-033 (Tür höher und weiter hinten)
-- Hängt ab von: B-074 (gleiche Datei), B-101 (Lage von Gästen, Tür und Laternen)
-- Ausgangslage: Die Kamera passt nur bei hohen Formaten. Bei 360 × 640 sind 100 Welteinheiten nur 82 % der Breite, die Mitte sitzt 29 Pixel zu tief. Vorschlag: waagerechten Bildwinkel festhalten und das Bild versetzen. Braucht es dafür auch `game/src/ansicht/szene.ts`, meldet der technical-artist das dem Lead. Der Fehler stört erst, wenn der Finger etwas treffen muss, deshalb Sprint 3 statt 2.
+- Hängt ab von: B-074 (erledigt), B-101 (erledigt)
+- Ausgangslage: Die Kamera passt nur bei hohen Formaten. Bei 360 × 640 sind 100 Welteinheiten nur 82 % der Breite, die Mitte sitzt 29 Pixel zu tief. Ohne die Korrektur stimmen Orte und Gesten, nur erscheint dort alles rund 18 % kleiner. Vorschlag: waagerechten Bildwinkel festhalten und das Bild versetzen. Braucht es dafür auch `game/src/ansicht/szene.ts`, meldet der technical-artist das dem Lead.
 - Akzeptanzkriterien:
   - Bei 360 × 640, 390 × 844, 412 × 915 und 430 × 932 füllen 100 Welteinheiten auf der Theke die Bildschirmbreite, und die Mitte der Arbeitsfläche liegt dort, wo Design 2.1 sie nennt, jeweils auf höchstens 1 %B genau. Ein Test belegt das.
   - Bei allen vier Formaten sieht der Spieler von beiden Gästen Kopf, Halstuch und Brust wie in B-101, die Türöffnung und einen Gast, der in der Tür steht. Die Oberkante der Tür darf angeschnitten sein (nach der Rechnung des architekt ist sie bei 360 × 640 sonst nicht mit „höher und weiter hinten" vereinbar).
   - Beide Laternen sieht er ganz. Lässt sich das nicht zugleich mit der Arbeitsfläche halten, meldet der technical-artist das dem Lead mit Bild.
   - Bei allen vier Formaten ist unter dem freien Rand Platz für die obere Leiste (14 %B) und zwischen ihr und den Köpfen für eine Sprechblase von mindestens 14 × 12 %B (Design 5).
-- Vermerk (E-029): Im normalen Browser bleibt auf seinem Handy eine Bildfläche von rund 1080 × 1915 Bildpunkten, also rund 9:16 wie bei 360 × 640. Dort kann die Türoberkante angeschnitten sein, in der installierten App nicht. Er erfährt das vor dem Start. Querformat gehört nicht dazu (E-031).
-- Vermerk (Sprint 2): Simuliert mit der neuen Theke schneidet die Korrektur bei 360 × 640 Fisch, Vorhang, Türoberkante und knapp die Hälfte der Laternen ab; tiefer hängen löst es nicht. Vor dem Bau braucht es seine Antwort (Frage 2 oben), sonst zeigt der technical-artist das Ergebnis am Bild. Hinweis des architekt: Kamera nicht drehen oder verschieben, waagerechten Bildwinkel auf 14,08° festhalten und das Bild mit `setViewOffset` versetzen, nur für Szenen mit Arbeitsfläche.
+- Vermerk (E-029): Im normalen Browser bleibt auf seinem Handy eine Bildfläche von rund 1080 × 1915 Bildpunkten, also rund 9:16 wie bei 360 × 640. Querformat gehört nicht dazu (E-031).
+- Vermerk (Sprint 2): Simuliert schneidet die Korrektur bei 360 × 640 Fisch, Vorhang, Türoberkante und knapp die Hälfte der Laternen ab; tiefer hängen löst es nicht. Sein „passt alles" (E-041) galt der Version ohne Korrektur. Er bekommt das Ergebnis am Bild gezeigt, bevor es veröffentlicht wird. Hinweis des architekt: Kamera nicht drehen oder verschieben, waagerechten Bildwinkel auf 14,08° festhalten und das Bild mit `setViewOffset` versetzen, nur für Szenen mit Arbeitsfläche.
 
-### B-076 Modelle für den zerlegten Lachsblock
-- Art: Feature
-- Bereich: grafik (`game/assets/`)
+### B-128 Bei verlorenem Grafikkontext bleibt die Fläche dunkel statt weiß
+- Art: Fehler
+- Bereich: grafik (`game/src/grafik/`; liegt die Lösung in `game/index.html` oder in `engine`, meldet der technical-artist das dem Lead)
 - Status: offen
-- Herkunft: Design 2.4 (N1), Team (product-owner: stand weder in B-005 noch in B-011)
+- Herkunft: Team (qa-tester, Gesamttest Sprint 2), E-025
+- Hängt ab von: nichts
+- Ausgangslage: Während des Verlusts ist die Fläche weiß. Kommt der Kontext nicht zurück, bliebe sie vermutlich so. Ob das in 0.1.0 auch so war, ist nicht geprüft.
+- Akzeptanzkriterien:
+  - Entzieht das Handy den Grafikkontext, sieht der Spieler eine dunkle Fläche, nie eine weiße, auch wenn der Kontext nicht zurückkommt.
+  - Ein Test belegt das.
+
+### Sprint 4
+
+### B-103 Schema: Plätze, Bestellungen und Gäste (großer Umbau)
+- Art: Aufräumen
+- Bereich: architektur
+- Status: offen
+- Herkunft: E-032 bis E-037, Design 2.7, 2.8, Team (architekt)
+- Hängt ab von: B-108, B-114 (wird mit B-104 und B-117 übernommen)
+- Akzeptanzkriterien (Einzelheiten beim Schneiden des Sprints, Grundlage Vorbereitungsblatt Sprint 2, Abschnitt B):
+  - Spielstand: Plätze leer, kommt, sitzt, bedient, geht samt Bestellung, Serviertem und Essfortschritt, gleitende Stücke, Gästezähler, letzte Bestellung, Zufall. Die Bestellung ist eine Liste aus Sorte und Zahl und trägt später gemischte. Bei „kommt" zählt die Zeit seit Eintritt mit.
+  - Eingaben (Schieben), Ereignisse und Daten (Servierbrett, Zeiten) kennen, was dafür nötig ist; der Umgang mit Rundung in `vergehen` ist festgelegt.
+  - Das Schema weist in `gaeste.arten` Namen ab, die nicht mit `gast-` beginnen (an der Namensregel hängt das Spiegelbild, B-102).
+  - Die Architektur beschreibt, dass der Weg eines Gasts an der Spielzeit hängt. Entscheidungen zu diesem Weg und zum Zufall im Spielstand sind protokolliert.
+
+### B-104 Datendateien: Nigiri-Runde und Zeiten
+- Art: Aufräumen
+- Bereich: design
+- Status: offen
+- Herkunft: E-033 bis E-037, E-042, Design 2.7 „Nigiri-Runde"
+- Hängt ab von: B-103 (wird mit B-103 und B-117 übernommen)
+- Akzeptanzkriterien:
+  - In den Daten stehen: nächster Gast nach 1 Sekunde, Gehen 2,5 (davon Winken 0,5 (V)), Essen je Stück 3 (V), Bestellungen 2, 3 oder 4 Nigiri (V), fest zuerst 2 (Katze) und 3 (Frosch) (V).
+  - Die Prüfungen der Datendateien laufen durch. Die Werte für die Maki-Runde folgen mit B-141.
+
+### B-117 Regeln: Spielstand auf Plätze und Bestellungen umstellen
+- Art: Aufräumen
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: E-034, E-037, Team (architekt: großer Umbau)
+- Hängt ab von: B-103, B-104, B-116 (wird mit B-103 und B-104 übernommen)
+- Akzeptanzkriterien:
+  - Der Spielstand folgt B-103, die Tests sind angeglichen und laufen durch. `version` bleibt 1.
+  - Für den Spieler ändert sich nichts. Weitere Kriterien, wenn der Sprint ansteht.
+
+### B-140 Modelle: Servierbrett, Sprechblase, Herzen
+- Art: Feature
+- Bereich: grafik (`game/assets/`, Stilvorgabe)
+- Status: offen
+- Herkunft: E-034, E-037, Design 2.7 und 5
+- Hängt ab von: B-101, B-121
+- Akzeptanzkriterien:
+  - Der Spieler erkennt vor jedem Gast ein Servierbrett für bis zu 4 Nigiri, ohne dass Halstuch oder Gesicht verdeckt sind, sowie Sprechblase und Herzen.
+  - Zwei Zeilen in der Sprechblase wären auch klein lesbar; über der Katze passt im kurzen Format die kleine Fassung (12 hoch, direkt am Kopf).
+  - Servierbrett und was zu einem Gast gehört, erscheinen im Lack nicht gegen ihn versetzt („Nicht angehoben" gilt nur für Dinge, deren Vorderkante vor z = −57 liegt; die Theke reicht bis z = −62).
+  - Die Stilvorgabe ist angeglichen („Gästezähler" statt „Tellerzähler").
+
+### B-015 Regeln: Gäste, Bestellungen, Essen und Gehen
+- Art: Feature
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: E-001, E-002 (kein Druck), E-009, E-018, E-032 bis E-037, E-042, Design 2.7
+- Hängt ab von: B-013, B-117, B-118
+- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
+  - Gäste kommen, bestellen Nigiri, bekommen ihre Stücke auch in Teilen (E-037), essen, was hinübergereicht wird, freuen sich und gehen; sie warten unbegrenzt.
+  - Bestellt werden 2, 3 oder 4 Nigiri (V), zufällig, nie zweimal nacheinander dieselbe Zahl (V); die ersten zwei sind fest 2 und 3. Der Zufall folgt den Regeln in Design 2.7 „Zufall" und ist wiederholbar testbar; eine sichtbare Bestellung ändert sich nie.
+  - Die Katze tritt beim allerersten Start herein, der Frosch nach dem ersten Servieren (Design 2.7). Die Vorstufe aus B-110 endet.
+  - Niemand bekommt mehr oder etwas anderes, als er bestellt hat. Die Qualität einer Bestellung ist der Durchschnitt ihrer Stücke (V, Design 2.6).
+  - Ein Zeitschritt von 10 Sekunden ergibt dieselben Ereignisse in derselben Reihenfolge wie 100 Schritte von 0,1 Sekunden (Test). Die Zahl der Hocker kommt aus den Daten.
+
+### B-138 Regeln: Nigiri hinüberschieben
+- Art: Feature
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: E-034, E-037, Design 2.7 „Servieren aus dem Vorrat"
+- Hängt ab von: B-015
+- Akzeptanzkriterien:
+  - Ein Schub vom Brett nach oben (mindestens 12 %B) gibt dem Gast die fehlenden Stücke, die ältesten zuerst; reicht der Vorrat nicht, bekommt er, was da ist.
+  - Zu kurz geschoben bleiben alle Stücke im Vorrat; wollen beide Nigiri, entscheidet die Seite des Fingers.
+  - Die Übergangsregel „Tipp leert das Brett" aus B-118 entfällt; ein volles Brett wippt nur.
+
+### B-106 Ansicht: Neue Gäste hoppeln herein, gesteuert vom Spiel
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: E-032, E-033, Design 2.7, Stilvorgabe „Animation"
+- Hängt ab von: B-015, B-110
+- Rest nach Sprint 2: Bewegung, Weg und Zeiten sind mit B-110 gebaut. Hier ersetzt der Spielstand die Quelle der Zeit.
+- Akzeptanzkriterien:
+  - Jeder neue Gast hoppelt herein, wenn ein Platz frei wird. Die Sprechblase zeigt er erst, wenn er sitzt, und unterwegs verdeckt er keine Sprechblase und nicht den Gästezähler.
+  - Nach dem Schließen und Öffnen geht ein Gast an derselben Stelle weiter; wer saß, kommt nicht noch einmal herein (soweit es schon einen Spielstand gibt).
+- Hinweise (architekt): `kommen` bleibt; `auftritt`, `zeigeAuftritt` und die Zeitzählung in `main.ts` entfallen (das meldet der gameplay-entwickler für `main.ts` dem Lead). Daran hängen `--zeit` im Bild-Befehl (braucht eine neue Quelle) und die Tests zu Gästen, Auftritt, Hauptprogramm und Theke.
+
+### B-018 Ansicht: Gäste essen und freuen sich
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: E-005, E-009, E-018, E-032 bis E-037, Design 2.7
+- Hängt ab von: B-012, B-015, B-024, B-080, B-101, B-102, B-106, B-140
+- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
+  - Der Spieler sieht über jedem Gast die Sprechblase mit den fehlenden Stücken, die Stücke auf dem Servierbrett und den Gast eines nach dem anderen essen. Halstuch und Gesicht bleiben frei. Es gibt kein Laufband.
+  - Ist die Bestellung bedient, freut sich der Gast, immer erfreut, je nach Blütenzahl.
+  - Der Spieler sieht unter jedem Gast sein Spiegelbild, und es verzieht sich nicht, auch wenn der Gast gestreckt wird oder sich bewegt.
+  - Auch nur aus dem Spielstand sitzen die richtigen Gäste an ihrem Platz.
+  - Sprechblase, Herzen und anderes, das zu einem Gast gehört, erscheinen im Lack nicht gegen ihn versetzt (Netze, die nicht `gast-…` heißen, werden nach Abstand angehoben; `Sprite`, `Points` und `Line` gar nicht).
+- Vermerk (Sprint 2): `theke-gaeste.test.ts` zählt jedes Netz namens `gast-…` als Gast, und `buehne.test.ts` braucht ein stillstehendes Bild; weitere Gast-Netze oder eine Daueranimation ziehen die Tests mit.
+
+### B-139 Ansicht: Hinüberschieben
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: E-034, E-037, Design 2.7
+- Hängt ab von: B-119, B-138, B-140
+- Akzeptanzkriterien:
+  - Setzt der Spieler den Finger aufs Brett, schweben die Stücke über dem Finger; er schiebt sie hinüber und sieht sie auf dem Servierbrett landen. Zu kurz geschoben gleiten sie zurück, nichts geht verloren.
+  - Die Hilfe-Hand macht das Hinüberschieben vor.
+  - Stücke vor dem Gast erscheinen im Lack nicht gegen ihn versetzt.
+
+### B-016 Bestellkarten und Gästezähler
+- Art: Feature
+- Bereich: ui
+- Status: offen
+- Herkunft: E-033, E-034, Design 2.7 und 5
+- Hängt ab von: B-015
+- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
+  - Zwischen zwei Durchgängen sieht der Spieler je Gast eine Karte an fester Stelle (Design 5) mit Bild und Zahl der fehlenden Stücke, bei Erledigtem ein Häkchen. Karten reagieren nicht auf den Finger.
+  - Rechts oben in der oberen Leiste steht der Gästezähler (V), auch vor der Laterne gut lesbar; er verdeckt kein Gesicht.
+  - Es gibt keine Uhr, keine Warteanzeige, kein Geld. Auch nur aus dem Spielstand zeigt die Anzeige das Richtige.
+
+### B-080 „Inhalte prüfen" erkennt falsche Gäste und fehlende Plätze
+- Art: Aufräumen
+- Bereich: engine (`game/tools/`)
+- Status: offen
+- Herkunft: Team (architekt)
+- Hängt ab von: B-104 (für die Prüfung der Bestellungen)
+- Akzeptanzkriterien:
+  - Es meldet einen Fehler, wenn eine mögliche Bestellung nicht erfüllbar ist oder nicht aufs Servierbrett passt.
+  - „Inhalte prüfen" meldet einen Fehler, wenn `gaeste.arten` ein Modell nennt, das es nicht gibt.
+  - Es meldet einen Fehler, wenn die Spielszene weniger Plätze nennt als `gaeste.hocker`.
+
+### B-107 Ansicht: Gäste hoppeln wieder hinaus
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: E-033 („wenn er fertig ist hoppelt er raus"), Design 2.7; das Winken ist Vorschlag des Teams (V)
+- Hängt ab von: B-106
+- Akzeptanzkriterien:
+  - „Fertig" heißt: Bestellung bedient und alles aufgegessen (Design 2.7).
+  - Ist ein Gast fertig, dreht er sich um und hoppelt in 2 Sekunden vorwärts auf demselben Weg durch die Tür hinaus (nicht rückwärts), satt und zufrieden. Dann ist der Platz frei.
+  - Davor winkt er 0,5 Sekunden (V).
+
+### B-087 Test für die Gäste an der Theke anpassen
+- Art: Aufräumen
+- Bereich: test (`game/tests/`)
+- Status: offen
+- Herkunft: Team (qa-tester)
+- Hängt ab von: B-018, B-106, B-112 (wird zusammen mit B-018 übernommen)
+- Akzeptanzkriterien:
+  - `theke-gaeste.test.ts` belegt, dass je Hocker der Gast aus dem Spielstand zu sehen ist, nicht mehr das fest in der Szene sitzende Tier.
+
+### B-019 Nigiri-Runde mit Gästen spielbar
+- Art: Feature
+- Bereich: engine
+- Status: offen
+- Herkunft: Vision (erste spielbare Version), Design 1 und 2.7, E-009, E-010, E-034, E-037, E-042
+- Hängt ab von: B-009, B-018, B-139
+- Akzeptanzkriterien:
+  - Der Spieler macht Nigiri, auf Bestellung oder auf Vorrat, schiebt sie hinüber und macht weiter, ohne Ende.
+  - Er urteilt, ob sich das Aufbauen eines kleinen Vorrats und das Bedienen daraus befriedigend anfühlt (E-037), ob Stücke beim richtigen Gast landen und ob es eintönig wird.
+  - Nach dem Anspielen urteilt er, dass das Ganze ruhig und cozy ist.
+
+### Sprint 5: Klang, Speichern, Schattierung
+
+### B-025 Klänge für Noten und Handgriffe
+- Art: Feature
+- Bereich: grafik (`game/src/klang/`)
+- Status: offen
+- Herkunft: Design 2.2 und 2.4, E-010, Stilvorgabe „Klang" (Richtung nur Vorschlag, Stakeholder hat sich noch nicht geäußert)
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
-  - Es gibt Restblock und Scheibe als eigene Modelle, je drei Fassungen für die Noten: Die Kante ist gerade, leicht schräg oder deutlich schräg, und der Spieler erkennt den Unterschied.
-  - Aneinandergelegt sehen Rest und Scheibe wie der ganze Lachsblock aus, mit dem Schnitt bei x = 12.
-  - Ein Test belegt, dass die Schneide des Messers auf seiner Achse liegt (heute fällt ein Fehler dort nicht auf).
-- Hinweis (architekt): nicht tiefer bauen; Rest und Scheibe je im vollen Raster 60 × 11 × 30, der fehlende Teil bleibt leer.
+  - Jede Note hat einen eigenen freundlichen Ton, dazu kommen die im Design genannten Geräusche (Aufsetzen, Knistern). Es gibt keinen Fehlerton.
+  - Die Klänge werden im Browser erzeugt (`SpieleKlang` in `game/src/klang/`), ohne fremde Dateien und ohne Musik.
 
-### B-006 Das Spiel spürt den Finger
+### B-026 Ansicht: Klänge abspielen
+- Art: Feature
+- Bereich: gameplay (`game/src/ansicht/`)
+- Status: offen
+- Herkunft: Design 2.2, E-010
+- Hängt ab von: B-024, B-025
+- Akzeptanzkriterien:
+  - Der Spieler hört am Handy zu jeder Note und zu den genannten Handgriffen den passenden Klang.
+  - Der Stakeholder urteilt, ob sich das Nigiri meditativ, genau, zuverlässig und cozy anfühlt. Was nicht trägt, wird zuerst nachgebessert, vor dem Maki.
+
+### B-027 Regeln: Unterbrechen mitten im Durchgang
+- Art: Feature
+- Bereich: gameplay (`game/src/gameplay/`)
+- Status: offen
+- Herkunft: Vision (jederzeit unterbrechbar), Design 2.8, Architektur „Spielstände", E-034
+- Hängt ab von: B-015, B-118 (Maki-Zwischenstände kommen mit B-020 dazu)
+- Akzeptanzkriterien:
+  - Aus einem gespeicherten Stand geht es mitten im Handgriff mit allen Zwischenständen, Vorrat, Gästen, Bestellungen und Gästezähler weiter.
+  - Gerade geschobene Stücke liegen wieder im Vorrat; schon gleitende gelten als angekommen.
+  - War ein Gast gerade unterwegs, setzt er seinen Weg an derselben Stelle fort; eine Pause am freien Platz läuft mit der Restzeit weiter (E-032, Design 2.8).
+  - Ein beim Abbruch gezogener Gegenstand liegt wieder an seinem Ausgangsort.
+  - Ein unlesbarer Stand wird erkannt und führt nicht zum Absturz. Als unlesbar gilt auch ein Stand ohne Plätze.
+  - Nennt ein Stand einen Gast, zu dem es kein Modell (mehr) gibt, stürzt nichts ab und Vorrat und Zähler bleiben erhalten; was der Spieler stattdessen sieht, ist vorher festgelegt und getestet.
+
+### B-028 Spielstand auf dem Handy speichern und laden
 - Art: Feature
 - Bereich: engine
 - Status: offen
-- Herkunft: E-002 (selbst Hand anlegen), Design 2.2
-- Hängt ab von: B-001 (gebaut)
+- Herkunft: Vision, Design 2.8, Architektur „Spielstände"
+- Hängt ab von: B-019, B-027
 - Akzeptanzkriterien:
-  - Aufsetzen, Ziehen und Absetzen des Fingers kommen sofort und an der richtigen Stelle der Arbeitsfläche an (`LeseFinger` laut Architektur).
-  - Legt der Spieler weitere Finger auf, ändert sich nichts.
-  - Nimmt er einen Anruf an oder wechselt die App, gilt die Geste als abgebrochen.
+  - Der Spieler schließt das Spiel mitten im Durchgang, öffnet es wieder und macht genau dort weiter; die Hilfe-Hand erscheint sofort.
+  - Während seiner Abwesenheit ist niemand gekommen oder gegangen.
+  - Ein unlesbarer Stand (Prüfung aus B-027) wird nicht gelöscht, sondern beiseitegelegt, und das Spiel beginnt neu.
 
-### B-007 Regeln: Lachs schneiden (Linie folgen)
+### B-023 Handgriffleiste
 - Art: Feature
-- Bereich: gameplay
+- Bereich: ui
 - Status: offen
-- Herkunft: Design 2.2, 2.3, 2.4 (N1), E-037, Team (architekt)
-- Hängt ab von: B-116
+- Herkunft: Design 2.2 und 5
+- Hängt ab von: B-014
 - Akzeptanzkriterien:
-  - Fährt der Spieler die Linie ab, entsteht der Schnitt und er bekommt eine der drei Noten nach Design 2.3 und 2.4.
-  - Er darf absetzen und am erreichten Ende weitermachen; eine zu kurze oder weit entfernte Geste löst nichts aus.
-  - Wie schnell er wischt, ändert die Note nicht.
-  - „Linie folgen" ist ein eigener Baustein, der weder Durchgang noch Note voraussetzt (später für Vorbereiten).
-  - Die Grenzwerte kommen aus den Balancing- und Rezeptdaten; Tests belegen jede Note.
-  - Damit später auch das Maki-Halbieren sauber geht: (1) Der Baustein nimmt eine Liste von Linien samt Maßen entgegen, nie „die eine Linie" oder fest x = 12. (2) „Alle Linien fertig" heißt nicht „Handgriff fertig"; das entscheidet die Ebene darüber, die auch die Schritte weiterschaltet. (3) Er liefert je Linie den ungerundeten mittleren Abstand; die Note bildet die Ebene darüber, beim Maki als einfaches Mittel der Schnittwerte, nicht nach Strecke gewichtet. (4) Die Pause zwischen den Halbierungen mit neuem Aufsetzen gehört in den Ablauf, nicht in den Baustein. (5) Linien dürfen senkrecht oder waagerecht liegen. (6) Der Zwischenstand bleibt eine flache Liste über alle Schritte.
-  - Eine Auswahl zwischen mehreren offenen Linien braucht es nicht: Beim Maki gibt es je Schnitt nur eine Linie (E-037).
-
-### B-008 Ansicht: Nahansicht mit Lachsschnitt
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: E-002, Design 2.1, 2.2, 2.4, 5
-- Hängt ab von: B-005, B-007, B-075, B-076, B-077, B-101
-- Akzeptanzkriterien:
-  - Auch beim Schneiden bleiben beide Gäste am Tresen zu sehen, nichts von der Arbeit verdeckt Gesicht oder Halstuch (E-032).
-  - Gegenstände und Linie erscheinen auf dem Bildschirm genau dort, wo die Regeln sie erwarten (Koordinaten nach Design 2.1, trotz schräger Kamera, nach B-077). Ein Test belegt das für mehrere Punkte am Rand und in der Mitte.
-  - Brett und Lachsblock erscheinen in den Maßen aus Design 2.4, auch in der Tiefe.
-  - Als Ausgangswert dient die Kamera für 1 Welteinheit = 1 %B: Ort (0, 348, 212), Ziel (0, 0, -60), Bildwinkel 30.
-  - Der Lachsblock liegt auf dem 4 dicken Brett, nicht darin; das Anheben verschiebt keine Messung. Das Messer liegt flach, sein Ursprung ist die Schneide.
-  - Die gestrichelte Linie ist zu sehen, das Messer folgt dem Finger, der Schnitt öffnet sich dahinter, die Scheibe kippt je nach Note.
-  - Bei „Sauber" vibriert das Handy kurz und ein Glanzstreifen läuft über das Werkstück (Design 2.2).
-  - Fehlt ein Modell, sieht der Spieler einen einfachen Platzhalter, und das Spiel läuft weiter (heute bricht `ladeModell` ab).
-  - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Ansicht den richtigen Stand.
-- Hinweise (architekt, code-reviewer, Sprint 2): je Werkstück eine `Group`, gedreht und gekippt wird das Netz darin; der Fuß steht auf der wirklichen Auflage, nur x und z kommen aus der Arbeitshöhe; Toleranz im Test Orte 0,5 %B, Maße von Brett und Block 1 %B; die Breite in der Mitte der Oberseite messen; der Ursprung der Scheibe ist die Mitte des ganzen Blocks, die Kippachse wird eigens gesetzt; der Platzhalter braucht eine angenommene Höhe.
-
-### B-009 Lachs schneiden ist auf dem Handy spielbar
-- Art: Feature
-- Bereich: engine
-- Status: offen
-- Herkunft: Vision (erste spielbare Version), E-001, E-005, E-006, E-010, E-020
-- Hängt ab von: B-002 (erledigt), B-006, B-008, B-074
-- Akzeptanzkriterien:
-  - Er wird gefragt, ob auf seinem Handy Doppeltippen oder Herunterziehen etwas auslösen (Zoomen, Neuladen). Beim Schneiden löst beides nichts aus. (Aus B-001 übernommen; belegt ist das Wischen bisher nur im Browsertest, das Doppeltippen gar nicht.)
-  - Falls noch unbeantwortet (B-101): Er wird gefragt, ob ihm die Theke gefällt und ob es passt, dass keine Sojaschale und Stäbchen darauf liegen (aus B-002). Die Sitzordnung hat er mit E-032 und E-033 beantwortet.
-  - Mit der Veröffentlichung bekommt er auch fürs iPhone den Prüfpunkt: Lachs schneiden mit dem Finger, ohne dass die Seite scrollt oder zoomt (E-031).
-  - Der Spieler öffnet das Spiel, der Lachsblock liegt ohne weiteres Antippen bereit, und er schneidet ihn mit dem Daumen.
-  - Nach dem Anspielen urteilt der Stakeholder, dass sich das Schneiden weder hakelig noch kompliziert anfühlt.
-  - Er urteilt außerdem, ob es ruhig und genau ist: Der Schnitt sitzt dort, wo der Finger fährt, und reagiert sofort. Was nicht trägt, wird nachgebessert, bevor der nächste Handgriff als gut gilt (E-010).
-  - Er sagt nach seinem Eindruck, ob es für ihn flüssig läuft, ja oder nein. Bei Nein folgt B-090.
-  - Er wird gefragt, ob der Finger die Linie so verdeckt, dass „Sauber" Glückssache ist (Design 6, „Am Handy zu prüfen"). Wenn ja, ändert sich nur der Grenzwert.
-  - Er wird gefragt, ob beim Bewegen Kanten flimmern oder feine Risse in Flächen zu sehen sind (Entscheidung 0007) und ob die Lichtbahnen im Lack gestreift wirken (B-089).
-  - Solange der nächste Handgriff fehlt, kann er nach erneutem Öffnen wieder schneiden.
-  - Er meldet für sein Android-Handy, ob es bei „Sauber" vibriert.
-  - Er wird gefragt, ob die Tür im Browser passt, auch wenn ihre Oberkante dort angeschnitten sein kann (B-075).
+  - Während eines Durchgangs sieht der Spieler den Namen des Handgriffs und je Handgriff ein Symbol: Note, pulsierend oder kommend.
+  - Es gibt kein Rot und kein Kreuz.
+  - Die Leiste sitzt oben unter dem freien Rand, 60 × 14 %B, mittig (Vorschlag des Teams (V), Folge aus E-032). Sie verdeckt keinen Gast und keine Sprechblase.
+  - Name und Symbole sind auf eigenem dunklem Grund lesbar, auch vor Laternen und Vorhang.
+  - Beim ersten Anspielen wird der Stakeholder gefragt, ob die Leiste oben passt, obwohl sie Teile von Vorhang und Laternen verdeckt.
 
 ### B-078 Schattierung in Ecken und Fugen: Verfahren festlegen
 - Art: Aufräumen
@@ -266,10 +629,6 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
   - Eine Entscheidung sagt, wie die Schattierung vorab eingerechnet wird, obwohl es keine Texturen gibt, die Farben an den Eckpunkten stehen und seit B-003 gleichfarbige Flächen verschmolzen sind. Sie wird nicht bei jedem Bild neu berechnet.
   - Sie sagt, ob nur innerhalb eines Modells schattiert wird oder auch zwischen feststehenden Dingen (Hocker, Theke, Wand), und was bei bewegten Dingen geschieht.
   - Sie nennt die Folgen für Dreiecke und Aufbauzeit gegen die Grenzen für das Handy und welche Bereiche etwas ändern müssen (B-050, B-079).
-
-*Ende Sprint 3.*
-
-**Direkt nach dem Lachsschneiden: Schattierung.** Reihenfolge für Sprint 4 vorgeschlagen: zuerst B-050 und B-079, parallel das Nigiri ab B-010.
 
 ### B-050 Schattierung in Ecken und Fugen, vorab eingerechnet
 - Art: Feature
@@ -294,314 +653,59 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
   - Die Stilvorgabe beschreibt die Schattierung als gebaut.
   - Der Stakeholder sieht vorher und nachher und wird gefragt, ob es ihm gefällt.
 
-**Danach, der Rest von Phase 1.**
+### Sprint 6: Maki
 
-### B-010 Regeln: Lachs-Nigiri vollständig
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: E-006, E-010, Design 2.2, 2.3, 2.4 (N2 bis N5)
-- Hängt ab von: B-007, B-061, B-116
-- Akzeptanzkriterien:
-  - Ein Durchgang ergibt genau 1 Nigiri (E-035).
-  - Nach dem Schnitt formt der Spieler den Reis durch Kreisen, legt den Fisch auf, drückt durch Tippen an und richtet auf dem Teller an, in fester Reihenfolge mit kurzem Übergang.
-  - Beim Reisformen zählt jedes Kreisen um den Reis, bis insgesamt 720 Grad erreicht sind. Der Abstand zur Führung bestimmt nur die Note.
-  - Beim Andrücken tippt der Spieler zwei Markierungen je einmal an. Ein Tipp auf schon Gedrücktes lässt das Nigiri nur federn.
-  - Ablegen, Tippen und Kreisen werden nach Design 2.3 und 2.4 gemessen und benotet, je mit Tests.
-  - Die Gesten Ablegen, Tippen und Linie folgen sind wiederverwendbar, auch ohne Teller und Note.
-
-### B-011 Modelle für das Lachs-Nigiri
-- Art: Feature
-- Bereich: grafik
-- Status: offen
-- Herkunft: Design 2.4, Vision (Platzhaltergrafik genügt)
-- Hängt ab von: B-005
-- Akzeptanzkriterien:
-  - Der Spieler erkennt Reishäufchen, Reisballen und Lachsscheibe; die Modellnamen passen zum Rezept `lachs-nigiri`.
-
-### B-012 Ansicht: Nigiri von Reis formen bis Anrichten
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: Design 2.3, 2.4
-- Hängt ab von: B-008, B-010, B-011
-- Akzeptanzkriterien:
-  - Der Spieler sieht bei N2 bis N5 die Führung, das Ziel und die sofortige Reaktion wie in Design 2.4 beschrieben.
-  - Gezogene Gegenstände schweben über dem Finger, sodass der Daumen sie nicht verdeckt (Design 2.3).
-  - Er kann am Handy ein Nigiri vom Block bis auf den Teller machen.
-  - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Ansicht den richtigen Stand.
-
-### B-024 Ansicht: Rückmeldung und Hilfe-Hand
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: Design 2.2, E-010
-- Hängt ab von: B-012
-- Akzeptanzkriterien:
-  - Jede Note zeigt ihre sichtbare Reaktion und Vibration nach Design 2.2, sofort beim Handgriff.
-  - Die Hilfe-Hand macht die Geste nach den Regeln in Design 2.2 vor und verschwindet, sobald der Finger aufsetzt.
-
-### B-025 Klänge für Noten und Handgriffe
-- Art: Feature
-- Bereich: grafik
-- Status: offen
-- Herkunft: Design 2.2 und 2.4, E-010, Stilvorgabe „Klang" (Richtung nur Vorschlag, Stakeholder hat sich noch nicht geäußert)
-- Hängt ab von: nichts
-- Akzeptanzkriterien:
-  - Jede Note hat einen eigenen freundlichen Ton, dazu kommen die im Design genannten Geräusche (Aufsetzen, Knistern). Es gibt keinen Fehlerton.
-  - Die Klänge werden im Browser erzeugt (`SpieleKlang` in `game/src/klang/`), ohne fremde Dateien und ohne Musik.
-
-### B-026 Ansicht: Klänge abspielen
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: Design 2.2, E-010
-- Hängt ab von: B-024, B-025
-- Akzeptanzkriterien:
-  - Der Spieler hört am Handy zu jeder Note und zu den genannten Handgriffen den passenden Klang.
-  - Der Stakeholder spielt das Nigiri an und urteilt, ob es sich meditativ, genau, zuverlässig und cozy anfühlt. Was nicht trägt, wird zuerst nachgebessert, vor Gästen und Maki.
-
-### B-013 Regeln: Qualität je Durchgang berechnen
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: E-003 (beides zählt), E-034, Design 2.6
-- Hängt ab von: B-010, B-117
-- Akzeptanzkriterien:
-  - Jeder fertige Durchgang bekommt Qualität, Stufe und Blüten nach Design 2.6, berechnet an einer Stelle. Jedes Stück daraus trägt diese Qualität (V).
-  - Die vier Rechenbeispiele aus Design 2.6 bestehen als Tests.
-  - Die Qualität einer Bestellung ist der Durchschnitt ihrer Stücke (V, Design 2.6).
-
-### B-014 Bildschirmaufteilung und Blüten-Anzeige
-- Art: Feature
-- Bereich: ui
-- Status: offen
-- Herkunft: Design 2.6 und 5
-- Hängt ab von: B-013
-- Akzeptanzkriterien:
-  - Die Anzeigen halten die Aufteilung aus Design 5 ein; oben und unten bleibt der freie Rand.
-  - Handgriffleiste und Gästezähler haben ihren Platz in der oberen Leiste direkt unter dem freien Rand (Folge aus E-032; Lage der Handgriffleiste ist Vorschlag des Teams (V)). Keine Anzeige verdeckt Gesicht, Halstuch oder Brust eines Gasts, auch nicht während der Arbeit.
-  - Nach dem letzten Handgriff erscheinen nacheinander 1 bis 3 Blüten mit dem Namen der Stufe, ohne Zahl und ohne leere Plätze.
-  - Auch nur aus dem Spielstand, ohne Ereignisse, zeigt die Anzeige das Richtige.
-
-### B-103 Schema: Vorrat, Plätze und Bestellungen (großer Umbau 2)
+### B-082 Schema: Schneideschritte und nähere Sicht beim Maki
 - Art: Aufräumen
 - Bereich: architektur
 - Status: offen
-- Herkunft: E-032 bis E-037, Design 2.7, 2.8, Team (architekt)
-- Hängt ab von: B-108, B-114 (wird mit B-104 und B-117 übernommen)
-- Enthält den Rest des früheren „Gäste, die kommen und gehen" (der Sprint-2-Teil ist B-108). Der servierte Teller entfällt, es gibt ein Servierbrett.
-- Akzeptanzkriterien (Einzelheiten beim Schneiden des Sprints, Grundlage Vorbereitungsblatt Abschnitt B):
-  - Spielstand: Vorrat (Rezept und Qualität, älteste zuerst), Plätze leer, kommt, sitzt, bedient, geht samt Bestellung, Serviertem und Essfortschritt, gleitende Stücke, Gästezähler, letzte Bestellung und Zahl der Bestellungen, Zufall.
-  - Eingaben, Ereignisse, Rezept (Modell des einzelnen Stücks) und Daten (Bretter, Texte der Knöpfe, Zeiten) kennen, was dafür nötig ist.
-  - Das Schema weist in `gaeste.arten` Namen ab, die nicht mit `gast-` beginnen (an der Namensregel hängt das Spiegelbild, B-102).
-  - Die Architektur beschreibt, dass der Weg eines Gasts an der Spielzeit hängt. Zwei Entscheidungen sind protokolliert: Vorrat und Zufall im Spielstand; gleiche Stücke gemeinsam zeichnen (Grenze 150 Zeichenaufrufe, gerechnet rund 159 bei vollem Vorrat).
+- Herkunft: Design 2.5 (M5), E-037, Team (architekt)
+- Hängt ab von: nichts
+- Akzeptanzkriterien:
+  - Die Geste `linie` hat `schritte`, jeder mit eigenem Aufbau und eigenen Linien.
+  - Die Datendateien können den Faktor nennen, auf den die Sicht bei M5 heranrückt. Er steht nirgends fest im Code.
 
-### B-104 Datendateien: Vorrat, Bestellungen und Zeiten
+### B-083 Datendateien: Schnitte, Brettlage und Faktor für M5
 - Art: Aufräumen
 - Bereich: design
 - Status: offen
-- Herkunft: E-033 bis E-037, Design 2.7, 5
-- Hängt ab von: B-103 (wird mit B-103 und B-117 übernommen)
-- Enthält den Rest der früheren „Zeiten für Kommen und Gehen" (der Sprint-2-Teil ist B-109).
+- Herkunft: Design 2.5 (M5), E-035, E-037
+- Hängt ab von: B-082 (wird zusammen übernommen)
 - Akzeptanzkriterien:
-  - In den Daten stehen die Werte aus Design 2.7: nächster Gast nach 1 Sekunde, Gehen 2,5 (davon Winken 0,5 (V)), Essen je Stück 3 (V), Platz für 6 Nigiri und 16 Maki, die 12 möglichen Bestellungen und die ersten zwei festen, Lage und Platz der Bretter, Texte der Knöpfe.
-  - Die Prüfungen der Datendateien laufen durch.
+  - `gurken-maki`: „Gurke legen" hat einen Schritt, „Schneiden" drei Halbierungen mit je einem Wisch (ganz, Hälften, Viertel) nach Design 2.5; die alten Schnitte sind weg.
+  - Das Brett liegt bei M5 mit der Mitte bei [0, −7] (V); Rolle, Teile, Linien und Messstrecken bleiben um (0, 0).
+  - Der Faktor 1,2 steht in den Datendateien, der Vermerk bei M5 im Design-Dokument ist entsprechend entfernt.
 
-### B-117 Regeln: Spielstand auf Vorrat und Bestellungen umstellen
+### B-141 Datendateien: Maki-Runde (zweites Brett, gemischte Bestellungen)
 - Art: Aufräumen
-- Bereich: gameplay (`game/src/gameplay/`)
-- Status: offen
-- Herkunft: E-034, E-035, E-037, Team (architekt: großer Umbau 2)
-- Hängt ab von: B-103, B-104, B-116 (wird mit B-103 und B-104 übernommen)
-- Akzeptanzkriterien:
-  - Der Spielstand folgt B-103, die Tests sind angeglichen und laufen durch. `version` bleibt 1.
-  - Weitere Kriterien werden ausgearbeitet, wenn der Sprint ansteht.
-
-### B-118 Regeln: Vorrat fertiger Stücke
-- Art: Feature
-- Bereich: gameplay (`game/src/gameplay/`)
-- Status: offen
-- Herkunft: E-034, E-035, E-037, Design 2.7 „Vorrat"
-- Hängt ab von: B-013, B-117
-- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
-  - Fertige Stücke kommen in den Vorrat, der Spieler darf ohne Bestellung vorarbeiten, nichts verdirbt.
-  - Passen nicht alle Stücke eines Durchgangs hinein, beginnt er nicht; es wird nichts weggeworfen und es gibt keinen Fehlerton.
-
-### B-015 Regeln: Gäste, Bestellungen und Servieren
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: E-001, E-002 (kein Druck), E-009, E-018, E-032 bis E-037, Design 2.7
-- Hängt ab von: B-013, B-117, B-118
-- Neu nach E-033 bis E-037: Gäste bestellen Stückzahlen statt eines Tellers und werden aus dem Vorrat bedient. Zuerst die Nigiri-Runde, in der jeder Gast 2 Nigiri bestellt (V); Zufall und gemischt folgen mit B-123.
-- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
-  - Gäste kommen, bestellen, bekommen ihre Stücke auch in Teilen (E-037), essen, was hinübergereicht wird, und hoppeln zufrieden hinaus; sie warten unbegrenzt.
-  - Die Katze tritt beim allerersten Start herein, der Frosch nach dem ersten Servieren (Design 2.7). Die Vorstufe aus B-110 endet.
-  - Niemand bekommt mehr oder etwas anderes, als er bestellt hat.
-  - Ein Zeitschritt von 10 Sekunden ergibt dieselben Ereignisse in derselben Reihenfolge wie 100 Schritte von 0,1 Sekunden (Test). Die Zahl der Hocker kommt aus den Daten.
-
-### B-016 Bestellkarten und Gästezähler
-- Art: Feature
-- Bereich: ui
-- Status: offen
-- Herkunft: E-033, E-034, Design 2.7 und 5
-- Hängt ab von: B-014, B-015
-- Neu nach E-034: Karten zeigen je Sorte die noch fehlenden Stücke und werden nicht mehr angetippt; statt Tellern werden bediente Gäste gezählt.
-- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
-  - Zwischen zwei Durchgängen sieht der Spieler je Gast eine Karte an fester Stelle (Design 5) mit Bild und Zahl der fehlenden Stücke, bei Erledigtem ein Häkchen.
-  - Rechts oben steht der Gästezähler (V), auch vor der Laterne gut lesbar.
-  - Es gibt keine Uhr, keine Warteanzeige, kein Geld. Auch nur aus dem Spielstand zeigt die Anzeige das Richtige.
-
-### B-080 „Inhalte prüfen" erkennt falsche Gäste und fehlende Plätze
-- Art: Aufräumen
-- Bereich: engine (`game/tools/`)
-- Status: offen
-- Herkunft: Team (architekt)
-- Hängt ab von: B-104 (für die Prüfung der Bestellungen)
-- Akzeptanzkriterien:
-  - Es meldet einen Fehler, wenn eine mögliche Bestellung nicht erfüllbar ist oder nicht aufs Servierbrett passt.
-  - „Inhalte prüfen" meldet einen Fehler, wenn `gaeste.arten` ein Modell nennt, das es nicht gibt.
-  - Es meldet einen Fehler, wenn die Spielszene weniger Plätze nennt als `gaeste.hocker`.
-
-### B-017 Tiergäste als Modelle
-- Art: Feature
-- Bereich: grafik
-- Status: offen
-- Herkunft: E-005, E-018, Design 2.7, Stilvorgabe
-- Hängt ab von: B-003, B-005
-- Akzeptanzkriterien:
-  - An der Theke sitzen Tiere, keine Menschen; mindestens drei sind gut unterscheidbar, weil Gäste wechseln. Gleichzeitig sitzen zwei.
-  - Dass die Tiere nicht mehr fest in der Szene `theke` stehen, ist schon mit B-105 erledigt (Sprint 2); ab B-018 kommen sie aus dem Spielstand.
-  - Mit zwei Gästen bleibt die Szene innerhalb der Grenzen für das Handy.
-
-### B-068 Sitzregel für ein drittes Tier
-- Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-005, Design 2.7, Team (code-reviewer)
-- Hängt ab von: B-017
-- Ausgangslage: Nach Design 2.7 behält jeder Hocker sein Tier. Bei zwei Hockern käme ein drittes Tier nie.
+- Herkunft: E-037, Design 2.7 und 5
+- Hängt ab von: B-104
 - Akzeptanzkriterien:
-  - Design 2.7 enthält eine neue Sitzregel ohne Zufall, nach der an den zwei Hockern mindestens drei verschiedene Tiere auftauchen und nie zwei gleiche nebeneinander sitzen.
-  - Die Datendatei nennt mindestens drei Tiere (`gaeste.arten`).
+  - Platz für 16 Maki, Lage des rechten Bretts, Knopf „Maki machen" und die 12 möglichen Bestellungen samt den ersten zwei festen stehen in den Daten.
 
-### B-086 Regeln: Neue Sitzregel für die Tiere
+### B-007 Regeln: Linie folgen (Gurke legen und Maki schneiden)
 - Art: Feature
-- Bereich: gameplay
+- Bereich: gameplay (`game/src/gameplay/`)
 - Status: offen
-- Herkunft: E-005, Design 2.7
-- Hängt ab von: B-015, B-068
+- Herkunft: Design 2.2, 2.3, 2.5, E-037, E-042, Team (architekt)
+- Hängt ab von: B-082, B-116
 - Akzeptanzkriterien:
-  - Der Spieler bekommt an der Theke mindestens drei verschiedene Tiere zu sehen, nach der Regel aus B-068. Ein Test belegt die Reihenfolge.
-  - Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz.
-
-### B-018 Ansicht: Gäste und Servieren
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: E-005, E-009, E-018, E-032 bis E-037, Design 2.7
-- Hängt ab von: B-012, B-015, B-017, B-024, B-080, B-101, B-102, B-119, B-121, B-122
-- Neu nach E-034: Statt eines Tellers kommen die Stücke auf ein Servierbrett vor dem Gast; Antippen eines Gasts bewirkt nichts.
-- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
-  - Der Spieler sieht über jedem Gast die Sprechblase mit den fehlenden Stücken, die Stücke auf dem Servierbrett landen und den Gast eines nach dem anderen essen. Halstuch und Gesicht bleiben frei. Es gibt kein Laufband.
-  - Ist die Bestellung bedient, freut sich der Gast, immer erfreut, je nach Blütenzahl.
-  - Die Hilfe-Hand macht das Hinüberschieben vor.
-  - Der Spieler sieht unter jedem Gast sein Spiegelbild, und es verzieht sich nicht, auch wenn der Gast gestreckt wird oder sich bewegt.
-  - Auch nur aus dem Spielstand sitzen die richtigen Gäste an ihrem Platz.
-  - Sprechblase, Herzen und anderes, das zu einem Gast gehört, erscheinen im Lack nicht gegen ihn versetzt (Netze, die nicht `gast-…` heißen, werden nach Abstand angehoben; `Sprite`, `Points` und `Line` gar nicht).
-- Vermerk (Sprint 2): `theke-gaeste.test.ts` zählt jedes Netz namens `gast-…` als Gast, und `buehne.test.ts` braucht ein stillstehendes Bild; weitere Gast-Netze oder eine Daueranimation ziehen die Tests mit.
-
-### B-119 Ansicht: Vorratsbretter und Hinüberschieben
-- Art: Feature
-- Bereich: gameplay (`game/src/ansicht/`)
-- Status: offen
-- Herkunft: E-034, E-037, Design 2.7 und 5
-- Hängt ab von: B-118, B-015, B-121, B-122
-- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
-  - Der Spieler sieht seine fertigen Stücke auf dem Brett liegen, setzt den Finger darauf und schiebt dem Gast die fehlenden Stücke hinüber.
-  - Zu kurz geschoben gleiten sie zurück; nichts geht verloren.
-  - Was zu einem Gast gehört (Sprechblase, Herzen, Teller, Stücke vor ihm), erscheint im Lack nicht gegen ihn versetzt.
-
-### B-120 Knöpfe „Nigiri machen" und „Maki machen"
-- Art: Feature
-- Bereich: ui
-- Status: offen
-- Herkunft: E-034, Design 2.7 und 5 (Knöpfe: Vorschlag des Teams (V))
-- Hängt ab von: B-118, B-104
-- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
-  - Ein Tipp beginnt einen Durchgang der Sorte, auch ohne Bestellung. Solange es nur Nigiri gibt, sieht der Spieler einen Knopf.
-  - Ist das Brett voll, sagt der Knopf das freundlich; ein Tipp lässt nur das Brett wippen.
-
-### B-121 Modelle für Vorrat und Servieren
-- Art: Feature
-- Bereich: grafik (`game/assets/`, Stilvorgabe)
-- Status: offen
-- Herkunft: E-034, E-037, Design 2.7 und 5
-- Hängt ab von: B-101, B-011
-- Akzeptanzkriterien (weitere, wenn der Sprint ansteht):
-  - Der Spieler erkennt zwei Vorratsbretter und das Servierbrett vor jedem Gast; Nigiri sind im Vorrat und beim Gast klar zu erkennen. Halstuch und Gesicht bleiben frei.
-  - Die Stilvorgabe ist angeglichen (Teller beim Gast, Tellerzähler, „Arbeitsfläche bleibt leer" gilt nur während eines Durchgangs). Zwei Zeilen in der Sprechblase sind auch klein lesbar.
-  - Servierbrett und was zu einem Gast gehört, erscheinen im Lack nicht gegen ihn versetzt. „Nicht angehoben" gilt nur für Dinge, deren Vorderkante vor z = −57 liegt (die Theke reicht bis z = −62).
-
-### B-122 Gleiche Stücke gemeinsam zeichnen
-- Art: Aufräumen
-- Bereich: grafik (`game/src/grafik/`; sagt die Entscheidung aus B-103 etwas anderes, zieht der Eintrag um)
-- Status: offen
-- Herkunft: E-034, Team (architekt)
-- Hängt ab von: B-103
-- Akzeptanzkriterien:
-  - Mit vollem Vorrat und vollen Servierbrettern bleibt die Szene bei höchstens 150 Zeichenaufrufen (gemessen), damit das Handy flüssig bleibt. Er ist vor B-018 fertig.
-
-### B-106 Ansicht: Neue Gäste hoppeln herein, gesteuert vom Spiel
-- Art: Feature
-- Bereich: gameplay (`game/src/ansicht/`)
-- Status: offen
-- Herkunft: E-032, E-033, Design 2.7, Stilvorgabe „Animation"
-- Hängt ab von: B-015, B-018, B-110
-- Rest nach Sprint 2: Bewegung, Weg und Zeiten sind mit B-110 gebaut. Hier ersetzt der Spielstand die Quelle der Zeit.
-- Akzeptanzkriterien:
-  - Jeder neue Gast hoppelt herein, wenn ein Platz frei wird. Die Sprechblase zeigt er erst, wenn er sitzt, und unterwegs verdeckt er keine Sprechblase und nicht den Gästezähler.
-  - Nach dem Schließen und Öffnen geht ein Gast an derselben Stelle weiter; wer saß, kommt nicht noch einmal herein.
-
-### B-107 Ansicht: Gäste hoppeln wieder hinaus
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: E-033 („wenn er fertig ist hoppelt er raus"), Design 2.7; das Winken ist Vorschlag des Teams (V)
-- Hängt ab von: B-106
-- Akzeptanzkriterien:
-  - „Fertig" heißt: Bestellung bedient und alles aufgegessen (Design 2.7).
-  - Ist ein Gast fertig, hoppelt er in 2 Sekunden auf demselben Weg durch die Tür hinaus, satt und zufrieden. Dann ist der Platz frei.
-  - Davor winkt er 0,5 Sekunden (V).
-
-### B-087 Test für die Gäste an der Theke anpassen
-- Art: Aufräumen
-- Bereich: test (`game/tests/`)
-- Status: offen
-- Herkunft: Team (qa-tester)
-- Hängt ab von: B-017, B-018, B-112 (wird zusammen mit B-018 übernommen)
-- Akzeptanzkriterien:
-  - `theke-gaeste.test.ts` belegt, dass je Hocker der Gast aus dem Spielstand zu sehen ist, nicht mehr das fest in der Szene sitzende Tier.
-
-### B-019 Nigiri-Runde mit Gästen und Anzeigen spielbar
-- Art: Feature
-- Bereich: engine
-- Status: offen
-- Herkunft: Vision (erste spielbare Version), Design 1, E-006, E-009, E-010, E-034, E-037
-- Hängt ab von: B-009, B-016, B-018, B-026, B-119, B-120
-- Akzeptanzkriterien:
-  - Der Spieler macht Nigiri, auf Bestellung oder auf Vorrat, schiebt sie hinüber und macht weiter, ohne Ende.
-  - Er urteilt, ob sich das Aufbauen eines kleinen Vorrats und das Bedienen daraus befriedigend anfühlt (E-037).
-  - Nach dem Anspielen urteilt er, dass sich kein Handgriff des Nigiri hakelig oder kompliziert anfühlt und das Ganze ruhig und cozy ist.
-  - Der vorläufige Sofortstart aus B-009 ist entfallen.
+  - Fährt der Spieler die Linie ab, entsteht das Ergebnis und er bekommt eine der drei Noten nach Design 2.3 und 2.5.
+  - Er darf absetzen und am erreichten Ende weitermachen; eine zu kurze oder weit entfernte Geste löst nichts aus.
+  - Wie schnell er wischt, ändert die Note nicht.
+  - „Linie folgen" ist ein eigener Baustein, der weder Durchgang noch Note voraussetzt (später für das Vorbereiten, B-137).
+  - Die Grenzwerte kommen aus den Balancing- und Rezeptdaten; Tests belegen jede Note.
+  - Damit das Maki-Halbieren sauber geht: (1) Der Baustein nimmt eine Liste von Linien samt Maßen entgegen, nie „die eine Linie" oder fest x = 12. (2) „Alle Linien fertig" heißt nicht „Handgriff fertig"; das entscheidet die Ebene darüber, die auch die Schritte weiterschaltet. (3) Er liefert je Linie den ungerundeten mittleren Abstand; die Note bildet die Ebene darüber, beim Maki als einfaches Mittel der Schnittwerte, nicht nach Strecke gewichtet. (4) Die Pause zwischen den Halbierungen mit neuem Aufsetzen gehört in den Ablauf, nicht in den Baustein. (5) Linien dürfen senkrecht oder waagerecht liegen. (6) Der Zwischenstand bleibt eine flache Liste über alle Schritte.
+  - Eine Auswahl zwischen mehreren offenen Linien braucht es nicht: Beim Maki gibt es je Schnitt nur eine Linie (E-037).
 
 ### B-020 Regeln: Gurken-Maki
 - Art: Feature
-- Bereich: gameplay
+- Bereich: gameplay (`game/src/gameplay/`)
 - Status: offen
 - Herkunft: Design 2.5 (M1 bis M6), E-006, E-010, E-035, E-037
-- Hängt ab von: B-010, B-117
+- Hängt ab von: B-007, B-010, B-083, B-117
 - Akzeptanzkriterien:
   - Der Spieler legt das Noriblatt, verteilt den Reis, legt die Gurke, rollt, schneidet dreimal (ganz, Hälften, Viertel, jeweils alles mit einem Schnitt) und richtet an. Es werden immer 8 Stücke.
   - Die Note fürs Schneiden ist das einfache Mittel der drei Schnittwerte.
@@ -610,52 +714,36 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
 
 ### B-021 Modelle für das Gurken-Maki
 - Art: Feature
-- Bereich: grafik
+- Bereich: grafik (`game/assets/`)
 - Status: offen
 - Herkunft: Design 2.5, Vision (Platzhaltergrafik genügt)
 - Hängt ab von: B-003, B-005
 - Akzeptanzkriterien:
   - Der Spieler erkennt Bambusmatte, Noristapel, Noriblatt, Blatt mit Reis, belegtes Blatt und Makirolle; die Modellnamen passen zum Rezept `gurken-maki`.
-  - Neu nach E-035, E-037: Er erkennt Hälften, Viertel und 8 einzelne Maki (das heutige Modell zeigt vier). Vier Viertel hintereinander sind 56 %B hoch, das Brett 58; am Bild wird geprüft, ob das zu knapp wirkt.
+  - Er erkennt Hälften, Viertel und 8 einzelne Maki (das heutige Modell zeigt vier). Vier Viertel hintereinander sind 56 %B hoch, das Brett 58; am Bild wird geprüft, ob das zu knapp wirkt.
   - Am Bild wird auch angesehen, ob bei M5 mit dem Brett bei (0, −7) das hinterste Viertel (rund 7 %B über der hinteren Brettkante) und der schmale Lack vorn (eher rund 4 %B) gut aussehen.
+  - Ein Test belegt, dass die Schneide des Messers auf seiner Achse liegt (heute fällt ein Fehler dort nicht auf).
   - Die Bambusmatte hält mit der übrigen Szene die Grenzen für das Handy ein.
 
-### B-081 „Inhalte prüfen" meldet Tippfehler bei Modellen in Rezepten
+### B-122 Gleiche Stücke gemeinsam zeichnen
 - Art: Aufräumen
-- Bereich: engine (`game/tools/`)
+- Bereich: grafik (`game/src/grafik/`)
 - Status: offen
-- Herkunft: Team (code-reviewer)
-- Hängt ab von: B-011, B-021, B-076 (erst wenn alle Modelle da sind)
+- Herkunft: E-034, Team (architekt)
+- Hängt ab von: B-103
 - Akzeptanzkriterien:
-  - Nennt ein Rezept ein Modell, das es nicht gibt, meldet „Inhalte prüfen" einen Fehler statt eines Hinweises.
-
-### B-082 Schema: Feld für die nähere Sicht beim Maki-Schneiden
-- Art: Aufräumen
-- Bereich: architektur
-- Status: offen
-- Herkunft: Design 2.5 (M5), Team (architekt)
-- Hängt ab von: nichts
-- Akzeptanzkriterien:
-  - Die Datendateien können den Faktor nennen, auf den die Sicht bei M5 heranrückt. Er steht nirgends fest im Code.
-
-### B-083 Datendateien: Faktor 1,2 für M5 eintragen
-- Art: Aufräumen
-- Bereich: design
-- Status: offen
-- Herkunft: Design 2.5 (M5)
-- Hängt ab von: B-082 (wird zusammen übernommen)
-- Akzeptanzkriterien:
-  - Der Faktor 1,2 steht in den Datendateien, der Vermerk bei M5 im Design-Dokument ist entsprechend entfernt.
+  - Mit vollem Vorrat beider Bretter und vollen Servierbrettern bleibt die Szene bei höchstens 150 Zeichenaufrufen (gemessen), damit das Handy flüssig bleibt. Vor B-022 fertig. Eine Entscheidung dazu ist protokolliert (architekt).
 
 ### B-022 Ansicht: Gurken-Maki
 - Art: Feature
-- Bereich: gameplay
+- Bereich: gameplay (`game/src/ansicht/`)
 - Status: offen
-- Herkunft: Design 2.5 und 5, E-006, E-010, E-035, E-037
-- Hängt ab von: B-019, B-020, B-021, B-083, B-119, B-120
+- Herkunft: Design 2.5 und 5, E-006, E-010, E-035, E-037, E-042
+- Hängt ab von: B-019, B-020, B-021, B-083, B-122, B-139, B-141
 - Akzeptanzkriterien:
-  - Mit dem Maki sieht er das zweite Vorratsbrett und den Knopf „Maki machen"; die 8 Stücke gleiten in den Vorrat.
-  - Er urteilt, ob sich das Aufbauen und Bedienen aus beiden Brettern befriedigend anfühlt (E-037).
+  - Hier schneidet der Spieler zum ersten Mal mit dem Finger: Er sieht die gestrichelte Linie, das Messer folgt dem Finger, der Schnitt öffnet sich dahinter.
+  - Das Brett erscheint in den Maßen aus Design 2.5, das Werkstück liegt darauf und nicht darin, das Messer liegt flach (Arbeitshöhen nach Entscheidung 0011; Maße auf 1 %B).
+  - Mit dem Maki sieht er das zweite Vorratsbrett und den Knopf „Maki machen"; die 8 Stücke gleiten in den Vorrat (die Beschriftung braucht ggf. einen eigenen Auftrag an ui).
   - Noten, Vibration, Klang und Hilfe-Hand sind beim Maki so vollständig wie beim Nigiri.
   - Der Spieler sieht bei M1 bis M6 Führung und Reaktion wie in Design 2.5; die Matte rollt sich mit seinem Finger.
   - Beim Schneiden rückt die Sicht näher und danach zurück; die Schnitte liegen weiter genau unter dem Finger.
@@ -663,44 +751,26 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
   - Nach dem Anspielen urteilt der Stakeholder, dass sich das Maki wie echtes Sushi-Machen anfühlt und kein Handgriff hakelig oder kompliziert ist.
   - Er wird zu den Punkten aus Design 6, „Am Handy zu prüfen", gefragt: Sucht er beim Reisverteilen die letzten Lücken? Verdirbt der Bogen des Daumens beim Gurkelegen die Note? Verdeckt der Finger beim Schneiden die Linie? Wenn ja, ändern sich nur Zahlen.
 
-### B-023 Handgriffleiste
-- Art: Feature
-- Bereich: ui
+### B-081 „Inhalte prüfen" meldet Tippfehler bei Modellen in Rezepten
+- Art: Aufräumen
+- Bereich: engine (`game/tools/`)
 - Status: offen
-- Herkunft: Design 2.2 und 5
-- Hängt ab von: B-016
+- Herkunft: Team (code-reviewer)
+- Hängt ab von: B-011, B-021 (erst wenn alle Modelle da sind)
 - Akzeptanzkriterien:
-  - Während eines Durchgangs sieht der Spieler den Namen des Handgriffs und je Handgriff ein Symbol: Note, pulsierend oder kommend.
-  - Es gibt kein Rot und kein Kreuz.
-  - Die Leiste sitzt oben unter dem freien Rand, 60 × 14 %B, mittig (Vorschlag des Teams (V), Folge aus E-032). Sie verdeckt keinen Gast und keine Sprechblase.
-  - Name und Symbole sind auf eigenem dunklem Grund lesbar, auch vor Laternen und Vorhang.
-  - Beim ersten Anspielen wird der Stakeholder gefragt, ob die Leiste oben passt, obwohl sie Teile von Vorhang und Laternen verdeckt.
+  - Nennt ein Rezept ein Modell, das es nicht gibt, meldet „Inhalte prüfen" einen Fehler statt eines Hinweises.
 
-### B-027 Regeln: Unterbrechen mitten im Durchgang
-- Art: Feature
-- Bereich: gameplay
-- Status: offen
-- Herkunft: Vision (jederzeit unterbrechbar), Design 2.8, Architektur „Spielstände", E-034
-- Hängt ab von: B-015, B-118 (Maki-Zwischenstände kommen mit B-020 dazu)
-- Akzeptanzkriterien:
-  - Aus einem gespeicherten Stand geht es mitten im Handgriff mit allen Zwischenständen, Vorrat, Gästen, Bestellungen und Gästezähler weiter.
-  - Gerade geschobene Stücke liegen wieder im Vorrat; schon gleitende gelten als angekommen.
-  - War ein Gast gerade unterwegs, setzt er seinen Weg an derselben Stelle fort; eine Pause am freien Platz läuft mit der Restzeit weiter (E-032, Design 2.8).
-  - Ein beim Abbruch gezogener Gegenstand liegt wieder an seinem Ausgangsort.
-  - Ein unlesbarer Stand wird erkannt und führt nicht zum Absturz.
-  - Als unlesbar gilt auch ein Stand ohne Plätze.
-  - Nennt ein Stand einen Gast, zu dem es kein Modell (mehr) gibt, stürzt nichts ab und Vorrat und Zähler bleiben erhalten; was der Spieler stattdessen sieht, ist vorher festgelegt und getestet.
+### Sprint 7 und Rest von Phase 1
 
-### B-028 Spielstand auf dem Handy speichern und laden
+### B-123 Regeln: Gemischte Bestellungen mit Maki
 - Art: Feature
-- Bereich: engine
+- Bereich: gameplay (`game/src/gameplay/`)
 - Status: offen
-- Herkunft: Vision, Design 2.8, Architektur „Spielstände"
-- Hängt ab von: B-019, B-027
+- Herkunft: E-033, E-034, E-037, Design 2.7 „Bestellung" und „Zufall"
+- Hängt ab von: B-015, B-022, B-141
 - Akzeptanzkriterien:
-  - Der Spieler schließt das Spiel mitten im Durchgang, öffnet es wieder und macht genau dort weiter; die Hilfe-Hand erscheint sofort.
-  - Während seiner Abwesenheit ist niemand gekommen oder gegangen.
-  - Ein unlesbarer Stand (Prüfung aus B-027) wird nicht gelöscht, sondern beiseitegelegt, und das Spiel beginnt neu.
+  - Gäste bestellen zusammen 2 bis 6 Stücke, auch gemischt, aus 12 gleich wahrscheinlichen Bestellungen (V). Nie zweimal dieselbe hintereinander (V), nichts, was der Spieler noch nicht machen kann.
+  - Eine sichtbare Bestellung ändert sich nicht mehr, auch nicht durch Schließen und Öffnen.
 
 ### B-029 Gesamtdurchlauf und Beispielstand prüfen
 - Art: Feature
@@ -714,7 +784,7 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
 
 ### B-030 Regeln: Messwerte je Handgriff, Durchgang und Bestellung liefern
 - Art: Feature
-- Bereich: gameplay
+- Bereich: gameplay (`game/src/gameplay/`)
 - Status: offen
 - Herkunft: Design 6
 - Hängt ab von: B-015, B-020
@@ -740,29 +810,39 @@ B-129 bis B-132 gehören nicht zum Sprintumfang; die Rolle nimmt sie mit, wenn s
   - Aus aufgezeichneten Messwerten entsteht ein Vergleich mit den Zielwerten aus Design 6, mit Hinweisen, worauf beim Anspielen zu achten ist.
   - Der Vergleich nimmt die Punkte „Am Handy zu prüfen" aus Design 6 mit auf (auch Hinüberschieben und Wiederholung bei den Bestellungen) und die neuen Zielwerte je Durchgang.
 
-### B-123 Regeln: Zufällige und gemischte Bestellungen
+### B-017 Tiergäste als Modelle
+- Art: Feature
+- Bereich: grafik
+- Status: offen
+- Herkunft: E-005, E-018, Design 2.7, Stilvorgabe
+- Hängt ab von: B-003, B-005
+- Akzeptanzkriterien:
+  - An der Theke sitzen Tiere, keine Menschen; mindestens drei sind gut unterscheidbar, weil Gäste wechseln. Gleichzeitig sitzen zwei.
+  - Mit zwei Gästen bleibt die Szene innerhalb der Grenzen für das Handy.
+- Anmerkung: Für Sprint 4 reichen Katze und Frosch.
+
+### B-068 Sitzregel für ein drittes Tier
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-005, Design 2.7, Team (code-reviewer)
+- Hängt ab von: B-017
+- Ausgangslage: Nach Design 2.7 behält jeder Hocker sein Tier. Bei zwei Hockern käme ein drittes Tier nie.
+- Akzeptanzkriterien:
+  - Design 2.7 enthält eine neue Sitzregel ohne Zufall, nach der an den zwei Hockern mindestens drei verschiedene Tiere auftauchen und nie zwei gleiche nebeneinander sitzen.
+  - Die Datendatei nennt mindestens drei Tiere (`gaeste.arten`).
+
+### B-086 Regeln: Neue Sitzregel für die Tiere
 - Art: Feature
 - Bereich: gameplay (`game/src/gameplay/`)
 - Status: offen
-- Herkunft: E-033, E-034, E-037, Design 2.7 „Bestellung" und „Zufall"
-- Hängt ab von: B-015, B-022
+- Herkunft: E-005, Design 2.7
+- Hängt ab von: B-015, B-068
 - Akzeptanzkriterien:
-  - Gäste bestellen zusammen 2 bis 6 Stücke, auch gemischt, aus 12 gleich wahrscheinlichen Bestellungen (V); zuerst fest 2 Nigiri für die Katze und 2 Maki für den Frosch (V). Nie zweimal dieselbe hintereinander (V), nichts, was der Spieler noch nicht machen kann.
-  - Eine sichtbare Bestellung ändert sich nicht mehr, auch nicht durch Schließen und Öffnen.
-  - Für die Umsetzung gelten die sechs Regeln für den Zufall im Vorbereitungsblatt (wiederholbar testbar).
+  - Der Spieler bekommt an der Theke mindestens drei verschiedene Tiere zu sehen, nach der Regel aus B-068. Ein Test belegt die Reihenfolge.
+  - Nach einer Unterbrechung sitzt dasselbe Tier am selben Platz.
 
 **Kleines und Aufräumen in Phase 1.** Passt neben größere Einträge oder in den Aufräum-Sprint.
-
-### B-128 Bei verlorenem Grafikkontext bleibt die Fläche dunkel statt weiß
-- Art: Fehler
-- Bereich: grafik (`game/src/grafik/`; liegt die Lösung in `game/index.html` oder in `engine`, meldet der technical-artist das dem Lead)
-- Status: offen (nach E-025 früh: in Sprint 3 mit B-075 mitnehmen, wenn Luft ist, sonst Sprint 4)
-- Herkunft: Team (qa-tester, Gesamttest Sprint 2), E-025
-- Hängt ab von: nichts
-- Ausgangslage: Während des Verlusts ist die Fläche weiß. Kommt der Kontext nicht zurück, bliebe sie vermutlich so. Ob das in 0.1.0 auch so war, ist nicht geprüft.
-- Akzeptanzkriterien:
-  - Entzieht das Handy den Grafikkontext, sieht der Spieler eine dunkle Fläche, nie eine weiße, auch wenn der Kontext nicht zurückkommt.
-  - Ein Test belegt das.
 
 ### B-129 Test: Die Schrittzahl folgt aus den Daten
 - Art: Aufräumen
@@ -1014,13 +1094,40 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-035, B-036
 - Akzeptanzkriterien: noch offen. Leitplanken: Kommt in einfacher Form zusammen mit dem ersten Einkauf. Solange kein Helfer dafür eingestellt ist, räumt der Spieler selbst: Er zieht Kisten ins Kühlhaus oder in die Vorräte, am falschen Ort gleiten sie sanft zurück. Es gibt keine Note und keine Uhr. Im ersten Restaurant räumt er immer selbst ein, dort ist für Helfer kein Platz (E-038).
 
-### B-037 Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden (Phase 2)
+### B-037 Vorbereiten: Zutaten aus dem Lager klein schneiden (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, E-006, E-014, Design 1
+- Herkunft: E-001, E-006, E-014, E-042, Design 1 und 3
 - Hängt ab von: B-036
-- Akzeptanzkriterien: noch offen. Leitplanke: realistisch, aber cozy, nicht hakelig oder kompliziert; meditativ wie das Sushi-Machen (E-010).
+- Akzeptanzkriterien: noch offen. Kommt erst, wenn Nigiri, Bedienen und Maki stehen (E-042). Leitplanke: realistisch, aber cozy, nicht hakelig oder kompliziert; meditativ wie das Sushi-Machen (E-010). Lachs und Reis haben eigene Einträge (B-137, B-136).
+
+### B-137 Lachs in Scheiben schneiden als Vorbereitung (Phase 2)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-042, E-043, Design 3 (N1)
+- Hängt ab von: B-037, B-007
+- Akzeptanzkriterien: noch offen. Leitplanken: Das Schneiden gehört nicht zu jedem Nigiri, sondern geschieht vorab auf Vorrat. Maße und Geste stehen in Design 3 unter N1. Offen: wie viele Scheiben ein Block ergibt, wo sie liegen, ob die Note beim Nigiri zählt.
+
+### B-136 Reis zubereiten in vier Schritten (Phase 2)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-042 („Später machen wir auch Reiszubereitung : waschen, im Reiskocher kochen, würzen, abkühlen lassen."), Design 3
+- Hängt ab von: B-037
+- Akzeptanzkriterien: noch offen. Leitplanken: die vier Schritte in dieser Reihenfolge: waschen, im Reiskocher kochen, würzen, abkühlen lassen. Keine Uhr gegen den Spieler, nichts brennt an oder verdirbt. Die Handgriffe sind noch nicht ausgearbeitet.
+
+### B-076 Modelle für den zerlegten Lachsblock (mit B-137)
+- Art: Feature
+- Bereich: grafik (`game/assets/`)
+- Status: offen
+- Herkunft: Design 3 (N1), E-042, Team (product-owner: stand weder in B-005 noch in B-011)
+- Hängt ab von: B-037
+- Akzeptanzkriterien:
+  - Es gibt Restblock und Scheibe als eigene Modelle, je drei Fassungen für die Noten: Die Kante ist gerade, leicht schräg oder deutlich schräg, und der Spieler erkennt den Unterschied.
+  - Aneinandergelegt sehen Rest und Scheibe wie der ganze Lachsblock aus, mit dem Schnitt bei x = 12.
+- Hinweis (architekt): nicht tiefer bauen; Rest und Scheibe je im vollen Raster 60 × 11 × 30, der fehlende Teil bleibt leer.
 
 ### B-041 Ausrüstung verbessert die Qualität (Phase 2 und 3)
 - Art: Feature
@@ -1267,7 +1374,7 @@ Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst
   - Die Tür sitzt sichtbar höher und weiter hinten als auf dem Vorschaubild (E-033), und der Stakeholder wird gefragt, ob es passt.
   - Die Referenzbilder und die Stilvorgabe zeigen den gebauten Stand; Zeichenaufrufe und Dreiecke bleiben in den Grenzen für das Handy.
   - Nach der Veröffentlichung wird er gefragt, ob ihm die Theke so gefällt, samt den Spiegelbildern im Lack.
-- Ergebnis: Tür bestätigt (E-038: „Die Tür ist okay, ich denke"). Die Frage zum Gefallen steht oben unter „Wartet auf den Stakeholder".
+- Ergebnis: Tür bestätigt (E-038: „Die Tür ist okay, ich denke"). Die Theke gefällt ihm (E-041).
 
 ### B-105 Die Szene nennt Eingang und Absprungpunkte, die Tiere stehen nicht mehr fest darin
 - Art: Aufräumen
@@ -1296,7 +1403,7 @@ Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst
   - Niemand steht wieder auf, und der Auftritt sperrt keine Eingabe.
   - Das ist die „Vorstufe" aus Design 2.7; sie endet mit den Bestellungen (B-015).
   - Nach der Veröffentlichung wird der Stakeholder gefragt, ob das Hoppeln Spaß macht und gemütlich wirkt und ob das Warten stört.
-- Ergebnis: Der App-Wechsel ist nicht am Handy belegt. Die Frage steht oben unter „Wartet auf den Stakeholder".
+- Ergebnis: Der App-Wechsel ist nicht am Handy belegt. Er findet das Hoppeln gut und flüssig (E-041).
 
 ### B-112 Test: Der Auftritt rechnet richtig, die Gäste stehen nicht mehr fest in der Szene
 - Art: Aufräumen
@@ -1328,7 +1435,7 @@ Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst
   - Der Spieler sieht unter jedem sitzenden Gast sein Spiegelbild im Lack; Laternenspiegel und Lichtbahnen sehen aus wie in der bestätigten Fassung.
   - Bewegt sich ein Gast oder hüpft er, rutscht sein Spiegelbild nicht gegen ihn, springt nicht und hüpft nicht höher als er. Ein Test belegt das.
   - Der Spiegeltest prüft den Fall am Tresen mit dem dort wirklichen Anheben und schlägt fehl, wenn das Spiegelbild dort verrutscht.
-- Ergebnis: Gäste werden fest um 12 angehoben. Beim Hoppeln ist kein Spiegelbild zu sehen, es kommt erst beim Hüpfer auf den Hocker (Frage an den Stakeholder oben).
+- Ergebnis: Gäste werden fest um 12 angehoben. Beim Hoppeln ist kein Spiegelbild zu sehen, es kommt erst beim Hüpfer auf den Hocker. Das stört ihn nach Lesart des Leads nicht (E-041).
 
 ### B-113 Test: Der Auftritt ist im fertigen Spiel zu sehen
 - Art: Aufräumen
@@ -1403,7 +1510,7 @@ Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst
 - Ergebnis:
   - Theke und `v0.1.0` auf seinem Android-Handy gesehen (E-028, E-029).
   - Anleitung steht im README; die Installation klappt, auf seinem Startbildschirm liegt die App mit unserem Symbol (E-029, E-030).
-  - Gefragt wurde er (Sprintbericht 001, E-027, E-028). Das Kriterium verlangt die Frage, nicht die Antwort. „Erscheint" und „sitzt richtig" hat er bejaht; ob es ihm gefällt, ist offen und wird mit den Abweichungen von der Stilvorgabe bei B-009 weitergeführt. Das App-Symbol ist bestätigt (E-025), Wunsch dazu in B-097.
+  - Gefragt wurde er (Sprintbericht 001, E-027, E-028). „Erscheint" und „sitzt richtig" hat er bejaht; dass es ihm gefällt, mit E-041 (Stand 0.2.0). Das App-Symbol ist bestätigt (E-025), Wunsch dazu in B-097.
   - v0.1.0 liegt unter derselben Adresse wie zuvor v0.0.0. Die Pflicht für spätere Versionen gilt nach Entscheidung 0005 bei jedem Sprint weiter.
 
 ### B-060 Schema für die neue Theke und die entschärften Handgriffe
@@ -1474,7 +1581,7 @@ Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst
 - Hängt ab von: nichts
 - Akzeptanzkriterien:
   - Das Design-Dokument sagt eindeutig, ob der Spieler auf einem dauerhaften Brett arbeitet oder direkt auf dem Lack, mit einem hellen Brett nur bei den Schneide-Handgriffen (Vorschlag des technical-artist, damit die Spiegelung sichtbar bleibt).
-- Ergebnis: direkt auf dem Lack, Brett nur bei N1 und M5.
+- Ergebnis: direkt auf dem Lack, Brett nur zum Schneiden (M5, später Vorbereiten).
 
 ### B-003 Die Theke braucht weniger Rechenleistung
 - Art: Feature
@@ -1507,9 +1614,9 @@ Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst
   - Der Spieler sieht in der neuen Szene `theke` eine Theke mit freier Arbeitsfläche, spiegelndem Lack und zwei als solche erkennbaren Hockern links und rechts dahinter, im Stil der Referenzszene (Abendstimmung).
   - Vorläufig sitzen dort Katze und Frosch aus der Referenzszene. Die Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts.
   - Die Rückwand ist ein eigenes, ausblendbares Modell.
-  - Lachsblock (Maße nach Design 2.4, N1), Messer und das Brett nach B-004 liegen als Modelle im Maßstab der Architektur vor. Lachsblock und Messer stehen nicht fest in der Szene.
+  - Lachsblock (Maße nach Design, N1), Messer und das Brett nach B-004 liegen als Modelle im Maßstab der Architektur vor. Lachsblock und Messer stehen nicht fest in der Szene.
   - Die Szene bleibt innerhalb der Grenzen für das Handy; Zeichenaufrufe und Dreiecke werden gemeldet.
-- Ergebnis: Nach E-023 spiegeln sich auch die Gäste im Lack (tiefer Spiegel, dazu Lichtbahnen). Ob es gefällt und die Abweichungen von der Stilvorgabe passen, wird bei B-009 gefragt.
+- Ergebnis: Nach E-023 spiegeln sich auch die Gäste im Lack (tiefer Spiegel, dazu Lichtbahnen). Die Theke gefällt ihm (E-041).
 
 ### B-051 Bildrate neben der Version anzeigen (abgelehnt, nicht gebaut)
 - Art: Vorschlag
