@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-067**.
+Die nächste freie Nummer ist **E-068**.
 
 ## Einträge
+
+### E-067 · 2027-01-01 · Feedback
+Zu Probierstand 0.5.0-probe.1 (Bedienen), nach E-065 und E-066.
+
+> Sonst alles toll, sehr cozy, so machen wir weiter!
+
+> Ach noch was
+
+- Status: erledigt
+- Daraus wurde: Etappe 1 von Sprint 5 bis auf E-065 und E-066 abgenommen; keine höhere Teststufe
+- Anmerkung: „Ach noch was" kündigt einen weiteren Punkt an (folgt als eigener Eintrag).
 
 ### E-066 · 2027-01-01 · Fehler
 Nach dem Anspielen von Probierstand 0.5.0-probe.1 (Bedienen), direkt nach E-065.
