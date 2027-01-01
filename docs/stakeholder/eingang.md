@@ -15,9 +15,22 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-041**.
+Die nächste freie Nummer ist **E-042**.
 
 ## Einträge
+
+### E-041 · 2027-01-01 · Antwort
+Auf die Fragen zur Version 0.2.0 (Sprintbericht 2, „Offene Fragen an dich").
+
+> Bei mir passt alles, iOS checken wir. Sieht auch gut aus. Passt wirklich alles, läuft auch flüssig.
+
+- Status: offen
+- Daraus wurde: (setzt der product-owner bei der Planung von Sprint 3)
+- Anmerkung: So liest es der Lead:
+  1. **Android, sein Handy:** Version 0.2.0 sieht gut aus und läuft flüssig. Damit ist erstmals am echten Gerät bestätigt, dass das Hereinhoppeln flüssig läuft. Frage 1 aus dem Sprintbericht ist beantwortet: Es macht Spaß, an den Sprüngen soll sich nichts ändern.
+  2. **Spiegelbild erst beim Hinsetzen (Frage 3):** Er war direkt danach gefragt und sagt zweimal, dass alles passt. Der Lead liest das als „stört nicht"; ausdrücklich genannt hat er das Spiegelbild nicht.
+  3. **iPhone:** wird noch angesehen („iOS checken wir"). B-099 und B-098 warten weiter auf die Rückmeldung samt iOS-Version. Ob „Sieht auch gut aus" schon das iPhone meint, ist nicht klar; der Lead wertet es nicht als Rückmeldung vom iPhone.
+  4. **Kein Startwort für Sprint 3.** Die Frage des Leads, ob Sprint 3 starten soll, ist in dieser Nachricht nicht beantwortet.
 
 ### E-040 · 2027-01-01 · Feedback
 Nach der Veröffentlichung von Version 0.2.0.
