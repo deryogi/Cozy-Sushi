@@ -15,9 +15,22 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-039**.
+Die nächste freie Nummer ist **E-040**.
 
 ## Einträge
+
+### E-039 · 2027-01-01 · Antwort
+Diktiert, Wortlaut unverändert.
+
+> Ja, ich denke, ein bisschen Upgrade-Möglichkeiten in dem ersten Restaurant wären cool und das wäre dann halt der dritte Hocker. Der ist am Anfang nicht da. Den kann man wenn dann der Restaurantmanager-Modus dazukommt, kann man am Anfang nur einen Gegenstand kaufen, das ist der Hocker. Den nutzen wir dann später vielleicht für ein Tutorial oder so. Und Deko. Ich würde mal sagen, man kriegt quasi gelernt, wie man Sachen platziert, indem man diesen Hocker dann dazu kauft. Dann hat man in der Theke 3 Plätze. Und ab dem Moment, wo man das absolviert hat, wird dann quasi Deko freigeschaltet. Die anderen Sachen bleiben erstmal ausgegraut. Also mehr gibt es dann da nicht. Und mehr Platz ist auch in dem ersten Restaurant ja nicht.
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Antwort auf die Rückfrage aus E-038, ob das erste Restaurant noch wachsen kann. Für später (Restaurant planen, Phase 2). So liest es der Lead:
+  1. **Das erste Restaurant wächst genau um einen dritten Hocker.** Er ist am Anfang nicht da. Danach hat die Theke drei Plätze. Mehr Platz gibt es dort nicht.
+  2. **Der Hocker ist der Einstieg ins Planen:** Kommt der Restaurantmanager-Modus dazu, kann man zuerst nur diesen einen Gegenstand kaufen. Daran lernt man, wie man Dinge platziert („später vielleicht für ein Tutorial").
+  3. **Danach wird Deko freigeschaltet.** Alles andere bleibt im ersten Restaurant ausgegraut.
+  - Das bestätigt den bisherigen Plan (dritter Hocker als erster Kauf, Roadmap M3) und begrenzt ihn: im ersten Restaurant nur Hocker und Deko, keine Tische, keine weiteren Hocker, kein Personal, kein Running Sushi (E-038).
 
 ### E-038 · 2027-01-01 · Wunsch
 Diktiert, Wortlaut unverändert. Antwort auf die Bilder der neu gebauten Theke (B-101) und die Frage „Passt die Tür jetzt so?".
