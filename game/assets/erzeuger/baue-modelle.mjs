@@ -322,13 +322,13 @@ baue('schuessel', 1, 18, 5, 18, (x, y, z) => {
   return d > 7.4 && d <= 9 ? 'porzellan-rand' : null;
 });
 
-// Inhalt der Schüssel, ohne die Schüssel selbst: 14 x 14. Unten höchstens Radius 6,5, darüber 7, sonst
+// Inhalt der Schüssel, ohne die Schüssel selbst: höchstens 14 x 14, das Raster eng um den Inhalt. Unten höchstens Radius 6,5, darüber 7, sonst
 // steckte er in der Wand. Vier Stufen, die man am Umriss und an der Höhe auseinanderhält.
 const inDerSchuessel = (x, y, z) => abstand(x, z) <= (y === 0 ? 6.5 : 7.1);
 
-// Reis: kleiner Fleck, Boden bedeckt, bis zum Rand, gehäuft darüber. [Radius, Höhe in der Mitte]
-[[3.8, 2], [5.4, 3], [6.8, 4], [7.4, 10]].forEach(([radius, hoch], i) => {
-  baue(`schuessel-reis-${i + 1}`, 1, 14, hoch, 14, (x, y, z) => {
+// Reis: kleiner Fleck, Boden bedeckt, bis zum Rand, gehäuft darüber. [Radius, Höhe in der Mitte, Breite, Tiefe]
+[[3.8, 2, 8, 8], [5.4, 3, 10, 10], [6.8, 4, 12, 14], [7.4, 10, 14, 14]].forEach(([radius, hoch, breit, tief], i) => {
+  baue(`schuessel-reis-${i + 1}`, 1, breit, hoch, tief, (x, y, z) => {
     if (!inDerSchuessel(x, y, z)) return null;
     const r = abstand(x, z) / radius;
     if (r >= 1) return null;
@@ -359,7 +359,8 @@ const HAEUFCHEN = [
   ],
 ];
 HAEUFCHEN.forEach((lagen, i) => {
-  baue(`schuessel-lachs-${i + 1}`, 1, 14, 2 * lagen.length, 14, (x, y, z) => {
+  const [breit, tief] = [[6, 10], [12, 10], [14, 10], [14, 14]][i];
+  baue(`schuessel-lachs-${i + 1}`, 1, breit, 2 * lagen.length, tief, (x, y, z) => {
     if (!inDerSchuessel(x, y, z)) return null;
     for (const [mx, mz, quer, halb, lang] of lagen[Math.floor(y / 2)]) {
       // Quer zur Scheibe und längs zu ihr.
@@ -407,13 +408,13 @@ HAEUFCHEN.forEach((lagen, i) => {
 // Lager: Regal und was darin liegt (voxel 1)
 // ---------------------------------------------------------------------------
 
-// Das offene Regal, 72 x 76 (2 schmaler als im Design, sonst liefe der rechte Rahmen vorn aus dem Bild), mit drei Fächern, von hinten nach vorn Nori, Reis, Lachs. Die Mitten der Fächer
+// Das offene Regal, 70 x 76 (4 schmaler als im Design, sonst liefe der rechte Rahmen vorn aus dem Bild), mit drei Fächern, von hinten nach vorn Nori, Reis, Lachs. Die Mitten der Fächer
 // liegen 25 auseinander. Innen 2 hoch (darauf stellt `ansicht` den Vorrat), Rahmen und Bretter 5.
 // Die Rückwand ist dunkel, unter jedem Brett liegt ein Schatten: So liest es sich als Regal und nicht als Kasten.
-baue('regal', 1, 72, 5, 76, (x, y, z) => {
+baue('regal', 1, 70, 5, 76, (x, y, z) => {
   const [ax, az] = [Math.abs(x), Math.abs(z)];
-  if (ax > 35 && az > 37) return null;
-  if (ax > 34) return 'holz-hell';
+  if (ax > 34 && az > 37) return null;
+  if (ax > 33) return 'holz-hell';
   if (z < -36) return 'holz-dunkel';
   // Die Bretter, jeweils an der Vorderkante eines Fachs: hinten die helle Kante, davor die Stirnseite.
   if ((az > 11 && az < 13) || z > 36) return z === -11.5 || z === 12.5 || z === 36.5 ? 'holz-hinoki' : 'holz-hell';

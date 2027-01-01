@@ -19,7 +19,7 @@ const kreisen = handgriff('kreisen');
 const { markierungen } = handgriff('tippen');
 const anrichten = rezept.handgriffe.at(-1) as Extract<Handgriff, { geste: 'ablegen' }>;
 const { ablage } = inhalte.balancing;
-const ablageOrt = ablage.plaetze.find((platz) => platz.rezept === rezept.id)!.stuecke[0]!;
+const ablageOrt = ablage.plaetze.find((platz) => platz.sushi === rezept.sushi)!.stuecke[0]!;
 
 /**
  * Arbeitshöhen aus der Architektur, Tabelle „Arbeitshöhen und Orte für N2 bis N5". Der Umriss auf der Ablage ist die
@@ -317,7 +317,9 @@ describe('Am Bild der Theke', () => {
 
   test('Zielumriss: um das Nigiri auf dem Teller und auf dem Brettchen', async () => {
     await misst(zielAufDemTeller, [teller], 36 + 0.5, 18 + 0.5);
-    await misst(zielAufDerAblage, [brett], 16 + 0.5, 8.6 + 0.5);
+    // Die Ablage liegt vorn rechts. Dort erscheint das Rechteck (16,5 x 9,1 in der Mitte) nach Regel 1 als Trapez,
+    // von Ecke zu Ecke 17,5 breit und 9,6 hoch.
+    await misst(zielAufDerAblage, [brett], 17.5, 9.6);
   });
 
   test('Hand: Die Fingerkuppe steht am genannten Ort, der Rest hängt darunter', async () => {
