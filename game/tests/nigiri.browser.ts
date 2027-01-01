@@ -73,6 +73,9 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
   expect(await seite.locator('.blueten').isVisible()).toBe(false);
   expect(await s.handWinkt(), 'Hand zeigt, wohin damit').toBe(true);
   await fotografiere('bereit');
+  // Ein Finger auf der freien Theke vertreibt die Hand, sie läge sonst über dem Teller.
+  await s.ziehe([5, -40]);
+  await lassVergehen(0.3);
   const erstes = await lachs();
   expect(erstes.teller, 'das Nigiri liegt auf dem Teller').toBeGreaterThan(0.1);
   expect(erstes.brettchen, 'das Brettchen ist noch leer').toBeLessThan(0.01);
