@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-040**.
+Die nächste freie Nummer ist **E-041**.
 
 ## Einträge
+
+### E-040 · 2027-01-01 · Feedback
+Nach der Veröffentlichung von Version 0.2.0.
+
+> Ja sieht toll aus. Wann kommt das erste Sushi machen?
+
+- Status: offen
+- Daraus wurde: (setzt der product-owner bei der Planung von Sprint 3)
+- Anmerkung: So liest es der Lead:
+  1. **Lob für Version 0.2.0** (Hereinhoppeln, neue Theke). Damit ist die Frage „Macht das Hereinhoppeln Spaß?" im Kern mit Ja beantwortet. Nicht ausdrücklich beantwortet sind: ob es auf seinem Handy flüssig läuft, ob ihn das fehlende Spiegelbild beim Hoppeln stört, und das Symbol samt iOS-Version auf dem iPhone (B-099, B-098).
+  2. **Frage, wann das erste Sushi-Machen kommt.** Vom Lead beantwortet nach Roadmap und Backlog: Der erste eigene Handgriff (Lachs schneiden mit dem Finger, M1) ist das Ziel von Sprint 3; das erste vollständige Nigiri folgt nach dem Vorschlag in Sprint 4; Maki, Vorrat und Servieren bis zum Ende von Phase 1 (M2). Sprint 3 ist nicht gestartet, er wartet auf sein Wort.
 
 ### E-039 · 2027-01-01 · Antwort
 Diktiert, Wortlaut unverändert.
