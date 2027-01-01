@@ -205,6 +205,26 @@ baue('reis-halb-geformt', 1, 34, 10, 26, (x, y, z) => {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Ablage (voxel 1): das Brettchen rechts, 32 x 30 x 3, mit zwei Mulden, 1 tief
+// ---------------------------------------------------------------------------
+
+// Hinten die Mulde für 1 Nigiri (16 x 10, Mitte 8 hinter der Brettmitte), vorn die für 8 Maki
+// (28 x 14, Mitte 6 davor). Der Boden der Mulden ist dunkel: So sieht man sie auch leer, und das Sushi hebt sich ab.
+{
+  const inMulde = (x, z, mz, halbeBreite, halbeTiefe) => {
+    const [dx, dz] = [Math.abs(x), Math.abs(z - mz)];
+    // Die Ecken sind um einen Würfel gebrochen.
+    return dx < halbeBreite && dz < halbeTiefe && !(dx > halbeBreite - 1 && dz > halbeTiefe - 1);
+  };
+  const mulde = (x, z) => inMulde(x, z, -8, 8, 5) || inMulde(x, z, 6, 14, 7);
+  baue('ablage', 1, 32, 3, 30, (x, y, z) => {
+    if (Math.hypot(Math.max(0, Math.abs(x) - 13), Math.max(0, Math.abs(z) - 12)) > 3.1) return null;
+    if (mulde(x, z)) return y === 0 ? 'holz-hell' : y === 1 ? 'holz-dunkel' : null;
+    return 'holz-hell';
+  });
+}
+
 // Gurken-Maki: vier Stücke, zwei mal zwei, zusammen 28 x 28.
 {
   const stuecke = [
