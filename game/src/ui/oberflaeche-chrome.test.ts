@@ -257,3 +257,111 @@ test('im Querformat bleibt der Knopf ganz im Bild, und nichts läuft über', asy
   await tippe(x + width / 2, y + height / 2);
   expect((await mitschrift()).gemeldet).toEqual([BEGINNEN]);
 });
+
+const blueten = (seit: number, stufe = 'prachtstueck', anzahl = 3) =>
+  stand({ vorDemChef: { ...fertig, stufe, blueten: anzahl }, ablauf: { art: 'blueten', seit } });
+const gleiten = (seit: number) => stand({ vorDemChef: fertig, ablauf: { art: 'zumRuheplatz', seit } });
+
+/** Was man von der Anzeige sieht: Zahl der Blüten, Name und Deckkraft. null, wenn nichts. */
+const gesehen = () =>
+  seite.evaluate(() => {
+    const anzeige = document.querySelector<HTMLElement>('.blueten')!;
+    if (!anzeige.checkVisibility()) return null;
+    return [
+      [...anzeige.querySelectorAll('.bluete')].filter((b) => b.checkVisibility({ visibilityProperty: true })).length,
+      anzeige.querySelector('.stufenname')!.textContent,
+      Number(Number(getComputedStyle(anzeige).opacity).toFixed(2)),
+    ];
+  });
+
+test.each<[string, number, string]>([
+  ['hausgemacht', 1, 'Hausgemacht'],
+  ['schoener-teller', 2, 'Schöner Teller'],
+  ['prachtstueck', 3, 'Prachtstück'],
+])('%s: die Blüten kommen alle 0,3 Sekunden, der Name mit der ersten', async (stufe, anzahl, name) => {
+  await zeige(blueten(0.29, stufe, anzahl));
+  expect(await gesehen()).toBeNull();
+  for (let i = 1; i <= anzahl; i++) {
+    await zeige(blueten(i * 0.3, stufe, anzahl));
+    expect(await gesehen(), `nach ${i} x 0,3 s`).toEqual([i, name, 1]);
+  }
+  // Bis zum Ende der Lage bleibt alles stehen, mehr wird es nicht.
+  await zeige(blueten(anzahl * 0.3 + 1, stufe, anzahl));
+  expect(await gesehen()).toEqual([anzahl, name, 1]);
+});
+
+test('beim Gleiten zum Ruheplatz verblassen sie, danach sind sie weg', async () => {
+  for (const [seit, deckkraft] of [[0, 1], [0.3, 0.5], [0.45, 0.25], [0.6, 0]] as const) {
+    await zeige(gleiten(seit));
+    expect(await gesehen(), `${seit} s`).toEqual([3, 'Prachtstück', deckkraft]);
+  }
+  for (const s of [FREI, stand({ vorDemChef: fertig }), NICHT_FREI[1]![1]]) {
+    await zeige(gleiten(0));
+    await zeige(s);
+    expect(await gesehen()).toBeNull();
+  }
+});
+
+test('ohne neuen Spielstand ändert sich nichts, auch wenn Zeit vergeht', async () => {
+  await zeige(blueten(0.3));
+  await seite.waitForTimeout(700);
+  await zeige(blueten(0.3));
+  expect(await gesehen()).toEqual([1, 'Prachtstück', 1]);
+});
+
+const flaeche = () => seite.locator('.blueten').boundingBox();
+
+test('schon vorhandene Blüten rücken nicht, wenn die nächste kommt', async () => {
+  const orte = async () => (await seite.locator('.bluete').first().boundingBox())!.x;
+  await zeige(blueten(0.3));
+  const zuerst = await orte();
+  await zeige(blueten(0.9));
+  expect(await orte()).toBe(zuerst);
+});
+
+test('Blüten und Name fangen keinen Finger ab', async () => {
+  await zeige(blueten(0.9));
+  const mitte = async (teil: string): Promise<[number, number]> => {
+    const { x, y, width, height } = (await seite.locator(teil).first().boundingBox())!;
+    return [x + width / 2, y + height / 2];
+  };
+  for (const teil of ['.bluete', '.stufenname']) {
+    expect(await seite.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, await mitte(teil)), teil).toBe('bild');
+  }
+  // Der Name liegt in der Arbeitsfläche, dort zählt der Finger für das Spiel. Die Blüten reichen darüber hinaus.
+  await tippe(...(await mitte('.stufenname')));
+  expect(await mitschrift()).toEqual({ gemeldet: [], amBild: ['aufsetzen', 'absetzen'] });
+});
+
+/**
+ * Ob sie über oder unter dem Sushi liegen. Gäste: am Bild der Theke gemessen, Halstuch und Brust enden vor 49 %
+ * der Höhe. Sushi: beim Anrichten um (0, 16), von y = 28 bis y = 8.
+ */
+test.each<[number, number, 'ueber' | 'unter']>([
+  [360, 640, 'unter'],
+  [360, 800, 'ueber'],
+  [390, 844, 'ueber'],
+  [412, 915, 'ueber'],
+])('%i x %i: Blüten und Name verdecken weder Gäste noch Sushi, sie liegen %s dem Sushi', async (breite, hoehe, wo) => {
+  await setzeFormat(breite, hoehe);
+  await zeige(blueten(0.9));
+  const { x, y, width, height } = (await flaeche())!;
+  expect(x + width / 2).toBeCloseTo(pixel(0, 16, [breite, hoehe])[0], 0);
+  expect(y).toBeGreaterThanOrEqual(0.49 * hoehe - 0.5);
+  expect(y + height).toBeLessThanOrEqual(0.92 * hoehe);
+  const [, sushiOben] = pixel(0, 28, [breite, hoehe]);
+  const [, sushiUnten] = pixel(0, 8, [breite, hoehe]);
+  if (wo === 'ueber') expect(y + height).toBeLessThanOrEqual(sushiOben);
+  else expect(y).toBeGreaterThanOrEqual(sushiUnten - 0.5);
+  expect(await seite.locator('.stufenname').evaluate((n) => [parseFloat(getComputedStyle(n).fontSize), n.scrollWidth <= n.clientWidth])).toEqual([20, true]);
+});
+
+test('im Querformat bleiben Blüten und Name im Bild', async () => {
+  await setzeFormat(844, 390);
+  await zeige(blueten(0.9));
+  const { x, y, width, height } = (await flaeche())!;
+  expect(y).toBeGreaterThanOrEqual(0.06 * 390);
+  expect(y + height).toBeLessThanOrEqual(390);
+  expect(x).toBeGreaterThanOrEqual(0);
+  expect(x + width).toBeLessThanOrEqual(844);
+});

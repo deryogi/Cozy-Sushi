@@ -52,6 +52,45 @@ body {
   outline-offset: 2px;
 }
 
+.blueten {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  transform: translateX(-50%);
+}
+
+.blueten[hidden] {
+  display: none;
+}
+
+.blueten-reihe {
+  display: flex;
+  gap: 8px;
+}
+
+.bluete {
+  width: calc(8 * var(--pb));
+  height: calc(8 * var(--pb));
+  fill: var(--farbe-laterne);
+  filter: drop-shadow(0 2px 0 var(--farbe-nacht));
+}
+
+.bluete .mitte {
+  fill: var(--farbe-laterne-rippe);
+}
+
+.stufenname {
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--farbe-nacht);
+  color: var(--farbe-porzellan-rand);
+  font: 700 20px/32px ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, Roboto, sans-serif;
+  white-space: nowrap;
+}
+
 .version {
   position: absolute;
   right: 12px;
