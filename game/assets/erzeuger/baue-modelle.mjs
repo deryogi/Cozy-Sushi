@@ -625,18 +625,19 @@ const bogen = (dx, y, oben) => (Math.abs(dx) < 0.5 && y === oben) || (Math.abs(M
 for (const haltung of HALTUNGEN) {
   baue(`gast-katze${haltung}`, 2, 16, 24, 12, (x, y, z) => {
     const seite = Math.abs(x);
-    // Winkt mit der Pfote an der Außenseite (bei ihr links): heller Ballen mit rosa Mitte, darunter der Arm.
+    // Winkt mit der Pfote an der Außenseite (bei ihr links): heller Ballen mit rosa Mitte, hoch neben dem Ohr,
+    // darunter der dunkle Arm.
     if (haltung === '-winkt' && x < 0) {
-      if (seite > 5 && z > 2 && z < 5 && y >= 17 && y <= 19) {
-        if (z > 4 && seite === 6.5 && y === 18) return 'wange';
-        return z > 4 ? 'reis' : 'fell';
+      if (seite > 5 && z > 2 && z < 5 && y >= 17 && y <= 21 && !(y === 21 && seite === 6.5)) {
+        if (z < 4) return 'fell';
+        return seite === 6.5 && y === 18 ? 'wange' : 'reis';
       }
-      if (seite > 6 && Math.abs(z - 3) < 1 && y >= 9 && y <= 16) return 'fell-dunkel';
+      if (seite > 6 && z > 2 && z < 5 && y >= 9 && y <= 16) return 'fell-dunkel';
     }
     // Beide Pfoten liegen flach auf dem Bauch, die dunklen Arme kommen von den Seiten.
     if (haltung === '-satt') {
-      if (z === 4.5 && seite > 0.5 && seite < 4 && y >= 8 && y <= 10) return 'fell';
-      if (seite > 3.5 && seite < 6 && z > 2 && z < 5 && y >= 7 && y <= 9) return 'fell-dunkel';
+      if (z === 4.5 && seite > 1 && seite < 4 && y >= 8 && y <= 10) return 'fell';
+      if (seite > 3.5 && seite < 6 && z > 2 && z < 5 && y >= 7 && y <= 8) return 'fell-dunkel';
     }
     const ohr = y >= 21 && y <= 23 && Math.abs(z) < 1.5 && Math.abs(Math.abs(x) - 4) <= (23 - y) + 0.6;
     if (ohr) return z > 0 && y < 22 && Math.abs(Math.abs(x) - 4) < 1 ? 'wange' : 'fell';
@@ -661,21 +662,25 @@ for (const haltung of HALTUNGEN) {
   // Frosch: flacher, breiter Kopf, zwei Augenhöcker obenauf, heller Bauch, Halstuch.
   baue(`gast-frosch${haltung}`, 2, 16, 24, 12, (x, y, z) => {
     const seite = Math.abs(x);
-    // Winkt mit der Hand an der Außenseite (bei ihm rechts): helle Fläche, drei Finger obenauf.
+    // Winkt mit der Hand an der Außenseite (bei ihm rechts): heller Ballen mit rosa Mitte wie bei der Katze, zwei
+    // gespreizte Finger, unter dem Augenhöcker, damit sie nicht mit dem Augenweiß zusammenläuft.
     if (haltung === '-winkt' && x > 0 && seite > 5 && z > 2 && z < 5) {
-      if (y >= 15 && y <= 17) return z > 4 ? 'reis' : 'gast-gruen';
-      if (y === 18 && (seite === 5.5 || seite === 7.5)) return 'gast-gruen';
-      if (y === 19 && seite === 7.5) return 'gast-gruen';
-      if (seite > 6 && y >= 8 && y <= 14 && Math.abs(z - 3) < 1) return 'gast-gruen';
+      const ballen = y >= 14 && y <= 16;
+      if (ballen || (y >= 17 && y <= 18 && seite !== 6.5)) {
+        if (z < 4) return 'gast-gruen';
+        return seite === 6.5 && y === 15 ? 'wange' : 'reis';
+      }
+      if (seite > 6 && y >= 8 && y <= 13) return 'gast-gruen';
     }
     if (haltung === '-satt') {
-      if (z === 4.5 && seite > 0.5 && seite < 4 && y >= 7 && y <= 9) return 'gast-gruen';
-      if (seite > 3.5 && seite < 6 && z > 2 && z < 5 && y >= 6 && y <= 8) return 'gast-gruen';
+      // Helle Handflächen, oben zwei Finger: Grüne Hände verschmölzen mit dem Kinn.
+      if (z === 4.5 && seite > 1 && seite < 4 && y >= 8 && y <= 10 && !(y === 10 && seite === 2.5)) return 'reis';
+      if (seite > 3.5 && seite < 6 && z > 2 && z < 5 && y >= 7 && y <= 8) return 'gast-gruen';
     }
     if (rund(seite - 4, y - 20.7, z - 1.6, 3, 3, 3.3, 2.6)) {
       // Vorderste Lage des Höckers: weißer Augenring mit dunkler Pupille, satt mit geschlossenem Bogen.
       if (z > 3.5 && Math.abs(seite - 3.5) <= 1 && y >= 20 && y <= 22) {
-        if (haltung === '-satt') return bogen(seite - 3.5, y, 21) ? 'nacht' : 'reis';
+        if (haltung === '-satt') return bogen(seite - 3.5, y, 21) ? 'nacht' : 'gast-gruen';
         return Math.abs(seite - 3.5) < 0.6 && y <= 21 ? 'nacht' : 'reis';
       }
       return 'gast-gruen';
@@ -823,7 +828,7 @@ baue('regal-nori', 1, 58, 7, 18, (x, y, z) => {
 // ---------------------------------------------------------------------------
 
 // Servierbrett, 30 x 16 x 2, vor jedem Gast. Unten eine eingerückte dunkle Lage: Der Schatten darunter zeigt, dass
-// es auf der Holzleiste aufliegt. Stücke und Schale stehen bei Höhe 2.
+// es auf der Holzleiste aufliegt. Oben ein heller Rand. Stücke und Schale stehen bei Höhe 2.
 baue('servierbrett', 1, 30, 2, 16, (x, y, z) => {
   const [ax, az] = [Math.abs(x), Math.abs(z)];
   if (y === 0) return ax > 14 || az > 7 ? null : 'holz-dunkel';
@@ -833,23 +838,21 @@ baue('servierbrett', 1, 30, 2, 16, (x, y, z) => {
 });
 
 // Zahlschale, 12 x 8 x 3: ein rotes Lacktablett mit ein paar Münzen, flach, damit das Gesicht darüber frei bleibt.
-// Auf der großen Münze liegt das Pfötchen-Zeichen, verkürzt auf 5 x 6.
+// Auf der großen Münze liegt das Pfötchen-Zeichen, verkürzt auf 5 x 6. Zwischen ihr und den kleinen bleibt eine
+// Spalte Rot, sonst liefe alles Gold zusammen.
 {
   const ZEICHEN = ['#.#..', '####.', '#.#.#', '####.', '#.#..', '#.#..'];
-  // [Mitte x, Mitte z, oberste Lage] der kleinen Münzen rechts.
-  const KLEIN = [[3.5, -1.5, 1], [4, 2, 1]];
   baue('zahlschale', 1, 12, 3, 8, (x, y, z) => {
     const [ax, az] = [Math.abs(x), Math.abs(z)];
     if (y === 0) return ax > 5 && az > 3 ? null : 'lack-rot';
-    // Die große Münze: 8 x 8 mit gebrochenen Ecken, links.
-    const mx = x + 2;
-    if (Math.abs(mx) < 4 && az < 4 && Math.abs(mx) + az <= 5) {
+    // Die große Münze: 7 x 8 mit gebrochenen Ecken, links.
+    const mx = x + 1.5;
+    if (Math.abs(mx) <= 3 && !(Math.abs(mx) === 3 && az === 3.5)) {
       if (y === 1) return 'muenze';
-      return ZEICHEN[z + 2.5]?.[x + 4.5] === '#' ? 'nacht' : 'muenze';
+      return ZEICHEN[z + 2.5]?.[x + 3.5] === '#' ? 'nacht' : 'muenze';
     }
-    if (KLEIN.some(([kx, kz, h]) => y <= h && Math.abs(x - kx) < 2 && Math.abs(z - kz) < 2 && Math.abs(x - kx) + Math.abs(z - kz) < 2.5)) {
-      return 'muenze';
-    }
+    // Rechts vorn ein kleiner Münzstapel.
+    if (x > 3 && x < 5 && z > -1 && z < 3) return 'muenze';
     return y === 1 && (ax > 5 || az > 3) && !(ax > 5 && az > 3) ? 'lack-rot' : null;
   });
 }

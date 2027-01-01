@@ -14,24 +14,24 @@
       ".aaaaaaaaaa."
     ],
     [
-      ".abbbbaaaaa.",
-      "abbbbbb.bbba",
-      "bbbbbbbbbbba",
-      "bbbbbbbbbbba",
-      "bbbbbbbb.bba",
-      "bbbbbbbbbbbb",
-      "abbbbbb.bbbb",
-      ".abbbbaaabb."
+      ".abbbbbaaaa.",
+      "abbbbbbb...a",
+      "abbbbbbb...a",
+      "abbbbbbb.bba",
+      "abbbbbbb.bba",
+      "abbbbbbb.bba",
+      "abbbbbbb.bba",
+      ".abbbbbaaaa."
     ],
     [
-      "..bbbb......",
-      ".cbcbbb.....",
-      "bccccbbb....",
-      "bcbcbcbb....",
-      "bccccbbb....",
-      "bcbcbbbb....",
-      ".cbcbbb.....",
-      "..bbbb......"
+      "..bbbbb.....",
+      ".bcbcbbb....",
+      ".bccccbb....",
+      ".bcbcbcb.bb.",
+      ".bccccbb.bb.",
+      ".bcbcbbb.bb.",
+      ".bcbcbbb.bb.",
+      "..bbbbb....."
     ]
   ]
 }

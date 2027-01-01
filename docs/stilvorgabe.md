@@ -41,6 +41,7 @@ Maßgeblich ist `game/assets/palette.json`. Dort stehen je Farbe auch `rauheit`,
 | sojasauce | `#2a1006` | Sojasauce |
 | holz-hinoki | `#d6a873` | Schneidebrett, Messergriff, Wand am Tag |
 | bambus | `#c6a45e` | Bambusmatte |
+| muenze | `#e9b545` | Münzen: in der Zahlschale, in der Sprechblase, beim Fliegen zur Geldanzeige (Metall, leuchtet nicht) |
 | stahl | `#c3c9d0` | Messerklinge (Metall) |
 | porzellan | `#2f5d73` | Teller, Schalen |
 | porzellan-hell | `#5d8c9c` | Glasurring und Sprenkel |
@@ -185,12 +186,12 @@ Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen läuf
 
 - **Abstand:** Die Vorderseite des Gasts reicht bis an die Hinterkante der Theke, vom Boden dazwischen ist nichts zu sehen (Plätze bei z = −73, Theke hinten bei z = −62). Der Bauch ragt dabei nicht in die Holzleiste (B-127).
 - **Ausschnitt in der Nahansicht:** Über der Holzleiste sind Kopf, Halstuch und ein Streifen Brust zu sehen, etwa die oberen drei Viertel. Keine Anzeige verdeckt davon etwas, auch nicht während der Arbeit (Design-Dokument 5); nur das Servierbrett (noch nicht gebaut) steht unten vor der Brust.
-- **Seitlich:** Jeder Gast sitzt über seiner Bestellkarte, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
+- **Seitlich:** Jeder Gast sitzt über seinem Servierbrett, höchstens 2 %B neben x = ±20. Die Plätze bei x = ±22 Einheiten erscheinen bei rund 21 %B.
 - **Hocker:** vier Beine in `holz-hell`, Fußring in `holz-dunkel`, runde Holzplatte, darauf ein rotes Lackpolster. Breiter als der Gast, beide gleich. Er bleibt Modell und Platz und steht halb unter der Überkragung der Theke. In der Sicht schräg von oben ist er ganz zu sehen.
 - **Besetzt** verdeckt ihn der Gast. Nur seitlich bleibt ein schmaler Rand von Polster und Holzplatte zu sehen.
 - **Leer** schaut die hintere Hälfte des roten Polsters über die Holzleiste. Zu sehen ist das, bis der Gast sitzt. Tiefer unter die Theke passt der Hocker nicht, weil der Gast darauf sitzt.
-- **Oberfläche:** Handgriffleiste (V) und Gästezähler liegen oben, über Vorhang, Rückwand und Laternen. Eine Sprechblase sitzt 2 %B über dem Kopf, samt Zipfel 16 breit und 14 hoch, liegt vor den Gästen und verdeckt weder Gesicht noch Laterne.
-- **Servierbrett** (Vorschlag des Teams (V), Design-Dokument 2.7, noch nicht gebaut): 30 × 16, vor seinem Gast auf Höhe der Holzleiste, hinten bündig mit der Theke, nirgends unter y = 38. Es lässt Halstuch und Gesicht frei. Weil es vorn über die schmale Leiste ragt, wird beim Bauen am Bild geprüft, dass es nicht zu schweben scheint.
+- **Oberfläche:** Handgriffleiste (V) und Geldanzeige liegen oben, über Vorhang, Rückwand und Laternen. Eine Sprechblase sitzt 2 %B über dem Kopf, samt Zipfel 16 breit und 14 hoch, liegt vor den Gästen und verdeckt weder Gesicht noch Laterne.
+- **Servierbrett** (V, Design-Dokument 2.7): 30 × 16, vor seinem Gast auf der Holzleiste, hinten bündig mit der Theke, nirgends unter y = 38. Siehe „Bedienen“.
 
 **Eingang, Boden und Laternen (E-033)**
 
@@ -265,6 +266,33 @@ Sie sitzen direkt am Tresen (E-032): in der Nahansicht etwa ab der Brust zu sehe
 | Katze | spitze Ohren, Fleck | `fell`, `fell-dunkel`, `reis`, `lack-rot`, `wange`, `nacht` | gebaut: `gast-katze` |
 | Frosch | zwei Augenhöcker | `gast-gruen`, `reis`, `stoff-indigo`, `wange`, `nacht` | gebaut: `gast-frosch` |
 | Panda | runde Ohren, Augenflecken | `reis`, `nacht`, `wange`, ein Halstuch | Idee, noch nicht gebaut |
+
+**Haltungen.** Andere Körperhaltung ist ein anderes Modell mit demselben Raster und demselben Sitz. Unten (bis Lage 5) sind alle gleich.
+
+| Zusatz | Wie es aussieht |
+|---|---|
+| `-satt` | beide Pfoten auf der Brust, Lagen 8 bis 10, mit Halstuch in der Mitte und seitlich. Tiefer verdeckten sie Brett und Leiste. Augen zufrieden zum Bogen geschlossen, beim Frosch auf grünem Lid. Der Frosch hat helle Handflächen, sonst verschmölzen die Hände mit dem Kinn |
+| `-winkt` | eine Pfote an der Außenseite (Katze links, Frosch rechts) neben dem Kopf erhoben. Katze: heller Ballen mit rosa Mitte. Frosch: heller Ballen mit rosa Mitte, zwei gespreizte Finger, unter dem Augenhöcker. Die Figur ist dabei 15 statt höchstens 14 Voxel breit, sonst verschwände die Pfote vor dem Kopf |
+
+## Bedienen
+
+Design-Dokument 2.7 und 5. Körper mit `voxel` 1 (Breite × Höhe × Tiefe):
+
+| Modell | Maße | Wie es aussieht |
+|---|---|---|
+| `servierbrett` | 30 × 2 × 16 | `holz-hell` mit Rand `holz-hinoki`, darunter eingerückt `holz-dunkel`. Stücke und Schale stehen bei Höhe 2 |
+| `zahlschale` | 12 × 3 × 8 | Tablett `lack-rot`, große Münze mit Zeichen (5 × 6) und ein kleiner Stapel. Flach, damit das Gesicht darüber frei bleibt |
+
+**Flache Bilder** sind Modelle mit genau einer Lage, die Zeilen von oben nach unten: `bild-pfoetchen` (8 × 11), `bild-herz` (7 × 6), `bild-lachs-nigiri` (9 × 6, von der Seite, breit), `bild-lachs-maki` (7 × 6, von oben, rund). Eine neue Sorte bringt ihr Bild mit und muss sich am Umriss unterscheiden.
+
+**Das Zeichen der Währung Pfötchen** (Wunsch des Stakeholders): ein P mit doppeltem senkrechtem Strich, der wie beim Dollarzeichen oben und unten übersteht. Der Querstrich unten ist der Fuß des P. Es ist eine Zeichnung, keine Schrift, und einfarbig: `nacht` auf hellem Grund, `porzellan-rand` auf dunklem. Nicht kleiner als 20 Pixel hoch.
+
+**Sprechblase, fliegende Münze, Herz** baut `game/src/grafik/bedienen.ts`. Sie sind wie die Hinweise flach, unbeleuchtet, ohne Schatten und ohne Spiegelbild, stehen aber zur Kamera und liegen über der Szene.
+
+- Grund `porzellan-rand`, Saum `nacht` (0,5 %B), Ecken und Zipfel in Stufen.
+- Bestellung: je Zeile die Zahl und das Bild. Beträge: Zeichen oder Herz, dann die Zahl. Ziffern 3 × 5.
+- Möchte der Gast zahlen, zeigt sie eine Münze (`muenze`) mit dem Zeichen.
+- Leuchten: der Rand in `laterne`, doppelt so breit. Kein Blinken. Blass: halbe Deckung.
 
 ## Licht und Effekte
 
@@ -366,12 +394,11 @@ Noch nicht gebaut und nicht im Referenzbild zu sehen. Vorgabe für den ui-entwic
 
 - **Schrift:** nur Systemschrift, nichts wird nachgeladen: `ui-rounded, "SF Pro Rounded", system-ui, -apple-system, Roboto, sans-serif`.
 - **Größen:** Name des Handgriffs 20 px fett, Kartentext 16 px, nichts unter 14 px.
-- **Bestellkarten:** Grund `porzellan-rand`, Schrift `nacht`, Rand 3 px `holz-dunkel`, Ecken 12 px.
-- **Anzeigen auf dunklem Grund** (Handgriffleiste, Gästezähler): Schrift und Symbole `porzellan-rand`, aktiver Handgriff und Blüten `laterne`.
-- **Gästezähler und Handgriffleiste:** bringen ihren dunklen Grund selbst mit (`nacht`, Ecken 12 px), denn oben leuchten die Laternen.
+- **Anzeigen auf dunklem Grund** (Handgriffleiste, Geldanzeige): Schrift und Symbole `porzellan-rand`, aktiver Handgriff und Blüten `laterne`.
+- **Geldanzeige und Handgriffleiste:** bringen ihren dunklen Grund selbst mit (`nacht`, Ecken 12 px), denn oben leuchten die Laternen.
 - **Schaltflächen:** mindestens 48 × 48 px, Ecken 12 px, `holz-dunkel` mit Schrift `porzellan-rand`.
 - **Abstände:** in Schritten von 8 px. Die Aufteilung des Bildschirms steht im Design-Dokument, Abschnitt 5.
-- **Sprechblasen:** `porzellan-rand`, darin das Bild der Sorte.
+- **Sprechblasen:** keine Oberfläche, sondern Bilder in der Szene, siehe „Bedienen“.
 
 ## App-Symbol
 

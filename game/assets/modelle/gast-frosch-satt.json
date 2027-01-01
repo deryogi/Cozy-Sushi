@@ -98,7 +98,7 @@
       ".aaaaaaaaaaaaaa.",
       ".aaabbbbbbbbaaa.",
       "..aabbbbbbbbaa..",
-      "..aa........aa..",
+      "................",
       "................"
     ],
     [
@@ -112,7 +112,7 @@
       ".aaaaaaaaaaaaaa.",
       ".aaabbbbbbbbaaa.",
       "..aabbbbbbbbaa..",
-      "..aaaaa..aaaaa..",
+      "..aa........aa..",
       "................"
     ],
     [
@@ -126,7 +126,7 @@
       ".aaaaaaaaaaaaaa.",
       "..aabbbbbbbbaa..",
       "..aabbbbbbbbaa..",
-      "..aaaaa..aaaaa..",
+      "..aabbb..bbbaa..",
       "................"
     ],
     [
@@ -140,7 +140,7 @@
       "..cccccccccccc..",
       "..cccccccccccc..",
       "....cccccccc....",
-      "....aaa..aaa....",
+      "....bbb..bbb....",
       "................"
     ],
     [
@@ -154,7 +154,7 @@
       "..ccaaaaaaaacc..",
       "...cccaaaaccc...",
       ".....cccccc.....",
-      "................",
+      "....b.b..b.b....",
       "................"
     ],
     [
@@ -294,7 +294,7 @@
       ".aaaaaa..aaaaaa.",
       ".aaaaaa..aaaaaa.",
       ".aaaaaa..aaaaaa.",
-      "..aebe....ebea..",
+      "..aeae....eaea..",
       "................"
     ],
     [
@@ -308,7 +308,7 @@
       ".aaaaaa..aaaaaa.",
       ".aaaaaa..aaaaaa.",
       ".aaaaaa..aaaaaa.",
-      "..abeb....beba..",
+      "..aaea....aeaa..",
       "................"
     ],
     [
@@ -322,7 +322,7 @@
       ".aaaaaa..aaaaaa.",
       ".aaaaaa..aaaaaa.",
       ".aaaaaa..aaaaaa.",
-      "..abbb....bbba..",
+      "..aaaa....aaaa..",
       "................"
     ],
     [

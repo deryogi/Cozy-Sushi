@@ -140,7 +140,7 @@
       "..cccccccccccc..",
       "ddcccccccccccc..",
       "dd..cccccccc....",
-      "................",
+      "dd..............",
       "................"
     ],
     [
@@ -154,7 +154,7 @@
       "..cccccccccccc..",
       "dd.cccccccccc...",
       "dd...cccccc.....",
-      "................",
+      "dd..............",
       "................"
     ],
     [
@@ -168,7 +168,7 @@
       "...aaaaaaaaaa...",
       "dd..abbbbbba....",
       "dd..............",
-      "................",
+      "dd..............",
       "................"
     ],
     [
@@ -182,7 +182,7 @@
       "...aaaaaaaaaa...",
       "dd.aaaaaaaaaa...",
       "dd..aaaaaaaa....",
-      "................",
+      "dd..............",
       "................"
     ],
     [
@@ -196,7 +196,7 @@
       "..aaaaaaaaaaaa..",
       "ddaaaaaaaaaaaa..",
       "dd.aaaaaaaaaa...",
-      "....abbbbbba....",
+      "dd..abbbbbba....",
       "................"
     ],
     [
@@ -210,21 +210,7 @@
       ".aaaaaaaaaaaaaa.",
       "ddaaaaaaaaaaaa..",
       "ddaaaaaaaaaaaa..",
-      "...aabbeebbaa...",
-      "................"
-    ],
-    [
-      "................",
-      "...aaaaaaaaaa...",
-      "..aaaaaaaaaaaa..",
-      ".aaaaaaaaaaaaaa.",
-      ".aaaaaaaaaaaaaa.",
-      ".aaaaaaaaaaaaaa.",
-      ".aaaaaaaaaaaaaa.",
-      ".aaaaaaaaaaaaaa.",
-      "ddaaaaaaaaaaaaa.",
-      "ddaaaaaaaaaaaa..",
-      "...aaaaaaaaaa...",
+      "dd.aabbeebbaa...",
       "................"
     ],
     [
@@ -238,7 +224,21 @@
       ".aaaaaaaaaaaaaa.",
       "ddaaaaaaaaaaaaa.",
       "ddaaaaaaaaaaaa..",
-      "...aafaaaafaa...",
+      "dd.aaaaaaaaaa...",
+      "................"
+    ],
+    [
+      "................",
+      "...aaaaaaaaaa...",
+      "..aaaaaaaaaaaa..",
+      ".aaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaa.",
+      ".aaaaaaaaaaaaaa.",
+      "ddaaaaaaaaaaaaa.",
+      "ddaaaaaaaaaaaa..",
+      "dd.aafaaaafaa...",
       "................"
     ],
     [
@@ -292,9 +292,9 @@
       "..dddddaaaaaaa..",
       "..dddddaaaaaaa..",
       "..dddddaaaaaaa..",
-      "..dddddaaaaaaa..",
-      "...ddddaaaaaa...",
-      "....dddaaaaa....",
+      "aaaddddaaaaaaa..",
+      "aaaddddaaaaaa...",
+      "bbb.dddaaaaa....",
       "................"
     ],
     [
@@ -306,9 +306,9 @@
       ".aaaaaaaaaaaaaa.",
       ".aaeeaaaaaaeeaa.",
       "...ddddaaaaaa...",
-      "...ddddaaaaaa...",
-      "....dddaaaaa....",
-      "................",
+      "a.addddaaaaaa...",
+      "a.a.dddaaaaa....",
+      "b.b.............",
       "................"
     ],
     [
