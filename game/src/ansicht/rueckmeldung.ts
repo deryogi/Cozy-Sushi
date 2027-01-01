@@ -1,7 +1,8 @@
 /**
- * Was ein Handgriff sofort zeigt (Design 2.2): sauber ein Glanzstreifen, ordentlich fünf Funken, eigenwillig ein
- * Wackeln. Dazu das Leuchten des Tellers beim Prachtstück (2.6). Alles kommt zu dem dazu, was `aufstellung` und
- * `bewegung` hingestellt haben, und ist danach wieder weg.
+ * Was ein Handgriff und ein Schnitt sofort zeigen (Design 2.2): sauber ein Glanzstreifen, ordentlich fünf Funken,
+ * eigenwillig ein Wackeln. Dazu das Leuchten der passenden Schüsseln (2.9) und des Tellers beim Prachtstück (2.6) und
+ * das Wippen dessen, was gerade nicht geht. Alles kommt zu dem dazu, was `aufstellung` und `bewegung` hingestellt
+ * haben, und ist danach wieder weg.
  */
 import {
   AdditiveBlending,
@@ -20,8 +21,9 @@ import {
   Vector3,
 } from 'three';
 import { palette } from '../engine/index.ts';
-import { type Ereignis, type Inhalte, type Note, type Spielstand } from '../schema/index.ts';
-import type { Stueck } from './aufstellung.ts';
+import { type Ereignis, type Inhalte, type Note, passendePlaetze, type Spielstand } from '../schema/index.ts';
+import { offen, type Stueck } from './aufstellung.ts';
+import { platzName, TUER, zutatVon } from './lager.ts';
 import { kippe } from './werkstueck.ts';
 import { TOLERANZ } from './werte.ts';
 
@@ -41,10 +43,18 @@ export function leuchtet({ vorDemChef, ablauf }: Readonly<Spielstand>, { balanci
   return vorDemChef.stufe === beste.id && ablauf.seit >= vorDemChef.blueten * balancing.ablauf.bluetenAbstand - TOLERANZ;
 }
 
+/** Welche Schüsseln leuchten: die passenden, solange der Spieler eine Zutat einräumt oder beim Handgriff nimmt. */
+export function leuchtendePlaetze(stand: Readonly<Spielstand>, inhalte: Inhalte): number[] {
+  // Während etwas von selbst läuft, nennt `passendePlaetze` nichts.
+  if (!stand.durchgang && !(stand.geholt && zutatVon(inhalte, stand.geholt.zutat))) return [];
+  return passendePlaetze(stand, inhalte);
+}
+
 /** Das Teil, an dem ein Handgriff zu sehen ist: das Geknetete, das Abgelegte, das Angetippte. */
 function bearbeitet(stand: Readonly<Spielstand>, inhalte: Inhalte, id: string): string | null {
-  const rezeptId = (stand.durchgang ?? stand.vorDemChef)?.rezept;
-  const rezept = inhalte.rezepte.find((eintrag) => eintrag.id === rezeptId);
+  const rezept = stand.durchgang
+    ? offen(stand, inhalte)?.rezept
+    : inhalte.rezepte.find((eintrag) => eintrag.id === stand.vorDemChef?.rezept);
   const handgriff = rezept?.handgriffe.find((eintrag) => eintrag.id === id);
   if (!rezept || !handgriff) return null;
   if (handgriff.geste === 'kreisen') return handgriff.wird;
@@ -118,6 +128,15 @@ export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: Me
   });
 
   let handgriff: { teil: string; note: Note; seit: number } | null = null;
+  /** Je Name eines Stücks, seit wann es wippt. */
+  const wippt = new Map<string, number>();
+
+  /** Was ein Ereignis wippen lässt. Das Fertige auf dem Teller steht zuletzt. */
+  function wippend(ereignis: Ereignis, stuecke: readonly Stueck[]): string | undefined {
+    if (ereignis.art === 'platzWippt') return platzName(ereignis.platz);
+    if (ereignis.art === 'tuerWippt') return TUER;
+    return ereignis.art === 'fertigesWippt' ? stuecke.at(-1)?.name : undefined;
+  }
   const dauer = (note: Note) => (note === 'eigenwillig' ? zeiten.wackeln : zeiten.glanzstreifen);
 
   function glaenze(netze: readonly Mesh[], anteil: number): void {
@@ -168,27 +187,49 @@ export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: Me
     gruppen: readonly Group[],
   ): void => {
     if (handgriff) handgriff.seit += sekunden;
+    for (const [name, seit] of wippt) wippt.set(name, seit + sekunden);
     for (const ereignis of ereignisse) {
       if (ereignis.art === 'handgriffFertig') {
         const teil = bearbeitet(stand, inhalte, ereignis.handgriff);
         handgriff = teil === null ? null : { teil, note: ereignis.note, seit: 0 };
+      } else if (ereignis.art === 'geschnitten') {
+        handgriff = { teil: `scheibe-${ereignis.nummer}`, note: ereignis.note, seit: 0 };
       }
+      const name = wippend(ereignis, stuecke);
+      if (name !== undefined) wippt.set(name, 0);
     }
     if (handgriff && handgriff.seit >= dauer(handgriff.note) - TOLERANZ) handgriff = null;
 
-    // Nur der Teller wechselt das Material, und nur solange er leuchtet.
-    const teller = inhalte.balancing.vorDemChef.teller.modell;
+    const passend = leuchtendePlaetze(stand, inhalte).map(platzName);
+
+    // Nur Teller und Schüsseln wechseln das Material, und nur solange sie leuchten.
+    const teller = inhalte.balancing.teller.modell;
     const hell = leuchtet(stand, inhalte);
     stuecke.forEach(({ name }, i) => {
-      if (name === teller) for (const netz of gruppen[i]!.children as Mesh[]) netz.material = hell ? leuchtend : material;
+      const netze = gruppen[i]!.children as Mesh[];
+      // Von der Schüssel leuchtet nur sie selbst, ihr Inhalt behält seine Farbe.
+      netze.forEach((netz, teil) => {
+        const an = name === teller ? hell : teil === 0 && passend.includes(name);
+        netz.material = an ? leuchtend : material;
+      });
     });
+    for (const [name, seit] of wippt) {
+      if (seit >= zeiten.federn - TOLERANZ) {
+        wippt.delete(name);
+        continue;
+      }
+      const nummer = stuecke.findIndex((stueck) => stueck.name === name);
+      if (nummer >= 0) kippe(gruppen[nummer]!.children as Mesh[], seit / zeiten.federn);
+    }
 
     lager.clear();
     if (!handgriff) return;
     const { teil, note, seit } = handgriff;
     const nummer = stuecke.findIndex((stueck) => stueck.teile.some(({ id }) => id === teil));
     if (nummer < 0) return;
-    const netze = gruppen[nummer]!.children as Mesh[];
+    // Beim Schnitt zeigt sich die Note nur an der Scheibe, sonst am ganzen Werkstück.
+    const alle = gruppen[nummer]!.children as Mesh[];
+    const netze = teil.startsWith('scheibe-') ? [alle[stuecke[nummer]!.teile.findIndex(({ id }) => id === teil)]!] : alle;
     const anteil = seit / dauer(note);
     if (note === 'eigenwillig') kippe(netze, anteil);
     else if (note === 'sauber') glaenze(netze, anteil);

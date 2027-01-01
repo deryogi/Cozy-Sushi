@@ -14,8 +14,8 @@ import { hinterDemRand, weich } from './weg.ts';
 /** Kurzes Stauchen, Stilvorgabe „Animation": höchstens so viel. */
 const STAUCHUNG = 0.1;
 
-/** Wie ein Teil in der Welt steht: sein Fuß, seine Streckung und seine Drehung in Grad. */
-type Pose = { ort: Vector3; groesse: Vector3; drehung: number };
+/** Wie ein Teil in der Welt steht: sein Fuß, seine Streckung, seine Drehung in Grad und wie breit es damit ist. */
+type Pose = { ort: Vector3; groesse: Vector3; drehung: number; breite: number };
 
 type Fahrt =
   | { art: 'bild'; von: Pose; dauer: number; seit: number }
@@ -36,13 +36,14 @@ const zwischenPose = (von: Pose, nach: Pose, anteil: number): Pose => {
     ort: von.ort.clone().lerp(nach.ort, t),
     groesse: von.groesse.clone().lerp(nach.groesse, t),
     drehung: MathUtils.lerp(von.drehung, nach.drehung, t),
+    breite: MathUtils.lerp(von.breite, nach.breite, t),
   };
 };
 
 const verschoben = (pose: Pose, um: Vector3): Pose => ({ ...pose, ort: pose.ort.clone().add(um) });
 
 export function erzeugeBewegung(inhalte: Inhalte) {
-  const { bewegung: zeiten, ablauf, vorDemChef } = inhalte.balancing;
+  const { bewegung: zeiten, ablauf, teller } = inhalte.balancing;
   const fahrten = new Map<string, Fahrt>();
   const stauchungen = new Map<string, Stauchung>();
   /** Wo und wie jedes Teil im letzten Bild zu sehen war. */
@@ -101,47 +102,58 @@ export function erzeugeBewegung(inhalte: Inhalte) {
         gezogen: gezogen !== null,
       };
       /** Wohin ein Netz nach Aufstellung und Ablage gehört. */
-      const poseVon = (netz: Mesh, gruppe: Group, drehung: number): Pose => ({
-        ort: netz.position.clone().multiply(gruppe.scale).add(gruppe.position),
-        groesse: netz.scale.clone().multiply(gruppe.scale),
-        drehung,
-      });
+      const poseVon = (netz: Mesh, gruppe: Group, drehung: number): Pose => {
+        if (!netz.geometry.boundingBox) netz.geometry.computeBoundingBox();
+        const { min, max } = netz.geometry.boundingBox!;
+        const groesse = netz.scale.clone().multiply(gruppe.scale);
+        return {
+          ort: netz.position.clone().multiply(gruppe.scale).add(gruppe.position),
+          groesse,
+          drehung,
+          breite: (max.x - min.x) * groesse.x,
+        };
+      };
       const ziele = stuecke.map((stueck, nummer) => {
         const gruppe = gruppen[nummer]!;
         const teile = stueck.teile.map((teil, k) => {
           const netz = gruppe.children[k] as Mesh;
-          return { id: teil.id, aus: teil.aus, netz, gruppe, pose: poseVon(netz, gruppe, teil.drehung!) };
+          return { id: teil.id, aus: teil.aus, wachsend: teil.wachsend, netz, gruppe, pose: poseVon(netz, gruppe, teil.drehung!) };
         });
         // `unten` ist die Stelle des untersten Teils, von ihr aus sitzen die übrigen versetzt.
-        return teile.map((teil) => ({ ...teil, unten: teile[0]!.pose.ort, nachUhr: stueck.nachUhr }));
+        return teile.map((teil) => ({ ...teil, unten: teile[0]!.pose.ort, fest: stueck.fest }));
       });
       const aufDerAblage = abgelegtes.map(({ id, aus, netz, gruppe }) => {
         const pose = poseVon(netz, gruppe, 0);
-        return { id, aus, netz, gruppe, pose, unten: pose.ort, nachUhr: false };
+        return { id, aus, wachsend: false, netz, gruppe, pose, unten: pose.ort, fest: false };
       });
       const alle = [...ziele.flat(), ...aufDerAblage];
 
       /**
        * Von wo ein Teil kommt: von dort, wo es zu sehen war. Neu entstandenes kommt aus dem, woraus es wurde, in
-       * dessen Größe, die Teile eines Werkstücks dabei so eng beisammen, wie diese Größe verlangt.
+       * dessen Größe, die Teile eines Werkstücks dabei so eng beisammen, wie diese Größe verlangt. Was aus einer
+       * Schüssel wächst, ist anfangs so breit wie deren Inhalt.
        */
-      const herkunft = ({ id, aus, pose, unten }: (typeof alle)[number]): Pose | undefined => {
+      const herkunft = ({ id, aus, wachsend, pose, unten }: (typeof alle)[number]): Pose | undefined => {
         const selbst = gezeigt.get(id);
         if (selbst) return selbst;
         const quelle = aus === undefined ? undefined : gezeigt.get(aus);
         if (!quelle) return undefined;
+        if (wachsend) {
+          const faktor = quelle.breite / pose.breite;
+          return { ort: quelle.ort, groesse: pose.groesse.clone().multiplyScalar(faktor), drehung: pose.drehung, breite: quelle.breite };
+        }
         const daneben = pose.ort.clone().sub(unten).multiply(quelle.groesse).divide(pose.groesse);
-        return { ort: quelle.ort.clone().add(daneben), groesse: quelle.groesse, drehung: pose.drehung };
+        return { ort: quelle.ort.clone().add(daneben), groesse: quelle.groesse, drehung: pose.drehung, breite: pose.breite };
       };
 
       const tipp = ereignisse.some(({ art }) => art === 'teilschritt' || art === 'federt');
       const getippt = tipp ? angetippt(stand, inhalte) : null;
       if (getippt) stauchungen.set(getippt, { seit: 0, dauer: zeiten.federn });
 
-      /** Von dort, wo es zu sehen war, in `dauer` Bildzeit an den neuen Ort. Was nach der Uhr läuft, ist schon dort. */
+      /** Von dort, wo es zu sehen war, in `dauer` Bildzeit an den neuen Ort. Was feststeht, ist schon dort. */
       const gleite = (dauer: number) => {
         for (const ziel of alle) {
-          const von = ziel.nachUhr ? undefined : herkunft(ziel);
+          const von = ziel.fest ? undefined : herkunft(ziel);
           if (von) fahrten.set(ziel.id, { art: 'bild', von, dauer, seit: 0 });
           else fahrten.delete(ziel.id);
         }
@@ -151,8 +163,7 @@ export function erzeugeBewegung(inhalte: Inhalte) {
       if (vorher) {
         const neuerSchritt = nun.schritt !== vorher.schritt;
         if (neuerSchritt && wo === 'uebergang') {
-          const { rezept } = offen(stand, inhalte)!;
-          const davor = rezept.handgriffe[stand.durchgang!.handgriffe.length - 1];
+          const davor = offen(stand, inhalte)?.rezept.handgriffe[stand.durchgang!.handgriffe.length - 1];
           const einrasten = davor?.geste === 'ablegen' ? absinken(stand) : 0;
           fahrten.clear();
           ziele.forEach((teile, nummer) => {
@@ -165,7 +176,8 @@ export function erzeugeBewegung(inhalte: Inhalte) {
             const von = teile.map(({ id, pose }) => gezeigt.get(id) ?? verschoben(pose, vomRand));
             // Beim Absinken bleibt das Unterste, wo es lag, und das Abgelegte legt sich darauf.
             const bleibt = von[0]!.ort.clone().sub(teile[0]!.pose.ort);
-            teile.forEach(({ id, pose }, k) => {
+            teile.forEach(({ id, pose, fest }, k) => {
+              if (fest) return;
               const zwischen = einrasten ? verschoben(pose, bleibt) : null;
               fahrten.set(id, { art: 'uebergang', von: von[k]!, zwischen, einrasten });
             });
@@ -174,9 +186,9 @@ export function erzeugeBewegung(inhalte: Inhalte) {
           const dauer = neuerSchritt ? absinken(stand) : zeiten.absinken;
           gleite(dauer);
           // Aufgesetzt: Der Teller schwingt einmal nach (Design 2.4, N5).
-          if (wo === 'blueten') stauchungen.set(vorDemChef.teller.modell, { seit: -dauer, dauer: zeiten.federn });
+          if (wo === 'blueten') stauchungen.set(teller.modell, { seit: -dauer, dauer: zeiten.federn });
         } else if (nun.gezogen && !vorher.gezogen) {
-          gleite(zeiten.aufnehmen);
+          gleite(gezogen!.was === 'zutat' ? zeiten.wachsen : zeiten.aufnehmen);
         } else if (neuerSchritt) {
           fahrten.clear();
         } else if (getippt) {
