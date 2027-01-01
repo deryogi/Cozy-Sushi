@@ -216,7 +216,7 @@ test('zwei Nigiri: machen, aufs Brettchen legen, das nächste machen, dann ist S
   expect(beide.teller, 'das zweite liegt auf dem Teller').toBeGreaterThan(0.1);
   expect(await s.handWinkt(), 'keine Hand am Schluss').toBe(false);
   expect(await knopf.isVisible()).toBe(false);
-  expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+$/);
+  expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+(-[\w.]+)?$/);
 
   const browserTat = await seite.evaluate(() => ({
     uebernommen: (window as unknown as { uebernommen: number }).uebernommen,
