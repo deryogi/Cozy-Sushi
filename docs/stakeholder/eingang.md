@@ -15,9 +15,19 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-063**.
+Die nächste freie Nummer ist **E-064**.
 
 ## Einträge
+
+### E-063 · 2027-01-01 · Antwort
+Zu zwei Fragen des Leads aus der Ansicht fürs Bedienen: „1. Soll das Sushi beim Essen Bissen für Bissen kleiner werden? Im Moment verschwindet ein Stück nach 3 Sekunden ganz. 2. Dürfen die Stücke auf dem Brett das Halstuch der Katze leicht verdecken?"
+
+> Ja Sushi wird bissen für bissen kleiner.
+> 2 ja
+
+- Status: eingeplant
+- Daraus wurde: Nachtrag zu B-018 (Ansicht: Stück wird beim Essen in Bissen kleiner), Sprint 5 Etappe 1; Frage 2 erledigt (Stücke dürfen das Halstuch leicht verdecken)
+- Anmerkung: keine
 
 ### E-062 · 2027-01-01 · Antwort
 Zur Frage des Leads „Passt das Pfötchen-Zeichen so, ein P mit doppeltem Strich?" (Bild „Pfoetchen Zeichen") und zur Übersicht von Sprint 5.
