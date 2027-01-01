@@ -339,7 +339,7 @@ export const MAKI_WUNSCH = (stuecke = 2) => ({ rezept: 'lachs-maki', stuecke });
 /** Ein Platz in jeder Lage, von Hand geschrieben. */
 export const GAST = {
   leer: { zustand: 'leer', gastIn: 5 },
-  kommt: (seit = 1, gast = 'gast-katze') => ({ zustand: 'kommt', gast, seit }),
+  kommt: (seit = 1, gast = 'gast-katze') => ({ zustand: 'kommt' as const, gast, seit }),
   sitzt: (teile: Partial<Sitzt> = {}): Sitzt => ({
     zustand: 'sitzt',
     gast: 'gast-katze',
@@ -349,8 +349,8 @@ export const GAST = {
     pause: null,
     ...teile,
   }),
-  zahlt: (gast = 'gast-katze') => ({ zustand: 'zahlt', gast, preis: 78, trinkgeld: 16 }),
-  geht: (seit = 0, gast = 'gast-katze', aufstehenNach = 0.5) => ({ zustand: 'geht', gast, seit, aufstehenNach }),
+  zahlt: (gast = 'gast-katze') => ({ zustand: 'zahlt' as const, gast, preis: 78, trinkgeld: 16 }),
+  geht: (seit = 0, gast = 'gast-katze', aufstehenNach = 0.5) => ({ zustand: 'geht' as const, gast, seit, aufstehenNach }),
 } as const;
 
 /** Ein freier Platz vor dem Chef mit diesen Gästen, links zuerst. */

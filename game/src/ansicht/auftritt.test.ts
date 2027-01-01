@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { inhalte } from '../engine/index.ts';
 import { Szene } from '../schema/index.ts';
-import { auftritt, type Haltung, kommen } from './auftritt.ts';
+import { auftritt, gehen, type Haltung, kommen } from './auftritt.ts';
 
 /** Die Zeiten aus B-109, hier fest, damit die Tests auch nach dem Nachstellen der Werte gelten. */
 const zeiten = {
@@ -11,6 +11,7 @@ const zeiten = {
   hereinkommen: 2,
   hinsetzen: 0.5,
   schritt: 0.5,
+  hinausgehen: 2,
 };
 
 /** Erfundene Punkte: die Tür hinten in der Mitte, je Platz ein Absprungpunkt hinter dem Hocker. */
@@ -217,5 +218,44 @@ describe('Weg eines Gasts', () => {
         expect([...ort, drehung, streckung].every(Number.isFinite), `bei ${t}`).toBe(true);
       }
     }
+  });
+});
+
+describe('Weg hinaus (B-018)', () => {
+  const hinaus = (seit: number, platz = links) => gehen(eingang, platz, zeiten, seit);
+
+  test('beginnt auf dem Sitz und ist nach hinausgehen zur Tür hinaus', () => {
+    expect(hinaus(0)).toEqual(sitzend(links));
+    expect(hinaus(2 - BILD).sichtbar).toBe(true);
+    for (const [k, wert] of hinaus(2 - 1e-7).ort.entries()) expect(wert).toBeCloseTo(eingang[k]!, 3);
+    expect(hinaus(2).sichtbar).toBe(false);
+    expect(hinaus(3600).sichtbar).toBe(false);
+  });
+
+  test('hüpft erst vom Hocker zum Absprungpunkt', () => {
+    for (const [k, wert] of hinaus(0.5).ort.entries()) expect(wert).toBeCloseTo(links.absprung![k]!, 6);
+  });
+
+  test('springt nirgends, auch nicht beim Umdrehen', () => {
+    for (const platz of [links, rechts]) {
+      let vorher = hinaus(0, platz);
+      for (const t of zeitpunkte(BILD, 2 - BILD)) {
+        const jetzt = hinaus(t, platz);
+        expect(Math.hypot(...jetzt.ort.map((wert, k) => wert - vorher.ort[k]!)), `Ort bei ${t}`).toBeLessThan(2.5);
+        const dreht = (((jetzt.drehung - vorher.drehung) % 360) + 540) % 360;
+        expect(Math.abs(dreht - 180), `Drehung bei ${t}`).toBeLessThan(6);
+        vorher = jetzt;
+      }
+    }
+  });
+
+  test('schaut nach dem Umdrehen zur Tür', () => {
+    for (const t of zeitpunkte(0.5, 2 - BILD)) expect(Math.abs(hinaus(t).drehung - 180), `bei ${t}`).toBeLessThanOrEqual(15);
+  });
+
+  test('sitzt ohne Absprungpunkt, bis er fort ist', () => {
+    const platz = { ort: links.ort, drehung: links.drehung };
+    expect(gehen(eingang, platz, zeiten, 1)).toEqual(sitzend(links));
+    expect(gehen(eingang, platz, zeiten, 2).sichtbar).toBe(false);
   });
 });

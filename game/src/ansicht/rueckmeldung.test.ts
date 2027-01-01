@@ -138,9 +138,12 @@ test('halb herum geknetet, wackelt der Ballen im Spiel mit der Scheibe und nicht
 
 test('unbekannte Handgriffe, Stände ohne Werkstück und große Zeitschritte stören nicht', () => {
   const { zeige } = baue();
+  // Ein zweiter Arbeitsplatz ohne Handgriffe für alle Stände: Je Stand einen zu bauen, sprengt die Testzeit.
+  const ruhig = baue();
   for (const [, stand] of ALLE_STAENDE) {
     // Beim Nachrücken und Auffächern steht eine Scheibe schon laut Stand schräg.
-    const ruhe = baue().zeige(stand).wackelt;
+    ruhig.zeige(stand);
+    const ruhe = ruhig.zeige(stand, [], 1000).wackelt;
     for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
       zeige(stand, [...fertig('gibt-es-nicht', note), ...fertig('anrichten', note)], 0);
       zeige(stand, [], 0);
