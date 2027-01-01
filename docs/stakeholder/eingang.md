@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-068**.
+Die nächste freie Nummer ist **E-069**.
 
 ## Einträge
+
+### E-068 · 2027-01-01 · Feedback
+Der in E-067 angekündigte weitere Punkt zu Probierstand 0.5.0-probe.1.
+
+> Wenn nori blatt liegt, dann kann man Reis aus der Schale picken und ihn direkt ausbreiten, man muss ihn nicht ernst in die Mitte legen
+
+- Status: offen
+- Daraus wurde: (offen)
+- Anmerkung: Betrifft das Maki, Handgriffe „Reis aufs Blatt legen" und „Reis ausstreichen" (Design 2.x, Rezept `lachs-maki.json`): zu einem Zug zusammenlegen. Verständnis des Leads, ihm so gesagt: Reis in der Schüssel greifen, aufs Blatt ziehen, und wo der Finger entlangfährt, liegt Reis; wer absetzt, greift neu und macht weiter.
 
 ### E-067 · 2027-01-01 · Feedback
 Zu Probierstand 0.5.0-probe.1 (Bedienen), nach E-065 und E-066.
