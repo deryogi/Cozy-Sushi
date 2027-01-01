@@ -7,13 +7,16 @@ import { starteBrowser } from './browser.ts';
 
 const HILFE = `Rendert ein Modell oder eine Szene als PNG.
   npm run bild -- --modell <id> [--drehung 35] [--neigung 30]
-  npm run bild -- --szene <id>
-  Gemeinsam: [--aus <datei.png>] [--breite <px>] [--hoehe <px>]`;
+  npm run bild -- --szene <id> [--zeit <sekunden>]
+  Gemeinsam: [--aus <datei.png>] [--breite <px>] [--hoehe <px>]
+  --zeit zeigt den Auftritt der Gäste so viele Sekunden nach dem ersten Bild, etwa 0 oder 1.5.
+  Ohne --zeit und in Szenen ohne "eingang" sitzen die Gäste.`;
 
 const { values: wahl } = parseArgs({
   options: {
     modell: { type: 'string' },
     szene: { type: 'string' },
+    zeit: { type: 'string' },
     drehung: { type: 'string', default: '35' },
     neigung: { type: 'string', default: '30' },
     aus: { type: 'string' },
@@ -24,6 +27,10 @@ const { values: wahl } = parseArgs({
 const id = wahl.modell ?? wahl.szene;
 if (!id || (wahl.modell && wahl.szene)) {
   console.error(HILFE);
+  process.exit(1);
+}
+if (wahl.zeit !== undefined && (!wahl.szene || !/^\d+(\.\d+)?$/.test(wahl.zeit))) {
+  console.error(`--zeit braucht eine Szene und Sekunden ab 0, mit Punkt statt Komma.\n${HILFE}`);
   process.exit(1);
 }
 
@@ -47,7 +54,7 @@ try {
   // Der Fehler kann schon beim Laden der Seite kommen, bevor unten jemand auf ihn wartet.
   fehler.catch(() => undefined);
   const auftrag = wahl.szene
-    ? new URLSearchParams({ szene: id })
+    ? new URLSearchParams({ szene: id, ...(wahl.zeit !== undefined && { zeit: wahl.zeit }) })
     : new URLSearchParams({ modell: id, drehung: wahl.drehung, neigung: wahl.neigung });
   await seite.goto(`${server.resolvedUrls!.local[0]}tools/werkstatt/index.html?${auftrag}`);
   await Promise.race([seite.waitForSelector('body[data-fertig]', { timeout: 60_000 }), fehler]);
