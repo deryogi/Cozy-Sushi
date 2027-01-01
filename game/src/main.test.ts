@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { inhalte, zuBildschirm } from './engine/index.ts';
-import type { Anzeige, Ereignis, Gezogen, MeldeEingabe, Ort, Spielstand } from './schema/index.ts';
+import type { Anzeige, Ereignis, Gezogen, Ort, Spielstand } from './schema/index.ts';
 
 /**
  * Verbindet `main.ts` alles richtig? Regeln, Bildschleife und Fingerleser sind die echten, Ansicht und Oberfläche
@@ -12,7 +12,6 @@ type Bild = { stand: Spielstand; finger: Ort | null; gezogen: Gezogen | null; er
 const verlauf: (number | 'zeichne')[] = [];
 /** Was Ansicht und Oberfläche je Bild bekommen haben. */
 const gezeigt: { ansicht: Bild[]; ui: Bild[] } = { ansicht: [], ui: [] };
-let knopf: MeldeEingabe;
 
 const schreibeAuf = (wohin: Bild[]): Anzeige => ({
   // `ereignisse` bleibt dieselbe Liste: Wer sie danach noch verändert, fällt hier auf.
@@ -29,10 +28,7 @@ vi.mock('./ansicht/index.ts', () => ({
 }));
 vi.mock('./ui/index.ts', () => ({
   zeigeVersion() {},
-  erzeugeOberflaeche: (_: HTMLElement, melde: MeldeEingabe) => {
-    knopf = melde;
-    return schreibeAuf(gezeigt.ui);
-  },
+  erzeugeOberflaeche: () => schreibeAuf(gezeigt.ui),
 }));
 
 const SCHIRM = { breite: 390, hoehe: 844 };
@@ -109,10 +105,10 @@ describe('Auftritt der Gäste', () => {
 });
 
 describe('Finger, Regeln und Anzeigen', () => {
-  const rezept = inhalte.rezepte.find(({ id }) => id === inhalte.balancing.vorDemChef.knoepfe[0]!.rezept)!;
-  const { ablauf, gesten } = inhalte.balancing;
-  const handgriff = <G extends (typeof rezept.handgriffe)[number]['geste']>(geste: G) =>
-    rezept.handgriffe.find((h): h is Extract<typeof h, { geste: G }> => h.geste === geste)!;
+  const { ablauf, gesten, lager, zutatenreihe } = inhalte.balancing;
+  /** Reis kommt fertig aus dem Lager, und einmal Holen füllt die Schüssel. */
+  const reis = inhalte.zutaten.zutaten.find(({ id }) => id === 'reis')!;
+  const lachs = inhalte.zutaten.zutaten.find(({ id }) => id === 'lachs')!;
 
   function zeiger(art: string, ort: Ort, ziel = bild) {
     const [clientX, clientY] = zuBildschirm(ort, SCHIRM);
@@ -125,27 +121,24 @@ describe('Finger, Regeln und Anzeigen', () => {
     zeiger('pointerup', orte.at(-1)!);
   }
   const unterDemFinger = ([x, y]: Ort): Ort => [x, y - gesten.ablegenSchwebehoehe];
-  const kreise = () => {
-    const { mitte, breite, hoehe, runden } = handgriff('kreisen');
-    const ort = (i: number): Ort => [
-      mitte[0] + (breite / 2) * Math.cos((i * Math.PI) / 12),
-      mitte[1] + (hoehe / 2) * Math.sin((i * Math.PI) / 12),
-    ];
-    ziehe(...Array.from({ length: 24 * runden + 2 }, (_, i) => ort(i)));
-  };
   const warte = (sekunden: number) => {
     for (let i = 0; i <= Math.ceil(sekunden * 10); i++) zeichneNach(100);
   };
-  const beginne = () => {
-    knopf({ art: 'durchgangBeginnen', rezept: rezept.id });
-    warte(ablauf.uebergang);
+  const oeffneRegal = () => {
+    ziehe(lager.tuer.ort);
+    warte(ablauf.regalAuf);
+  };
+  const holeReis = () => {
+    oeffneRegal();
+    ziehe(reis.regal.ort);
+    warte(ablauf.regalZu);
   };
   const letztes = () => gezeigt.ansicht.at(-1)!;
   const arten = (liste: readonly Ereignis[]) => liste.map(({ art }) => art);
 
   test('das Spiel beginnt frisch, mit einer ganzen Zahl als Zufallsstart', () => {
     zeichneNach(0);
-    expect(letztes().stand).toMatchObject({ durchgang: null, vorDemChef: null, ablage: [], bekannteRezepte: [] });
+    expect(letztes().stand).toMatchObject({ geholt: null, durchgang: null, vorDemChef: null, ablage: [], bekannteZutaten: [] });
     expect(letztes().stand.zufall).toSatisfy(Number.isSafeInteger);
   });
 
@@ -163,66 +156,63 @@ describe('Finger, Regeln und Anzeigen', () => {
     expect(letztes().finger).toBeNull();
   });
 
-  test('der Knopf beginnt den Durchgang im selben Spiel, und die Zeit läuft mit jedem Bild', () => {
+  test('ein Tipp wirkt im selben Spiel, und die Zeit läuft mit jedem Bild', () => {
     zeichneNach(0);
-    knopf({ art: 'durchgangBeginnen', rezept: rezept.id });
+    ziehe(lager.tuer.ort);
     zeichneNach(50);
     for (const { stand, ereignisse, sekunden } of [letztes(), gezeigt.ui.at(-1)!]) {
-      expect(ereignisse).toEqual([{ art: 'durchgangBegonnen', rezept: rezept.id }]);
+      expect(ereignisse).toEqual([{ art: 'regalGeoeffnet' }]);
       expect(sekunden).toBeCloseTo(0.05, 9);
-      expect(stand.durchgang?.rezept).toBe(rezept.id);
       // Erst vergeht die Zeit, dann wird gezeigt: Das Bild steht nicht eines zurück.
-      expect(stand.ablauf).toEqual({ art: 'uebergang', seit: expect.closeTo(0.05, 9) });
+      expect(stand).toMatchObject({ regalOffen: true, ablauf: { art: 'regalAuf', seit: expect.closeTo(0.05, 9) } });
     }
   });
 
   test('mehrere Eingaben zwischen zwei Bildern: jedes Ereignis kommt genau einmal, bei beiden Anzeigen', () => {
-    beginne();
-    kreise();
-    warte(ablauf.uebergang);
-    const { start, ziel } = handgriff('ablegen');
-    ziehe(start, unterDemFinger(ziel));
-    warte(ablauf.uebergang);
+    holeReis();
+    ziehe(reis.unterlage.ort, unterDemFinger(zutatenreihe.plaetze[0]!.ort));
+    warte(ablauf.eingeraeumt);
+    oeffneRegal();
 
     const bilderVorher = gezeigt.ansicht.length;
-    for (const ort of handgriff('tippen').markierungen) ziehe(ort);
+    // Die Schüssel ist voll: Zweimal wippt sie, das Regal bleibt offen.
+    for (const ort of [reis.regal.ort, reis.regal.ort, lachs.regal.ort]) ziehe(ort);
     zeichneNach(16);
-    expect(arten(letztes().ereignisse)).toEqual(['teilschritt', 'teilschritt', 'handgriffFertig']);
+    expect(arten(letztes().ereignisse)).toEqual(['platzWippt', 'platzWippt', 'geholt']);
     zeichneNach(16);
     expect(letztes().ereignisse).toEqual([]);
     expect(gezeigt.ansicht).toHaveLength(bilderVorher + 2);
 
-    const alle = ['durchgangBegonnen', 'handgriffFertig', 'handgriffFertig', 'teilschritt', 'teilschritt', 'handgriffFertig'];
+    const alle = ['regalGeoeffnet', 'geholt', 'eingeraeumt', 'regalGeoeffnet', 'platzWippt', 'platzWippt', 'geholt'];
     for (const bilder of [gezeigt.ansicht, gezeigt.ui]) expect(bilder.flatMap((b) => arten(b.ereignisse))).toEqual(alle);
   });
 
-  test('App-Wechsel mitten im Ziehen: nichts hängt am Finger, keine Zeit ist übersprungen, der nächste Finger greift wieder', () => {
-    beginne();
-    kreise();
-    warte(ablauf.uebergang);
-    const { start } = handgriff('ablegen');
+  test('App-Wechsel mitten im Ziehen: nichts hängt am Finger, der Stand ist derselbe, der nächste Finger greift wieder', () => {
+    holeReis();
+    const start = reis.unterlage.ort;
+    const daneben: Ort = [start[0] + 30, start[1] + 30];
     zeiger('pointerdown', start);
-    zeiger('pointermove', [start[0] + 30, start[1] + 30]);
+    zeiger('pointermove', daneben);
     zeichneNach(16);
-    expect(letztes().gezogen?.was).toBe('gegenstand');
+    expect(letztes().gezogen?.was).toBe('geholtes');
     const { stand } = letztes();
 
     fenster.dispatchEvent(new Event('blur'));
-    zeiger('pointerup', [start[0] + 30, start[1] + 30]);
+    zeiger('pointerup', daneben);
     zeichneNach(60_000);
     expect(letztes()).toMatchObject({ finger: null, gezogen: null, ereignisse: [] });
-    expect(letztes().stand.durchgang).toEqual({ ...stand.durchgang, seit: expect.closeTo(stand.durchgang!.seit + 0.1, 9) });
+    expect(letztes().stand).toEqual(stand);
 
     zeiger('pointerdown', start);
     zeichneNach(16);
-    expect(letztes().gezogen?.was).toBe('gegenstand');
+    expect(letztes().gezogen?.was).toBe('geholtes');
   });
 
-  test('App-Wechsel während eines Übergangs: Er läuft danach weiter, statt übersprungen zu sein', () => {
+  test('App-Wechsel, während das Regal aufgeht: Es geht danach weiter auf, statt schon offen zu sein', () => {
     zeichneNach(0);
-    knopf({ art: 'durchgangBeginnen', rezept: rezept.id });
+    ziehe(lager.tuer.ort);
     zeichneNach(50);
     zeichneNach(60_000);
-    expect(letztes().stand.ablauf).toEqual({ art: 'uebergang', seit: expect.closeTo(0.15, 9) });
+    expect(letztes().stand.ablauf).toEqual({ art: 'regalAuf', seit: expect.closeTo(0.15, 9) });
   });
 });
