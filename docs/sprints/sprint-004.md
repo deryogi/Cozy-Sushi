@@ -43,6 +43,13 @@ Sammelzweig `s4`; der Hauptzweig bleibt bei v0.3.0 lauffähig, bis ein Probierst
 - Läuft: B-150 Teil 2 (Spieltest am gebauten Stand, ein voller Lauf), danach Probierstand 0.4.0-probe.1.
 - B-150 Teil 2 (engine-entwickler, `a5ee207`): Spieltest am gebauten Stand spielt den ganzen Ablauf mit echten Berührungen (holen, 7 Schnitte, einräumen, zwei Nigiri, beide am Ende zu sehen; ruhender Daumen; App-Wechsel bei jedem Zug und mitten im Schnitt). Voller Lauf grün: 1022 Rechentests, 16 Browsertests, 10 Minuten. Kein Fehler bei anderen Rollen gefunden. Auffällig: leuchtender Teller graubeige; die Hand zeigt im Regal zwischen die beiden Lachsblöcke.
 - **Probierstand 0.4.0-probe.1 veröffentlicht** (Hauptzweig `f58a86f`, `gh-pages` `80d9d1a`; vor dem Veröffentlichen Build und 16 Browsertests grün; vom Lead nachgesehen). Etappe 1 von Start bis Probierstand ohne Review und ohne Gesamttest (Testplan Stufe 1); jetzt entscheidet das Urteil des Stakeholders.
+- **Etappe 1 abgenommen** (E-054: „Alles supi fürs erste! Keine crashes alles top, weiter mit Etappe 2"); keine höhere Teststufe. Seine Frage zum App-Symbol (transparent?): beantwortet (B-097; Starter schneidet kreisrund, durchsichtig wird meist weiß gefüllt; Varianten: ausprobieren, Hintergrundfarbe, einfarbiges Symbol); wartet auf seine Antwort (Hersteller des Handys, ob die Fassung nebenher gebaut werden soll).
+
+### Etappe 2: erstes Maki mit Lachs
+
+- B-082 Vertrag (architekt, `6069174`, Entscheidung 0014): Nori auf Platz 4 der `zutatenreihe` (`nur: "nori"`); das Blatt ist erste Zutat und erster Handgriff; `rezept` null bis zum `sortenhandgriff`; Schneiden `{ abstaende, angeschnitten }`; neue Lage `umlegen`; keine neue Eingabe, kein neues Ereignis. Bewusst verschoben: nähere Sicht beim Schneiden, Fassungen je Note (konische Rolle, welliger Rand). Kein Messer. Offen fürs Design: Mit drei Schüsseln passt nur eine weitere Füllung.
+- B-151 Daten (game-designer, `4d99276`): `lachs-maki.json`, Nori, Platz 4; 106 Schema-Tests grün. Veraltet und nachzuziehen: `docs/architektur.md` um Zeile 675 (1,2-fache Sicht), Backlog Zeile 143.
+- Gestartet, gleichzeitig: B-152 Regeln, B-153 Ansicht, B-154 Modelle, „Inhalte prüfen" fürs Maki (engine); danach Spieltest und Probierstand 0.4.0-probe.2.
 
 ## Ergebnis
 
