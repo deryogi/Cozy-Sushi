@@ -17,15 +17,15 @@ const ordner = join(tmpdir(), 'cozy-sushi');
 const GLEICH = 0.002;
 
 /**
- * Brettchen, Lagertür und Schüsseln gehören zum Startbild des Spiels, die Szene `theke` der Werkstatt hat sie nicht.
+ * Brettchen, Lagertür, Schüsseln und der Nori-Platz gehören zum Startbild des Spiels, die Szene `theke` der Werkstatt hat sie nicht.
  * Verglichen wird darum alles außerhalb: jedes mit 6 %B ringsum für seine Spiegelung im Lack.
  */
 const { ablage, lager, zutatenreihe } = inhalte.balancing;
 const rings = (ort: Ort, breite: number, hoehe: number) => ausschnitt(ort, breite + 12, hoehe + 12);
 const BRETTCHEN = rings(ablage.ort, ablage.breite, ablage.hoehe);
 const TUER = rings(lager.tuer.ort, lager.tuer.breite, lager.tuer.hoehe);
-const SCHUESSELN = zutatenreihe.plaetze.map(({ ort }) => rings(ort, zutatenreihe.breite, zutatenreihe.breite));
-const NUR_IM_SPIEL = [BRETTCHEN, TUER, ...SCHUESSELN];
+const REIHE = zutatenreihe.plaetze.map(({ ort }) => rings(ort, zutatenreihe.breite, zutatenreihe.breite));
+const NUR_IM_SPIEL = [BRETTCHEN, TUER, ...REIHE];
 
 let build: Awaited<ReturnType<typeof liefereBuildAus>>;
 let adresse: string;
@@ -123,7 +123,7 @@ describe('Startbild', () => {
 
     expect(farben).toBeGreaterThan(1000);
     expect(anteil).toBeLessThanOrEqual(0.01);
-    for (const teil of imSpiel) expect(teil, 'Brettchen, Lagertür und drei Schüsseln stehen da').toBeGreaterThan(0.2);
+    for (const teil of imSpiel) expect(teil, 'Brettchen, Lagertür, drei Schüsseln und der Nori-Platz stehen da').toBeGreaterThan(0.2);
     // Grenzen für das Handy aus docs/architektur.md
     expect(theke.messwerte.zeichenaufrufe).toBeLessThanOrEqual(150);
     expect(theke.messwerte.dreiecke).toBeLessThanOrEqual(150_000);
