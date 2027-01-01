@@ -3,6 +3,26 @@
 Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 Änderungen an der Factory stehen in `docs/factory-aenderungen.md`.
 
+## 0.3.0-probe.1 · 2027-01-01 · Probierstand, Gesamttest steht aus
+
+Ein spielbarer Zwischenstand zum Anspielen am Handy. Die Version 0.3.0 folgt nach dem Gesamttest und der Rückmeldung.
+
+- Du machst Nigiri: Tippe auf „Nigiri machen", forme den Reis durch Kreisen, lege den Lachs auf, drücke mit zwei Tipps an und setze das Nigiri auf den Teller.
+- Das fertige Nigiri bekommt Blüten mit dem Namen seiner Stufe. Du ziehst es rechts aufs Brettchen, danach machst du ein zweites.
+- Beim ersten Mal macht eine Hilfe-Hand jeden Schritt vor.
+- Die Gäste treten jetzt als dunkler Umriss aus der Tür und bekommen dann Farbe.
+- Nach zwei Nigiri ist Schluss, bis du die App neu öffnest. Nichts wird gespeichert. Gäste bestellen erst im nächsten Sprint.
+- Enthält: B-006, B-114, B-115, B-116, B-010, B-013, B-118, B-011, B-121, B-135, B-008, B-012, B-119, B-024, B-120, B-014, B-009, B-126, B-127 (nur der Bauch).
+- Bekannt:
+  - Das Wackeln eines eigenwilligen Nigiri sieht in einem Sonderfall kurz falsch aus (Reis und Lachs kippen gegeneinander), wenn du beim Kreisen die Richtung gewechselt hast. Wird gerade behoben.
+  - Der leuchtende Teller beim Prachtstück wirkt milchig hell statt blau.
+  - Das Schild mit dem Namen der Stufe verdeckt den oberen Tellerrand.
+  - Nach zwei Nigiri geht nichts mehr, bis die App neu geöffnet wird. Das ist so gewollt.
+  - Vibration und Klang gibt es noch nicht.
+  - Auf einem echten Handy noch nicht geprüft: wie es sich unter dem Finger anfühlt, flüssige Bewegung, Gesten am Bildschirmrand, iPhone.
+- Gebaut, wartet auf Rückmeldung: B-099 (ob auf dem iPhone jetzt das Nigiri-Symbol statt des „C" erscheint), B-098 (Prüfliste fürs iPhone).
+- Spielstand-Commit: f847fbf
+
 ## 0.2.0 · 2027-01-01
 
 Katze und Frosch kommen jetzt zur Tür herein und setzen sich an den Tresen. Zu spielen gibt es noch nichts, du schaust zu.
