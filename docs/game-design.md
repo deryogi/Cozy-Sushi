@@ -921,7 +921,7 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
 | Maße | 72 breit, 48 tief (auf dem Bildschirm die Höhe), 4 dick |
 | Lage | flach auf dem Lack, nicht gedreht. Mitte bei N1 (0, 0), bei M5 (0, −7) (V, siehe 2.5) |
 | Sichtbarer Lack bei N1 | links und rechts je 14 %B, oben und unten je 20 %B |
-| Sichtbarer Lack bei M5 (Sicht 1,2-fach) | links und rechts je rund 7 %B, oben und unten je rund 15 %B |
+| Sichtbarer Lack bei M5 (Sicht 1,2-fach) | links und rechts je rund 7 %B, oben rund 22 %B, unten rund 8 %B (V) |
 | Farbe | helles Holz nach Stilvorgabe |
 
 - **Kommen und Gehen:** Es gleitet in den 0,4 Sekunden des Übergangs von links herein und nach links hinaus. Bei N1 kommt es mit dem Lachsblock darauf, sobald der Spieler „Nigiri machen" angetippt hat.
