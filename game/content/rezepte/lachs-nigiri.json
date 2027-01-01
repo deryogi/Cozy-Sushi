@@ -1,22 +1,29 @@
 {
   "id": "lachs-nigiri",
   "zutaten": ["reis", "lachs"],
+  "ergibt": { "stuecke": 1, "modell": "lachs-nigiri", "breite": 14 },
+  "werkstuecke": {
+    "reisballen": [{ "modell": "reisballen", "fassungNach": "reis-formen" }],
+    "nigiri": [
+      { "modell": "reisballen", "fassungNach": "reis-formen" },
+      { "modell": "lachsscheibe", "versatzNach": "fisch-auflegen" }
+    ]
+  },
   "handgriffe": [
-    {
-      "id": "fisch-schneiden",
-      "geste": "linie",
-      "grenzwert": "schnitt",
-      "aufbau": [{ "modell": "schneidebrett", "ort": [0, 0] }, { "modell": "lachsblock", "ort": [0, 0] }],
-      "linien": [{ "von": [12, 20], "bis": [12, -20], "messVon": [12, 15], "messBis": [12, -15] }]
-    },
     {
       "id": "reis-formen",
       "geste": "kreisen",
-      "aufbau": [{ "modell": "reishaeufchen", "ort": [0, 0] }],
+      "aufbau": [{ "modell": "lachsscheibe", "ort": [0, -30], "von": [70, -30] }],
       "mitte": [0, 0],
       "breite": 44,
       "hoehe": 34,
-      "runden": 2
+      "runden": 2,
+      "stufen": [
+        { "ab": 0, "modell": "reishaeufchen" },
+        { "ab": 240, "modell": "reis-halb-geformt" },
+        { "ab": 480, "modell": "reis-fast-fertig" }
+      ],
+      "wird": "reisballen"
     },
     {
       "id": "fisch-auflegen",
@@ -24,21 +31,24 @@
       "aufbau": [{ "modell": "reisballen", "ort": [0, 10] }],
       "gegenstand": "lachsscheibe",
       "start": [0, -30],
-      "ziel": [0, 10]
+      "ziel": [0, 10],
+      "versatz": "auflegen"
     },
     {
       "id": "andruecken",
       "geste": "tippen",
-      "aufbau": [{ "modell": "lachs-nigiri", "ort": [0, 0] }],
-      "markierungen": [[-10, 0], [10, 0]]
+      "aufbau": [{ "modell": "nigiri", "ort": [0, 0] }],
+      "markierungen": [[-10, 0], [10, 0]],
+      "rueckt": "fisch-auflegen"
     },
     {
       "id": "anrichten",
       "geste": "ablegen",
       "aufbau": [{ "modell": "teller", "ort": [0, 16] }],
-      "gegenstand": "lachs-nigiri",
+      "gegenstand": "nigiri",
       "start": [0, -26],
-      "ziel": [0, 16]
+      "ziel": [0, 16],
+      "versatz": "anrichten"
     }
   ]
 }

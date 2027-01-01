@@ -11,8 +11,8 @@ const ERLAUBT: Record<string, { module: string[]; pakete: string[] }> = {
   grafik: { module: ['schema', 'engine'], pakete: ['three'] },
   klang: { module: [], pakete: [] },
   gameplay: { module: ['schema'], pakete: ['zod'] },
-  ansicht: { module: ['schema', 'engine', 'grafik', 'klang', 'gameplay'], pakete: ['three'] },
-  ui: { module: ['schema', 'engine', 'gameplay'], pakete: [] },
+  ansicht: { module: ['schema', 'engine', 'grafik', 'klang'], pakete: ['three'] },
+  ui: { module: ['schema', 'engine'], pakete: [] },
 };
 
 const dateien = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter(

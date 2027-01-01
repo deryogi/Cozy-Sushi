@@ -1,6 +1,7 @@
 {
   "id": "gurken-maki",
   "zutaten": ["reis", "noriblatt", "gurke"],
+  "ergibt": { "stuecke": 8, "modell": "gurken-maki-stueck", "breite": 6 },
   "handgriffe": [
     {
       "id": "noriblatt-legen",
@@ -8,7 +9,8 @@
       "aufbau": [{ "modell": "bambusmatte", "ort": [0, 6] }, { "modell": "noristapel", "ort": [0, -35] }],
       "gegenstand": "noriblatt",
       "start": [0, -35],
-      "ziel": [0, 6]
+      "ziel": [0, 6],
+      "versatz": "auflegen"
     },
     {
       "id": "reis-verteilen",
@@ -51,7 +53,8 @@
       "aufbau": [{ "modell": "teller", "ort": [0, 16] }],
       "gegenstand": "gurken-maki",
       "start": [0, -26],
-      "ziel": [0, 16]
+      "ziel": [0, 16],
+      "versatz": "anrichten"
     }
   ]
 }

@@ -1,9 +1,59 @@
-import { expect, test } from 'vitest';
-import { Balancing, Handgriff, Palette, Szene } from './index.ts';
+import { describe, expect, test } from 'vitest';
+import balancingDatei from '../../content/balancing/balancing.json';
+import { Balancing, Handgriff, Palette, Rezept, Szene } from './index.ts';
 
-const { gaeste, gesten } = Balancing.shape;
+const { ablage, ablauf, gaeste, gesten, versatz, vorDemChef } = Balancing.shape;
 
-const kreisen = { id: 'reis-formen', geste: 'kreisen', aufbau: [], mitte: [0, 0], breite: 44, hoehe: 34, runden: 2 };
+const kreisen = {
+  id: 'reis-formen',
+  geste: 'kreisen',
+  aufbau: [{ modell: 'lachsscheibe', ort: [0, -30], von: [39, 18] }],
+  mitte: [0, 0],
+  breite: 44,
+  hoehe: 34,
+  runden: 2,
+  stufen: [
+    { ab: 0, modell: 'reishaeufchen' },
+    { ab: 240, modell: 'reis-halb-geformt' },
+    { ab: 480, modell: 'reis-fast-fertig' },
+  ],
+  wird: 'reisballen',
+  von: [-39, 18],
+};
+const auflegen = {
+  id: 'fisch-auflegen',
+  geste: 'ablegen',
+  aufbau: [{ modell: 'reisballen', ort: [0, 10] }],
+  gegenstand: 'lachsscheibe',
+  start: [0, -30],
+  ziel: [0, 10],
+  versatz: 'auflegen',
+};
+const andruecken = {
+  id: 'andruecken',
+  geste: 'tippen',
+  aufbau: [{ modell: 'nigiri', ort: [0, 0] }],
+  markierungen: [[-10, 0], [10, 0]],
+  rueckt: 'fisch-auflegen',
+};
+const anrichten = {
+  id: 'anrichten',
+  geste: 'ablegen',
+  aufbau: [{ modell: 'teller', ort: [0, 16] }],
+  gegenstand: 'nigiri',
+  start: [0, -26],
+  ziel: [0, 16],
+  versatz: 'anrichten',
+};
+const ballen = { modell: 'reisballen', fassungNach: 'reis-formen' };
+const scheibe = { modell: 'lachsscheibe', versatzNach: 'fisch-auflegen' };
+const nigiri = {
+  id: 'lachs-nigiri',
+  zutaten: ['reis', 'lachs'],
+  ergibt: { stuecke: 1, modell: 'lachs-nigiri', breite: 14 },
+  werkstuecke: { reisballen: [ballen], nigiri: [ballen, scheibe] },
+  handgriffe: [kreisen, auflegen, andruecken, anrichten],
+};
 
 const gestenwerte = {
   ablegenGreifradius: 14,
@@ -129,4 +179,138 @@ test('eine Szene nennt Eingang und Absprungpunkte ganz oder gar nicht', () => {
   expect(pfade({ plaetze: [ohne, mit] })).toEqual([['eingang']]);
   expect(pfade({ eingang: [0, -170], plaetze: [mit] })).toEqual([['eingang']]);
   expect(pfade({ eingang, plaetze: [{ ...mit, absprung: [-22, -104] }] })).toEqual([['plaetze', 0, 'absprung']]);
+});
+
+/** Wo ein Schema etwas beanstandet, undefined wenn nichts. */
+const fehlerBei = (
+  schema: { safeParse(daten: unknown): { error?: { issues: { path: PropertyKey[] }[] } | undefined } },
+  daten: unknown,
+) => schema.safeParse(daten).error?.issues.map((fehler) => fehler.path.join('.'));
+
+describe('Rezept', () => {
+  test('das Nigiri aus dem Design-Dokument ist gültig', () => {
+    expect(fehlerBei(Rezept, nigiri)).toBeUndefined();
+  });
+
+  test('ein Rezept nennt Zahl, Modell und Breite der Stücke aus einem Durchgang', () => {
+    const { ergibt, ...ohne } = nigiri;
+    expect(fehlerBei(Rezept, ohne)).toEqual(['ergibt']);
+    for (const stuecke of [0, -1, 1.5]) {
+      expect(fehlerBei(Rezept, { ...nigiri, ergibt: { ...ergibt, stuecke } }), `${stuecke}`).toEqual(['ergibt.stuecke']);
+    }
+    expect(fehlerBei(Rezept, { ...nigiri, ergibt: { ...ergibt, stuecke: 8 } })).toBeUndefined();
+  });
+
+  test('ohne zusammengesetzte Werkstücke bleibt das Feld weg', () => {
+    const { werkstuecke: _, ...ohne } = nigiri;
+    expect(Rezept.parse(ohne).werkstuecke).toEqual({});
+  });
+
+  test('der letzte Handgriff legt auf den Teller', () => {
+    expect(fehlerBei(Rezept, { ...nigiri, handgriffe: [kreisen, auflegen, andruecken] })).toEqual(['handgriffe']);
+  });
+
+  test('jeder Handgriff kommt nur einmal vor', () => {
+    const doppelt = [kreisen, auflegen, andruecken, auflegen, anrichten];
+    expect(fehlerBei(Rezept, { ...nigiri, handgriffe: doppelt })).toEqual(['handgriffe.3.id']);
+  });
+
+  test('ein Werkstück verweist nur auf Handgriffe aus demselben Rezept, für den Versatz auf ein Ablegen', () => {
+    const mit = (teil: object) => fehlerBei(Rezept, { ...nigiri, werkstuecke: { ...nigiri.werkstuecke, probe: [teil] } });
+    expect(mit({ modell: 'reisballen' })).toBeUndefined();
+    expect(mit({ modell: 'reisballen', fassungNach: 'rollen' })).toEqual(['werkstuecke.probe.0.fassungNach']);
+    expect(mit({ modell: 'reisballen', versatzNach: 'reis-formen' })).toEqual(['werkstuecke.probe.0.versatzNach']);
+  });
+
+  test('ein Werkstück erscheint erst, wenn seine Note und sein Versatz feststehen', () => {
+    const zuFrueh = { ...auflegen, aufbau: [{ modell: 'nigiri', ort: [0, 10] }] };
+    expect(fehlerBei(Rezept, { ...nigiri, handgriffe: [kreisen, zuFrueh, andruecken, anrichten] })).toEqual(['handgriffe.1']);
+  });
+
+  test('Tippen rückt nur zurecht, was vorher abgelegt wurde', () => {
+    const mit = (rueckt: string | undefined) =>
+      fehlerBei(Rezept, { ...nigiri, handgriffe: [kreisen, auflegen, { ...andruecken, rueckt }, anrichten] });
+    expect(mit(undefined)).toBeUndefined();
+    for (const falsch of ['reis-formen', 'anrichten', 'gibt-es-nicht']) expect(mit(falsch), falsch).toEqual(['handgriffe.2.rueckt']);
+  });
+
+  test('die Stufen beim Kreisen beginnen bei 0, steigen und enden vor dem fertigen Handgriff', () => {
+    const mit = (ab: number[], runden = 2) => {
+      const stufen = ab.map((x) => ({ ab: x, modell: 'reis' }));
+      return fehlerBei(Rezept, { ...nigiri, handgriffe: [{ ...kreisen, runden, stufen }, auflegen, andruecken, anrichten] });
+    };
+    expect(mit([0])).toBeUndefined();
+    expect(mit([0, 719])).toBeUndefined();
+    for (const falsch of [[], [10, 240], [0, 240, 240], [0, 720]]) expect(mit(falsch), `${falsch}`).toEqual(['handgriffe.0.stufen']);
+    expect(mit([0, 240, 480], 1)).toEqual(['handgriffe.0.stufen']);
+  });
+});
+
+describe('Balancing: Platz vor dem Chef und Ablage', () => {
+  const nigiriPlatz = { rezept: 'lachs-nigiri', stuecke: [[30, -4]] };
+  const makiPlatz = {
+    rezept: 'gurken-maki',
+    stuecke: [-14.5, -21.5].flatMap((y) => [19.5, 26.5, 33.5, 40.5].map((x) => [x, y])),
+  };
+  const ablagewerte = {
+    modell: 'ablage',
+    ort: [30, -12],
+    breite: 32,
+    hoehe: 30,
+    fangbereich: 20,
+    plaetze: [nigiriPlatz, makiPlatz],
+  };
+  const chefwerte = {
+    teller: { modell: 'teller', durchmesser: 44, ruheplatz: [-14, -14] },
+    knopf: { breite: 40, hoehe: 14 },
+    knoepfe: [{ rezept: 'lachs-nigiri', ort: [-14, -5] }],
+  };
+  const zeiten = { uebergang: 0.4, hilfeNach: 4, bluetenAbstand: 0.3, bluetenStehen: 1, tellerGleitet: 0.6, tellerHinaus: 0.4 };
+  const gesamt = {
+    ...balancingDatei,
+    versatz: { auflegen: { ordentlich: 2, eigenwillig: 4 }, anrichten: { ordentlich: 1, eigenwillig: 2 }, jeTipp: 0.25 },
+    ablauf: zeiten,
+    bewegung: { aufnehmen: 0.1, einrasten: 0.1, absinken: 0.2, federn: 0.2, stufenwechsel: 0.15, glanzstreifen: 0.5, wackeln: 0.3 },
+    vorDemChef: chefwerte,
+    ablage: ablagewerte,
+  };
+
+  test('die Werte aus dem Design-Dokument sind gültig', () => {
+    expect(fehlerBei(Balancing, gesamt)).toBeUndefined();
+  });
+
+  test('ein Platz fasst so viele Stücke, wie er Orte nennt', () => {
+    const groesser = { ...ablagewerte, plaetze: [{ ...nigiriPlatz, stuecke: [[26, -4], [34, -4], [30, 2]] }, makiPlatz] };
+    expect(fehlerBei(ablage, groesser)).toBeUndefined();
+    expect(fehlerBei(ablage, { ...ablagewerte, plaetze: [{ ...nigiriPlatz, stuecke: [] }] })).toEqual(['plaetze.0.stuecke']);
+  });
+
+  test('jede Sorte hat höchstens einen Platz und einen Knopf', () => {
+    const { knoepfe } = chefwerte;
+    expect(fehlerBei(ablage, { ...ablagewerte, plaetze: [nigiriPlatz, nigiriPlatz] })).toEqual(['plaetze']);
+    expect(fehlerBei(vorDemChef, { ...chefwerte, knoepfe: [...knoepfe, ...knoepfe] })).toEqual(['knoepfe']);
+    expect(fehlerBei(vorDemChef, { ...chefwerte, knoepfe: [] })).toEqual(['knoepfe']);
+  });
+
+  test('was sich machen lässt, hat einen Platz auf der Ablage', () => {
+    expect(fehlerBei(Balancing, { ...gesamt, ablage: { ...ablagewerte, plaetze: [makiPlatz] } })).toEqual(['vorDemChef.knoepfe.0']);
+  });
+
+  test('jede Zeit des Ablaufs steht in den Daten', () => {
+    for (const feld of Object.keys(zeiten)) {
+      const { [feld]: _, ...ohne } = zeiten as Record<string, number>;
+      expect(fehlerBei(ablauf, ohne), `ohne ${feld}`).toEqual([feld]);
+    }
+  });
+
+  test('die Qualitätsstufen beginnen bei 0 und steigen', () => {
+    const mit = (ab: number[]) => fehlerBei(Balancing, { ...gesamt, qualitaetsstufen: ab.map((x) => ({ id: 'probe', ab: x, blueten: 1 })) });
+    expect(mit([0, 70, 90])).toBeUndefined();
+    for (const falsch of [[], [50, 70], [0, 90, 70]]) expect(mit(falsch), `${falsch}`).toEqual(['qualitaetsstufen']);
+  });
+
+  test('der Versatz wächst mit der schlechteren Note', () => {
+    expect(fehlerBei(versatz, { ...gesamt.versatz, auflegen: { ordentlich: 5, eigenwillig: 4 } })).toEqual(['auflegen']);
+    expect(fehlerBei(versatz, { ...gesamt.versatz, jeTipp: 1.1 })).toEqual(['jeTipp']);
+  });
 });
