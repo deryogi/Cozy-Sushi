@@ -15,9 +15,20 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-058**.
+Die nächste freie Nummer ist **E-059**.
 
 ## Einträge
+
+### E-058 · 2027-01-01 · Wunsch
+Auf den Vorschlag des Leads für Sprint 5 (Bedienen: Gäste bestellen, Stücke rüberschieben, essen, hinaushoppeln). Davor: „Für mich sieht alles gut auf. Was kommt im nächsten Sprint?"
+
+> Satte Gäste verlassen das Lokal. Nach einer Weile kommen zufällig neue Gäste wenn Plätze leer sind.
+>
+> Gäste bezahlen am Ende, man muss sie abkassieren. Wir machen später auch dafür ein cozy mini Spiel. Erst wenn sie abkassiert wurden (Trinkgeld abhängig von Wartezeit und Qualität und erfüllten wünschen und Kreativität) gehen sie raus und das Geld wird gutgeschrieben.
+
+- Status: offen
+- Daraus wurde:
+- Anmerkung: Vorgaben fürs Bedienen (Sprint 5): satte Gäste gehen; neue kommen nach einer Weile zufällig auf freie Plätze; Gäste zahlen am Ende und müssen abkassiert werden (später als eigenes gemütliches Minispiel), erst danach gehen sie, und das Geld wird gutgeschrieben; Trinkgeld hängt ab von Wartezeit, Qualität, erfüllten Wünschen und Kreativität. Rückfrage des Leads: Wartezeit beim Trinkgeld berührt den Grundsatz „kein Druck" aus der Vision (Kickoff: „Gar keiner"); Vorschlag: nur als kleiner Bonus für flinkes Bedienen, nie als Abzug, und kein Gast geht verärgert. Zu E-057 (Lachsstreifen) und zur Frage „Sprint 5 = Bedienen" kam keine ausdrückliche Antwort; der Lead wertet die Einzelheiten zum Bedienen als Ja zu Sprint 5 und baut die Lachsstreifen wie empfohlen noch in Sprint 4 (er hatte sie selbst vorgeschlagen), Urteil am Probierstand.
 
 ### E-057 · 2027-01-01 · Wunsch
 Nach dem Anspielen des Probierstands 0.4.0-probe.2 (erstes Maki):
