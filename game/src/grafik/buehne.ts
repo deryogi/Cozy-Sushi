@@ -48,10 +48,19 @@ export function erzeugeBuehne(canvas: HTMLCanvasElement, hintergrund: string): B
 
   const szene = new Scene();
   szene.background = new Color(hintergrund);
-  const umgebung = new PMREMGenerator(renderer);
-  szene.environment = umgebung.fromScene(new RoomEnvironment(), 0.04).texture;
+  const erzeugeUmgebung = () => {
+    const erzeuger = new PMREMGenerator(renderer);
+    const raum = new RoomEnvironment();
+    szene.environment = erzeuger.fromScene(raum, 0.04).texture;
+    raum.dispose();
+    erzeuger.dispose();
+  };
+  erzeugeUmgebung();
   szene.environmentIntensity = 0.45;
-  umgebung.dispose();
+  // Nimmt der Browser den Grafikkontext weg (App-Wechsel, knapper Speicher) und gibt ihn wieder, richtet three.js
+  // fast alles selbst neu her. Nur das Umgebungsbild ist einmal gerechnet und liegt allein auf der Grafikkarte:
+  // Ohne neues bleibt das Bild dunkel. three.js hat sich oben zuerst angemeldet und ist hier schon fertig.
+  canvas.addEventListener('webglcontextrestored', erzeugeUmgebung);
 
   const licht = new DirectionalLight('#ffe2bd', 2.2);
   licht.castShadow = true;
