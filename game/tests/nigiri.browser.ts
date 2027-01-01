@@ -100,7 +100,7 @@ test('Zutaten holen, zwei Nigiri machen, eines aufs Brettchen legen, am Ende sin
   const beide = await lachs();
   expect(beide.brettchen, 'das erste liegt auf dem Brettchen').toBeGreaterThan(0.15);
   expect(beide.teller, 'das zweite liegt auf dem Teller').toBeGreaterThan(0.1);
-  expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^0\s+v[\d.]+(-[\w.]+)?$/);
+  expect(await seite.evaluate(() => document.body.innerText.trim())).toMatch(/^v[\d.]+(-[\w.]+)?\s+0$/);
 
   const browserTat = await seite.evaluate(() => ({
     uebernommen: (window as unknown as { uebernommen: number }).uebernommen,
