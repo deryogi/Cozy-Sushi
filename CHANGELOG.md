@@ -3,6 +3,29 @@
 Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 Änderungen an der Factory stehen in `docs/factory-aenderungen.md`.
 
+## 0.5.0-probe.2 · 2027-01-01 · Probierstand: Ohne Teller, mit Gästeteller
+
+Ein Probierstand zum Anspielen. Die Version 0.5.0 folgt erst nach dem Gesamttest, der noch aussteht.
+
+- Der Teller in der Mitte ist weg. Ein Sushi ist mit dem letzten Handgriff fertig, Blüten und Name erscheinen sofort, und du kannst es gleich greifen. Nigiri braucht drei Handgriffe, Maki sieben.
+- Den Reis fürs Maki streichst du direkt aus der Schüssel aufs Nori-Blatt, auch mit Absetzen.
+- Jeder Gast bekommt von dir einen Teller: Zieh einen vom Stapel zwischen den Gästen zu ihm hin. Ohne Teller nimmt er nichts an.
+- Nach dem Kassieren bleibt der benutzte Teller stehen. Zieh ihn zurück auf den Stapel, erst dann setzt sich dort ein neuer Gast.
+- Was du nicht brauchst, wirfst du weg: Zieh es auf den Holzeimer unten. Das geht mit fertigem Sushi, mit Angefangenem, mit dem Inhalt einer Schüssel und mit dem Nori-Stapel. Festsitzen kannst du damit nicht mehr.
+- Die Hilfe-Hand zeigt neue Schritte sofort.
+
+Gebaut, wartet auf Rückmeldung: B-171, B-172, B-173, B-174, B-175, B-176, B-177, B-099, B-098
+
+Bekannt:
+- Der Holzeimer verschwindet in der nächsten Etappe wieder. Danach wirfst du durch Wegziehen nach unten weg, wie der Stakeholder es sich wünscht.
+- Das Prachtstück leuchtet noch schwach. Es bekommt kräftigeres Leuchten und Funken.
+- Nach dem ersten Nigiri liegen Hilfe-Hand und Blüten kurz übereinander.
+- Die mittlere Blüte über dem Maki stößt an den Tellerstapel.
+- Vorräte gehen noch nie aus. Das Inventar folgt.
+- Nichts wird gespeichert. Nach dem Schließen beginnt alles neu.
+- Auf sehr niedrigen Bildschirmen sind Teller und Stapel schwerer zu greifen.
+- Vibration und Klang fehlen. Das iPhone ist noch nicht geprüft.
+
 ## 0.5.0-probe.1 · 2027-01-01 · Probierstand: Bedienen
 
 Ein Probierstand zum Anspielen. Die Version 0.5.0 folgt erst nach dem Gesamttest, der noch aussteht.
