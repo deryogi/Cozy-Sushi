@@ -104,7 +104,8 @@ Tests zu einem Modul liegen neben dem Code (`name.test.ts`) und gehören der Rol
 - **Testdateien** dürfen zusätzlich `game/tools/browser.ts` benutzen, um in Chrome zu prüfen, was nur dort sichtbar ist.
 - **Tests in `game/src/grafik/`:** `voxelmaterial.test.ts` vergleicht das Material in Chrome mit dem gewöhnlichen von three.js, das Probebild dafür baut `voxelmaterial.probe.ts` (nicht Teil des Spiels).
   `buehne.test.ts` öffnet das Spiel in Chrome, entzieht den Grafikkontext, gibt ihn wieder und vergleicht das Bild vorher und nachher.
-  `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel. `theke.test.ts` prüft die Szene `theke` (Plätze, Hocker, Bildausschnitt, Spiegelbild, Tür und Weg der Gäste) und die Maße von Schneidebrett, Lachsblock und Messer.
+  `spiegelflaeche.test.ts` prüft den gewöhnlichen und den tiefen Spiegel, auch die Ausnahme für Gäste. Dafür ruft `spiegelflaeche.probe.ts` (nicht Teil des Spiels) die Spiegelfläche ohne Grafikkarte so auf wie der Zeichner; `theke.test.ts` benutzt sie ebenfalls.
+  `theke.test.ts` prüft die Szene `theke` (Plätze, Hocker, Bildausschnitt, Spiegelbild, Tür und Weg der Gäste) und die Maße von Schneidebrett, Lachsblock und Messer.
 - **Tests zu Zeitquelle und Bild-Befehl:** `game/src/main.test.ts` prüft ohne Browser, wie `main.ts` die Zeit des Auftritts zählt.
   `game/src/engine/bild-befehl.test.ts` ruft den echten Bild-Befehl in einer Wegwerfkopie des Spielordners auf und braucht Chrome.
 
@@ -148,6 +149,9 @@ Gründe und Messwerte stehen in [0007](entscheidungen/0007-ein-netz-je-modell.md
   | `color` | 3 | Farbe im linearen Farbraum, also `new Color(farbe)` |
   | `eigen` | 4 | Rauheit, Metall, Leuchten, Wölbung |
 
+- **Vertrag über den Namen:** `baueModell` nennt das Netz wie die `id` des Modells. Modelle von Gästen heißen `gast-…`, und nur daran erkennt die Spiegelfläche einen Gast (`GAST` in `spiegelflaeche.ts`, siehe „Tiefer Spiegel").
+  Die Abmachung bindet Daten (`gaeste.arten`), `engine`, `ansicht` und `grafik`. Wer ein Gastmodell anders nennt oder dem Netz einen anderen Namen gibt, bekommt keinen Fehler im Spiel, nur ein rutschendes Spiegelbild.
+  Gesichert ist sie durch Tests: `grafik/theke.test.ts` (Namen in `gaeste.arten`, gleiches Anheben über den ganzen Auftritt), `ansicht/gaeste.test.ts` (Name des Netzes) und `game/tests/theke-gaeste.test.ts` (Namen auf der echten Bühne, in Chrome). „Inhalte prüfen" kennt sie nicht.
 - **Bekannte Folge:** An verschmolzenen Flächen gibt es schwache Risse, am häufigsten bei `teller` und `gurken-maki`. Bei fester Kamera sind sie unsichtbar, auf einem Handy ist es nicht geprüft.
 
 #### Tiefer Spiegel (bekannte Übergangslösung)
@@ -159,17 +163,23 @@ Eingeschaltet wird er allein über die Höhe der Spiegelfläche in der Szenendat
 | y | Wirkung |
 |---|---|
 | ab 0, üblich 0,05 | Gewöhnlicher Spiegel. Die Schicht liegt auf Höhe y. So in `stil-referenz` und `beispiel`. |
-| unter 0, in `theke` −42 | Tiefer Spiegel. Die Schicht liegt immer bei 0,05, egal wie tief y ist. Was ganz hinter ihrer hinteren Kante steht, wird nur für das Spiegelbild angehoben, um das Doppelte der Tiefe (hier 84). Auf den ersten 20 Einheiten hinter der Kante wächst das Anheben von 0 auf den vollen Wert. Dazu kommen Lichtbahnen, Schimmer und Lampenflecken im Lack. |
+| unter 0, in `theke` −42 | Tiefer Spiegel. Die Schicht liegt immer bei 0,05, egal wie tief y ist. Was ganz hinter ihrer hinteren Kante steht, wird nur für das Spiegelbild angehoben, um das Doppelte der Tiefe (hier 84). Auf den ersten 20 Einheiten hinter der Kante wächst das Anheben von 0 auf den vollen Wert. Ausnahme: Gäste werden überall um 12 angehoben, höchstens um den vollen Wert für alles andere. Dazu kommen Lichtbahnen, Schimmer und Lampenflecken im Lack. |
 
-**Was das für die Gäste heißt (heute):** Am Platz reichen sie fast bis an die Hinterkante der Spiegelfläche und werden nur um rund 13 (Katze) und 11 (Frosch) angehoben. Vom Eingang bis zum Absprung sind es die vollen 84, während des Hüpfers sinkt der Wert.
-Ihr Spiegelbild rutscht deshalb beim Hereinkommen gegen sie. Das soll B-102 noch in Sprint 2 beheben, danach ist dieser Absatz anzupassen.
+**Was das für die Gäste heißt (seit B-102):** Ihr Anheben hängt nicht vom Ort ab, es sind immer 12. So läuft das Spiegelbild mit ihnen, statt beim Hereinkommen gegen sie zu rutschen.
+
+- **Beim Hoppeln** ist im Lack kein Spiegelbild der Gäste zu sehen, es läge hinter der Spiegelfläche. Das ist kein Fehler.
+- **Beim Hüpfer auf den Hocker** kommt es unter der Holzleiste hervor, bei der Katze ab etwa 2,6 Sekunden, beim Frosch ab etwa 3,6.
+- **Sitzend** liegt es direkt unter dem Gast, fast wie vor B-102. Damals ergab der Abstand 13,2 (Katze) und 11,4 (Frosch).
 
 `symbol` steht auf −0,01: Dort zählt nur das Aussehen des Lacks, angehoben wird praktisch nichts.
 
 - **Keine Spiegelfläche für den Boden eintragen,** solange y diese Doppelbedeutung hat. Eine Fläche bei y = −39,9 erschiene ohne Fehlermeldung als Schleier bei 0,05 vor den Beinen der Gäste. Vor einer zweiten Art von Spiegelfläche braucht der tiefe Spiegel ein eigenes Feld im Schema.
 - **Ein Gast ist ein einziges Netz.** So baut ihn `baueModell`, und so stellt ihn die Ansicht der Gäste auf (B-110).
-- **Beim Hoppeln das Netz selbst strecken, nie eine `Group` darum.** Angehoben wird jedes Netz über seine eigene Höhe. Eine `Group`, die auf 90 % gestaucht ist, staucht auch das Anheben, von 84 auf 75,6: Das Spiegelbild rutscht dann kurz.
-- **Nie ein Netz in ein Netz legen.** Das Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, also 168 statt 84. Besteht ein Gast später aus mehreren Teilen, liegen sie nebeneinander in einer ungestreckten `Group`, und jedes Netz wird einzeln gestreckt.
+- **Beim Hoppeln das Netz selbst strecken, nie eine `Group` darum.** Angehoben wird jedes Netz über seine eigene Position; Strecken, Drehen und Springen des Netzes ändern daran nichts. Eine `Group`, die auf 90 % gestaucht ist, staucht auch das Anheben, beim Gast von 12 auf 10,8: Das Spiegelbild rutscht dann kurz.
+- **Nie ein Netz in ein Netz legen.** Das Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, bei zwei Netzen namens `gast-…` also 24 statt 12. Besteht ein Gast später aus mehreren Teilen, liegen sie nebeneinander in einer ungestreckten `Group`, jedes heißt `gast-…`, und jedes Netz wird einzeln gestreckt.
+- **Offen, vor B-118 bis B-122 zu klären: was zum Gast gehört, aber nicht `gast-…` heißt,** etwa Sprechblase und Herzen. Als eigenes Netz wird es weiter nach seinem Abstand angehoben und kann im Lack gegen den Gast versetzt erscheinen.
+  `Sprite`, `Points` und `Line` von three.js sind keine Netze und werden gar nicht angehoben.
+  Teller und Stücke auf dem Lack sind nicht betroffen: Sie reichen vor die Hinterkante der Spiegelfläche (in `theke` bei z = −57) und werden wie bisher nicht angehoben.
 - **Kosten:** 25 statt 9 Bildproben je Bildpunkt der Lackfläche, dazu in jedem Bild Verkleinerungsstufen des Spiegelbilds. Zeichenaufrufe und Dreiecke zeigen das nicht, die Zeit auf dem Handy ist nicht belegt.
 - **Abschalten:** in `game/assets/szenen/theke.json` y auf 0,05 setzen. Lichtbahnen, Schimmer und Lampenflecken entfallen dann, die Köpfe der Gäste spiegeln sich weiter. `theke.test.ts` verlangt einen tiefen Spiegel und schlägt fehl, der technical-artist muss ihn mit ändern. Werte im Vergleich stehen unter „Grenzen für das Handy".
 
