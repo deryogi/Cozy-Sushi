@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-073**.
+Die nächste freie Nummer ist **E-074**.
 
 ## Einträge
+
+### E-073 · 2027-01-01 · Antwort
+Ergänzung zu E-072 (Inventar).
+
+> In einer Packung nori sind ja aktuell 4 blätter
+
+- Status: offen
+- Daraus wurde: (offen; geht mit E-072 ins Design 2.9)
+- Anmerkung: Eine Packung Nori bleibt bei 4 Blättern; Start mit 4 Packungen sind 16 Blätter.
 
 ### E-072 · 2027-01-01 · Wunsch
 Direkt nach E-071.
