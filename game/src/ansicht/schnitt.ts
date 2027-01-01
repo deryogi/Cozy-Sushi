@@ -48,7 +48,7 @@ export function laufenderSchnitt(stand: Readonly<Spielstand>, inhalte: Inhalte):
   return linie ? { linie, stand: zwischenstand.angeschnitten } : null;
 }
 
-/** `arbeitshoehe` ist die Oberseite dessen, was geschnitten wird. */
+/** `arbeitshoehe` ist die Oberseite dessen, was geschnitten wird. `getragen`: Es hängt gerade am Finger. */
 export function erzeugeSchnitt(szene: Scene, kamera: PerspectiveCamera, inhalte: Inhalte) {
   const lager = new Group();
   lager.name = 'schnitt';
@@ -68,9 +68,9 @@ export function erzeugeSchnitt(szene: Scene, kamera: PerspectiveCamera, inhalte:
   // Zwei Enden kann es geben, wenn mitten auf der Linie begonnen wurde.
   const punkte = [0, 1].map(() => new Group().add(netz('rand', rand, dunkel), netz('punkt', kern, hell)));
 
-  return (stand: Readonly<Spielstand>, arbeitshoehe: number): void => {
+  return (stand: Readonly<Spielstand>, arbeitshoehe: number, getragen = false): void => {
     lager.clear();
-    const schnitt = laufenderSchnitt(stand, inhalte);
+    const schnitt = getragen ? null : laufenderSchnitt(stand, inhalte);
     if (!schnitt) return;
     const { linie } = schnitt;
     const { von, bis, offen: enden } = schnittBis(linie, schnitt.stand);

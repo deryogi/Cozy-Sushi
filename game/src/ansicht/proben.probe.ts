@@ -10,7 +10,7 @@ import { type Gaestebuehne, stelleGaesteAuf } from './gaeste.ts';
 type Fertig = NonNullable<Spielstand['durchgang']>['handgriffe'][number];
 
 const handgriff = (note: Note, versatz: Ort = [0, 0]): Fertig => ({ von: 'spieler', note, versatz });
-const FERTIG = [handgriff('sauber'), handgriff('ordentlich', [1, 0]), handgriff('sauber'), handgriff('ordentlich', [0, -1])];
+const FERTIG = [handgriff('sauber'), handgriff('ordentlich', [1, 0]), handgriff('sauber')];
 
 const leer: Spielstand = {
   version: 1,
@@ -32,6 +32,8 @@ const leer: Spielstand = {
   kenntAblage: false,
   kenntServieren: false,
   kenntAbkassieren: false,
+  kenntHinstellen: false,
+  kenntAbraeumen: false,
 };
 
 /** Durch das Schema geschickt: Ein Stand, den es im Spiel nicht geben kann, fällt sofort auf. */
@@ -62,12 +64,8 @@ const geholt = (
 
 const abgelegt = (ort?: Ort) => (ort ? ({ geste: 'ablegen', ort } as const) : null);
 
-const vorDemChef = (ablauf: Spielstand['ablauf'], handgriffe: Fertig[] = FERTIG) =>
-  stand({
-    zutatenreihe: REIHE,
-    vorDemChef: { rezept: 'lachs-nigiri', stuecke: 1, handgriffe, qualitaet: 88, stufe: 'schoener-teller', blueten: 2 },
-    ablauf,
-  });
+const vorDemChef = (handgriffe: Fertig[] = FERTIG) =>
+  stand({ zutatenreihe: REIHE, vorDemChef: { rezept: 'lachs-nigiri', stuecke: 1, handgriffe, qualitaet: 92 } });
 
 const gekreist = (winkel: number, drehung: number) => ({ geste: 'kreisen', winkel, drehung, abstandssumme: 0, strecke: 1 }) as const;
 const getippt = (abstaende: (number | null)[]) => ({ geste: 'tippen', abstaende }) as const;
@@ -92,16 +90,13 @@ export const STAENDE = {
   auflegen: (ort?: Ort, note: Note = 'sauber') => durchgang([handgriff(note)], abgelegt(ort)),
   andruecken: (versatz: Ort = [0, 0], abstaende?: (number | null)[], note: Note = 'sauber') =>
     durchgang([handgriff(note), handgriff('ordentlich', versatz)], abstaende ? getippt(abstaende) : null),
-  anrichten: (ort?: Ort) => durchgang(FERTIG.slice(0, 3), abgelegt(ort)),
-  blueten: () => vorDemChef({ art: 'blueten', seit: 0.5 }),
-  ablageHerein: (seit = 0) => vorDemChef({ art: 'ablageHerein', seit }),
-  bereit: (versatz: Ort = [0, 0]) => vorDemChef(null, [...FERTIG.slice(0, 3), handgriff('ordentlich', versatz)]),
-  tellerHinaus: (seit = 0) => stand({ zutatenreihe: REIHE, ablauf: { art: 'tellerHinaus', seit } }),
+  /** Fertig und noch nicht angerührt. `versatz` ist, was beim Fisch davon übrig ist. */
+  bereit: (versatz: Ort = [0, 0]) => vorDemChef([FERTIG[0]!, handgriff('ordentlich', versatz), FERTIG[2]!]),
 };
 
 type Zwischenstand = NonNullable<Spielstand['durchgang']>['zwischenstand'];
 
-/** Die sieben Handgriffe vor dem Anrichten eines Maki. Der fünfte, das Einlegen, liegt etwas daneben. */
+/** Die sieben Handgriffe eines Maki. Der fünfte, das Einlegen, liegt etwas daneben. */
 const MAKI_FERTIG = [
   handgriff('sauber'),
   handgriff('sauber'),
@@ -120,19 +115,8 @@ const maki = (nummer: number, zwischenstand: Zwischenstand = null, ablauf: Spiel
     ablauf,
   });
 
-const makiVorDemChef = (ablauf: Spielstand['ablauf'], stuecke = 8) =>
-  stand({
-    zutatenreihe: MAKI_REIHE,
-    vorDemChef: {
-      rezept: 'lachs-maki',
-      stuecke,
-      handgriffe: [...MAKI_FERTIG, handgriff('sauber')],
-      qualitaet: 88,
-      stufe: 'schoener-teller',
-      blueten: 2,
-    },
-    ablauf,
-  });
+const makiVorDemChef = (stuecke = 8) =>
+  stand({ zutatenreihe: MAKI_REIHE, vorDemChef: { rezept: 'lachs-maki', stuecke, handgriffe: MAKI_FERTIG, qualitaet: 92 } });
 
 const linienstand = (abstaende: number[], angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null) =>
   ({ geste: 'linie', abstaende, angeschnitten }) as const;
@@ -152,12 +136,9 @@ export const MAKI = {
   schneiden: (fertig = 0, angeschnitten: NonNullable<Spielstand['geholt']>['angeschnitten'] = null) =>
     maki(6, fertig === 0 && !angeschnitten ? null : linienstand(Array.from({ length: fertig }, () => 2), angeschnitten)),
   umlegen: (fertig: number, seit: number) => maki(6, linienstand(Array.from({ length: fertig }, () => 2)), { art: 'umlegen', seit }),
-  anrichten: () => maki(7),
   /** Der Übergang zu diesem Handgriff. */
   uebergang: (davor: Spielstand, seit: number) => uebergang(davor, seit),
-  blueten: () => makiVorDemChef({ art: 'blueten', seit: 0.5 }),
-  ablageHerein: (seit = 0) => makiVorDemChef({ art: 'ablageHerein', seit }),
-  bereit: (stuecke = 8) => makiVorDemChef(null, stuecke),
+  bereit: (stuecke = 8) => makiVorDemChef(stuecke),
 };
 
 /** Von jeder Lage beim Maki ein Stand, mit Namen. */
@@ -165,7 +146,7 @@ export const MAKI_STAENDE: [string, Spielstand][] = [
   ['Maki frei', MAKI.frei()],
   ['Blatt liegt', uebergang(MAKI.verteilen(), 0.1)],
   ['ohne Reis', MAKI.verteilen()],
-  ['Reishaufen', MAKI.verteilen([])],
+  ['erster Strich', MAKI.verteilen([])],
   ['halb verteilt', MAKI.verteilen(Array.from({ length: 30 }, (_, i) => i))],
   ['hinlegen', MAKI.hinlegen()],
   ['zum Lachsschnitt', uebergang(MAKI.streifenSchneiden(), 0.1)],
@@ -183,10 +164,6 @@ export const MAKI_STAENDE: [string, Spielstand][] = [
   ['umlegen 1', MAKI.umlegen(1, 0.1)],
   ['umlegen 2', MAKI.umlegen(2, 0.3)],
   ['vier Viertel', MAKI.schneiden(2)],
-  ['vom Brett', uebergang(MAKI.anrichten(), 0.2)],
-  ['Maki anrichten', MAKI.anrichten()],
-  ['Maki blueten', MAKI.blueten()],
-  ['Maki ablageHerein', MAKI.ablageHerein(0.3)],
   ['Maki bereit', MAKI.bereit()],
   ['Maki Rest', MAKI.bereit(3)],
 ];
@@ -209,17 +186,18 @@ export const ALLE_STAENDE: [string, Spielstand][] = [
   ['formen', STAENDE.formen()],
   ['auflegen', STAENDE.auflegen()],
   ['andruecken', STAENDE.andruecken()],
-  ['anrichten', STAENDE.anrichten()],
-  ['blueten', STAENDE.blueten()],
-  ['ablageHerein', STAENDE.ablageHerein(0.3)],
   ['bereit', STAENDE.bereit()],
-  ['tellerHinaus', STAENDE.tellerHinaus(0.2)],
 ];
 
 /** Am Finger: der Gegenstand des Handgriffs, etwas aus einer Schüssel, die geholte Zutat. */
 export const amFinger = (ort: Ort): Gezogen => ({ was: 'gegenstand', ort });
-export const ausPlatz = (platz: number, ort: Ort): Gezogen => ({ was: 'zutat', platz, ort });
-export const geholtesBei = (ort: Ort): Gezogen => ({ was: 'geholtes', ort });
+export const ausPlatz = (platz: number, ort: Ort): Gezogen => ({ was: 'zutat', platz, ort, ziel: null });
+export const geholtesBei = (ort: Ort): Gezogen => ({ was: 'geholtes', ort, ziel: null });
+/** Dasselbe Gezogene mit dem Finger über dem Müll. */
+export const inDenMuell = (gezogen: Extract<Gezogen, { was: 'zutat' | 'geholtes' | 'angefangenes' | 'fertiges' | 'vorrat' }>): Gezogen => ({
+  ...gezogen,
+  ziel: { art: 'muell' },
+});
 
 /** Ein voller Quader aus Voxeln der Kantenlänge 1. */
 export const quader = (id: string, breite: number, hoehe: number, tiefe: number, farbe = 'reis'): Modell => ({
@@ -338,19 +316,28 @@ export const MAKI_WUNSCH = (stuecke = 2) => ({ rezept: 'lachs-maki', stuecke });
 
 /** Ein Platz in jeder Lage, von Hand geschrieben. */
 export const GAST = {
-  leer: { zustand: 'leer', gastIn: 5 },
-  kommt: (seit = 1, gast = 'gast-katze') => ({ zustand: 'kommt' as const, gast, seit }),
+  leer: { zustand: 'leer', teller: null, gastIn: 5 },
+  /** Der Gast ist fort, sein Teller noch nicht abgeräumt. */
+  benutzt: { zustand: 'leer', teller: 'benutzt', gastIn: 5 },
+  kommt: (seit = 1, gast = 'gast-katze') => ({ zustand: 'kommt' as const, gast, teller: null, seit }),
   sitzt: (teile: Partial<Sitzt> = {}): Sitzt => ({
     zustand: 'sitzt',
     gast: 'gast-katze',
+    teller: 'frisch',
     bestellung: [NIGIRI_WUNSCH()],
     stuecke: [],
     isst: null,
     pause: null,
     ...teile,
   }),
-  zahlt: (gast = 'gast-katze') => ({ zustand: 'zahlt' as const, gast, preis: 78, trinkgeld: 16 }),
-  geht: (seit = 0, gast = 'gast-katze', aufstehenNach = 0.5) => ({ zustand: 'geht' as const, gast, seit, aufstehenNach }),
+  zahlt: (gast = 'gast-katze') => ({ zustand: 'zahlt' as const, gast, teller: 'frisch' as const, preis: 78, trinkgeld: 16 }),
+  geht: (seit = 0, gast = 'gast-katze', aufstehenNach = 0.5) => ({
+    zustand: 'geht' as const,
+    gast,
+    teller: 'benutzt' as const,
+    seit,
+    aufstehenNach,
+  }),
 } as const;
 
 /** Ein freier Platz vor dem Chef mit diesen Gästen, links zuerst. */

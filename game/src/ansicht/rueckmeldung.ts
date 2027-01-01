@@ -1,6 +1,6 @@
 /**
  * Was ein Handgriff und ein Schnitt sofort zeigen (Design 2.2): sauber ein Glanzstreifen, ordentlich fünf Funken,
- * eigenwillig ein Wackeln. Dazu das Leuchten des Tellers beim Prachtstück (2.6) und
+ * eigenwillig ein Wackeln. Dazu das Leuchten des Sushis beim Prachtstück (2.6) und
  * das Wippen dessen, was gerade nicht geht. Alles kommt zu dem dazu, was `aufstellung` und `bewegung` hingestellt
  * haben, und ist danach wieder weg.
  */
@@ -21,10 +21,10 @@ import {
   Vector3,
 } from 'three';
 import { palette } from '../engine/index.ts';
-import { type Ereignis, type Inhalte, type Note, type Spielstand } from '../schema/index.ts';
-import { offen, type Stueck } from './aufstellung.ts';
+import { type Ereignis, type Gezogen, type Inhalte, type Note, type Spielstand } from '../schema/index.ts';
+import { AM_FINGER, FERTIGES, offen, type Stueck } from './aufstellung.ts';
 import { platzName, TUER } from './lager.ts';
-import { streifen, stueckId, teilId } from './maki.ts';
+import { streifen, stueckId } from './maki.ts';
 import { kippe } from './werkstueck.ts';
 import { TOLERANZ } from './werte.ts';
 
@@ -32,17 +32,10 @@ import { TOLERANZ } from './werte.ts';
 const FUNKEN = { anzahl: 5, kante: 2, hell: 1.6, weg: 8, hoehe: 6 };
 /** Der Glanzstreifen: halbe Breite als Anteil des Werkstücks, Neigung seiner Achse und Helligkeit. */
 const GLANZ = { breite: 0.18, achse: [1, 0.45] as const, hell: 0.7 };
-/** So stark leuchtet der Teller beim Prachtstück, in der Farbe der Laternen. */
-const TELLERLEUCHTEN = 0.28;
+/** So stark leuchtet das Sushi beim Prachtstück, in der Farbe der Laternen. */
+const LEUCHTEN = 0.28;
 
 const farbe = (name: string) => new Color(palette.farben[name]!.farbe);
-
-/** Leuchtet der Teller? Von der letzten Blüte des Prachtstücks an, bis die Blüten verblassen. */
-export function leuchtet({ vorDemChef, ablauf }: Readonly<Spielstand>, { balancing }: Inhalte): boolean {
-  if (ablauf?.art !== 'blueten' || !vorDemChef) return false;
-  const beste = balancing.qualitaetsstufen.at(-1)!;
-  return vorDemChef.stufe === beste.id && ablauf.seit >= vorDemChef.blueten * balancing.ablauf.bluetenAbstand - TOLERANZ;
-}
 
 /** Das Teil, an dem ein Handgriff zu sehen ist: das Geknetete, das Abgelegte, das Angetippte. */
 function bearbeitet(stand: Readonly<Spielstand>, inhalte: Inhalte, id: string): string | null {
@@ -57,7 +50,7 @@ function bearbeitet(stand: Readonly<Spielstand>, inhalte: Inhalte, id: string): 
   if (handgriff.geste === 'linie') return streifen(rezept, handgriff)?.[0]!.modell ?? stueckId(rezept, 0);
   if (handgriff.geste === 'ablegen') {
     const erstes = rezept.werkstuecke[handgriff.gegenstand]?.[0];
-    if (erstes?.neben) return teilId(rezept, erstes.modell, 0);
+    if (erstes?.neben) return erstes.modell;
   }
   const name = handgriff.geste === 'ablegen' ? handgriff.gegenstand : handgriff.aufbau[0]!.modell;
   return rezept.werkstuecke[name]?.at(-1)!.modell ?? name;
@@ -89,13 +82,14 @@ const GLANZSTREIFEN = {
  */
 export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: MeshStandardMaterial, teile: number) {
   const { bewegung: zeiten } = inhalte.balancing;
+  const prachtstueck = inhalte.balancing.qualitaetsstufen.at(-1)!.id;
   const lager = new Group();
   lager.name = 'rueckmeldung';
   szene.add(lager);
 
   const leuchtend = material.clone();
   leuchtend.emissive = farbe('laterne');
-  leuchtend.emissiveIntensity = TELLERLEUCHTEN;
+  leuchtend.emissiveIntensity = LEUCHTEN;
 
   const glanz = new ShaderMaterial({
     ...GLANZSTREIFEN,
@@ -131,12 +125,14 @@ export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: Me
   let handgriff: { teil: string; note: Note; seit: number } | null = null;
   /** Je Name eines Stücks, seit wann es wippt. */
   const wippt = new Map<string, number>();
+  /** Seit dem Fertigen eines Prachtstücks in Bildzeit. `ab` ist der Moment der letzten Blüte. */
+  let leuchtet: { seit: number; ab: number } | null = null;
 
-  /** Was ein Ereignis wippen lässt. Das Fertige auf dem Teller steht zuletzt. */
-  function wippend(ereignis: Ereignis, stuecke: readonly Stueck[]): string | undefined {
+  /** Was ein Ereignis wippen lässt. */
+  function wippend(ereignis: Ereignis): string | undefined {
     if (ereignis.art === 'platzWippt') return platzName(ereignis.platz);
     if (ereignis.art === 'tuerWippt') return TUER;
-    return ereignis.art === 'fertigesWippt' ? stuecke.at(-1)?.name : undefined;
+    return ereignis.art === 'fertigesWippt' ? FERTIGES : undefined;
   }
   const dauer = (note: Note) => (note === 'eigenwillig' ? zeiten.wackeln : zeiten.glanzstreifen);
 
@@ -184,10 +180,12 @@ export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: Me
     stand: Readonly<Spielstand>,
     ereignisse: readonly Ereignis[],
     sekunden: number,
+    gezogen: Gezogen | null,
     stuecke: readonly Stueck[],
     gruppen: readonly Group[],
   ): void => {
     if (handgriff) handgriff.seit += sekunden;
+    if (leuchtet) leuchtet.seit += sekunden;
     for (const [name, seit] of wippt) wippt.set(name, seit + sekunden);
     for (const ereignis of ereignisse) {
       if (ereignis.art === 'handgriffFertig') {
@@ -195,17 +193,21 @@ export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: Me
         handgriff = teil === null ? null : { teil, note: ereignis.note, seit: 0 };
       } else if (ereignis.art === 'geschnitten') {
         handgriff = { teil: `scheibe-${ereignis.nummer}`, note: ereignis.note, seit: 0 };
+      } else if (ereignis.art === 'durchgangFertig') {
+        const ab = (ereignis.blueten - 1) * zeiten.bluetenAbstand;
+        leuchtet = ereignis.stufe === prachtstueck ? { seit: 0, ab } : null;
       }
-      const name = wippend(ereignis, stuecke);
+      const name = wippend(ereignis);
       if (name !== undefined) wippt.set(name, 0);
     }
     if (handgriff && handgriff.seit >= dauer(handgriff.note) - TOLERANZ) handgriff = null;
 
-    // Nur der Teller wechselt das Material, und nur solange er leuchtet.
-    const teller = inhalte.balancing.teller.modell;
-    const hell = leuchtet(stand, inhalte);
+    if (leuchtet && leuchtet.seit >= leuchtet.ab + zeiten.bluetenStehen - TOLERANZ) leuchtet = null;
+    const hell = leuchtet !== null && leuchtet.seit >= leuchtet.ab - TOLERANZ;
+    // Nur das Sushi selbst leuchtet, auch am Finger. Die Netze wandern zwischen den Werkstücken, darum jedes Bild alle.
     stuecke.forEach(({ name }, i) => {
-      if (name === teller) for (const netz of gruppen[i]!.children as Mesh[]) netz.material = hell ? leuchtend : material;
+      const sushi = name === FERTIGES || (name === AM_FINGER && gezogen?.was === 'fertiges');
+      for (const netz of gruppen[i]!.children as Mesh[]) netz.material = hell && sushi ? leuchtend : material;
     });
     for (const [name, seit] of wippt) {
       if (seit >= zeiten.federn - TOLERANZ) {

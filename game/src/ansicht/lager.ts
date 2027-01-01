@@ -1,6 +1,7 @@
 /**
  * Was vom Lager auf der Theke liegt (Design 2.9 und 5): die Schüsseln links, rechts die Lagertür, das offene Regal
- * und die geholte Zutat auf ihrer Unterlage. Alles folgt allein aus Stand, `gezogen` und `ablauf`.
+ * und die geholte Zutat auf ihrer Unterlage. Alles folgt aus Stand, `gezogen` und `ablauf`. Nur wie weit etwas nach einem
+ * Sushi oder dem Müll wieder hereingeglitten ist, läuft in Bildzeit und kommt von außen (`herein`).
  */
 import { type Gezogen, type Inhalte, lage, type Ort, rezeptDesDurchgangs, type Spielstand, type Zutat } from '../schema/index.ts';
 import type { Stueck, Teil } from './stueck.ts';
@@ -17,6 +18,16 @@ const UNTERLAGE = 'unterlage';
 
 /** So groß, als längste Seite in %B, ist eine Zutat, die in ihre Schüssel gleitet. */
 export const IN_DER_SCHUESSEL = 12;
+/** So groß ist, was über dem Müll am Finger hängt: Es passt hinein. */
+export const IM_MUELL = 14;
+
+/** Wie weit Ablage und Lagertür (`rechts`) und die Zutatenreihe (`reihe`) in Bildzeit hereingeglitten sind, 0 bis 1. */
+export type Herein = { rechts: number; reihe: number };
+export const GANZ_DA: Herein = { rechts: 1, reihe: 1 };
+
+/** Der Finger ist über dem Müll: Was von derselben Stelle kommt, hängt mit daran. */
+export const ueberDemMuell = (gezogen: Gezogen | null): boolean =>
+  gezogen !== null && 'ziel' in gezogen && gezogen.ziel?.art === 'muell';
 /** So weit kippt eine abgeschnittene Scheibe auf dem Weg zu den anderen, in Grad, und so hoch hebt sie dabei ab. */
 const KIPPEN = 55;
 const HUB = 4;
@@ -39,7 +50,6 @@ export function rechtsDa(stand: Readonly<Spielstand>, { rezepte, balancing }: In
   switch (lage(stand)) {
     case 'frei':
     case 'bereit':
-    case 'tellerHinaus':
       return 1;
     case 'uebergang': {
       // Nur beim ersten Übergang gleiten sie hinaus, danach sind sie weg. Wer mit dem Ablegen der ersten Zutat
@@ -53,8 +63,6 @@ export function rechtsDa(stand: Readonly<Spielstand>, { rezepte, balancing }: In
       return stand.geholt ? null : weich(seit / ablauf.regalZu);
     case 'eingeraeumt':
       return weich(seit / ablauf.eingeraeumt);
-    case 'ablageHerein':
-      return weich(seit / ablauf.ablageHerein);
     default:
       return null;
   }
@@ -65,41 +73,40 @@ export function rechtsDa(stand: Readonly<Spielstand>, { rezepte, balancing }: In
  * `reiheWeg` brauchen den ganzen Platz.
  */
 export function reiheDa(stand: Readonly<Spielstand>, { rezepte, balancing }: Inhalte): number | null {
-  const { durchgang, vorDemChef } = stand;
-  const seit = stand.ablauf?.seit ?? 0;
-  if (durchgang) {
-    const { handgriffe } = rezeptDesDurchgangs(durchgang, rezepte) ?? { handgriffe: [] };
-    const nummer = durchgang.handgriffe.length;
-    if (!handgriffe[nummer]?.reiheWeg) return 1;
-    const gleitet = lage(stand) === 'uebergang' && !handgriffe[nummer - 1]?.reiheWeg;
-    return gleitet ? 1 - weich(seit / balancing.ablauf.uebergang) : null;
-  }
-  if (!rezepte.find(({ id }) => id === vorDemChef?.rezept)?.handgriffe.at(-1)!.reiheWeg) return 1;
-  if (lage(stand) === 'blueten') return null;
-  return lage(stand) === 'ablageHerein' ? weich(seit / balancing.ablauf.ablageHerein) : 1;
+  const { durchgang } = stand;
+  if (!durchgang) return 1;
+  const { handgriffe } = rezeptDesDurchgangs(durchgang, rezepte) ?? { handgriffe: [] };
+  const nummer = durchgang.handgriffe.length;
+  if (!handgriffe[nummer]?.reiheWeg) return 1;
+  const gleitet = lage(stand) === 'uebergang' && !handgriffe[nummer - 1]?.reiheWeg;
+  return gleitet ? 1 - weich(stand.ablauf!.seit / balancing.ablauf.uebergang) : null;
 }
 
 /** Wo etwas steht, das von rechts kommt und dorthin verschwindet. `da` wie bei `rechtsDa`. */
 export const vonRechts = (ort: Ort, breite: number, da: number): Ort => zwischen([hinterDemRand(1, breite), ort[1]], ort, da);
 
 /** Die Schüsseln mit ihrem Inhalt und der Platz für Nori. Wenn sie gehen, dann nach links. */
-function schuesseln(stand: Readonly<Spielstand>, inhalte: Inhalte): Stueck[] {
-  const da = reiheDa(stand, inhalte);
-  if (da === null) return [];
+function schuesseln(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezogen | null, herein: number): Stueck[] {
+  const steht = reiheDa(stand, inhalte);
+  if (steht === null) return [];
+  const da = Math.min(steht, herein);
+  /** Über dem Müll hängt der ganze Inhalt am Finger, die Schüssel steht leer da. */
+  const leert = gezogen?.was === 'zutat' && ueberDemMuell(gezogen) ? gezogen.platz : -1;
   const { plaetze, breite } = inhalte.balancing.zutatenreihe;
   return plaetze.map(({ modell, ort }, platz) => {
     const inhalt = stand.zutatenreihe[platz];
     const zutat = inhalt ? zutatVon(inhalte, inhalt.zutat) : undefined;
     const teile = einzeln(platzName(platz), modell);
-    if (zutat) teile.push(...einzeln(inhaltId(platz), fuellmodell(zutat, inhalt!.menge)));
+    if (zutat && platz !== leert) teile.push(...einzeln(inhaltId(platz), fuellmodell(zutat, inhalt!.menge)));
     const dort = zwischen([hinterDemRand(-1, breite), ort[1]], ort, da);
     return { name: platzName(platz), ort: dort, teile, auf: null, fest: true };
   });
 }
 
-function tuer(stand: Readonly<Spielstand>, inhalte: Inhalte): Stueck[] {
-  const da = rechtsDa(stand, inhalte);
-  if (da === null) return [];
+function tuer(stand: Readonly<Spielstand>, inhalte: Inhalte, herein: number): Stueck[] {
+  const steht = rechtsDa(stand, inhalte);
+  if (steht === null) return [];
+  const da = Math.min(steht, herein);
   const { modell, ort, breite } = inhalte.balancing.lager.tuer;
   return [{ name: TUER, ort: vonRechts(ort, breite, da), teile: einzeln(TUER, modell), auf: null, fest: true }];
 }
@@ -196,7 +203,8 @@ function geholtes(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezoge
   const { modell, ort } = zutat.unterlage;
   // Das Regal ist so breit wie kein Brett, damit ist auch jede Unterlage ganz draußen.
   const unter = vonRechts(ort, lager.regal.breite, da);
-  const brett: Stueck = { name: UNTERLAGE, ort: unter, teile: einzeln(UNTERLAGE, modell), auf: null, fest: true };
+  const hinaus = vonRechts(ort, lager.regal.breite, 0);
+  const brett: Stueck = { name: UNTERLAGE, ort: unter, teile: einzeln(UNTERLAGE, modell), auf: null, fest: true, hinaus };
   const liegt = zutatStueck(stand, inhalte, zutat);
 
   if (wo === 'eingeraeumt') {
@@ -208,17 +216,17 @@ function geholtes(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezoge
     const drin = { ...liegt, ort: dort, auf: platzName(platz), ...(nur === undefined && { hoechstens: IN_DER_SCHUESSEL }) };
     return [brett, drin];
   }
-  if (wo === 'geholt' && gezogen?.was === 'geholtes') {
+  if (gezogen?.was === 'geholtes') {
     const { auf: _, ...frei } = liegt;
-    return [brett, { ...frei, ort: gezogen.ort, schwebt: true }];
+    return [brett, { ...frei, ort: gezogen.ort, schwebt: true, fest: false, ...(ueberDemMuell(gezogen) && { hoechstens: IM_MUELL }) }];
   }
   return [brett, { ...liegt, ort: [liegt.ort[0] + unter[0] - ort[0], liegt.ort[1]], fest: wo !== 'geholt' }];
 }
 
 /** Alles vom Lager, was laut Stand daliegt, in der Reihenfolge, in der eines auf dem anderen liegt. */
-export const lager = (stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezogen | null): Stueck[] => [
-  ...schuesseln(stand, inhalte),
-  ...tuer(stand, inhalte),
+export const lager = (stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezogen | null, herein = GANZ_DA): Stueck[] => [
+  ...schuesseln(stand, inhalte, gezogen, herein.reihe),
+  ...tuer(stand, inhalte, herein.rechts),
   ...regal(stand, inhalte),
   ...geholtes(stand, inhalte, gezogen),
 ];
