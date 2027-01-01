@@ -32,24 +32,15 @@
       "aufbau": [{ "modell": "reisballen", "ort": [0, 10] }],
       "gegenstand": "lachsscheibe",
       "start": { "zutat": "lachs" },
-      "ziel": [0, 10],
-      "versatz": "auflegen"
+      "ziel": [0, 10]
     },
     {
       "id": "andruecken",
       "geste": "tippen",
-      "aufbau": [{ "modell": "nigiri", "ort": [0, 0] }],
-      "markierungen": [[-10, 0], [10, 0]],
+      "aufbau": [{ "modell": "nigiri", "ort": [0, 10] }],
+      "markierungen": [[-10, 10], [10, 10]],
       "rueckt": "fisch-auflegen"
-    },
-    {
-      "id": "anrichten",
-      "geste": "ablegen",
-      "aufbau": [{ "modell": "teller", "ort": [0, 16], "von": [75, 16] }],
-      "gegenstand": "nigiri",
-      "start": [0, -26],
-      "ziel": [0, 16],
-      "versatz": "anrichten"
     }
-  ]
+  ],
+  "fertig": { "stueck": "nigiri", "breite": 34, "hoehe": 16, "orte": [[0, 10]] }
 }
