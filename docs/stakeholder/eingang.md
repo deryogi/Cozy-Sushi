@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-069**.
+Die nächste freie Nummer ist **E-070**.
 
 ## Einträge
+
+### E-069 · 2027-01-01 · Antwort
+Zur Frage des Leads zu E-066: „Du wolltest, dass man Zutaten mit Deckel zurück ins Lager schiebt, statt sie wegzuwerfen. Soll jetzt beides gehen, Lager zum Aufheben und Müll zum Loswerden?"
+
+> Hmmm ja sonst haben wir vorbereitete Zutaten im Lager und ganze. Wir machen keine Deckel und einlagern sondern einen Müll
+
+- Status: offen
+- Daraus wurde: (offen; B-156 „Schüssel mit Deckel zurück ins Lager" entfällt, stattdessen ein Müll für Fertiges vor dem Chef und für den Inhalt der Schüsseln)
+- Anmerkung: Ändert E-059. Noch offen beim Stakeholder: die vier Vorschläge zum Teller (E-065) und die Lage bei der Sackgasse (E-066).
 
 ### E-068 · 2027-01-01 · Feedback
 Der in E-067 angekündigte weitere Punkt zu Probierstand 0.5.0-probe.1.
