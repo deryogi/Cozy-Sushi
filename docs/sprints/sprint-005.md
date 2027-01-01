@@ -53,6 +53,35 @@ Sammelzweig `s5` (vom Stand `s4` mit den Lachsstreifen). Reihenfolge laut archit
 - Design nachgezogen (game-designer, `963cbe5`): Nigiri 3 Handgriffe, Maki 7; Tellerstapel bei (0, 45,5), Müll bei (−6, −36); Inventar in 2.9; Liste „Entfällt" in 2.10. Einsortiert (product-owner): Etappe 2 B-171 bis B-177, Etappe 3 B-178 bis B-184, später B-185 Spülen, B-186 Geschirr-Inventar. **Fragen an den Stakeholder:** Nachkaufen per Tipp, ohne Geld aufs Haus? Prachtstück: Sushi selbst leuchtet 1 s warm? Müll leert die ganze Schüssel? Angefangenes Sushi in den Müll (Designer: nein, Lead: ja)?
 - Gestartet: B-171 Vertrag (architekt), Sammelzweig `s5b` in `/home/claude/wt/s5b`.
 
+### Etappe 2: ohne Teller, Gästeteller, Müll, Reis direkt
+
+- E-076 (Stakeholder): Prachtstück leuchtet am Sushi selbst; Nachkaufen per Tipp im Regal, ohne Geld eine Einheit aufs Haus; ein Zug leert die ganze Schüssel; auch Angefangenes darf in den Müll („das Zeug was aufm Tisch liegt nicht wegräumen zu können wäre unnatürlich"). Design nachgezogen (`9cf5de3`), Müll bei (−6, −50).
+- Er gab frei, die Etappe heute noch fertig zu bauen („Du kannst die Etappe noch abschließen"), mit Blick auf die Tokens; Etappe 3 (Inventar) beginnt erst in der nächsten Sitzung.
+- B-171 Vertrag (architekt, `3119a74`, Entscheidung 0016): `plaetze[].teller` (null, `frisch`, `benutzt`), `kenntHinstellen`, `kenntAbraeumen`; Abläufe `blueten`, `ablageHerein`, `tellerHinaus` und `vorDemChef.stufe`/`.blueten` entfallen (Blüten, Leuchten, Hereingleiten sind nur noch Bildzeit); Ereignisse `tellerHingestellt`, `tellerAbgeraeumt`, `tellerFehlt`, `weggeworfen`; `griffAmTresen` ersetzt `kassierplatz`, `sitztFest` ist weg; Rezept mit `fertig` und `klumpen`. Vorgriff Inventar: Feld `lager` neben `zutatenreihe`, `geholt` bekommt `menge`. Aufträge in `docs/sprints/sprint-005b-datenvorlage.md`.
+- B-172 Daten (game-designer, `41fa7d5`): Nigiri 3 Handgriffe, Maki 7; `gaeste.stapel.greifen.von` 29 statt 37 (kurze Bildschirme), Teller bleibt 37. Offen: Auf 360×640 ist der benutzte Teller fast nur oberhalb seines Bilds greifbar (Empfehlung des Designers: auch dort 29).
+- B-177 Teil 1 (engine-entwickler, `17488c8`): „Inhalte prüfen" und `main.ts` nach dem neuen Vertrag. Sein Versäumnis, selbst gemeldet: dreimal Tests mit Chrome ohne die Sperre (FA-005).
+- B-176 Oberfläche (ui-entwickler, `6ccfcb0`): Blüten und Name in Bildzeit ab `durchgangFertig`, ohne Sperre; 28 Tests grün.
+- B-175 Modelle (technical-artist, `d1ab78a`, `47c1fd1`; Bild vom Lead angesehen): `gaesteteller`, `gaesteteller-benutzt`, `tellerstapel`, `muell`, `muell-offen`; Servierbrett gelöscht. Reissäcke im Regal bleiben bis Etappe 3.
+- B-173 Regeln (gameplay-entwickler, `da772f3`, `5039dff`, `f4f5262`): alle sechs Kriterien, 446 Tests grün; die Sackgasse aus E-070 löst ein Zug.
+- B-174 Ansicht (gameplay-entwickler, `5d3b624`, `52f183d`; Bilder `/tmp/cozy-sushi/s5b-ansicht/`, vom Lead angesehen): 378 Tests grün samt Chrome; gestelltes vollstes Bild 145 von 150 Zeichenaufrufen (ruhende Stücke je Sorte ein InstancedMesh).
+- B-177 Teil 2 (engine-entwickler, `2d6c6e1`): Browsertest spielt Faden, Schieben ohne Teller, die Sackgasse E-070, Wurf mit halb verstrichenem Reis, geleerte Schüssel, App-Wechsel beim Essen. **Befund, behoben:** Die Hilfe-Hand kam nach dem ersten Teller und dem ersten Nigiri erst nach gut 4 s (`hilfe.ts`, Anlasswechsel im selben Bild; gameplay-entwickler, `faa86c3`). Die Lehre aus Etappe 1 hat gehalten: Dateien einzeln grün, dann **ein** voller Lauf, grün: 1506 schnelle Tests, 19 Browsertests, 22 min 17 s; höchstens 139 Zeichenaufrufe. Unschön, offen: Hilfe-Hand und Blüten liegen nach dem ersten Nigiri übereinander; die mittlere Blüte über dem Maki stößt an den Tellerstapel.
+- Die Umgebung startete während des Spieltests einmal neu; der Agent wurde fortgesetzt, nichts ging verloren.
+- E-077 bis E-079 (Stakeholder, am Bild der Ansicht): Prachtstück kräftiger, mit kleinem Partikeleffekt („Du entscheidest": ja, Funken); **Mülleimer wieder weg** („den finde ich störend"), stattdessen wegwischen, nach unten zum Betrachter, ohne versehentliches Auslösen (Vorschlag des Leads: zählt, wenn unten über den Rand der Arbeitsfläche hinausgezogen und losgelassen wird). Beides auf seinen Wunsch nicht mehr heute, sondern zu Beginn der nächsten Etappe.
+- Sammelzweig `s5b` in den Hauptzweig zusammengeführt (`1528e49`).
+- **Probierstand 0.5.0-probe.2 veröffentlicht** (Hauptzweig `b7d870d`, `gh-pages` `7e5e4c7`; Spielcode gleich dem Stand des grünen Komplettlaufs, davor Build und 19 Browsertests grün; vom Lead nachgesehen). Jetzt entscheidet das Urteil des Stakeholders.
+
+## Hier geht es weiter (Stand Ende der Sitzung vom 2027-01-01)
+
+Der Stakeholder hat die Sitzung mit Etappe 2 beendet (Tokens für Montag). Nichts läuft mehr, alles ist im Hauptzweig und gepusht. Online: 0.5.0-probe.2.
+
+1. **Zuerst sein Urteil zu 0.5.0-probe.2 einholen** (Gästeteller, ohne Teller fertig, Reis direkt, Wegwerfen). Eingang ab E-080.
+2. **Etappe 3 beginnt mit zwei kleinen Dingen aus E-077 bis E-079** (der product-owner vergibt die IDs, ab B-187): Mülleimer weg, stattdessen wegwerfen durch Hinausziehen nach unten über den Rand der Arbeitsfläche (Design 2.7 „Der Müll", Entscheidung 0016, Daten `muell`, Modelle `muell`/`muell-offen` löschen, Tests `inDenMuell` in `tests/spieler.ts`, `wirfWeg`/`MUELL` in `bedienen.browser.ts`, `MUELL` in `start.browser.ts`); Prachtstück kräftiger mit Funken. Dazu die beiden unschönen Stellen: Hilfe-Hand und Blüten übereinander nach dem ersten Nigiri; mittlere Maki-Blüte stößt an den Tellerstapel.
+3. **Dann Inventar mit Nachkaufen** (B-178 bis B-184; Design 2.9 „Inventar mit Anzahlen", vom Stakeholder bestätigt in E-076; Vorgriff in Entscheidung 0016: Feld `lager`, `geholt.menge`). Regal zeigt den Bestand, Reissäcke entfallen (E-074).
+4. Danach Version 0.5.0 und Sprintbericht (Ergebnis, Für den Stakeholder, Für das Team); Vergleich mit Sprint 3 und 4 für FA-007/FA-008 und Vorschlag, ob sie in die Vorlage gehen (`/factory-rueckmelden`).
+5. Offen beim Stakeholder: Gurke und Avocado in Sprint 6 (Vorschlag des product-owner)? Ältere Fragen stehen im Backlog unter „Wartet auf den Stakeholder".
+6. Aufräumen am Sprintende: `docs/sprints/sprint-005b-datenvorlage.md` löschen; alter Name „Pfötchen" in `vision.md`, `roadmap.md`, `architektur*.md`; `docs/architektur.md` teilen; Browsertests kürzen (voller Lauf 22 Minuten); `docs/architektur-bedienen.md` in `docs/team/rollen.md` beim architekt nachtragen.
+7. Arbeitsweise, die sich bewährt hat: Vertrag und Datenvorlage zuerst; ein Paket je Rolle in eigenem Arbeitsbaum vom Sammelzweig; Hinweise zwischen Rollen direkt weitergeben; neue Browsertests einzeln grün, dann genau ein voller Lauf nach dem letzten Zusammenführen.
+
 ## Ergebnis
 
 ## Für den Stakeholder

@@ -4,7 +4,7 @@ Ein Spiel, entwickelt von einem KI-Agententeam. Der Stakeholder gibt Richtung un
 
 ## Stand
 
-**Phase 1: Prototyp.** Sprint 4 ist seit dem 2027-01-01 abgeschlossen, Bericht in `docs/sprints/sprint-004.md`. Sprint 5 läuft: Bedienen (Gäste bestellen, essen, zahlen und gehen, neue kommen), danach in einer zweiten Etappe weitere Zutaten und Sorten. Später Speichern, Reiszubereitung (Reihenfolge des Stakeholders, E-049 bis E-060).
+**Phase 1: Prototyp.** Sprint 5 läuft (Bericht und „Hier geht es weiter" in `docs/sprints/sprint-005.md`). Etappe 1 (Bedienen) und Etappe 2 (ohne Teller in der Mitte, Gästeteller, Wegwerfen, Reis direkt) sind gebaut; online ist der Probierstand 0.5.0-probe.2. Als Nächstes: Mülleimer weg (Wegwerfen durch Hinausziehen nach unten), Inventar mit Nachkaufen, dann Version 0.5.0. Danach Sprint 6 mit Gurke und Avocado, später Speichern (Reihenfolge des Stakeholders, E-049 bis E-079).
 
 Ein cozy Sushi-Restaurant fürs Handy: Du fängst mit einer Theke und zwei Hockern an, machst Sushi von Hand und baust mit dem Verdienten in Ruhe dein Restaurant aus. Kein Zeitdruck, kein Scheitern.
 
