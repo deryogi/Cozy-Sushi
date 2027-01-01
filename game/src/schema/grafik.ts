@@ -98,6 +98,8 @@ export const Szene = z
      * - y unter 0: tiefer Spiegel, nur für eine Oberfläche bei y = 0 wie die Theke. Die Schicht liegt dann nicht bei y,
      *   sondern immer bei 0.05. Was ganz hinter ihrer hinteren Kante steht (kleineres z), wird nur für das Spiegelbild
      *   angehoben, ab 20 Einheiten Abstand um das Doppelte der Tiefe: bei y = -42 um 84.
+     *   Ausnahme Gäste: Netze, deren Name mit `gast-` beginnt, werden an jedem Ort um 12 angehoben, höchstens aber
+     *   um das Doppelte der Tiefe. So läuft ihr Spiegelbild mit ihnen.
      *
      * Ein gewöhnlicher Spiegel unter y = 0, etwa auf dem Restaurantboden, ist damit nicht möglich. Er ergäbe
      * ohne Fehlermeldung eine Schicht bei 0.05, die als Schleier über dem Boden schwebt und verdeckt, was dahinter steht.

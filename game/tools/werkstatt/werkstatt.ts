@@ -28,11 +28,18 @@ function stelleModellAuf(canvas: HTMLCanvasElement, id: string, drehung: number,
   return buehne;
 }
 
+/** Zeigt eine Szene wie im Spiel, `zeit` Sekunden nach dem ersten Bild. Ohne Angabe (`null`) sitzen die Gäste. */
+function stelleSzeneMitZeitAuf(canvas: HTMLCanvasElement, id: string, zeit: string | null): Buehne {
+  const buehne = stelleSzeneAuf(canvas, id);
+  if (zeit !== null) buehne.zeigeAuftritt(Number(zeit));
+  return buehne;
+}
+
 const auftrag = new URLSearchParams(location.search);
 const canvas = document.querySelector('canvas')!;
 const szene = auftrag.get('szene');
 const buehne = szene
-  ? stelleSzeneAuf(canvas, szene)
+  ? stelleSzeneMitZeitAuf(canvas, szene, auftrag.get('zeit'))
   : stelleModellAuf(canvas, auftrag.get('modell')!, Number(auftrag.get('drehung')), Number(auftrag.get('neigung')));
 
 buehne.setzeGroesse(window.innerWidth, window.innerHeight, window.devicePixelRatio);

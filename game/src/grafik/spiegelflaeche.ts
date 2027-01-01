@@ -5,6 +5,14 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const OBERFLAECHE = 0.05;
 /** Über diese Strecke hinter der Fläche wächst das Anheben von nichts auf den vollen Wert, damit nichts springt. */
 const UEBERGANG = 20;
+/** Netze mit diesem Namensanfang sind Gäste. `baueModell` benennt jedes Netz nach seinem Modell. */
+export const GAST = 'gast-';
+/**
+ * So weit wird ein Gast fürs Spiegelbild angehoben, egal wo er steht. Hinge das wie bei allem anderen vom Abstand
+ * zur Theke ab, rutschte sein Spiegelbild beim Hoppeln und Hüpfen gegen ihn. Am Tresen ergibt der Wert das
+ * bestätigte Bild. Weit hinten liegt das Spiegelbild hinter dem Lack und ist nicht zu sehen.
+ */
+const GAST_HUB = 12;
 
 /**
  * Durchsichtige Schicht, die über einer normal beleuchteten Oberfläche liegt und die Umgebung spiegelt.
@@ -120,6 +128,7 @@ const LACKSCHICHT = {
  * Spiegelfläche, deren Ort unter der Oberfläche liegen darf (y < 0). Dann heißt das: Die Schicht liegt
  * trotzdem auf der Oberfläche, und was ganz hinter ihr steht, spiegelt sich, als läge der Spiegel so tief.
  * Was auf der Fläche steht, spiegelt sich weiter richtig, direkt an seiner Unterseite.
+ * Gäste spiegeln sich überall, als läge der Spiegel gleich wenig tief (`GAST_HUB`).
  */
 class Spiegelflaeche extends Reflector {
   override updateMatrixWorld(erzwingen?: boolean): void {
@@ -129,7 +138,8 @@ class Spiegelflaeche extends Reflector {
 }
 
 /**
- * Hebt für die Dauer des Spiegelbilds an, was ganz hinter `kante` steht, und gibt das Zurücksetzen zurück.
+ * Hebt für die Dauer des Spiegelbilds an, was ganz hinter `kante` steht (um `hub`) und die Gäste (immer um
+ * `GAST_HUB`), und gibt das Zurücksetzen zurück.
  * Ein um das Doppelte gehobener Gegenstand sieht im Spiegel aus wie an einem entsprechend tieferen Spiegel.
  */
 function hebeHintergrund(szene: Object3D, kante: number, hub: number): () => void {
@@ -137,10 +147,12 @@ function hebeHintergrund(szene: Object3D, kante: number, hub: number): () => voi
   const kasten = new Box3();
   szene.traverse((ding) => {
     if (!(ding instanceof Mesh) || ding instanceof Reflector) return;
-    const dahinter = Math.min(1, (kante - kasten.setFromObject(ding).max.z) / UEBERGANG);
-    if (dahinter <= 0) return;
+    const um = ding.name.startsWith(GAST)
+      ? Math.min(GAST_HUB, hub)
+      : hub * Math.min(1, (kante - kasten.setFromObject(ding).max.z) / UEBERGANG);
+    if (um <= 0) return;
     vorher.push([ding, ding.position.y]);
-    ding.position.y += hub * dahinter;
+    ding.position.y += um;
   });
   return () => {
     for (const [ding, y] of vorher) {

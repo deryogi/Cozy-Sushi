@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -25,6 +25,8 @@ const TYPEN: Record<string, string> = {
 };
 const HANDY = { deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const HOCH = { width: 390, height: 844 };
+/** Höchster Anteil Bildpunkte, die zwischen zwei Bildern abweichen dürfen, die denselben Moment zeigen sollen. */
+const GLEICH = 0.002;
 
 let server: Server;
 let adresse: string;
@@ -72,7 +74,7 @@ async function oeffneSpiel(format: { width: number; height: number }, pixeldicht
   return { seite, fehler, fremd };
 }
 
-/** Anzahl verschiedener Farben, und der Anteil Bildpunkte, die vom zweiten Bild abweichen. */
+/** Anzahl verschiedener Farben, und der Anteil Bildpunkte, die vom zweiten Bild abweichen, im Ganzen und je Bildhälfte. */
 function vergleiche(seite: Page, bild: Buffer, vorlage: Buffer) {
   return seite.evaluate(
     async ([a, b]) => {
@@ -88,18 +90,24 @@ function vergleiche(seite: Page, bild: Buffer, vorlage: Buffer) {
       const ende = eins.width * Math.floor(eins.height * 0.95) * 4;
       const farben = new Set<number>();
       let abweichend = 0;
+      const haelften = [0, 0];
       for (let i = 0; i < ende; i += 4) {
         farben.add((eins.data[i]! << 16) | (eins.data[i + 1]! << 8) | eins.data[i + 2]!);
-        if ([0, 1, 2].some((k) => Math.abs(eins.data[i + k]! - zwei.data[i + k]!) > 16)) abweichend += 1;
+        if ([0, 1, 2].some((k) => Math.abs(eins.data[i + k]! - zwei.data[i + k]!) > 16)) {
+          abweichend += 1;
+          haelften[(i / 4) % eins.width < eins.width / 2 ? 0 : 1]! += 1;
+        }
       }
-      return { farben: farben.size, anteil: abweichend / (ende / 4) };
+      const [links, rechts] = haelften.map((zahl) => zahl / (ende / 8));
+      return { farben: farben.size, anteil: abweichend / (ende / 4), links: links!, rechts: rechts! };
     },
     [bild.toString('base64'), vorlage.toString('base64')],
   );
 }
 
-async function renderInDerWerkstatt(szene: string) {
-  const seite = await browser.newPage({ viewport: HOCH, deviceScaleFactor: 2 });
+/** `szene` darf weitere Angaben der Werkstattseite mitbringen, etwa `theke&zeit=0`. */
+async function renderInDerWerkstatt(szene: string, pixeldichte = HANDY.deviceScaleFactor) {
+  const seite = await browser.newPage({ viewport: HOCH, deviceScaleFactor: pixeldichte });
   await seite.goto(`${werkstatt.resolvedUrls!.local[0]}tools/werkstatt/index.html?szene=${szene}`);
   await seite.waitForSelector('body[data-fertig]', { timeout: 60_000 });
   const bild = await seite.screenshot();
@@ -108,11 +116,53 @@ async function renderInDerWerkstatt(szene: string) {
   return { bild, messwerte };
 }
 
+/**
+ * Öffnet den Build mit gestellter Uhr: Sie steht, bis der Test sie vorstellt, und jedes Vorstellen um 0,1 s zeichnet
+ * genau ein Bild. Mehr Bildzeit zählt die Bildschleife je Bild nicht. So hängt nichts davon ab, wie schnell Chrome ist.
+ */
+async function oeffneMitGestellterUhr(pixeldichte: number) {
+  const seite = await browser.newPage({ viewport: HOCH, ...HANDY, deviceScaleFactor: pixeldichte });
+  const fehler: string[] = [];
+  seite.on('pageerror', (e) => fehler.push(e.message));
+  seite.on('console', (m) => m.type() === 'error' && fehler.push(m.text()));
+  await seite.clock.install({ time: 0 });
+  await seite.clock.pauseAt(1000);
+  await seite.goto(adresse);
+  await seite.waitForSelector('.version');
+  let zehntel = 0;
+  /** Zeichnet Bild für Bild weiter bis `sekunden` Bildzeit und fotografiert. */
+  const bildBei = async (sekunden: number) => {
+    for (; zehntel < Math.round(sekunden * 10); zehntel++) await seite.clock.fastForward(100);
+    return seite.screenshot();
+  };
+  return { seite, fehler, bildBei };
+}
+
+/**
+ * Lässt Bildzeit vergehen, bis das Spiel wie die Vorlage aussieht und so stehen bleibt. Ein einzelner Treffer genügt
+ * nicht: Kurz vor dem Ende gleicht die Haltung eines Gasts für einen Moment der sitzenden.
+ */
+async function warteAufBild({ seite, bildBei }: Awaited<ReturnType<typeof oeffneMitGestellterUhr>>, vorlage: Buffer) {
+  let vorher: Buffer | undefined;
+  let anteil = 1;
+  for (let sekunden = 0.5; sekunden <= 8; sekunden += 0.5) {
+    const bild = await bildBei(sekunden);
+    ({ anteil } = await vergleiche(seite, bild, vorlage));
+    if (anteil > 0.01) vorher = undefined;
+    else if (vorher && (await vergleiche(seite, bild, vorher)).anteil <= GLEICH) return bild;
+    else vorher = bild;
+  }
+  throw new Error(`Nach 8 s Bildzeit sieht das Spiel nicht dauerhaft wie die Vorlage aus, zuletzt wichen ${(anteil * 100).toFixed(1)} % ab.`);
+}
+
 describe('Startbild', () => {
-  test('ist die Szene theke', async () => {
-    const { seite } = await oeffneSpiel(HOCH);
-    const start = await seite.screenshot({ path: join(ordner, 'start.png') });
+  // Eigene Zeitgrenze: Bei doppelter Pixeldichte zeichnet Software-Rendering rund 40 Bilder je eine halbe Sekunde und mehr.
+  test('ist nach dem Auftritt die Szene theke mit sitzenden Gästen', { timeout: 300_000 }, async () => {
     const theke = await renderInDerWerkstatt('theke');
+    const spiel = await oeffneMitGestellterUhr(HANDY.deviceScaleFactor);
+    const { seite } = spiel;
+    const start = await warteAufBild(spiel, theke.bild);
+    writeFileSync(join(ordner, 'start.png'), start);
     const { farben, anteil } = await vergleiche(seite, start, theke.bild);
     await seite.close();
 
@@ -176,6 +226,42 @@ describe('Startbild', () => {
     }
     await seite.close();
     expect(fehler).toEqual([]);
+  });
+});
+
+describe('Auftritt der Gäste (B-113)', () => {
+  test('im Build ist die Theke erst leer, dann bewegt sich etwas, am Ende sitzen beide Gäste und bleiben sitzen', async () => {
+    // Einfache Pixeldichte, um Zeit zu sparen. Die doppelte prüft der Startbildtest.
+    const leer = (await renderInDerWerkstatt('theke&zeit=0', 1)).bild;
+    const voll = (await renderInDerWerkstatt('theke', 1)).bild;
+
+    const { seite, fehler, bildBei } = await oeffneMitGestellterUhr(1);
+    const abweichung = async (eins: Buffer, zwei: Buffer) => (await vergleiche(seite, eins, zwei)).anteil;
+
+    const anfang = await bildBei(0.1);
+    expect(await abweichung(anfang, leer), 'zu Beginn die leere Theke').toBeLessThanOrEqual(GLEICH);
+    expect(await abweichung(anfang, voll), 'zu Beginn sitzt noch niemand').toBeGreaterThan(0.01);
+
+    // Katze beim Sprung auf den Hocker, Frosch noch unterwegs.
+    const unterwegs = await bildBei(2.7);
+    const weiter = await bildBei(3.3);
+    for (const bild of [unterwegs, weiter]) {
+      expect(await abweichung(bild, leer), 'unterwegs ist jemand zu sehen').toBeGreaterThan(0.01);
+      expect(await abweichung(bild, voll), 'unterwegs sitzen noch nicht beide').toBeGreaterThan(0.01);
+    }
+    expect(await abweichung(unterwegs, weiter), 'dazwischen bewegt sich etwas').toBeGreaterThan(0.01);
+
+    const ende = await bildBei(5);
+    // Zum Ansehen, wenn etwas rot wird.
+    for (const [name, bild] of Object.entries({ anfang, unterwegs, weiter, ende })) writeFileSync(join(ordner, `auftritt-${name}.png`), bild);
+    expect(await abweichung(ende, voll), 'am Ende wie das Werkstattbild der sitzenden Gäste').toBeLessThanOrEqual(GLEICH);
+    const gegenLeer = await vergleiche(seite, ende, leer);
+    expect(gegenLeer.links, 'links sitzt jemand').toBeGreaterThan(0.01);
+    expect(gegenLeer.rechts, 'rechts sitzt jemand').toBeGreaterThan(0.01);
+
+    expect(await abweichung(await bildBei(7), ende), 'danach bleibt es still').toBeLessThanOrEqual(GLEICH);
+    expect(fehler).toEqual([]);
+    await seite.close();
   });
 });
 
