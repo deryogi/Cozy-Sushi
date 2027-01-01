@@ -535,7 +535,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 - **Wer bekommt sie? (V)** Der Gast auf der Seite, auf der der Finger gerade ist: x unter 0 links, x über 0 rechts, bei genau 0 wie zuletzt, zu Beginn links. Zwei Ausnahmen helfen beim Zielen: Ist der Finger in der Mitte (x von −10 bis 10) und fehlt die Sorte nur einem Gast, bekommt er sie. Sitzt auf der Seite des Fingers kein hungriger Gast, bekommt sie der andere, aber nur, wenn sie ihm fehlt.
 - Fehlt dem Gast die Sorte, leuchtet seine Sprechblase, solange die Stücke zu ihm unterwegs sind. Fehlt sie ihm nicht, leuchtet sie nicht. Wechselt der Gast, passt sich die Zahl der schwebenden Stücke in 0,1 Sekunden an.
-- **Zu kurz geschoben, kein Gast für die Stücke oder auf dem Servierbrett kein Platz:** Die Stücke gleiten in 0,2 Sekunden dorthin zurück, wo sie lagen. Ist niemand hungrig, heben sich Stücke auf der Ablage gar nicht erst, es wippt einmal die Art, deren Stück dem Finger am nächsten liegt.
+- **Zu kurz geschoben, kein Gast für die Stücke, der gewählte Gast nimmt gerade nichts an oder auf seinem Servierbrett ist kein Platz:** Die Stücke gehen nicht ersatzweise an den anderen Gast. Sie gleiten in 0,2 Sekunden dorthin zurück, wo sie lagen. Ist niemand hungrig, heben sich Stücke auf der Ablage gar nicht erst, es wippt einmal die Art, deren Stück dem Finger am nächsten liegt.
 - **Servieren in Teilen (E-037):** Liegt weniger da, als der Gast möchte, bekommt er, was da ist, und fängt gleich an zu essen. Die Sprechblase zeigt, was noch fehlt, und er freut sich in Ruhe auf den Rest. Der Spieler muss nichts zurückhalten.
 - Ab dem Loslassen zählen die Stücke für diesen Gast. Ein schneller zweiter Schub gibt ihm also nichts doppelt.
 - **Bedient** ist eine Bestellung, wenn das letzte Stück angekommen ist. Dann verschwindet die Sprechblase.
@@ -543,7 +543,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 **Falsches Essen (E-060), Einzelheiten (V).** Falsch ist ein Stück, das dem Gast nicht fehlt. Ein hungriger Gast nimmt es trotzdem gern:
 
-1. Er isst das angefangene Stück auf, dann gleich das falsche und erst danach den Rest auf seinem Brett. Für das falsche zahlt er am Ende 10 bis 30 Prozent des Preises, ohne Trinkgeld darauf.
+1. Er isst das angefangene Stück auf, dann gleich das falsche und erst danach den Rest auf seinem Brett. Gleitet das falsche noch zu ihm, fängt er so lange nichts anderes an. Für das falsche zahlt er am Ende 10 bis 30 Prozent des Preises, ohne Trinkgeld darauf.
 2. Danach ist er satt für den Moment und **10 Sekunden blockiert:** Er hält sich zufrieden den Bauch und isst nichts. Vom Loslassen des falschen Stücks bis zum Ende der Blockade nimmt er auch nichts an, Stücke gleiten zurück. Seine Sprechblase ist so lange blasser, eine Uhr gibt es nicht. Das trifft nur ihn, beim anderen Gast geht alles weiter.
 3. Seine Bestellung bleibt unverändert offen.
 4. **Nach zwei falschen Stücken winkt er ab:** Beim dritten winkt er 0,5 Sekunden freundlich, und das Stück gleitet in 0,2 Sekunden dorthin zurück, wo es lag. Bestelltes nimmt er weiter. Der nächste Gast zählt wieder von vorn.
@@ -555,7 +555,7 @@ Der längste Fall: 8 Maki vor dem Chef, 8 auf der Ablage, beide Gäste wünschen
 **Das Servierbrett (V):**
 - 30 breit und 16 hoch, direkt vor dem Gast, bei dessen x-Position. Die Hinterkante schließt mit der Theke ab, es steht auf Höhe der Holzleiste.
 - Kein Teil liegt unter y = 38. So berührt es weder die Bambusmatte (bis y = 36) noch den Anrichte-Teller (bis y = 38). Zwischen den beiden Servierbrettern bleiben 10 %B Luft.
-- Anordnung: Nigiri links, höchstens 2 hintereinander. Maki rechts, zwei Reihen mit je höchstens 3. Die größte gemischte Bestellung (2 Nigiri, 4 Maki) braucht 28 in der Breite.
+- Anordnung: Nigiri links, höchstens 2 hintereinander. Maki rechts, zwei Reihen mit je 2. 2 Nigiri und 4 Maki brauchen zusammen 28 in der Breite. Ein fünftes und sechstes Maki liegen weiter links, auf der Nigiri-Seite. Dazu kommt es nur durch falsches Essen, und dann liegt dort kein Nigiri.
 - Es liegt da, sobald der Gast sitzt, und verschwindet, sobald er aufsteht.
 
 **Hilfe-Hand zwischen zwei Durchgängen (V).** Es gilt der erste Fall, der zutrifft:
@@ -620,10 +620,12 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 - **Zahlen (E-058), Einzelheiten (V):** Ist die Bestellung bedient und alles aufgegessen, steht auf seinem Servierbrett eine kleine Zahlschale mit Pfötchen, und die Sprechblase kommt mit dem Bild eines Pfötchens zurück. Sie ploppt einmal auf und bleibt dann ruhig, nichts blinkt. Schale und Münze tragen das Zeichen (E-060).
 - **Abkassieren:** ein Tipp auf den Gast, seine Sprechblase oder die Schale. Das ist die einfachste Form, später wird daraus ein eigenes gemütliches Minispiel (E-058).
   - Es zählt ein Finger, der höchstens 16 %B links oder rechts der Gastmitte aufsetzt, von der Oberkante der Arbeitsfläche (y über 44) bis zur Oberkante der Sprechblase, und weniger als 5 %B daneben wieder abhebt.
-  - Das geht jederzeit, auch mitten in einem Durchgang, solange kein anderer Finger zählt (2.2). Am laufenden Handgriff ändert es nichts.
+  - Das geht jederzeit, auch mitten in einem Durchgang und in einem Übergang, in dem andere Eingaben ignoriert werden. Am laufenden Handgriff ändert es nichts.
+  - Ein Finger, der schon zählt, behält Vorrang (2.2): Zieht der Spieler gerade etwas, wird ein zweiter Finger auf dem Gast überhört. Der Gast wartet, es geht nichts verloren.
+  - Ob der Finger zählt, entscheidet sich einmal beim Aufsetzen. Wer auf einem Gast aufsetzt, der noch isst, kassiert nicht ab, auch wenn der Gast inzwischen zahlen möchte. Er tippt dann neu.
   - Mit dem Tipp wird das Geld gutgeschrieben. Die Pfötchen fliegen in 0,6 Sekunden zur Geldanzeige, und diese zählt hoch. Statt der Sprechblase stehen 1 Sekunde lang zwei Zeilen: Pfötchen-Zeichen und Preis, Herz und Trinkgeld.
 - **Kassiert der Spieler nicht,** bleibt der Gast zufrieden sitzen, so lange es dauert. Sein Platz bleibt belegt, sonst geschieht nichts. Preis und Trinkgeld stehen fest und sinken nicht.
-- **Gehen, 2,5 Sekunden:** Mit dem Tipp winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033). Brett und Schale verschwinden, sobald er aufsteht.
+- **Gehen, 2,5 Sekunden:** Mit dem Tipp winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033): 0,5 Sekunden für den Hüpfer vom Hocker, dann 3 Schritte, etwas länger als beim Kommen. Die Schale verschwindet mit dem Tipp, das Brett, sobald er aufsteht.
 
 #### Preis und Trinkgeld [V1, E-058, E-060], Zahlen (V)
 
@@ -642,7 +644,7 @@ Grundpreis: **Nigiri 40, ein Maki 10 Pfötchen.**
 
 - **Wartezeit zählt nicht,** weder als Abzug noch als Bonus. Der Stakeholder: „Dann kein Stress, Trinkgeld ist einfach bisschen zufällig".
 - Der Zufall wird einmal gewählt, wenn der Gast zahlen möchte, und kommt wie jeder Zufall aus dem Zufallsstart des Spiels (unten, „Zufall").
-- Grundpreise, alle Prozente und die Obergrenze des Zufalls stehen in den Daten.
+- Das Spiel liest die Grundpreise aus `ergibt.grundpreis` im Rezept, den Sockel von 90 Prozent, Wünsche und Zufall aus `geld` und den Teil für die Qualität aus `qualitaetsstufen` in `balancing.json`. Für die Kreativität gibt es noch kein Feld, es kommt mit den weiteren Sorten.
 
 | Bestellung, was ankam | Preis | Trinkgeld: Wünsche, Qualität, Zufall | Zusammen |
 |---|---|---|---|
@@ -675,7 +677,7 @@ Grundpreis: **Nigiri 40, ein Maki 10 Pfötchen.**
 | Abwinken (V) | 0,5 Sekunden |
 | Gehen | 2,5 Sekunden, davon 0,5 Winken (V) |
 
-*Das Spiel liest die Werte zu Ablage, Teller und Auftritt aus `ablage`, `vorDemChef`, `ablauf`, `bewegung` und `gaeste` in `balancing.json`, die Stücke je Durchgang aus `ergibt` im Rezept. Die Werte zu Bestellungen, Essen und Gehen stehen dort noch nicht oder nach altem Stand, sie folgen mit dem Bedienen.*
+*Das Spiel liest diese Werte aus `balancing.json`: Ablage und Teller aus `ablage`, `teller`, `ablauf` und `bewegung`, das Schieben aus `gesten` (`servierenWeg`, `servierenMitte`), alles zu Gästen, Bestellungen, falschem Essen, Servierbrett und Tippbereich aus `gaeste`, Preis und Trinkgeld aus `geld`. Stücke je Durchgang, Bild und Grundpreis stehen in `ergibt` im Rezept.*
 
 **Zeitrechnung [V1]:** Wird alles auf einmal serviert, vergehen vom letzten Stück bis zur nächsten Bestellung am selben Hocker rund 20 bis 40 Sekunden: Reaktion 1,5, Essen 6 bis 15, Abkassieren rund 2, Gehen 2,5, Pause 5 bis 15, Hereinkommen und Hinsetzen 2,5.
 Eine Bestellung macht rund 25 Sekunden Arbeit, meist wartet also schon der andere Gast.
