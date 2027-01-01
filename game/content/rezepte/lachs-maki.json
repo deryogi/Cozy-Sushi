@@ -2,7 +2,7 @@
   "id": "lachs-maki",
   "sushi": "maki",
   "zutaten": [{ "zutat": "nori", "menge": 1 }, { "zutat": "reis", "menge": 4 }, { "zutat": "lachs", "menge": 1 }],
-  "ergibt": { "stuecke": 8, "modell": "lachs-maki", "breite": 6 },
+  "ergibt": { "stuecke": 8, "modell": "lachs-maki", "breite": 6, "bild": "bild-lachs-maki", "grundpreis": 10 },
   "werkstuecke": {
     "lachsstreifen-paar": [
       { "modell": "lachsstreifen-vorn", "neben": [11, -4] },

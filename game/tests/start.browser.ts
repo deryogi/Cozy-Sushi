@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { inhalte, zuBildschirm } from '../src/engine/index.ts';
 import type { Ort } from '../src/schema/index.ts';
 import { starteBrowser } from '../tools/browser.ts';
-import { ausschnitt, HANDY, HOCH, liefereBuildAus, oeffneMitGestellterUhr, vergleiche } from './gebauter-stand.ts';
+import { type Ausschnitt, ausschnitt, HANDY, HOCH, liefereBuildAus, oeffneMitGestellterUhr, vergleiche } from './gebauter-stand.ts';
 
 const wurzel = join(import.meta.dirname, '..');
 const { version } = JSON.parse(readFileSync(join(wurzel, 'package.json'), 'utf8')) as { version: string };
@@ -17,15 +17,19 @@ const ordner = join(tmpdir(), 'cozy-sushi');
 const GLEICH = 0.002;
 
 /**
- * Brettchen, Lagertür, Schüsseln und der Nori-Platz gehören zum Startbild des Spiels, die Szene `theke` der Werkstatt hat sie nicht.
- * Verglichen wird darum alles außerhalb: jedes mit 6 %B ringsum für seine Spiegelung im Lack.
+ * Brettchen, Lagertür, Schüsseln, der Nori-Platz und die Geldanzeige gehören zum Startbild des Spiels, die Szene `theke` der
+ * Werkstatt hat sie nicht. Verglichen wird darum alles außerhalb: was auf der Theke liegt, mit 6 %B ringsum für seine
+ * Spiegelung im Lack, und die obere Leiste rechts.
  */
-const { ablage, lager, zutatenreihe } = inhalte.balancing;
+const { ablage, gaeste, lager, zutatenreihe } = inhalte.balancing;
 const rings = (ort: Ort, breite: number, hoehe: number) => ausschnitt(ort, breite + 12, hoehe + 12);
 const BRETTCHEN = rings(ablage.ort, ablage.breite, ablage.hoehe);
 const TUER = rings(lager.tuer.ort, lager.tuer.breite, lager.tuer.hoehe);
 const REIHE = zutatenreihe.plaetze.map(({ ort }) => rings(ort, zutatenreihe.breite, zutatenreihe.breite));
-const NUR_IM_SPIEL = [BRETTCHEN, TUER, ...REIHE];
+const GELD: Ausschnitt = { links: HOCH.width * 0.8, oben: HOCH.height * 0.05, rechts: HOCH.width, unten: HOCH.height * 0.12 };
+const NUR_IM_SPIEL = [BRETTCHEN, TUER, ...REIHE, GELD];
+/** Kopf und Halstuch eines sitzenden Gasts, zwischen Servierbrett und Sprechblase. */
+const GAESTE = gaeste.hocker.map(({ brett: [x] }) => ausschnitt([x, 66], 20, 16));
 
 let build: Awaited<ReturnType<typeof liefereBuildAus>>;
 let adresse: string;
@@ -92,30 +96,12 @@ async function oeffneZumVergleich(pixeldichte: number) {
   return { seite, fehler, bildBei };
 }
 
-/**
- * Lässt Bildzeit vergehen, bis das Spiel wie die Vorlage aussieht und so stehen bleibt. Ein einzelner Treffer genügt
- * nicht: Kurz vor dem Ende gleicht die Haltung eines Gasts für einen Moment der sitzenden.
- */
-async function warteAufBild({ seite, bildBei }: Awaited<ReturnType<typeof oeffneZumVergleich>>, vorlage: Buffer) {
-  let vorher: Buffer | undefined;
-  let anteil = 1;
-  for (let sekunden = 0.5; sekunden <= 8; sekunden += 0.5) {
-    const bild = await bildBei(sekunden);
-    ({ anteil } = await vergleiche(seite, bild, vorlage, { ohne: NUR_IM_SPIEL }));
-    if (anteil > 0.01) vorher = undefined;
-    else if (vorher && (await vergleiche(seite, bild, vorher)).anteil <= GLEICH) return bild;
-    else vorher = bild;
-  }
-  throw new Error(`Nach 8 s Bildzeit sieht das Spiel nicht dauerhaft wie die Vorlage aus, zuletzt wichen ${(anteil * 100).toFixed(1)} % ab.`);
-}
-
 describe('Startbild', () => {
-  // Eigene Zeitgrenze: Bei doppelter Pixeldichte zeichnet Software-Rendering rund 40 Bilder je eine halbe Sekunde und mehr.
-  test('ist nach dem Auftritt die Szene theke mit sitzenden Gästen', { timeout: 300_000 }, async () => {
-    const theke = await renderInDerWerkstatt('theke');
-    const spiel = await oeffneZumVergleich(HANDY.deviceScaleFactor);
-    const { seite } = spiel;
-    const start = await warteAufBild(spiel, theke.bild);
+  test('ist die Szene theke ohne Gäste', async () => {
+    const theke = await renderInDerWerkstatt('theke&zeit=0');
+    const { seite, bildBei } = await oeffneZumVergleich(HANDY.deviceScaleFactor);
+    // Eine halbe Sekunde nach dem ersten Bild tritt schon die Katze ein.
+    const start = await bildBei(0.2);
     writeFileSync(join(ordner, 'start.png'), start);
     const { farben, anteil } = await vergleiche(seite, start, theke.bild, { ohne: NUR_IM_SPIEL });
     const imSpiel = await Promise.all(NUR_IM_SPIEL.map(async (nur) => (await vergleiche(seite, start, theke.bild, { nur })).anteil));
@@ -123,10 +109,7 @@ describe('Startbild', () => {
 
     expect(farben).toBeGreaterThan(1000);
     expect(anteil).toBeLessThanOrEqual(0.01);
-    for (const teil of imSpiel) expect(teil, 'Brettchen, Lagertür, drei Schüsseln und der Nori-Platz stehen da').toBeGreaterThan(0.2);
-    // Grenzen für das Handy aus docs/architektur.md
-    expect(theke.messwerte.zeichenaufrufe).toBeLessThanOrEqual(150);
-    expect(theke.messwerte.dreiecke).toBeLessThanOrEqual(150_000);
+    for (const teil of imSpiel) expect(teil, 'Brettchen, Lagertür, drei Schüsseln, der Nori-Platz und die Geldanzeige sind da').toBeGreaterThan(0.2);
   });
 
   test('die Referenzszene bleibt sparsam (B-003)', async () => {
@@ -141,7 +124,7 @@ describe('Startbild', () => {
     [390, 844],
     [412, 915],
     [844, 390],
-  ])('füllt den Schirm bei %i x %i, ohne Fehler, ohne fremde Server, nur mit der Version als Text', async (width, height) => {
+  ])('füllt den Schirm bei %i x %i, ohne Fehler, ohne fremde Server, nur mit Geldstand und Version als Text', async (width, height) => {
     // Einfache Pixeldichte, um Zeit zu sparen. Die doppelte prüfen der Szenenvergleich und der Größenwechsel.
     const { seite, fehler, fremd } = await oeffneSpiel({ width, height }, 1);
     const bild = await seite.screenshot({ path: join(ordner, `start-${width}x${height}.png`) });
@@ -165,7 +148,7 @@ describe('Startbild', () => {
     expect(farben).toBeGreaterThan(1000);
     expect(stand.flaeche).toEqual([0, 0, width, height]);
     expect(stand.puffer).toEqual([width, height]);
-    expect(stand.text).toEqual([`v${version}`]);
+    expect(stand.text).toEqual([`v${version}`, '0']);
     for (const abstand of [stand.abstandRechts, stand.abstandUnten]) {
       expect(abstand).toBeGreaterThanOrEqual(0);
       expect(abstand).toBeLessThanOrEqual(24);
@@ -186,36 +169,37 @@ describe('Startbild', () => {
 });
 
 describe('Auftritt der Gäste (B-113)', () => {
-  test('im Build ist die Theke erst leer, dann bewegt sich etwas, am Ende sitzen beide Gäste und bleiben sitzen', async () => {
+  test('im Build ist die Theke erst leer, dann kommt ein Gast, setzt sich links und bleibt sitzen, rechts bleibt es leer', async () => {
     // Einfache Pixeldichte, um Zeit zu sparen. Die doppelte prüft der Startbildtest.
     const leer = (await renderInDerWerkstatt('theke&zeit=0', 1)).bild;
-    const voll = (await renderInDerWerkstatt('theke', 1)).bild;
+    const voll = await renderInDerWerkstatt('theke', 1);
+    // Grenzen für das Handy aus docs/architektur.md
+    expect(voll.messwerte.zeichenaufrufe).toBeLessThanOrEqual(150);
+    expect(voll.messwerte.dreiecke).toBeLessThanOrEqual(150_000);
 
     const { seite, fehler, bildBei } = await oeffneZumVergleich(1);
-    const abweichung = async (eins: Buffer, zwei: Buffer) => (await vergleiche(seite, eins, zwei, { ohne: NUR_IM_SPIEL })).anteil;
+    const abweichung = async (eins: Buffer, zwei: Buffer, nur?: Ausschnitt) =>
+      (await vergleiche(seite, eins, zwei, nur ? { nur } : { ohne: NUR_IM_SPIEL })).anteil;
+    const [links, rechts] = GAESTE;
 
     const anfang = await bildBei(0.1);
     expect(await abweichung(anfang, leer), 'zu Beginn die leere Theke').toBeLessThanOrEqual(GLEICH);
-    expect(await abweichung(anfang, voll), 'zu Beginn sitzt noch niemand').toBeGreaterThan(0.01);
 
-    // Katze beim Sprung auf den Hocker, Frosch noch unterwegs.
-    const unterwegs = await bildBei(2.7);
-    const weiter = await bildBei(3.3);
-    for (const bild of [unterwegs, weiter]) {
-      expect(await abweichung(bild, leer), 'unterwegs ist jemand zu sehen').toBeGreaterThan(0.01);
-      expect(await abweichung(bild, voll), 'unterwegs sitzen noch nicht beide').toBeGreaterThan(0.01);
-    }
-    expect(await abweichung(unterwegs, weiter), 'dazwischen bewegt sich etwas').toBeGreaterThan(0.01);
+    const { ersterGastNach, hereinkommen, hinsetzen } = gaeste;
+    const unterwegs = await bildBei(ersterGastNach + hereinkommen - 0.5);
+    const springt = await bildBei(ersterGastNach + hereinkommen + hinsetzen / 2);
+    for (const bild of [unterwegs, springt]) expect(await abweichung(bild, leer), 'jemand ist zu sehen').toBeGreaterThan(0.01);
+    // Kurz vor dem Ende des Hüpfers gleicht die Haltung für einen Moment der sitzenden, darum nur davor.
+    expect(await abweichung(unterwegs, voll.bild, links), 'unterwegs sitzt noch niemand').toBeGreaterThan(0.1);
+    expect(await abweichung(unterwegs, springt), 'dazwischen bewegt sich etwas').toBeGreaterThan(0.01);
 
-    const ende = await bildBei(5);
+    const ende = await bildBei(ersterGastNach + hereinkommen + hinsetzen + 0.5);
     // Zum Ansehen, wenn etwas rot wird.
-    for (const [name, bild] of Object.entries({ anfang, unterwegs, weiter, ende })) writeFileSync(join(ordner, `auftritt-${name}.png`), bild);
-    expect(await abweichung(ende, voll), 'am Ende wie das Werkstattbild der sitzenden Gäste').toBeLessThanOrEqual(GLEICH);
-    const gegenLeer = await vergleiche(seite, ende, leer, { ohne: NUR_IM_SPIEL });
-    expect(gegenLeer.links, 'links sitzt jemand').toBeGreaterThan(0.01);
-    expect(gegenLeer.rechts, 'rechts sitzt jemand').toBeGreaterThan(0.01);
+    for (const [name, bild] of Object.entries({ anfang, unterwegs, springt, ende })) writeFileSync(join(ordner, `auftritt-${name}.png`), bild);
+    expect(await abweichung(ende, voll.bild, links), 'links sitzt der Gast wie im Werkstattbild').toBeLessThanOrEqual(0.01);
+    expect(await abweichung(ende, leer, rechts), 'rechts ist noch niemand').toBeLessThanOrEqual(GLEICH);
 
-    expect(await abweichung(await bildBei(7), ende), 'danach bleibt es still').toBeLessThanOrEqual(GLEICH);
+    expect(await abweichung(await bildBei(6), ende), 'danach bleibt es still').toBeLessThanOrEqual(GLEICH);
     expect(fehler).toEqual([]);
     await seite.close();
   });

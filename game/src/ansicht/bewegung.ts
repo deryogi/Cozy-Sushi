@@ -25,7 +25,7 @@ type Fahrt =
 type Stauchung = { seit: number; dauer: number };
 
 /** Was vom letzten Bild gebraucht wird, um zu erkennen, dass etwas geschehen ist. */
-type Merkmale = { schritt: number | 'fertig' | null; gezogen: boolean };
+type Merkmale = { schritt: number | 'fertig' | null; gezogen: boolean; schwebende: number };
 
 /** Einmal hin und zurück: 0, in der Mitte der Dauer 1, wieder 0. */
 const schwung = ({ seit, dauer }: Stauchung): number => (seit > 0 && seit < dauer ? Math.sin((Math.PI * seit) / dauer) : 0);
@@ -62,6 +62,19 @@ export function erzeugeBewegung(inhalte: Inhalte) {
   }
 
   return {
+    /**
+     * Von der Ablage ist etwas weggegangen und die übrigen zählen neu: `namen` nennt je übrigem Stück den alten und
+     * den neuen Namen. So rücken sie von ihrem alten Platz auf.
+     */
+    benenneUm(namen: readonly (readonly [string, string])[], weg: readonly string[]): void {
+      const alt = namen.map(([name, neu]) => [neu, gezeigt.get(name)] as const);
+      for (const name of [...weg, ...namen.map(([name]) => name)]) {
+        gezeigt.delete(name);
+        fahrten.delete(name);
+      }
+      for (const [neu, pose] of alt) if (pose) gezeigt.set(neu, pose);
+    },
+
     /**
      * Vor dem Hinlegen: lässt die Bildzeit vergehen, hält beim Stufenwechsel kurz noch das alte Modell fest und gibt
      * jedem Teil seine Drehung. Was nicht geknetet wird, liegt quer, auf dem kürzesten Weg: halb herum zählt auch.
@@ -100,6 +113,7 @@ export function erzeugeBewegung(inhalte: Inhalte) {
       const nun: Merkmale = {
         schritt: stand.durchgang?.handgriffe.length ?? (stand.vorDemChef ? 'fertig' : null),
         gezogen: gezogen !== null,
+        schwebende: gezogen?.was === 'fertiges' || gezogen?.was === 'vorrat' ? gezogen.stuecke : 0,
       };
       /** Wohin ein Netz nach Aufstellung und Ablage gehört. */
       const poseVon = (netz: Mesh, gruppe: Group, drehung: number): Pose => {
@@ -193,6 +207,9 @@ export function erzeugeBewegung(inhalte: Inhalte) {
           if (wo === 'blueten') stauchungen.set(teller.modell, { seit: -dauer, dauer: zeiten.federn });
         } else if (nun.gezogen && !vorher.gezogen) {
           gleite(gezogen!.was === 'zutat' ? zeiten.wachsen : zeiten.aufnehmen);
+        } else if (nun.schwebende !== vorher.schwebende) {
+          // Der Finger hat den Gast gewechselt: Was er nicht braucht, gleitet zurück, Fehlendes kommt dazu.
+          gleite(zeiten.aufnehmen);
         } else if (neuerSchritt) {
           fahrten.clear();
         } else if (getippt) {

@@ -21,6 +21,8 @@ const LANDE_STAUCHUNG = 0.1;
 const FLUG_ANTEIL = 0.6;
 /** Weiter dreht er sich beim Hoppeln nicht vom Spieler weg in die Laufrichtung, in Grad. */
 const LAUF_DREHUNG = 15;
+/** So lange dreht er sich beim Gehen zur Tür, in Sekunden. */
+const ZUR_TUER = 0.3;
 /** In so viele gerade Stücke wird der Bogen geteilt, um seine Länge zu messen. */
 const TEILE = 64;
 
@@ -60,18 +62,22 @@ function nachLaenge(ort: (t: number) => Punkt, anteil: number): number {
   return (i - 1 + (stueck > 0 ? (ziel - bis[i - 1]!) / stueck : 0)) / TEILE;
 }
 
-/** Ein Moment beim Hoppeln zum Absprungpunkt, `seit` Sekunden nach dem Eintritt. */
-function hoppeln(eingang: Punkt, absprung: Punkt, zeiten: Zeiten, seit: number): Haltung {
-  const schritte = Math.round(zeiten.hereinkommen / zeiten.schritt);
-  const getan = (seit / zeiten.hereinkommen) * schritte;
+/**
+ * Ein Moment beim Hoppeln zwischen Eingang und Absprungpunkt. `anteil` läuft von 0 bis 1 über `dauer` Sekunden, in
+ * ganzen Schritten. `hinaus` geht denselben Weg rückwärts, der Blick zeigt dann zur Tür.
+ */
+function hoppeln(eingang: Punkt, absprung: Punkt, zeiten: Zeiten, dauer: number, anteil: number, hinaus: boolean): Haltung {
+  const schritte = Math.round(dauer / zeiten.schritt);
+  const getan = anteil * schritte;
   const imSchritt = getan - Math.floor(getan);
   const { ort, drehung } = bogen(eingang, absprung);
-  const t = nachLaenge(ort, (Math.floor(getan) + weich(imSchritt)) / schritte);
+  const weit = (Math.floor(getan) + weich(imSchritt)) / schritte;
+  const t = nachLaenge(ort, hinaus ? 1 - weit : weit);
   const [x, y, z] = ort(t);
   return {
     sichtbar: true,
     ort: [x, y + SCHRITT_HOEHE * Math.sin(Math.PI * imSchritt), z],
-    drehung: drehung(t),
+    drehung: hinaus ? 180 + drehung(t) : drehung(t),
     streckung: 1 - SCHRITT_STRECKUNG * Math.cos(2 * Math.PI * imSchritt),
   };
 }
@@ -109,8 +115,30 @@ export function kommen(eingang: Punkt, platz: Platz, zeiten: Zeiten, seitEintrit
   if (seitEintritt < 0) return { sichtbar: false, ort: eingang, drehung: 0, streckung: 1 };
   const { absprung } = platz;
   if (!absprung || seitEintritt >= zeiten.hereinkommen + zeiten.hinsetzen) return sitzend(platz);
-  if (seitEintritt < zeiten.hereinkommen) return hoppeln(eingang, absprung, zeiten, seitEintritt);
+  if (seitEintritt < zeiten.hereinkommen) {
+    return hoppeln(eingang, absprung, zeiten, zeiten.hereinkommen, seitEintritt / zeiten.hereinkommen, false);
+  }
   return hinsetzen(eingang, absprung, platz, (seitEintritt - zeiten.hereinkommen) / zeiten.hinsetzen);
+}
+
+/**
+ * Der Weg hinaus, derselbe rückwärts, `seit` Sekunden nach dem Aufstehen: erst der Hüpfer vom Hocker (`hinsetzen`),
+ * dann ganze Schritte, in `hinausgehen` bis zum Eingang, dort ist er fort. Beim Gehen schaut er zur Tür.
+ * Ein Platz ohne `absprung` hat keinen Weg: Dort sitzt er, bis er fort ist.
+ */
+export function gehen(eingang: Punkt, platz: Platz, zeiten: Zeiten, seit: number): Haltung {
+  if (seit >= zeiten.hinausgehen) return { sichtbar: false, ort: eingang, drehung: 180, streckung: 1 };
+  const { absprung } = platz;
+  if (!absprung || seit <= 0) return sitzend(platz);
+  const weg = zeiten.hinausgehen - zeiten.hinsetzen;
+  if (seit >= zeiten.hinsetzen) {
+    return hoppeln(eingang, absprung, zeiten, weg, (seit - zeiten.hinsetzen) / weg, true);
+  }
+  const haltung = hinsetzen(eingang, absprung, platz, 1 - seit / zeiten.hinsetzen);
+  // Auf dem kürzeren Weg herum, von der Drehung auf dem Hocker bis zur Tür.
+  const tuer = 180 + bogen(eingang, absprung).drehung(1);
+  const herum = ((((tuer - platz.drehung) % 360) + 540) % 360) - 180;
+  return { ...haltung, drehung: platz.drehung + herum * weich(Math.min(1, seit / ZUR_TUER)) };
 }
 
 /**

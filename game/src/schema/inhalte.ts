@@ -21,6 +21,13 @@ const steigt = (stufen: { ab: number }[]) => stufen.every((x, i) => i === 0 || x
 export const Sushi = z.enum(['nigiri', 'maki']);
 export type Sushi = z.infer<typeof Sushi>;
 
+/** Was ein Gast möchte, in der Reihenfolge der Zeilen in seiner Sprechblase. */
+export const Bestellung = z
+  .array(z.strictObject({ rezept: Kennung, stuecke: z.int().positive() }))
+  .min(1)
+  .refine((wuensche) => new Set(wuensche.map(({ rezept }) => rezept)).size === wuensche.length, 'jede Sorte nur einmal');
+export type Bestellung = z.infer<typeof Bestellung>;
+
 /** Sichtbar ist die Linie von/bis, gemessen wird nur zwischen messVon und messBis. */
 const Linie = z.strictObject({ von: Ort, bis: Ort, messVon: Ort, messBis: Ort });
 export type Linie = z.infer<typeof Linie>;
@@ -238,8 +245,17 @@ export const Rezept = z
      * erste Handgriff `kreisen` ist: Dann zieht der Spieler sie vorher an dessen Mitte.
      */
     zutaten: z.array(z.strictObject({ zutat: Kennung, menge: z.int().positive() })).min(1),
-    /** Was ein Durchgang ergibt. `modell` ist ein einzelnes fertiges Stück, `breite` seine Breite auf der Ablage und beim Gast. */
-    ergibt: z.strictObject({ stuecke: z.int().positive(), modell: Kennung, breite: Mass }),
+    /** Was ein Durchgang ergibt. */
+    ergibt: z.strictObject({
+      stuecke: z.int().positive(),
+      /** Ein einzelnes fertiges Stück und seine Breite auf der Ablage und beim Gast */
+      modell: Kennung,
+      breite: Mass,
+      /** Flaches Modell für die Sprechblase */
+      bild: Kennung,
+      /** Was ein Gast für ein Stück mit Qualität 100 zahlt, in Pfötchen */
+      grundpreis: z.int().positive(),
+    }),
     /**
      * Werkstücke, die mehr sind als ein Modell. Teile von unten nach oben, der Ort gilt für die Mitte des untersten.
      * Mit `neben` liegen sie nebeneinander, dann gilt er für die Mitte der Gruppe. Ergibt ein Durchgang mehrere Stücke,
@@ -373,6 +389,20 @@ function istVielfaches(ganzes: number, teil: number): boolean {
   return anzahl >= 1 && Math.abs(ganzes / teil - anzahl) < 1e-6;
 }
 
+/** Je Art Sushi ein Platz mit der Mitte jedes Stücks, in der Reihenfolge des Hinlegens. So viele Stücke passen hin. */
+const Stueckplaetze = z
+  .array(z.strictObject({ sushi: Sushi, stuecke: z.array(Ort).min(1) }))
+  .min(1)
+  .refine((liste) => new Set(liste.map(({ sushi }) => sushi)).size === liste.length, 'ein Platz je Art Sushi');
+
+/** Dazwischen ist jeder Wert gleich wahrscheinlich, beide Enden eingeschlossen. */
+const Spanne = z
+  .strictObject({ von: z.number().min(0), bis: z.number().min(0) })
+  .refine(({ von, bis }) => von <= bis, 'von darf nicht größer sein als bis');
+
+const Prozent = z.int().min(0).max(100);
+const ProzentSpanne = Spanne.refine(({ von, bis }) => Prozent.safeParse(von).success && Prozent.safeParse(bis).success, 'nur ganze Prozent');
+
 /** `content/balancing/balancing.json`: alle Stellschrauben des Spielgefühls. Längen in %B, Zeiten in Sekunden. */
 export const Balancing = z.strictObject({
   noten: z.strictObject({ sauber: Notenwert, ordentlich: Notenwert, eigenwillig: Notenwert }),
@@ -404,7 +434,10 @@ export const Balancing = z.strictObject({
     tippenRadius: Mass,
     ausstreichenFingerradius: Mass,
     ausstreichenRand: Mass,
+    /** So weit nach oben geschoben geht Fertiges an einen Gast, gemessen vom Aufsetzen zum Loslassen. */
     servierenWeg: Mass,
+    /** Ist der Finger höchstens so weit neben der Mitte (x), bekommt der Gast die Stücke, dem sie als Einzigem fehlen. */
+    servierenMitte: Mass,
   }),
   /** Wie weit ein Gegenstand sichtbar daneben liegen bleibt. Die Note richtet sich nach dem gemessenen Abstand. */
   versatz: z.strictObject({
@@ -447,6 +480,12 @@ export const Balancing = z.strictObject({
     stufenwechsel: Mass,
     glanzstreifen: Mass,
     wackeln: Mass,
+    /** So lange winkt ein Gast ab, der nichts Falsches mehr möchte. */
+    abwinken: Mass,
+    /** Die Pfötchen fliegen zur Geldanzeige, danach zählt sie hoch. */
+    geldFlug: Mass,
+    /** So lange stehen Preis und Trinkgeld nach dem Tipp da. */
+    betragStehen: Mass,
   }),
   /** Der Anrichte-Teller. `ort` ist zugleich das Ziel des letzten Handgriffs, der Teller bleibt danach liegen. */
   teller: z.strictObject({ modell: Kennung, durchmesser: Mass, ort: Ort }),
@@ -482,16 +521,15 @@ export const Balancing = z.strictObject({
     hoehe: Mass,
     /** So weit neben `ort` darf die Mitte des Gezogenen beim Loslassen höchstens sein. */
     fangbereich: Mass,
-    /** Je Art Sushi ein Platz mit der Mitte jedes Stücks, in der Reihenfolge des Hinlegens. So viele Stücke passen hin. */
-    plaetze: z
-      .array(z.strictObject({ sushi: Sushi, stuecke: z.array(Ort).min(1) }))
-      .min(1)
-      .refine((liste) => new Set(liste.map(({ sushi }) => sushi)).size === liste.length, 'ein Platz je Art Sushi'),
+    plaetze: Stueckplaetze,
   }),
   gaeste: z
     .strictObject({
-      /** Die Hocker zu Beginn eines neuen Spiels, von links nach rechts. `karte` ist die Mitte der Bestellkarte. */
-      hocker: z.array(z.strictObject({ karte: Ort })).min(1),
+      /**
+       * Die Hocker zu Beginn eines neuen Spiels, von links nach rechts. `brett` ist die Mitte des Servierbretts, sein x
+       * zugleich die Mitte des Gasts.
+       */
+      hocker: z.array(z.strictObject({ brett: Ort })).min(1),
       /** Modelle, die als Gast kommen können. */
       arten: z.array(Kennung).min(1),
       /** Vom ersten Bild, bis der erste Gast im Eingang steht. */
@@ -504,19 +542,66 @@ export const Balancing = z.strictObject({
       hinsetzen: Mass,
       /** Ein Schritt beim Hoppeln. */
       schritt: Mass,
+      /** Vom allerersten servierten Stück, bis auch an den übrigen Hockern jemand eintritt. */
       ersterNachbarNach: Mass,
-      neuerGastNach: Mass,
-      reaktion: Mass,
+      /** Vom Verlassen des Eingangs, bis für diesen Platz der nächste Gast eintritt. */
+      neuerGastNach: Spanne,
+      /** Die allerersten Bestellungen des Spiels, nacheinander und ohne Zufall. */
+      ersteBestellungen: z.array(Bestellung),
+      /** Danach wird eine hieraus gewählt, nie dieselbe zweimal hintereinander. */
+      bestellungen: z
+        .array(Bestellung)
+        .refine((liste) => new Set(liste.map((eine) => JSON.stringify(eine))).size === liste.length, 'jede Bestellung nur einmal')
+        .refine((liste) => liste.length > 1, 'nötig sind zwei, sonst gibt es nach der ersten keine andere'),
+      /** So lange gleiten Stücke vom Loslassen bis auf das Servierbrett. */
+      hinuebergleiten: Mass,
+      /** Je Stück */
       essen: Mass,
-      gehen: Mass,
+      freuen: Mass,
+      falsches: z.strictObject({
+        /** So viele falsche Stücke nimmt ein Gast, danach winkt er ab. */
+        hoechstens: z.int().positive(),
+        /** Anteil am Preis, den er dafür zahlt */
+        anteil: ProzentSpanne.refine(({ von }) => von > 0, 'auch Falsches bringt immer etwas'),
+        /** So lange isst er danach nichts und nimmt nichts an. */
+        blockade: Mass,
+      }),
+      /** Nach dem Tipp, bis er aufsteht. */
+      winken: Mass,
+      /** Vom Aufstehen bis zum Eingang, mit dem Hüpfer vom Hocker. Der dauert wie `hinsetzen`. */
+      hinausgehen: Mass,
+      /** Orte in `plaetze` und `schale` zählen ab der Mitte des Bretts. */
+      servierbrett: z.strictObject({
+        modell: Kennung,
+        breite: Mass,
+        hoehe: Mass,
+        plaetze: Stueckplaetze,
+        schale: z.strictObject({ modell: Kennung, ort: Ort }),
+      }),
+      /**
+       * Hier kassiert ein Tipp ab: von der Oberkante der Arbeitsfläche bis zur Höhe `bis`, so breit um die Mitte des
+       * Gasts. Hebt der Finger `tippweg` oder mehr neben dem Aufsetzpunkt ab, war es kein Tipp.
+       */
+      abkassieren: z.strictObject({ breite: Mass, bis: z.number().gt(ARBEITSFLAECHE.hoehe / 2), tippweg: Mass }),
     })
     .refine((g) => istVielfaches(g.hereinkommen, g.schritt), {
       path: ['schritt'],
       message: 'hereinkommen muss aus ganzen Schritten bestehen, sonst endet der Weg mitten im Sprung',
+    })
+    .refine((g) => istVielfaches(g.hinausgehen - g.hinsetzen, g.schritt), {
+      path: ['hinausgehen'],
+      message: 'nach dem Hüpfer vom Hocker (hinsetzen) müssen ganze Schritte übrig sein',
     }),
-  /** Aufsteigend nach `ab`. Die erste Stufe beginnt bei 0, damit jeder Teller eine Stufe hat. */
+  /** Was ein Gast zahlt, in Prozent des Grundpreises (`ergibt.grundpreis` im Rezept). */
+  geld: z.strictObject({
+    /** So viel bei Qualität 0. Der Rest bis 100 wächst mit der Qualität. */
+    sockel: Prozent,
+    /** Trinkgeld auf bestellte Stücke. Was die Qualität bringt, steht an den Qualitätsstufen. */
+    trinkgeld: z.strictObject({ wuensche: Prozent, zufall: ProzentSpanne }),
+  }),
+  /** Aufsteigend nach `ab`. Die erste Stufe beginnt bei 0, damit jeder Teller eine Stufe hat. `trinkgeld` in Prozent, für ganze Bestellungen. */
   qualitaetsstufen: z
-    .array(z.strictObject({ id: Kennung, ab: z.number().min(0), blueten: z.int().positive() }))
+    .array(z.strictObject({ id: Kennung, ab: z.number().min(0), blueten: z.int().positive(), trinkgeld: Prozent }))
     .refine(beginntBei0UndSteigt, 'ab muss bei 0 beginnen und steigen'),
 });
 export type Balancing = z.infer<typeof Balancing>;

@@ -208,6 +208,38 @@ function werkstuecke(
   return [...geht, ...liegt];
 }
 
+/** Dieselben Teile, mit ihrer Mitte im Ursprung. */
+function mittig(teile: readonly Teil[]): Teil[] {
+  const mitte = ([0, 1] as const).map((achse) => {
+    const werte = teile.map(({ versatz }) => versatz[achse]);
+    return (Math.min(...werte) + Math.max(...werte)) / 2;
+  });
+  return teile.map((teil) => ({ ...teil, versatz: [teil.versatz[0] - mitte[0]!, teil.versatz[1] - mitte[1]!] }));
+}
+
+/** Was von der Ablage am Finger schwebt: die ältesten Stücke dieser Sorte, angeordnet wie auf dem Teller. */
+function vomBrettchen(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Extract<Gezogen, { was: 'vorrat' }>): Stueck | null {
+  const rezept = inhalte.rezepte.find((eintrag) => eintrag.id === gezogen.rezept);
+  if (!rezept) return null;
+  const { modell, breite, stuecke } = rezept.ergibt;
+  const artVon = (id: string) => inhalte.rezepte.find((eintrag) => eintrag.id === id)?.sushi;
+  /** Alle Stücke dieser Art auf der Ablage mit ihrer Nummer dort, das älteste zuerst. */
+  const derArt = stand.ablage.flatMap((stueck, nummer) => (artVon(stueck.rezept) === rezept.sushi ? [{ ...stueck, nummer }] : []));
+  // Wie auf dem Teller, wenn dort mehrere einzelne liegen.
+  const anrichten = rezept.handgriffe.at(-1) as Ablegen;
+  const lagen = rezept.werkstuecke[anrichten.gegenstand];
+  const teile = derArt
+    .flatMap((stueck, davor) => (stueck.rezept === rezept.id ? [davor] : []))
+    .slice(0, gezogen.stuecke)
+    .map((davor, i): Teil => {
+      // Derselbe Name, unter dem die Ablage das Stück zurücknimmt, und von dort kommt es.
+      const id = stuecke > 1 ? `${AM_FINGER}-${derArt.length - 1 - davor}` : AM_FINGER;
+      return { id, modell, versatz: lagen?.[i]?.neben ?? [0, 0], aus: `ablage-${derArt[davor]!.nummer}`, eigen: true };
+    });
+  if (teile.length === 0) return null;
+  return { name: AM_FINGER, ort: gezogen.ort, teile: mittig(teile), jeStueck: breite, flach: true, schwebt: true };
+}
+
 /** Fertiges auf dem Teller. Beide bleiben, wo angerichtet wurde. */
 function fertiges(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezogen | null): Stueck[] {
   const { teller, ablauf } = inhalte.balancing;
@@ -237,9 +269,13 @@ function fertiges(stand: Readonly<Spielstand>, inhalte: Inhalte, gezogen: Gezoge
   }
   const { modell, breite } = rezept.ergibt;
   if (einzelne) {
-    // Alle Stücke schweben mit, klein, die Abstände schrumpfen mit.
-    const teile = sushi.teile.map((teil, i) => ({ ...teil, id: inDerHand(i), aus: teil.id, eigen: true }));
-    return [darunter, { name: AM_FINGER, ort: gezogen.ort, teile, jeStueck: breite, flach: true, schwebt: true }];
+    // Es schweben so viele, wie `gezogen` sagt, die letzten zuerst. Klein, die Abstände schrumpfen mit.
+    const bleiben = Math.max(0, sushi.teile.length - gezogen.stuecke);
+    const teile = sushi.teile.slice(bleiben).map((teil, i) => ({ ...teil, id: inDerHand(bleiben + i), aus: teil.id, eigen: true }));
+    const amFinger: Stueck = { name: AM_FINGER, ort: gezogen.ort, teile, jeStueck: breite, flach: true, schwebt: true };
+    if (bleiben === 0) return [darunter, amFinger];
+    const rest = sushi.teile.slice(0, bleiben).map((teil, i) => ({ ...teil, aus: inDerHand(i), eigen: true }));
+    return [darunter, { ...sushi, teile: rest }, { ...amFinger, teile: mittig(teile) }];
   }
   // Vom Teller genommen ist es das fertige Modell: gerade, ohne Fassung und Versatz, so klein wie auf der Ablage.
   const teile: Teil[] = [{ id: AM_FINGER, modell, versatz: [0, 0], aus: sushi.teile[0]!.id }];
@@ -264,6 +300,10 @@ export function aufstellung(
   if (gezogen?.was === 'zutat') {
     const amFinger = ausSchuessel(stand, inhalte, gezogen.platz, gezogen.ort);
     if (amFinger) liegt.push({ ...amFinger, schwebt: true });
+  }
+  if (gezogen?.was === 'vorrat') {
+    const amFinger = vomBrettchen(stand, inhalte, gezogen);
+    if (amFinger) liegt.push(amFinger);
   }
   return liegt;
 }

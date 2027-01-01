@@ -22,6 +22,7 @@ import {
   STAENDE,
   szene,
   uebergang,
+  OHNE_GAESTE,
 } from './proben.probe.ts';
 import { lege, staple } from './werkstueck.ts';
 
@@ -33,7 +34,7 @@ const FORMATE = [
 ] as const;
 
 function baue(holeModell?: (id: string) => Modell, breite = 390, hoehe = 844) {
-  const buehne = { szene: new Scene(), kamera: kameraFuer(breite, hoehe) };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(breite, hoehe), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, holeModell);
   /** Was außer Schüsseln und Lagertür daliegt. */
   const zeige = (stand: Spielstand, gezogen: Gezogen | null = null): Group[] => {
@@ -102,7 +103,9 @@ const ALLE_MODELLE = [
   'schuessel-reis-2',
   'schuessel-reis-3',
   'schuessel-reis-4',
+  'servierbrett',
   'teller',
+  'zahlschale',
   'zuberreis',
 ];
 
@@ -404,7 +407,7 @@ describe('Aufbau der Werkstücke', () => {
       zeige(prachtstueck);
       zeige(STAENDE.ablageHerein(0.3));
       zeige(STAENDE.bereit(), null, [{ art: 'fertigesWippt' }]);
-      zeige(STAENDE.bereit(), { was: 'fertiges', ort: [20, -5], ziel: { art: 'ablage', stuecke: 1 } });
+      zeige(STAENDE.bereit(), { was: 'fertiges', ort: [20, -5], stuecke: 1, ziel: { art: 'ablage', stuecke: 1 } });
       zeige({ ...STAENDE.tellerHinaus(), ablage: abgelegt }, null, [{ art: 'abgelegt', rezept: 'lachs-nigiri', stuecke: 1 }]);
       zeige({ ...STAENDE.frei(), ablage: abgelegt }, null, [{ art: 'ablageWippt', sushi: 'nigiri' }]);
     }

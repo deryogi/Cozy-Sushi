@@ -9,6 +9,8 @@ import {
   type Gezogen,
   type Handgriff,
   type Inhalte,
+  istHungrig,
+  kassierplatz,
   lage,
   nimmtAuf,
   type Note,
@@ -21,8 +23,9 @@ import {
   type Spielstand,
   type Zutat,
 } from '../schema/index.ts';
-import { naechsteArt, nachDemAblegen, passendeStuecke, sushiVon } from './ablage.ts';
+import { naechsteSorte, nachDemAblegen, passendeStuecke, sushiVon } from './ablage.ts';
 import { vergangen } from './ablauf.ts';
+import { kassiere, type Schritt } from './gaeste.ts';
 import { abstand, aufLaenge, begrenzeAufArbeitsflaeche, imRechteck } from './geometrie.ts';
 import { greift, losgelassen, schwebeOrt } from './gesten/ablegen.ts';
 import { anteilDaneben, verteile } from './gesten/ausstreichen.ts';
@@ -33,6 +36,7 @@ import { getippt } from './gesten/tippen.ts';
 import { neuerSpielstand } from './neuer-spielstand.ts';
 import { noteFuer } from './noten.ts';
 import { fertiges } from './qualitaet.ts';
+import { angebot, gib, seiteVon } from './servieren.ts';
 import { TOLERANZ } from './toleranz.ts';
 import { entnommen, nachDemEinraeumen, nachDemOeffnen, nachDemRegal, nachDemSchnitt } from './zutaten.ts';
 
@@ -42,11 +46,13 @@ type Art<G extends Handgriff['geste']> = Extract<Handgriff, { geste: G }>;
 
 /**
  * Was der aufliegende Finger beim Aufsetzen ergriffen hat, sonst null: etwas, das er trägt (was, sagt `gezogen`), den
- * Kreis, den Schnitt, den Reis zum Verteilen oder die Matte zum Rollen. Endet der Handgriff oder der Schnitt, ist es
- * weg: Dann bewirkt der Finger bis zum nächsten Aufsetzen nichts mehr.
+ * Kreis, den Schnitt, den Reis zum Verteilen, die Matte zum Rollen oder einen Gast, der zahlen möchte. Endet der
+ * Handgriff oder der Schnitt, ist es weg: Dann bewirkt der Finger bis zum nächsten Aufsetzen nichts mehr.
  */
 type Griff =
-  | { geste: 'tragen'; aufsetzOrt: Ort }
+  /** `seite` ist der Hocker, auf dessen Seite der Finger beim Tragen zuletzt war. */
+  | { geste: 'tragen'; aufsetzOrt: Ort; seite: number | null }
+  | { geste: 'kassieren'; aufsetzOrt: Ort; platz: number }
   | { geste: 'kreisen' | 'linie' | 'ausstreichen'; zuletzt: Ort }
   /** `hoechste` ist die höchste Stelle (y) dieses Zugs: Erst darüber zählt der Weg wieder. */
   | { geste: 'rollen'; zuletzt: Ort; hoechste: number };
@@ -294,10 +300,8 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     return [teilschritt, ...beende(mittel, noteFuer(mittel, grenzwerte.tippen))];
   }
 
-  /** Nach dem Loslassen des Fertigen: Über der Ablage kommt es hinüber, soweit Platz ist, sonst bleibt alles. */
-  function legeAufDieAblage(mitte: Ort): Ereignis[] {
-    const { ablage } = balancing;
-    if (abstand(ablage.ort, mitte) > ablage.fangbereich) return [];
+  /** Das Fertige ist über der Ablage losgelassen: Es kommt hinüber, soweit Platz ist, sonst bleibt alles. */
+  function legeAufDieAblage(): Ereignis[] {
     const { rezept } = stand.vorDemChef!;
     const anzahl = passendeStuecke(stand, inhalte);
     if (!anzahl) return [{ art: 'ablageWippt', sushi: sushiVon(rezept, rezepte) }];
@@ -316,8 +320,39 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     naechsterPlatz(ort, stand.zutatenreihe.flatMap((inhalt, platz) => (inhalt ? [platz] : [])), gesten.reiheGreifradius);
 
   function trage(aufsetzOrt: Ort, last: Gezogen): void {
-    griff = { geste: 'tragen', aufsetzOrt };
+    griff = { geste: 'tragen', aufsetzOrt, seite: null };
     gezogen = last;
+    richteAus();
+  }
+
+  /**
+   * Fertiges vom Teller oder von der Ablage hängt am Finger: wer es jetzt bekäme und wie viel davon schwebt. Das kann
+   * sich auch ändern, ohne dass der Finger sich bewegt, weil die Gäste weiteressen und gehen.
+   */
+  function richteAus(): void {
+    if (griff?.geste !== 'tragen' || (gezogen?.was !== 'fertiges' && gezogen?.was !== 'vorrat')) return;
+    const [x, y] = finger!;
+    const seite = seiteVon(x, griff.seite, stand, inhalte);
+    griff = { ...griff, seite };
+    const weitOben = y - griff.aufsetzOrt[1] >= gesten.servierenWeg;
+    if (gezogen.was === 'vorrat') {
+      const { rezept } = gezogen;
+      const da = stand.ablage.filter((stueck) => stueck.rezept === rezept).length;
+      const an = angebot(stand, x, rezept, da, seite, inhalte);
+      const ziel = an && weitOben ? { art: 'gast' as const, platz: an.platz, falsch: an.falsch } : null;
+      gezogen = { ...gezogen, stuecke: an?.stuecke ?? 1, ziel };
+      return;
+    }
+    const { rezept, stuecke } = stand.vorDemChef!;
+    const ueberDerAblage = abstand(balancing.ablage.ort, gezogen.ort) <= balancing.ablage.fangbereich;
+    if (weitOben && !ueberDerAblage) {
+      const an = angebot(stand, x, rezept, stuecke, seite, inhalte);
+      const ziel = an && { art: 'gast' as const, platz: an.platz, falsch: an.falsch };
+      gezogen = { ...gezogen, stuecke: an?.stuecke ?? stuecke, ziel };
+      return;
+    }
+    const passend = passendeStuecke(stand, inhalte);
+    gezogen = { ...gezogen, stuecke, ziel: passend ? { art: 'ablage', stuecke: passend } : null };
   }
 
   /** Aufsetzen auf eine gefüllte Schüssel: Was dran ist, hebt sich, alles andere wippt. */
@@ -327,10 +362,16 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     return [];
   }
 
-  /** An die Ablage stoßen: Liegt etwas darauf, wippt die Art, deren Stück dem Finger am nächsten liegt. */
-  function stosseAn(ort: Ort): Ereignis[] {
-    const sushi = imRechteck(ort, balancing.ablage) ? naechsteArt(stand, ort, inhalte) : null;
-    return sushi ? [{ art: 'ablageWippt', sushi }] : [];
+  /**
+   * Auf die Ablage fassen: Ist jemand hungrig, hebt sich die Sorte des Stücks, das dem Finger am nächsten liegt. Sonst
+   * wippt es nur.
+   */
+  function fasseAblage(ort: Ort): Ereignis[] {
+    const rezept = imRechteck(ort, balancing.ablage) ? naechsteSorte(stand, ort, inhalte) : null;
+    if (!rezept) return [];
+    if (!stand.plaetze.some(istHungrig)) return [{ art: 'ablageWippt', sushi: sushiVon(rezept, rezepte) }];
+    trage(ort, { was: 'vorrat', ort: ueber(ort), rezept, stuecke: 1, ziel: null });
+    return [];
   }
 
   /** Nichts liegt vor dem Chef: die erste Zutat nehmen, das Lager öffnen oder an die Ablage stoßen. */
@@ -340,7 +381,7 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
       const { zutat } = stand.zutatenreihe[platz]!;
       return nimmAusDerReihe(ort, platz, rezepte.some((rezept) => rezept.zutaten[0]!.zutat === zutat));
     }
-    if (!imRechteck(ort, lager.tuer)) return stosseAn(ort);
+    if (!imRechteck(ort, lager.tuer)) return fasseAblage(ort);
     stand = nachDemOeffnen(stand);
     return [{ art: 'regalGeoeffnet' }];
   }
@@ -447,13 +488,11 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
   function fasseFertiges(ort: Ort): Ereignis[] {
     const { teller } = balancing;
     if (greift(ort, teller.ort, teller.durchmesser / 2)) {
-      const passend = passendeStuecke(stand, inhalte);
-      const ziel = passend ? { art: 'ablage' as const, stuecke: passend } : null;
-      trage(ort, { was: 'fertiges', ort: ueber(ort), ziel });
+      trage(ort, { was: 'fertiges', ort: ueber(ort), stuecke: stand.vorDemChef!.stuecke, ziel: null });
       return [];
     }
     if (gefuellterPlatz(ort) !== undefined || imRechteck(ort, lager.tuer)) return [{ art: 'fertigesWippt' }];
-    return stosseAn(ort);
+    return fasseAblage(ort);
   }
 
   /** Die Berührung ist vorbei, nichts hängt mehr am Finger. */
@@ -467,6 +506,12 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
   function setzeAuf(ort: Ort): Ereignis[] {
     loseFinger();
     finger = ort;
+    // Abkassieren geht in jeder Lage, auch mitten im Handgriff und während eines Ablaufs.
+    const platz = kassierplatz(stand, balancing, ort);
+    if (platz !== null) {
+      griff = { geste: 'kassieren', aufsetzOrt: ort, platz };
+      return [];
+    }
     switch (lage(stand)) {
       case 'frei':
         return fasseImFreien(ort);
@@ -479,7 +524,7 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
       case 'bereit':
         return fasseFertiges(ort);
       case 'tellerHinaus':
-        return stosseAn(ort);
+        return fasseAblage(ort);
       default:
         return [];
     }
@@ -489,13 +534,14 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     // Ohne Aufsetzen davor, etwa nach `abbrechen`, gibt es keinen zählenden Finger.
     if (!finger) return [];
     finger = ort;
-    if (griff && griff.geste !== 'tragen') return fahreWeiter(griff, ort);
+    if (griff && griff.geste !== 'tragen' && griff.geste !== 'kassieren') return fahreWeiter(griff, ort);
     if (gezogen) gezogen = { ...gezogen, ort: ueber(ort) };
+    richteAus();
     return [];
   }
 
   /** Der Finger hat etwas ergriffen, das er nicht trägt, und fährt nach `ort` weiter. */
-  function fahreWeiter(bisher: Exclude<Griff, { geste: 'tragen' }>, ort: Ort): Ereignis[] {
+  function fahreWeiter(bisher: Exclude<Griff, { geste: 'tragen' | 'kassieren' }>, ort: Ort): Ereignis[] {
     const { zuletzt } = bisher;
     griff =
       bisher.geste === 'rollen'
@@ -516,11 +562,31 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     }
   }
 
+  /** Übernimmt, was bei den Gästen geschehen ist. */
+  function uebernimm(schritt: Schritt): Ereignis[] {
+    stand = schritt.stand;
+    return schritt.ereignisse;
+  }
+
+  /** Ein Gast als Ziel bekommt die Stücke. Ohne Ziel gleiten sie zurück. */
+  function serviere(last: Extract<Gezogen, { was: 'fertiges' | 'vorrat' }>): Ereignis[] {
+    if (last.ziel?.art !== 'gast') return [];
+    const rezept = last.was === 'vorrat' ? last.rezept : stand.vorDemChef!.rezept;
+    const von = last.was === 'vorrat' ? 'ablage' : 'teller';
+    const { platz, falsch } = last.ziel;
+    return uebernimm(gib(stand, { platz, falsch, stuecke: last.stuecke }, rezept, von, inhalte));
+  }
+
   function setzeAb(): Ereignis[] {
-    const traegt = griff?.geste === 'tragen' ? griff : null;
-    const mitte = traegt ? losgelassen(traegt.aufsetzOrt, finger!, gesten) : null;
+    const bisher = griff;
+    const ort = finger;
     const last = gezogen;
     loseFinger();
+    if (bisher?.geste === 'kassieren') {
+      if (abstand(bisher.aufsetzOrt, ort!) >= balancing.gaeste.abkassieren.tippweg) return [];
+      return uebernimm(kassiere(stand, bisher.platz, inhalte));
+    }
+    const mitte = bisher?.geste === 'tragen' ? losgelassen(bisher.aufsetzOrt, ort!, gesten) : null;
     if (!mitte) return [];
     switch (last!.was) {
       case 'gegenstand':
@@ -534,8 +600,10 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
       }
       case 'geholtes':
         return raeumeEin(mitte);
+      case 'vorrat':
+        return serviere(last!);
       case 'fertiges':
-        return legeAufDieAblage(mitte);
+        return abstand(balancing.ablage.ort, mitte) <= balancing.ablage.fangbereich ? legeAufDieAblage() : serviere(last!);
     }
   }
 
@@ -563,8 +631,9 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
       }
     },
     vergehen(sekunden: number): Ereignis[] {
-      stand = vergangen(stand, sekunden, balancing);
-      return [];
+      const ereignisse = uebernimm(vergangen(stand, sekunden, inhalte));
+      richteAus();
+      return ereignisse;
     },
   };
 };

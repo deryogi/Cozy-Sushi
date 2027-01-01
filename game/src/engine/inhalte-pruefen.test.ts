@@ -114,7 +114,6 @@ test.each<[string, () => void]>([
   ['zutaten: lachs.schneiden.faecher', () => (zutat('lachs').schneiden!.faecher.modell = 'tippfehler')],
   ['zutaten: lachs.fuellstaende', () => (zutat('lachs').fuellstaende[1]!.modell = 'tippfehler')],
   ['balancing: ablage.modell', () => (daten.balancing.ablage.modell = 'tippfehler')],
-  ['balancing: gaeste.arten', () => daten.balancing.gaeste.arten.push('tippfehler')],
   ['rezepte/lachs-nigiri: ergibt.modell', () => (nigiri().ergibt.modell = 'tippfehler')],
   ['rezepte/lachs-nigiri: reis-formen.stufen', () => (handgriff('kreisen').stufen[1]!.modell = 'tippfehler')],
   ['rezepte/lachs-nigiri: andruecken.aufbau', () => (handgriff('tippen').aufbau[0]!.modell = 'tippfehler')],

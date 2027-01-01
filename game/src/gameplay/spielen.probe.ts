@@ -26,9 +26,13 @@ export const NORI_PLATZ = 3;
 export const schuessel = (inhalte: Inhalte, platz: number): Ort => inhalte.balancing.zutatenreihe.plaetze[platz]!.ort;
 export const zutatVon = (inhalte: Inhalte, id: string): Zutat => inhalte.zutaten.zutaten.find((zutat) => zutat.id === id)!;
 
-/** Reis und Lachs je einmal geholt und schon in den Schüsseln. */
+/**
+ * Reis und Lachs je einmal geholt und schon in den Schüsseln. An die Hocker kommt niemand: Wer nur die Küche prüft,
+ * braucht keine Gäste. Mit Gästen spielt `mitGaesten`.
+ */
 export function vorrat(inhalte: Inhalte): Spielstand {
   const stand = neuerSpielstand(inhalte, 1);
+  stand.plaetze = stand.plaetze.map(() => ({ zustand: 'leer', gastIn: null }));
   stand.zutatenreihe[REIS_PLATZ] = { zutat: 'reis', menge: zutatVon(inhalte, 'reis').holen };
   stand.zutatenreihe[LACHS_PLATZ] = { zutat: 'lachs', menge: zutatVon(inhalte, 'lachs').holen };
   stand.bekannteZutaten = ['reis', 'lachs'];
@@ -298,4 +302,43 @@ export function beimMaki(inhalte: Inhalte, nummer: number): Spiel {
 
 export function macheMaki(inhalte: Inhalte, spiel: Spiel, noten: Note[] = []): Ereignis[] {
   return macheMakiBis(inhalte, spiel, MAKI_HANDGRIFFE.length, noten);
+}
+
+/** Ein neues Spiel mit Vorrat, in dem auch Gäste kommen. */
+export function mitGaesten(inhalte: Inhalte, zufall = 1): Spiel {
+  const { plaetze } = neuerSpielstand(inhalte, zufall);
+  const stand = { ...vorrat(inhalte), zufall, plaetze };
+  return erzeugeSpiel(inhalte, stand, zufall);
+}
+
+/** Lässt so viel Zeit vergehen, bis der Gast auf `platz` sitzt. */
+export function bisErSitzt(inhalte: Inhalte, spiel: Spiel, platz = 0): Ereignis[] {
+  const { ersterGastNach, hereinkommen, hinsetzen } = inhalte.balancing.gaeste;
+  const ereignisse: Ereignis[] = [];
+  for (let sekunden = 0; spiel.stand.plaetze[platz]!.zustand !== 'sitzt'; sekunden += 0.1) {
+    if (sekunden > 60 + ersterGastNach + hereinkommen + hinsetzen) throw new Error(`an Hocker ${platz} kommt niemand`);
+    ereignisse.push(...spiel.vergehen(0.1));
+  }
+  return ereignisse;
+}
+
+/** Wohin der Finger schiebt, damit der Gast auf `platz` bekommt, was er trägt. */
+export function beimGast(inhalte: Inhalte, platz: number): Ort {
+  const { hocker } = inhalte.balancing.gaeste;
+  return [hocker[platz]!.brett[0], 30];
+}
+
+/** Schiebt vom Teller zum Gast auf `platz`. */
+export function vomTellerZu(inhalte: Inhalte, spiel: Spiel, platz: number): Ereignis[] {
+  return zug(spiel, inhalte.balancing.teller.ort, beimGast(inhalte, platz));
+}
+
+/** Schiebt von der Ablage die Sorte des Stücks am Ort `von` zum Gast auf `platz`. */
+export function vonDerAblageZu(inhalte: Inhalte, spiel: Spiel, von: Ort, platz: number): Ereignis[] {
+  return zug(spiel, von, beimGast(inhalte, platz));
+}
+
+/** Der Tipp auf den Gast. */
+export function tippeGast(inhalte: Inhalte, spiel: Spiel, platz: number): Ereignis[] {
+  return tippe(spiel, [inhalte.balancing.gaeste.hocker[platz]!.brett[0], 60]);
 }

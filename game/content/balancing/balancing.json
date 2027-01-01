@@ -25,7 +25,8 @@
     "tippenRadius": 12,
     "ausstreichenFingerradius": 8,
     "ausstreichenRand": 3,
-    "servierenWeg": 12
+    "servierenWeg": 12,
+    "servierenMitte": 10
   },
   "versatz": {
     "auflegen": { "ordentlich": 2, "eigenwillig": 4 },
@@ -54,7 +55,10 @@
     "federn": 0.2,
     "stufenwechsel": 0.15,
     "glanzstreifen": 0.5,
-    "wackeln": 0.3
+    "wackeln": 0.3,
+    "abwinken": 0.5,
+    "geldFlug": 0.6,
+    "betragStehen": 1
   },
   "teller": { "modell": "teller", "durchmesser": 44, "ort": [0, 16] },
   "zutatenreihe": {
@@ -89,7 +93,7 @@
     ]
   },
   "gaeste": {
-    "hocker": [{ "karte": [-20, -10] }, { "karte": [20, -10] }],
+    "hocker": [{ "brett": [-20, 46] }, { "brett": [20, 46] }],
     "arten": ["gast-katze", "gast-frosch"],
     "ersterGastNach": 0.5,
     "eingangAbstand": 1,
@@ -97,14 +101,43 @@
     "hinsetzen": 0.5,
     "schritt": 0.5,
     "ersterNachbarNach": 1,
-    "neuerGastNach": 3,
-    "reaktion": 1.5,
-    "essen": 6,
-    "gehen": 1
+    "neuerGastNach": { "von": 5, "bis": 15 },
+    "ersteBestellungen": [
+      [{ "rezept": "lachs-nigiri", "stuecke": 2 }],
+      [{ "rezept": "lachs-maki", "stuecke": 2 }]
+    ],
+    "bestellungen": [
+      [{ "rezept": "lachs-nigiri", "stuecke": 1 }, { "rezept": "lachs-maki", "stuecke": 2 }],
+      [{ "rezept": "lachs-nigiri", "stuecke": 1 }, { "rezept": "lachs-maki", "stuecke": 3 }],
+      [{ "rezept": "lachs-nigiri", "stuecke": 1 }, { "rezept": "lachs-maki", "stuecke": 4 }],
+      [{ "rezept": "lachs-nigiri", "stuecke": 2 }, { "rezept": "lachs-maki", "stuecke": 2 }],
+      [{ "rezept": "lachs-maki", "stuecke": 2 }],
+      [{ "rezept": "lachs-maki", "stuecke": 3 }],
+      [{ "rezept": "lachs-maki", "stuecke": 4 }],
+      [{ "rezept": "lachs-nigiri", "stuecke": 2 }]
+    ],
+    "hinuebergleiten": 0.6,
+    "essen": 3,
+    "freuen": 1.5,
+    "falsches": { "hoechstens": 2, "anteil": { "von": 10, "bis": 30 }, "blockade": 10 },
+    "winken": 0.5,
+    "hinausgehen": 2,
+    "servierbrett": {
+      "modell": "servierbrett",
+      "breite": 30,
+      "hoehe": 16,
+      "plaetze": [
+        { "sushi": "nigiri", "stuecke": [[-7, 4], [-7, -4]] },
+        { "sushi": "maki", "stuecke": [[4, 3.5], [11, 3.5], [4, -3.5], [11, -3.5], [-3, 3.5], [-3, -3.5]] }
+      ],
+      "schale": { "modell": "zahlschale", "ort": [0, 3] }
+    },
+    "abkassieren": { "breite": 32, "bis": 101, "tippweg": 5 }
   },
+  "geld": { "sockel": 90, "trinkgeld": { "wuensche": 10, "zufall": { "von": 0, "bis": 10 } } },
   "qualitaetsstufen": [
-    { "id": "hausgemacht", "ab": 0, "blueten": 1 },
-    { "id": "schoener-teller", "ab": 70, "blueten": 2 },
-    { "id": "prachtstueck", "ab": 90, "blueten": 3 }
+    { "id": "hausgemacht", "ab": 0, "blueten": 1, "trinkgeld": 0 },
+    { "id": "schoener-teller", "ab": 70, "blueten": 2, "trinkgeld": 5 },
+    { "id": "prachtstueck", "ab": 90, "blueten": 3, "trinkgeld": 10 }
   ]
 }

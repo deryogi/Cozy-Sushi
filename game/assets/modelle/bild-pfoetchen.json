@@ -1,0 +1,22 @@
+{
+  "id": "bild-pfoetchen",
+  "voxel": 1,
+  "farben": {"a":"nacht"},
+  "schichten": [
+    [
+      "....a....",
+      "....a....",
+      "aaaaaaaa.",
+      "aa..a..aa",
+      "aa..a..aa",
+      "aa..a..aa",
+      "aaaaaaaa.",
+      "aa..a....",
+      "aa..a....",
+      "aa..a....",
+      "aa..a....",
+      "....a....",
+      "....a...."
+    ]
+  ]
+}

@@ -2,7 +2,7 @@
   "id": "lachs-nigiri",
   "sushi": "nigiri",
   "zutaten": [{ "zutat": "reis", "menge": 1 }, { "zutat": "lachs", "menge": 1 }],
-  "ergibt": { "stuecke": 1, "modell": "lachs-nigiri", "breite": 14 },
+  "ergibt": { "stuecke": 1, "modell": "lachs-nigiri", "breite": 14, "bild": "bild-lachs-nigiri", "grundpreis": 40 },
   "werkstuecke": {
     "reisballen": [{ "modell": "reisballen", "fassungNach": "reis-formen" }],
     "nigiri": [

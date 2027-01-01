@@ -4,7 +4,9 @@ import { type Inhalte, lage, Spielstand } from '../schema/index.ts';
 import { neuerSpielstand } from './index.ts';
 
 const inhalte = leseInhalte();
-const leererPlatz = { zustand: 'leer', gastIn: null };
+const { ersterGastNach } = inhalte.balancing.gaeste;
+const ersterPlatz = { zustand: 'leer', gastIn: ersterGastNach };
+const andererPlatz = { zustand: 'leer', gastIn: null };
 
 function mitHockern(anzahl: number): Inhalte {
   const hocker = Array.from({ length: anzahl }, () => inhalte.balancing.gaeste.hocker[0]!);
@@ -18,8 +20,10 @@ describe('neuerSpielstand', () => {
     expect(stand).toEqual({
       version: 1,
       zufall: 7,
-      tellerzaehler: 0,
-      zuletztServiert: null,
+      geld: 0,
+      eingangFreiIn: 0,
+      bisherBestellt: 0,
+      letzteBestellung: null,
       zutatenreihe: [null, null, null, null],
       regalOffen: false,
       geholt: null,
@@ -30,6 +34,8 @@ describe('neuerSpielstand', () => {
       bekannteRezepte: [],
       bekannteZutaten: [],
       kenntAblage: false,
+      kenntServieren: false,
+      kenntAbkassieren: false,
     });
   });
 
@@ -40,8 +46,8 @@ describe('neuerSpielstand', () => {
     expect(lage(stand)).toBe('frei');
   });
 
-  test.each([1, 2, 5])('je Hocker aus den Balancing-Daten ist ein Platz leer, hier %i', (anzahl) => {
-    expect(neuerSpielstand(mitHockern(anzahl), 7).plaetze).toEqual(Array(anzahl).fill(leererPlatz));
+  test.each([1, 2, 5])('je Hocker aus den Balancing-Daten ist ein Platz leer, und nur auf den ersten kommt gleich jemand, hier %i', (anzahl) => {
+    expect(neuerSpielstand(mitHockern(anzahl), 7).plaetze).toEqual([ersterPlatz, ...Array(anzahl - 1).fill(andererPlatz)]);
   });
 
   test('zwei neue Stände teilen sich nichts', () => {
@@ -50,13 +56,13 @@ describe('neuerSpielstand', () => {
     erster.bekannteRezepte.push('lachs-nigiri');
     erster.bekannteZutaten.push('reis');
     erster.zutatenreihe[0] = { zutat: 'reis', menge: 20 };
-    erster.plaetze[0] = { zustand: 'wartet', rezept: 'lachs-nigiri', gast: 'gast-katze' };
+    erster.plaetze[0] = { zustand: 'kommt', gast: 'gast-katze', seit: 0 };
 
     const zweiter = neuerSpielstand(inhalte, 7);
     expect(zweiter.ablage).toEqual([]);
     expect(zweiter.bekannteRezepte).toEqual([]);
     expect(zweiter.bekannteZutaten).toEqual([]);
     expect(zweiter.zutatenreihe).toEqual([null, null, null, null]);
-    expect(zweiter.plaetze[0]).toEqual(leererPlatz);
+    expect(zweiter.plaetze[0]).toEqual(ersterPlatz);
   });
 });

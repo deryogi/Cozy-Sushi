@@ -5,7 +5,7 @@ import { inhalte, ladeModell } from '../engine/index.ts';
 import type { Ereignis, Gezogen, Ort, Spielstand } from '../schema/index.ts';
 import { brettOrt } from './ablage.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { aufDemBild, istMoebel, kameraFuer, kasten, mitteImBild, oberseite, STAENDE, uebergang } from './proben.probe.ts';
+import { aufDemBild, istMoebel, kameraFuer, kasten, mitteImBild, oberseite, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
 
 const { ablauf, bewegung: zeiten, teller: TELLER, ablage } = inhalte.balancing;
 const NIGIRI = { rezept: 'lachs-nigiri', qualitaet: 88 };
@@ -28,13 +28,13 @@ function mitProbeMaki(pruefe: () => void): void {
 const mitAblage = (stand: Spielstand, anzahl = 1): Spielstand => ({ ...stand, ablage: Array(anzahl).fill(NIGIRI) });
 const herein = (seit: number): Spielstand => STAENDE.ablageHerein(seit);
 const hinaus = (seit: number): Spielstand => mitAblage(STAENDE.tellerHinaus(seit));
-const amFinger = (ort: Ort, frei = true): Gezogen => ({ was: 'fertiges', ort, ziel: frei ? { art: 'ablage', stuecke: 1 } : null });
+const amFinger = (ort: Ort, frei = true): Gezogen => ({ was: 'fertiges', ort, stuecke: 8, ziel: frei ? { art: 'ablage', stuecke: 1 } : null });
 const wippt: Ereignis[] = [{ art: 'ablageWippt', sushi: 'nigiri' }];
 
 type Bild = { gezogen?: Gezogen; ereignisse?: Ereignis[]; sekunden?: number };
 
 function baue() {
-  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
   const zeige = (stand: Spielstand, { gezogen, ereignisse = [], sekunden = 0 }: Bild = {}) => {
     // Mit Finger auf dem Glas: Um die Hilfe-Hand geht es hier nicht.
@@ -189,7 +189,7 @@ describe('Stücke auf der Ablage (Architektur, Regel 3)', () => {
         vorDemChef: { ...STAENDE.bereit().vorDemChef!, rezept: MAKI.rezept },
         ablage: [MAKI, MAKI],
       };
-      const ziel: Gezogen = { was: 'fertiges', ort: [0, 0], ziel: { art: 'ablage', stuecke: 2 } };
+      const ziel: Gezogen = { was: 'fertiges', ort: [0, 0], stuecke: 8, ziel: { art: 'ablage', stuecke: 2 } };
       const { stuecke, umrisse } = zeige(stand, { gezogen: ziel });
       expect([stuecke.length, umrisse.length]).toEqual([2, 2]);
       // Die ersten vier Plätze der Daten liegen in einer Reihe, von links nach rechts.
@@ -371,7 +371,7 @@ describe('Wippen', () => {
 
 test('beim Ziehen entsteht nichts Neues: Netz und Umriss gibt es seit dem Aufbau', () => {
   const holeModell = vi.fn(ladeModell);
-  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, holeModell);
   const beimAufbau = holeModell.mock.calls.length;
   for (const stand of [STAENDE.bereit(), mitAblage(STAENDE.frei()), STAENDE.formen(500)]) {

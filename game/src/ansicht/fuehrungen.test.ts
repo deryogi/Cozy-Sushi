@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { erzeugeFuehrungsellipse, erzeugeMarkierung, erzeugeZielumriss } from '../grafik/index.ts';
 import type { Gezogen, Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { aufDemBild, ausPlatz, designModell, kameraFuer, LACHSPLATZ, MAKI_STAENDE, REIHE, STAENDE, uebergang } from './proben.probe.ts';
+import { aufDemBild, ausPlatz, designModell, kameraFuer, LACHSPLATZ, MAKI_STAENDE, REIHE, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
 import { streckung } from './umrechnung.ts';
 
 // Mitzählen, wann `grafik` ein Bild erzeugt.
@@ -18,7 +18,7 @@ vi.mock('../grafik/index.ts', async (holeEcht) => {
 });
 
 function baue() {
-  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, designModell);
   /** Die Hinweise, die in diesem Bild in der Szene liegen. */
   const zeige = (stand: Spielstand, gezogen: Gezogen | null = null): Group[] => {

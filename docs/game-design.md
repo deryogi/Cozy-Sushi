@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053 und E-057 bis E-060. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 bis E-046, E-049 bis E-051, E-053 und E-057 bis E-063. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -8,7 +8,7 @@
 > **(V)** = Vorschlag des Teams, vom Stakeholder noch nicht bestätigt.
 > Alle Zahlen sind Startwerte des Teams und werden am Prototyp überprüft. Ausnahmen: Die Obergrenze der Automatik in Abschnitt 3 ist fest, ebenso der Ertrag, 8 Maki je Rolle und 1 Nigiri je Durchgang (E-035).
 
-**Begriffe (E-034, E-035, E-044, E-045, E-060)**
+**Begriffe (E-034, E-035, E-044, E-045, E-060, E-062)**
 
 | Begriff | Bedeutung |
 |---|---|
@@ -22,7 +22,7 @@
 | Portion | so viel Reis, wie ein Nigiri braucht |
 | Bestellung | die Stückzahlen, die ein Gast möchte, eine Sorte oder beide |
 | Teller | der Anrichte-Teller, auf dem ein Durchgang endet und seine Blüten bekommt. Er gehört zu keinem Gast |
-| Pfötchen | die Währung der Tiere, auch die einzelne runde Münze. Ihr Zeichen ist ein P mit doppeltem senkrechtem Strich, wie beim Dollarzeichen. Es wird gezeichnet und nicht aus der Schrift genommen (V) |
+| Pfotentaler | die Währung der Tiere, auch die einzelne runde Münze. Einzahl und Mehrzahl sind gleich: 40 Pfotentaler. Ihr Zeichen ist ein normales P mit einem senkrechten Strich von oben nach unten, wie beim Dollarzeichen (E-062). Es wird gezeichnet und nicht aus der Schrift genommen (V). Interne Namen in Daten und Code, etwa das Bild `bild-pfoetchen`, bleiben, sie sind nie zu sehen |
 
 ## 1. Kernschleife
 
@@ -535,7 +535,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 - **Wer bekommt sie? (V)** Der Gast auf der Seite, auf der der Finger gerade ist: x unter 0 links, x über 0 rechts, bei genau 0 wie zuletzt, zu Beginn links. Zwei Ausnahmen helfen beim Zielen: Ist der Finger in der Mitte (x von −10 bis 10) und fehlt die Sorte nur einem Gast, bekommt er sie. Sitzt auf der Seite des Fingers kein hungriger Gast, bekommt sie der andere, aber nur, wenn sie ihm fehlt.
 - Fehlt dem Gast die Sorte, leuchtet seine Sprechblase, solange die Stücke zu ihm unterwegs sind. Fehlt sie ihm nicht, leuchtet sie nicht. Wechselt der Gast, passt sich die Zahl der schwebenden Stücke in 0,1 Sekunden an.
-- **Zu kurz geschoben, kein Gast für die Stücke oder auf dem Servierbrett kein Platz:** Die Stücke gleiten in 0,2 Sekunden dorthin zurück, wo sie lagen. Ist niemand hungrig, heben sich Stücke auf der Ablage gar nicht erst, es wippt einmal die Art, deren Stück dem Finger am nächsten liegt.
+- **Zu kurz geschoben, kein Gast für die Stücke, der gewählte Gast nimmt gerade nichts an oder auf seinem Servierbrett ist kein Platz:** Die Stücke gehen nicht ersatzweise an den anderen Gast. Sie gleiten in 0,2 Sekunden dorthin zurück, wo sie lagen. Ist niemand hungrig, heben sich Stücke auf der Ablage gar nicht erst, es wippt einmal die Art, deren Stück dem Finger am nächsten liegt.
 - **Servieren in Teilen (E-037):** Liegt weniger da, als der Gast möchte, bekommt er, was da ist, und fängt gleich an zu essen. Die Sprechblase zeigt, was noch fehlt, und er freut sich in Ruhe auf den Rest. Der Spieler muss nichts zurückhalten.
 - Ab dem Loslassen zählen die Stücke für diesen Gast. Ein schneller zweiter Schub gibt ihm also nichts doppelt.
 - **Bedient** ist eine Bestellung, wenn das letzte Stück angekommen ist. Dann verschwindet die Sprechblase.
@@ -543,7 +543,7 @@ Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 **Falsches Essen (E-060), Einzelheiten (V).** Falsch ist ein Stück, das dem Gast nicht fehlt. Ein hungriger Gast nimmt es trotzdem gern:
 
-1. Er isst das angefangene Stück auf, dann gleich das falsche und erst danach den Rest auf seinem Brett. Für das falsche zahlt er am Ende 10 bis 30 Prozent des Preises, ohne Trinkgeld darauf.
+1. Er isst das angefangene Stück auf, dann gleich das falsche und erst danach den Rest auf seinem Brett. Gleitet das falsche noch zu ihm, fängt er so lange nichts anderes an. Für das falsche zahlt er am Ende 10 bis 30 Prozent des Preises, ohne Trinkgeld darauf.
 2. Danach ist er satt für den Moment und **10 Sekunden blockiert:** Er hält sich zufrieden den Bauch und isst nichts. Vom Loslassen des falschen Stücks bis zum Ende der Blockade nimmt er auch nichts an, Stücke gleiten zurück. Seine Sprechblase ist so lange blasser, eine Uhr gibt es nicht. Das trifft nur ihn, beim anderen Gast geht alles weiter.
 3. Seine Bestellung bleibt unverändert offen.
 4. **Nach zwei falschen Stücken winkt er ab:** Beim dritten winkt er 0,5 Sekunden freundlich, und das Stück gleitet in 0,2 Sekunden dorthin zurück, wo es lag. Bestelltes nimmt er weiter. Der nächste Gast zählt wieder von vorn.
@@ -555,7 +555,8 @@ Der längste Fall: 8 Maki vor dem Chef, 8 auf der Ablage, beide Gäste wünschen
 **Das Servierbrett (V):**
 - 30 breit und 16 hoch, direkt vor dem Gast, bei dessen x-Position. Die Hinterkante schließt mit der Theke ab, es steht auf Höhe der Holzleiste.
 - Kein Teil liegt unter y = 38. So berührt es weder die Bambusmatte (bis y = 36) noch den Anrichte-Teller (bis y = 38). Zwischen den beiden Servierbrettern bleiben 10 %B Luft.
-- Anordnung: Nigiri links, höchstens 2 hintereinander. Maki rechts, zwei Reihen mit je höchstens 3. Die größte gemischte Bestellung (2 Nigiri, 4 Maki) braucht 28 in der Breite.
+- Anordnung: Nigiri links, höchstens 2 hintereinander. Maki rechts, zwei Reihen mit je 2. 2 Nigiri und 4 Maki brauchen zusammen 28 in der Breite. Ein fünftes und sechstes Maki liegen weiter links, auf der Nigiri-Seite. Dazu kommt es nur durch falsches Essen, und dann liegt dort kein Nigiri.
+- Die Stücke auf dem Brett dürfen das Halstuch des Gasts leicht verdecken, Augen und Mund bleiben frei (E-063).
 - Es liegt da, sobald der Gast sitzt, und verschwindet, sobald er aufsteht.
 
 **Hilfe-Hand zwischen zwei Durchgängen (V).** Es gilt der erste Fall, der zutrifft:
@@ -615,23 +616,25 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 
 #### Essen, freuen, zahlen, gehen [V1, E-033, E-058]
 
-- **Essen (E-037):** Der Gast isst, was ihm hinübergereicht wird. Er beginnt, sobald das erste Stück auf seinem Servierbrett liegt, auch wenn der Rest noch fehlt. Er isst eins nach dem anderen, 3 Sekunden je Stück (V). Das Stück verschwindet, wenn er damit fertig ist. Ist das Brett leer und fehlt noch etwas, sitzt er zufrieden da und wartet.
+- **Essen (E-037):** Der Gast isst, was ihm hinübergereicht wird. Er beginnt, sobald das erste Stück auf seinem Servierbrett liegt, auch wenn der Rest noch fehlt. Er isst eins nach dem anderen, 3 Sekunden je Stück (V). Das Stück, das er gerade isst, wird in drei sichtbaren Bissen kleiner, einer nach jedem Drittel der Essdauer: voll, zwei Drittel, ein Drittel, weg (E-063). Ist das Brett leer und fehlt noch etwas, sitzt er zufrieden da und wartet.
 - **Freuen:** Ist die Bestellung bedient, reagiert er 1,5 Sekunden lang, immer erfreut: bei 1 Blüte lächelt er, bei 2 Blüten nickt er und strahlt, bei 3 Blüten hüpft er und 5 Herzen steigen auf. Die Blüten kommen aus der Qualität der Bestellung (2.6). Das Essen macht so lange Pause und geht danach weiter. Bei einem Teil der Bestellung lächelt er nur kurz und isst.
-- **Zahlen (E-058), Einzelheiten (V):** Ist die Bestellung bedient und alles aufgegessen, steht auf seinem Servierbrett eine kleine Zahlschale mit Pfötchen, und die Sprechblase kommt mit dem Bild eines Pfötchens zurück. Sie ploppt einmal auf und bleibt dann ruhig, nichts blinkt. Schale und Münze tragen das Zeichen (E-060).
+- **Zahlen (E-058), Einzelheiten (V):** Ist die Bestellung bedient und alles aufgegessen, steht auf seinem Servierbrett eine kleine Zahlschale mit Pfotentalern, und die Sprechblase kommt mit dem Bild eines Pfotentalers zurück. Sie ploppt einmal auf und bleibt dann ruhig, nichts blinkt. Schale und Münze tragen das Zeichen (E-060, E-062).
 - **Abkassieren:** ein Tipp auf den Gast, seine Sprechblase oder die Schale. Das ist die einfachste Form, später wird daraus ein eigenes gemütliches Minispiel (E-058).
   - Es zählt ein Finger, der höchstens 16 %B links oder rechts der Gastmitte aufsetzt, von der Oberkante der Arbeitsfläche (y über 44) bis zur Oberkante der Sprechblase, und weniger als 5 %B daneben wieder abhebt.
-  - Das geht jederzeit, auch mitten in einem Durchgang, solange kein anderer Finger zählt (2.2). Am laufenden Handgriff ändert es nichts.
-  - Mit dem Tipp wird das Geld gutgeschrieben. Die Pfötchen fliegen in 0,6 Sekunden zur Geldanzeige, und diese zählt hoch. Statt der Sprechblase stehen 1 Sekunde lang zwei Zeilen: Pfötchen-Zeichen und Preis, Herz und Trinkgeld.
+  - Das geht jederzeit, auch mitten in einem Durchgang und in einem Übergang, in dem andere Eingaben ignoriert werden. Am laufenden Handgriff ändert es nichts.
+  - Ein Finger, der schon zählt, behält Vorrang (2.2): Zieht der Spieler gerade etwas, wird ein zweiter Finger auf dem Gast überhört. Der Gast wartet, es geht nichts verloren.
+  - Ob der Finger zählt, entscheidet sich einmal beim Aufsetzen. Wer auf einem Gast aufsetzt, der noch isst, kassiert nicht ab, auch wenn der Gast inzwischen zahlen möchte. Er tippt dann neu.
+  - Mit dem Tipp wird das Geld gutgeschrieben. Die Pfotentaler fliegen in 0,6 Sekunden zur Geldanzeige, und diese zählt hoch. Statt der Sprechblase stehen 1 Sekunde lang zwei Zeilen: Pfotentaler-Zeichen und Preis, Herz und Trinkgeld.
 - **Kassiert der Spieler nicht,** bleibt der Gast zufrieden sitzen, so lange es dauert. Sein Platz bleibt belegt, sonst geschieht nichts. Preis und Trinkgeld stehen fest und sinken nicht.
-- **Gehen, 2,5 Sekunden:** Mit dem Tipp winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033). Brett und Schale verschwinden, sobald er aufsteht.
+- **Gehen, 2,5 Sekunden:** Mit dem Tipp winkt er 0,5 Sekunden (V) und hoppelt dann in 2 Sekunden auf demselben Weg durch den Eingang hinaus (E-033): 0,5 Sekunden für den Hüpfer vom Hocker, dann 3 Schritte, etwas länger als beim Kommen. Die Schale verschwindet mit dem Tipp, das Brett, sobald er aufsteht.
 
 #### Preis und Trinkgeld [V1, E-058, E-060], Zahlen (V)
 
-**Preis = Summe über alle bestellten Stücke: Grundpreis × (90 + Qualität / 10) Prozent,** am Ende einmal kaufmännisch auf ganze Pfötchen gerundet (E-022, Abschnitt 3).
-Grundpreis: **Nigiri 40, ein Maki 10 Pfötchen.**
-**Dazu je falsches Stück:** sein Preis nach derselben Formel × 10 bis 30 Prozent, einzeln auf ganze Pfötchen aufgerundet, also immer mindestens 1. Der Anteil ist eine ganze Zahl, jede gleich wahrscheinlich, und wird beim Loslassen des Stücks gewählt.
+**Preis = Summe über alle bestellten Stücke: Grundpreis × (90 + Qualität / 10) Prozent,** am Ende einmal kaufmännisch auf ganze Pfotentaler gerundet (E-022, Abschnitt 3).
+Grundpreis: **Nigiri 40, ein Maki 10 Pfotentaler.**
+**Dazu je falsches Stück:** sein Preis nach derselben Formel × 10 bis 30 Prozent, einzeln auf ganze Pfotentaler aufgerundet, also immer mindestens 1. Der Anteil ist eine ganze Zahl, jede gleich wahrscheinlich, und wird beim Loslassen des Stücks gewählt.
 
-**Trinkgeld = Summe der Grundpreise der bestellten Stücke × Summe der Prozente aus dieser Tabelle,** auf ganze Pfötchen aufgerundet:
+**Trinkgeld = Summe der Grundpreise der bestellten Stücke × Summe der Prozente aus dieser Tabelle,** auf ganze Pfotentaler aufgerundet:
 
 | Bestandteil | Prozent | Wonach |
 |---|---|---|
@@ -642,15 +645,15 @@ Grundpreis: **Nigiri 40, ein Maki 10 Pfötchen.**
 
 - **Wartezeit zählt nicht,** weder als Abzug noch als Bonus. Der Stakeholder: „Dann kein Stress, Trinkgeld ist einfach bisschen zufällig".
 - Der Zufall wird einmal gewählt, wenn der Gast zahlen möchte, und kommt wie jeder Zufall aus dem Zufallsstart des Spiels (unten, „Zufall").
-- Grundpreise, alle Prozente und die Obergrenze des Zufalls stehen in den Daten.
+- Das Spiel liest die Grundpreise aus `ergibt.grundpreis` im Rezept, den Sockel von 90 Prozent, Wünsche und Zufall aus `geld` und den Teil für die Qualität aus `qualitaetsstufen` in `balancing.json`. Für die Kreativität gibt es noch kein Feld, es kommt mit den weiteren Sorten.
 
 | Bestellung, was ankam | Preis | Trinkgeld: Wünsche, Qualität, Zufall | Zusammen |
 |---|---|---|---|
 | 1+2. Nigiri mit 94, 2 Maki mit 88 | 39,76 + 19,76 = 59,52, also 60 | 10 + 10 + 5 = 25 Prozent von 60 = 15 | 75 |
 | 1+2. Alles mit 50 | 38 + 19 = 57 | 10 + 0 + 3 = 13 Prozent von 60 = 7,8, also 8 | 65 |
-| 0+3. 3 Maki mit 88, dazu ein falsches Nigiri mit 94 zu 20 Prozent | 29,64, also 30. Dazu 39,76 × 20 Prozent = 7,95, also 8. Zusammen 38 | 10 + 10 + 5 = 25 Prozent von 30 = 7,5, also 8 | 46 |
+| 0+3. 3 Maki mit 88, dazu ein falsches Nigiri mit 94 zu 20 Prozent | 29,64, also 30. Dazu 39,76 × 20 Prozent = 7,95, also 8. Zusammen 38 | 10 + 5 + 10 = 25 Prozent von 30 = 7,5, also 8 | 46 |
 
-- **Falsch lohnt sich nie mehr als richtig:** Ein falsches Nigiri bringt höchstens 12 Pfötchen, ein bestelltes mit Trinkgeld mindestens 42. Bei einem Maki sind es höchstens 3 gegen gut 10. Das Nigiri aus dem Beispiel hätte bestellt bei 25 Prozent Trinkgeld rund 50 gebracht statt 8.
+- **Falsch lohnt sich nie mehr als richtig:** Ein falsches Nigiri bringt höchstens 12 Pfotentaler, ein bestelltes mit Trinkgeld mindestens 42. Bei einem Maki sind es höchstens 3 gegen gut 10. Das Nigiri aus dem Beispiel hätte bestellt bei 25 Prozent Trinkgeld rund 50 gebracht statt 8.
 
 - **Wofür das Geld ist:** vorerst nur zum Sammeln. Ausgeben lässt es sich mit dem Planen, zuerst für den dritten Hocker (Abschnitt 3).
 
@@ -675,7 +678,7 @@ Grundpreis: **Nigiri 40, ein Maki 10 Pfötchen.**
 | Abwinken (V) | 0,5 Sekunden |
 | Gehen | 2,5 Sekunden, davon 0,5 Winken (V) |
 
-*Das Spiel liest die Werte zu Ablage, Teller und Auftritt aus `ablage`, `vorDemChef`, `ablauf`, `bewegung` und `gaeste` in `balancing.json`, die Stücke je Durchgang aus `ergibt` im Rezept. Die Werte zu Bestellungen, Essen und Gehen stehen dort noch nicht oder nach altem Stand, sie folgen mit dem Bedienen.*
+*Das Spiel liest diese Werte aus `balancing.json`: Ablage und Teller aus `ablage`, `teller`, `ablauf` und `bewegung`, das Schieben aus `gesten` (`servierenWeg`, `servierenMitte`), alles zu Gästen, Bestellungen, falschem Essen, Servierbrett und Tippbereich aus `gaeste`, Preis und Trinkgeld aus `geld`. Stücke je Durchgang, Bild und Grundpreis stehen in `ergibt` im Rezept.*
 
 **Zeitrechnung [V1]:** Wird alles auf einmal serviert, vergehen vom letzten Stück bis zur nächsten Bestellung am selben Hocker rund 20 bis 40 Sekunden: Reaktion 1,5, Essen 6 bis 15, Abkassieren rund 2, Gehen 2,5, Pause 5 bis 15, Hereinkommen und Hinsetzen 2,5.
 Eine Bestellung macht rund 25 Sekunden Arbeit, meist wartet also schon der andere Gast.
@@ -1179,11 +1182,11 @@ Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-00
   **Lage [V1, E-032] (V):** in der oberen Leiste, 60 breit, Mitte bei x = 0, auf eigenem dunklem Grund. Bisher lag sie direkt über der Arbeitsfläche. Dort säßen jetzt die Gäste dahinter, und sie verdeckte Halstuch, Brust und Servierbrett. Oben verdeckt sie nur Rückwand und Laternen.
   Der Spieler muss sie zum Spielen nicht lesen: Was zu tun ist, zeigt die Hilfe-Hand, und die Note zeigt sich sofort am Werkstück.
 - **Ablage, Teller und Schüsseln [V1, E-044, E-050]:** siehe Tabelle oben. Der Inhalt liegt sichtbar da, eine Zahl gibt es nicht (V).
-- **Sprechblasen [V1, E-032, E-034]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen je Sorte eine Zeile mit der Zahl der noch fehlenden Stücke und dem Bild, sonst keinen Text. Höchstens sind das zwei Zeilen. Möchte der Gast zahlen, zeigt sie nur ein Pfötchen, nach dem Tipp 1 Sekunde lang Preis und Trinkgeld.
+- **Sprechblasen [V1, E-032, E-034]:** 16 breit und 14 hoch samt Zipfel, mittig über dem Gast, 2 %B über seinem Kopf. Zusammen sind das 16 %B über dem Kopf, bei 390 × 844 rund 62 der 70 Pixel, die bis zu den Laternen frei sind. Sie zeigen je Sorte eine Zeile mit der Zahl der noch fehlenden Stücke und dem Bild, sonst keinen Text. Höchstens sind das zwei Zeilen. Möchte der Gast zahlen, zeigt sie nur einen Pfotentaler, nach dem Tipp 1 Sekunde lang Preis und Trinkgeld.
   Sie bleiben unter der oberen Leiste und überdecken weder ein Gesicht noch eine Laterne. Passt das auf einem kurzen Bildschirm nicht, rückt die Blase bis an den Kopf heran und wird dann kleiner, mindestens 14 breit und 12 hoch.
 - **Qualität:** 1 bis 3 Blüten über dem Teller am Ende eines Durchgangs, der Name der Stufe darunter, siehe 2.6.
 - **Zahlschale (V):** 12 breit, 8 hoch, hinten auf dem Servierbrett, Mitte bei y = 49. So bleiben Gesicht und Halstuch frei, und die Schale liegt ganz im Tippbereich.
-- **Geldanzeige (E-060), Maße (V):** rechts in der oberen Leiste, ab x = 32, höchstens 16 breit: das Pfötchen-Zeichen und der Geldstand, am Anfang 0. Immer zu sehen. Kein Ziel, kein Höchstwert. Einen Gästezähler gibt es nicht.
+- **Geldanzeige (E-060), Maße (V):** rechts in der oberen Leiste, ab x = 32, höchstens 16 breit: das Pfotentaler-Zeichen und der Geldstand, am Anfang 0. Immer zu sehen. Kein Ziel, kein Höchstwert. Einen Gästezähler gibt es nicht.
 - **Nicht vorhanden:** Uhr, Geduldsbalken, Erfahrungsleiste, Menü, Einstellungen.
 
 **Kamera:** feste Nahansicht über der Theke, die Gäste sitzen direkt dahinter (E-032). Der Spieler bewegt sie nicht, und sie rückt auch beim Schneiden nicht heran (2.5).
