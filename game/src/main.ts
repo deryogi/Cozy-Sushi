@@ -11,4 +11,11 @@ window.addEventListener('resize', passeAn);
 passeAn();
 
 zeigeVersion(oberflaeche, __VERSION__);
-starteBildschleife(() => buehne.zeichne());
+
+/** Bildzeit seit dem ersten Bild. Jeder Schritt ist gedeckelt, nach einem App-Wechsel geht der Auftritt darum dort weiter, wo er war. */
+let sekunden = 0;
+starteBildschleife((vergangen) => {
+  sekunden += vergangen;
+  buehne.zeigeAuftritt(sekunden);
+  buehne.zeichne();
+});
