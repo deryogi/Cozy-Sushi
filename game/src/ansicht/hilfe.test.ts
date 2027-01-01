@@ -6,7 +6,7 @@ import type { Ereignis, Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { aufstellung } from './aufstellung.ts';
 import { handBei, vormachen } from './hilfe.ts';
-import { ALLE_STAENDE, aufDemBild, kameraFuer, MAKI_REIHE, REIHE, STAENDE, uebergang } from './proben.probe.ts';
+import { ALLE_STAENDE, aufDemBild, kameraFuer, MAKI_REIHE, REIHE, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
 import { streckung } from './umrechnung.ts';
 
 const { ablauf, ablage, gesten, qualitaetsstufen, lager, zutatenreihe } = inhalte.balancing;
@@ -154,7 +154,7 @@ describe('ihre Schleife', () => {
 });
 
 function baue() {
-  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
   /** Ein Bild. Gibt die Hand zurück, wenn sie in der Szene liegt. */
   const zeige = (stand: Spielstand, sekunden = 0, finger: Ort | null = null, ereignisse: Ereignis[] = []) => {

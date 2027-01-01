@@ -1,13 +1,17 @@
 import { Box3, Sphere, Vector3 } from 'three';
 import { baueSzene, inhalte, ladeModell, ladeSzene, palette } from '../engine/index.ts';
 import { type Buehne, erzeugeBuehne, erzeugeSpiegelflaeche, erzeugeVoxelmaterial } from '../grafik/index.ts';
-import { stelleGaesteAuf } from './gaeste.ts';
+import { type Gaestebuehne, stelleGaesteAuf } from './gaeste.ts';
 
 /**
  * Baut eine Szenendatei vollständig auf: Modelle, Gäste auf ihren Plätzen, Kamera, Licht, Spiegelflächen.
- * `zeigeAuftritt` stellt die Gäste in die Haltung `sekunden` nach dem ersten Bild. Davor sitzen sie.
+ * `zeigeGaeste` stellt die Gäste nach dem Spielstand hin, `zeigeAuftritt` nur für den Bild-Befehl in die Haltung
+ * `sekunden` nach dem ersten Bild. Vor beidem sitzen sie.
  */
-export function stelleSzeneAuf(canvas: HTMLCanvasElement, id: string): Buehne & { zeigeAuftritt(sekunden: number): void } {
+export function stelleSzeneAuf(
+  canvas: HTMLCanvasElement,
+  id: string,
+): Buehne & Gaestebuehne & { zeigeAuftritt(sekunden: number): void } {
   const daten = ladeSzene(id);
   const hintergrund = palette.farben[daten.hintergrund];
   if (!hintergrund) throw new Error(`Farbe "${daten.hintergrund}" fehlt in assets/palette.json`);
@@ -33,5 +37,6 @@ export function stelleSzeneAuf(canvas: HTMLCanvasElement, id: string): Buehne & 
 
   const umfang = new Box3().setFromObject(modelle).getBoundingSphere(new Sphere());
   buehne.beleuchte(umfang.center, umfang.radius);
-  return Object.assign(buehne, { zeigeAuftritt: gaeste.zeige });
+  const { zeige: zeigeAuftritt, zeigeGaeste, sitzprobe } = gaeste;
+  return Object.assign(buehne, { zeigeAuftritt, zeigeGaeste, sitzprobe });
 }

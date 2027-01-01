@@ -4,14 +4,14 @@ import { describe, expect, test } from 'vitest';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import type { Ereignis, Note, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { ALLE_STAENDE, kameraFuer, STAENDE, uebergang } from './proben.probe.ts';
+import { ALLE_STAENDE, kameraFuer, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
 import { leuchtet } from './rueckmeldung.ts';
 import { kippe } from './werkstueck.ts';
 
 const { bewegung: zeiten, ablauf } = inhalte.balancing;
 
 function baue() {
-  const buehne = { szene: new Scene(), kamera: kameraFuer() };
+  const buehne = { szene: new Scene(), kamera: kameraFuer(), ...OHNE_GAESTE };
   const arbeitsplatz = erzeugeArbeitsplatz(buehne, ladeModell);
   const zeige = (stand: Spielstand, ereignisse: Ereignis[] = [], sekunden = 0) => {
     arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen: null }, ereignisse, sekunden);

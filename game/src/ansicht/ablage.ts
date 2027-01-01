@@ -105,11 +105,17 @@ export function erzeugeAblage(
 
       const belegt = new Map<Sushi, number>();
       const jeArt = (sushi: Sushi) => stand.ablage.filter(({ rezept }) => rezeptVon(rezept)?.sushi === sushi).length;
+      // Was am Finger schwebt, fehlt hier: die ältesten Stücke seiner Sorte. Die übrigen bleiben, wo sie liegen.
+      let amFinger = gezogen?.was === 'vorrat' ? gezogen.stuecke : 0;
       const liegt = stand.ablage.flatMap(({ rezept }, nummer): Abgelegtes[] => {
         const { sushi, ergibt } = rezeptVon(rezept) ?? {};
         if (!sushi) return [];
         const davor = belegt.get(sushi) ?? 0;
         belegt.set(sushi, davor + 1);
+        if (gezogen?.was === 'vorrat' && gezogen.rezept === rezept && amFinger > 0) {
+          amFinger--;
+          return [];
+        }
         const platz = stellplatz(rezept, davor);
         if (!platz) return [];
         const { netz } = platz;
@@ -124,7 +130,7 @@ export function erzeugeAblage(
       });
 
       const rezept = rezeptVon(stand.vorDemChef?.rezept);
-      if (gezogen?.was === 'fertiges' && gezogen.ziel && rezept) {
+      if (gezogen?.was === 'fertiges' && gezogen.ziel?.art === 'ablage' && rezept) {
         for (let i = 0; i < gezogen.ziel.stuecke; i++) {
           const frei = stellplatz(rezept.id, (belegt.get(rezept.sushi) ?? 0) + i);
           if (frei) gruppe.add(frei.umriss);

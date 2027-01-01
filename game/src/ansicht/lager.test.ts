@@ -219,7 +219,7 @@ describe('der angefangene Schnitt', () => {
 });
 
 test('aus jedem Stand, mit allem am Finger und zu jeder Zeit im Ablauf kommt etwas Endliches', () => {
-  const fertiges: Gezogen = { was: 'fertiges', ort: [3, 3], ziel: null };
+  const fertiges: Gezogen = { was: 'fertiges', ort: [3, 3], stuecke: 8, ziel: null };
   const griffe = [null, amFinger([1, 2]), ausPlatz(0, [1, 2]), ausPlatz(1, [1, 2]), ausPlatz(7, [1, 2]), geholtesBei([1, 2]), fertiges];
   for (const [lage, stand] of ALLE_STAENDE) {
     for (const seit of stand.ablauf ? [0, 0.01, 1e6] : [null]) {
