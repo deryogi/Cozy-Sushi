@@ -182,6 +182,12 @@ export function erzeugeArbeitsplatz(
         if (!netzeDavon) vorrat.set(modell, (netzeDavon = []));
         return (netzeDavon[nummer] ??= netze.netz(modell));
       };
+      // Vor dem Legen: Wie hoch etwas liegt, wird am Feld dieses Bildes gemessen.
+      const verteilt = stand.durchgang?.zwischenstand;
+      for (const { modell, zeige } of felder) {
+        const sichtbar = alles.some(({ teile }) => teile.some((teil) => teil.modell === modell));
+        zeige(verteilt?.geste === 'ausstreichen' ? verteilt.bedeckt : null, sichtbar, sekunden);
+      }
       tisch.clear();
       const gruppe = (name: string) => tisch.children.find((kind) => kind.name === name) as Group | undefined;
 
@@ -221,7 +227,7 @@ export function erzeugeArbeitsplatz(
           staple(ziel, teile.map((teil) => teil.versatz));
         }
         let fuss = schwebt ? Math.max(0, ...[ablage.gruppe, ...darunter].map(oberkante)) + SCHWEBT_UEBER : undefined;
-        if (fussAuf) fuss = fussAuf.anteil * masseVon(netze.bauplan(fussAuf.modell))[1];
+        if (fussAuf) fuss = fussAuf.modelle.reduce((summe, modell) => summe + masseVon(netze.bauplan(modell))[1], 0) * fussAuf.anteil;
         const traeger = auf === undefined ? darunter : darunter.filter((g) => g.name === auf);
         lege(ziel, buehne.kamera, traeger, {
           ort,
@@ -257,12 +263,6 @@ export function erzeugeArbeitsplatz(
           netz.position.y += (breite / 2) * Math.abs(Math.sin(netz.rotation.z));
         }),
       );
-
-      const verteilt = stand.durchgang?.zwischenstand;
-      for (const { modell, zeige } of felder) {
-        const sichtbar = alles.some(({ teile }) => teile.some((teil) => teil.modell === modell));
-        zeige(verteilt?.geste === 'ausstreichen' ? verteilt.bedeckt : null, sichtbar, sekunden);
-      }
 
       bewegung.bewege(stand, gezogen, ereignisse, alles, gruppen, abgelegtes, buehne.kamera);
       ablage.wippe(ereignisse, sekunden, abgelegtes);

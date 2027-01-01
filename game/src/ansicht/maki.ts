@@ -27,14 +27,16 @@ export function rollend(rezept: Rezept, { kante, weg, rolle }: Rollen, flach: St
   if (!(gerollt > 0)) return flach;
   const vorn = kante[1] + Math.min(gerollt, weg);
   const dick = ROLLE_ANFANG + (1 - ROLLE_ANFANG) * Math.min(1, gerollt / weg);
+  // Wie hoch etwas liegt, steht fest: Gestaucht träfe die Suche darunter auf die Rillen der Matte, und es flimmerte.
+  const hoehe = (anzahl: number) => ({ fussAuf: { modelle: flach.slice(0, anzahl).map((stueck) => stueck.teile[0]!.modell), anteil: 1 } });
   return [
-    ...flach.map((stueck) => ({ ...stueck, ab: vorn })),
+    ...flach.map((stueck, i) => ({ ...stueck, ab: vorn, ...(i > 0 && hoehe(i)) })),
     {
       name: rolle,
       ort: [kante[0], vorn],
       teile: [{ id: stueckId(rezept, 0), modell: rolle, versatz: [0, 0], masse: [1, dick, dick] }],
       // Auf der Matte, nicht auf dem Reis, der unter ihr verschwindet.
-      ...(flach[0] && { auf: flach[0].name }),
+      ...hoehe(1),
       fest: true,
     },
   ];
@@ -100,6 +102,6 @@ export function vomBrett({ aufbau, schnitte }: Schneiden, ziel: Stueck, anteil: 
     ort: zwischen(mitte, ziel.ort, t),
     teile,
     fest: true,
-    ...(brett !== undefined && { fussAuf: { modell: brett, anteil: 1 - t } }),
+    ...(brett !== undefined && { fussAuf: { modelle: [brett], anteil: 1 - t } }),
   };
 }

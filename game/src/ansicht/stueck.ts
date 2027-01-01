@@ -32,7 +32,7 @@ export type Teil = {
  * in dieses Maß. `fest` heißt: Sein Ort steht in jedem Augenblick fest, nichts gleitet ihm nach. `auf` nennt, worauf
  * es steht: null für den Lack, sonst der Name eines früheren Stücks. Ohne Angabe steht es auf allem, was darunterliegt.
  * `ab` ist die Höhe (y in %B), bis zu der von vorn schon aufgerollt ist. Mit `jeStueck` (%B) ist jedes seiner Teile
- * so breit, ihre Abstände schrumpfen mit. `fussAuf` stellt es so hoch, wie `anteil` der Höhe dieses Modells ist.
+ * so breit, ihre Abstände schrumpfen mit. `fussAuf` stellt es so hoch, wie `anteil` der Höhen dieser Modelle zusammen.
  */
 export type Stueck = {
   name: string;
@@ -47,5 +47,5 @@ export type Stueck = {
   flach?: boolean;
   ab?: number;
   jeStueck?: number;
-  fussAuf?: { modell: string; anteil: number };
+  fussAuf?: { modelle: string[]; anteil: number };
 };
