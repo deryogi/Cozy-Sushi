@@ -5,19 +5,27 @@ import type { Browser, CDPSession, Page } from 'playwright-core';
 import { build, preview, type PreviewServer } from 'vite';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { starteBrowser } from '../../tools/browser.ts';
+import type { Platz } from '../schema/index.ts';
 import type { Fingereingabe } from './eingabe.ts';
 
 /**
  * Was kommt aus echten Berührungen in Chrome an? Gemessen wird die Seite des Spiels als fertiger Build, mit allem,
- * was darin läuft. Dazu kommt ein zweiter Leser auf der Zeichenfläche, der die Meldungen aufschreibt, und der Knopf
+ * was darin läuft. Dazu kommt ein zweiter Leser auf der Zeichenfläche, der die Meldungen aufschreibt. Er fragt wie
+ * `main.ts`, welcher Finger zählt, nur nach Gästen, die der Test hinsetzt (`plaetze`). Der Knopf
  * der Oberfläche fehlt: Er läge über den Orten, an denen hier die Finger aufsetzen. Der Build entsteht hier neu,
  * `dist` bleibt unberührt.
  */
-type Fenster = { gemeldet: Fingereingabe[] };
+type Fenster = { gemeldet: Fingereingabe[]; plaetze: Platz[] };
 const MITSCHRIFT = `
-  import { leseFinger } from '/src/engine/index.ts';
+  import { inhalte, leseFinger } from '/src/engine/index.ts';
+  import { inArbeitsflaeche, kassierplatz } from '/src/schema/index.ts';
   window.gemeldet = [];
-  leseFinger(document.querySelector('#bild'), (eingabe) => window.gemeldet.push(eingabe));
+  window.plaetze = [];
+  leseFinger(
+    document.querySelector('#bild'),
+    (eingabe) => window.gemeldet.push(eingabe),
+    (ort) => inArbeitsflaeche(ort) || kassierplatz(window, inhalte.balancing, ort) !== null,
+  );
 `;
 
 const wurzel = join(import.meta.dirname, '../..');
@@ -75,6 +83,7 @@ beforeEach(async () => {
   await beruehre('touchCancel').catch(() => undefined);
   await seite.mouse.up();
   await setzeFormat(390, 844);
+  await setzeHin();
   await wartebild();
   await gemeldet();
 }, 30_000);
@@ -98,6 +107,10 @@ async function gemeldet() {
     'ort' in eingabe ? [eingabe.art, ...eingabe.ort.map((wert) => Number(wert.toFixed(1)) + 0)] : [eingabe.art],
   );
 }
+
+/** Wer auf den Hockern ist, soweit es den zweiten Leser angeht. */
+const setzeHin = (...plaetze: Platz[]) =>
+  seite.evaluate((neue) => void ((window as unknown as Fenster).plaetze = neue), plaetze);
 
 async function setzeFormat(width: number, height: number) {
   await seite.setViewportSize({ width, height });
@@ -154,6 +167,33 @@ test('ein Daumen außerhalb der Arbeitsfläche zählt nicht und stört den zweit
   await wartebild();
   await beruehre('touchEnd');
   expect(await gemeldet()).toEqual([]);
+});
+
+test('auf einem essenden Gast zählt kein Finger und sperrt niemanden, auf einem zahlenden zählt der Tipp', { timeout: 60_000 }, async () => {
+  const isst: Platz = { zustand: 'sitzt', gast: 'gast-katze', bestellung: [{ rezept: 'lachs-nigiri', stuecke: 2 }], stuecke: [], isst: null, pause: null };
+  const zahlt: Platz = { zustand: 'zahlt', gast: 'gast-frosch', preis: 80, trinkgeld: 8 };
+  const katze: [number, number, number] = [117, 332, 0]; // (-20, 70)
+  const frosch: [number, number, number] = [273, 332, 1]; // (20, 70)
+  await setzeHin(isst, zahlt);
+  await beruehre('touchStart', katze);
+  expect(await gemeldet()).toEqual([]);
+  // Der Daumen ruht weiter auf der Katze.
+  await beruehre('touchStart', katze, frosch);
+  await beruehre('touchEnd', frosch);
+  expect(await gemeldet()).toEqual([['aufsetzen', 20, 70], ['absetzen']]);
+  await beruehre('touchEnd', katze);
+  expect(await gemeldet()).toEqual([]);
+});
+
+test('während ein Finger zieht, wird der Tipp auf einen zahlenden Gast überhört', { timeout: 60_000 }, async () => {
+  const frosch: [number, number, number] = [273, 332, 1];
+  await setzeHin({ zustand: 'leer', gastIn: null }, { zustand: 'zahlt', gast: 'gast-frosch', preis: 80, trinkgeld: 8 });
+  await beruehre('touchStart', [195, 600, 0]);
+  await beruehre('touchStart', [195, 600, 0], frosch);
+  await beruehre('touchEnd', frosch);
+  await beruehre('touchMove', [234, 600, 0]);
+  await beruehre('touchEnd', [234, 600, 0]);
+  expect(await gemeldet()).toEqual([['aufsetzen', 0, 1.3], ['ziehen', 10, 1.3], ['absetzen']]);
 });
 
 test.each<[string, () => Promise<unknown>]>([

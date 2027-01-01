@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { z } from 'zod';
-import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, rezeptDesDurchgangs, sortenhandgriff, Szene, Texte, Zutaten } from '../src/schema/index.ts';
+import { Balancing, type Inhalte, Modell, Note, Palette, Rezept, rezeptDesDurchgangs, sortenhandgriff, type Sushi, Szene, Texte, Zutaten } from '../src/schema/index.ts';
 
 const wurzel = join(import.meta.dirname, '..');
 
@@ -46,10 +46,24 @@ export function leseDatenbestand(): Datenbestand {
   };
 }
 
-/** Jedes Modell, das Rezepte, Zutaten und Balancing nennen, mit allen Fundstellen (`<Datei>: <Stelle darin>`). */
-function genannteModelle({ rezepte, zutaten, balancing }: Inhalte): Map<string, Set<string>> {
+/** Flache Bilder, die der Code beim Namen nennt und keine Datei. */
+const FESTE_BILDER = ['bild-pfoetchen', 'bild-herz'];
+
+/** Andere Haltungen eines Gasts. Fehlt eine, bleibt im Spiel das Modell ohne Zusatz stehen. */
+const HALTUNGEN = ['satt', 'winkt'];
+
+/**
+ * Jedes Modell, das Rezepte, Zutaten und Balancing nennen, dazu die festen Bilder, mit allen Fundstellen
+ * (`<Datei>: <Stelle darin>`). `noetig` sind die fürs Bedienen: Fehlt eines davon, ist das ein Fehler.
+ */
+function genannteModelle({ rezepte, zutaten, balancing }: Inhalte) {
   const genannt = new Map<string, Set<string>>();
+  const noetig = new Set<string>();
   const merke = (modell: string, stelle: string) => genannt.set(modell, (genannt.get(modell) ?? new Set()).add(stelle));
+  const verlange = (modell: string, stelle: string) => {
+    noetig.add(modell);
+    merke(modell, stelle);
+  };
 
   for (const { id, ergibt, werkstuecke, handgriffe } of rezepte) {
     /** Ein Name aus `aufbau` oder `gegenstand` meint zuerst ein Werkstück, und nur ohne ein solches ein Modell. */
@@ -62,6 +76,7 @@ function genannteModelle({ rezepte, zutaten, balancing }: Inhalte): Map<string, 
       }
     };
     merke(ergibt.modell, `rezepte/${id}: ergibt.modell`);
+    verlange(ergibt.bild, `rezepte/${id}: ergibt.bild`);
     for (const handgriff of handgriffe) {
       const stelle = `rezepte/${id}: ${handgriff.id}`;
       for (const { modell } of handgriff.aufbau) merkeName(modell, `${stelle}.aufbau`);
@@ -89,8 +104,15 @@ function genannteModelle({ rezepte, zutaten, balancing }: Inhalte): Map<string, 
   merke(balancing.lager.tuer.modell, 'balancing: lager.tuer.modell');
   merke(balancing.lager.regal.modell, 'balancing: lager.regal.modell');
   merke(balancing.ablage.modell, 'balancing: ablage.modell');
-  for (const art of balancing.gaeste.arten) merke(art, 'balancing: gaeste.arten');
-  return genannt;
+  const { arten, servierbrett } = balancing.gaeste;
+  for (const art of arten) {
+    verlange(art, 'balancing: gaeste.arten');
+    for (const haltung of HALTUNGEN) merke(`${art}-${haltung}`, 'balancing: gaeste.arten, andere Haltung');
+  }
+  verlange(servierbrett.modell, 'balancing: gaeste.servierbrett.modell');
+  verlange(servierbrett.schale.modell, 'balancing: gaeste.servierbrett.schale');
+  for (const bild of FESTE_BILDER) verlange(bild, 'festes Bild');
+  return { genannt, noetig };
 }
 
 /** Zutaten und Handgriffe vor Belag oder Füllung: Solange die Sorte offen ist, gelten die der ersten Sorte dieser Art. */
@@ -98,7 +120,7 @@ function vorDemBelag(rezept: Rezept) {
   return [rezept.zutaten.slice(0, -1), rezept.handgriffe.slice(0, sortenhandgriff(rezept))];
 }
 
-/** `fehlendeModelle` nennt je Modell auch, wo es gebraucht wird. Das ist ein Hinweis, kein Fehler. */
+/** `fehlendeModelle` nennt je Modell auch, wo es gebraucht wird. Das ist ein Hinweis, die fürs Bedienen stehen in `fehler`. */
 export type Pruefbericht = { anzahl: string; fehler: string[]; fehlendeModelle: string[] };
 
 /** Prüft alle Datendateien gegen ihr Schema und alle Verweise zwischen ihnen. */
@@ -133,6 +155,24 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
   for (const { nur } of balancing.zutatenreihe.plaetze) {
     verlange(nur === undefined || fassung.has(nur), `balancing: zutatenreihe.plaetze: Zutat "${nur}" fehlt`);
   }
+  const { hocker, servierbrett, ersteBestellungen, bestellungen } = balancing.gaeste;
+  const sitze = szenen.find(({ id }) => id === 'theke')?.plaetze.length ?? 0;
+  verlange(sitze >= hocker.length, `Szene theke: ${sitze} plaetze für ${hocker.length} Hocker aus balancing: gaeste.hocker`);
+  for (const [liste, eintraege] of Object.entries({ ersteBestellungen, bestellungen })) {
+    eintraege.forEach((bestellung, nummer) => {
+      const stelle = `balancing: gaeste.${liste}.${nummer}`;
+      const jeArt = new Map<Sushi, number>();
+      for (const { rezept: id, stuecke } of bestellung) {
+        const art = rezepte.find((rezept) => rezept.id === id)?.sushi;
+        if (art) jeArt.set(art, (jeArt.get(art) ?? 0) + stuecke);
+        else fehler.push(`${stelle}: Rezept "${id}" fehlt`);
+      }
+      for (const [art, stuecke] of jeArt) {
+        const passen = servierbrett.plaetze.find(({ sushi }) => sushi === art)?.stuecke.length ?? 0;
+        verlange(stuecke <= passen, `${stelle}: ${stuecke} Stück ${art}, auf das Servierbrett passen ${passen}`);
+      }
+    });
+  }
   for (const rezept of rezepte) {
     verlange(`rezept.${rezept.id}` in texte, `Text "rezept.${rezept.id}" fehlt`);
     for (const { zutat, menge } of rezept.zutaten) {
@@ -159,12 +199,14 @@ export function pruefeVerweise(daten: Datenbestand): Pruefbericht {
     }
   }
 
+  const { genannt, noetig } = genannteModelle(daten);
+  const fehlend = [...genannt.keys()].filter((modell) => !modellIds.has(modell)).sort();
+  const mitStellen = (modell: string) => `${modell} (${[...genannt.get(modell)!].join('; ')})`;
+  for (const modell of fehlend) verlange(!noetig.has(modell), `Modell fehlt: ${mitStellen(modell)}`);
+
   return {
     anzahl: `${rezepte.length} Rezepte, ${zutaten.zutaten.length} Zutaten, ${modelle.length} Modelle, ${szenen.length} Szenen, ${Object.keys(texte).length} Texte`,
     fehler,
-    fehlendeModelle: [...genannteModelle(daten)]
-      .filter(([modell]) => !modellIds.has(modell))
-      .map(([modell, stellen]) => `${modell} (${[...stellen].join('; ')})`)
-      .sort(),
+    fehlendeModelle: fehlend.filter((modell) => !noetig.has(modell)).map(mitStellen),
   };
 }

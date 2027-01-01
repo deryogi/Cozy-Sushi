@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { ARBEITSFLAECHE, inArbeitsflaeche, type Ort } from '../schema/index.ts';
 import { type Fingereingabe, leseFinger } from './eingabe.ts';
 
 /**
@@ -213,6 +214,71 @@ test('drinnen aufgesetzt zählt der Finger bis zum Abheben, auch außerhalb der 
   zeiger('pointerup', 200, 280);
   expect(arten()).toEqual(['aufsetzen', 'ziehen', 'ziehen', 'absetzen']);
   expect(orte()).toEqual([[0, 0], [0, 60], [0, 70]]);
+});
+
+describe('eine eigene Frage, welcher Ort zählt', () => {
+  /** Wie in `main.ts`: über der Arbeitsfläche nur, solange dort ein Gast zahlen möchte. */
+  let moechteZahlen: boolean;
+  let gefragt: Ort[];
+  const GAST: [number, number] = [120, 280]; // (-20, 70)
+  beforeEach(() => {
+    meldeAb();
+    moechteZahlen = false;
+    gefragt = [];
+    leseFinger(
+      flaeche as unknown as HTMLElement,
+      (eingabe) => gemeldet.push(eingabe),
+      (ort) => {
+        gefragt.push(ort);
+        return inArbeitsflaeche(ort) || (moechteZahlen && ort[1] > ARBEITSFLAECHE.hoehe / 2);
+      },
+    );
+  });
+
+  test('wo sie ja sagt, zählt ein Tipp über der Arbeitsfläche', () => {
+    moechteZahlen = true;
+    zeiger('pointerdown', ...GAST);
+    zeiger('pointerup', ...GAST);
+    expect(arten()).toEqual(['aufsetzen', 'absetzen']);
+    expect(orte()).toEqual([[-20, 70]]);
+  });
+
+  test('wo sie nein sagt, zählt ein ruhender Daumen nicht und sperrt niemanden, auch wenn sie ihre Meinung ändert', () => {
+    zeiger('pointerdown', ...GAST);
+    moechteZahlen = true;
+    zeiger('pointermove', GAST[0] + 4, GAST[1]);
+    expect(gemeldet).toEqual([]);
+    zeiger('pointerdown', 200, 560, ZWEITER);
+    zeiger('pointermove', 240, 560, ZWEITER);
+    zeiger('pointerup', GAST[0] + 4, GAST[1]);
+    zeiger('pointerup', 240, 560, ZWEITER);
+    expect(arten()).toEqual(['aufsetzen', 'ziehen', 'absetzen']);
+    expect(orte()).toEqual([[0, 0], [10, 0]]);
+  });
+
+  test('wer zählt, zählt bis zum Abheben, auch wenn sie ihre Meinung ändert', () => {
+    moechteZahlen = true;
+    zeiger('pointerdown', ...GAST);
+    moechteZahlen = false;
+    zeiger('pointermove', GAST[0] + 4, GAST[1]);
+    zeiger('pointerup', GAST[0] + 4, GAST[1]);
+    expect(arten()).toEqual(['aufsetzen', 'ziehen', 'absetzen']);
+  });
+
+  test('während ein Finger zieht, wird ein zweiter gar nicht erst gefragt, und der Zug läuft weiter', () => {
+    moechteZahlen = true;
+    zeiger('pointerdown', 200, 560);
+    zeiger('pointerdown', ...GAST, ZWEITER);
+    zeiger('pointerup', ...GAST, ZWEITER);
+    zeiger('pointermove', 240, 560);
+    zeiger('pointerup', 240, 560);
+    expect(arten()).toEqual(['aufsetzen', 'ziehen', 'absetzen']);
+    expect(orte()).toEqual([[0, 0], [10, 0]]);
+    expect(gefragt).toHaveLength(1);
+    // Danach geht der Tipp auf denselben Gast.
+    zeiger('pointerdown', ...GAST);
+    expect(orte().at(-1)).toEqual([-20, 70]);
+  });
 });
 
 test('ging das Abheben verloren, beendet auch ein erster Finger außerhalb die alte Geste, ohne selbst zu zählen', () => {

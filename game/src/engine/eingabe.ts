@@ -11,8 +11,15 @@ export type Fingereingabe =
   | { art: 'absetzen' }
   | { art: 'abbrechen' };
 
-/** Meldet jede Bewegung sofort, ohne auf das nächste Bild zu warten. Gibt eine Funktion zum Abmelden zurück. */
-export type LeseFinger = (flaeche: HTMLElement, melde: (eingabe: Fingereingabe) => void) => () => void;
+/**
+ * Meldet jede Bewegung sofort, ohne auf das nächste Bild zu warten. Gibt eine Funktion zum Abmelden zurück.
+ * `zaehlt` entscheidet, ob ein Finger zählt, der auf diesem Ort aufsetzt. Ohne Angabe gilt `inArbeitsflaeche`.
+ */
+export type LeseFinger = (
+  flaeche: HTMLElement,
+  melde: (eingabe: Fingereingabe) => void,
+  zaehlt?: (ort: Ort) => boolean,
+) => () => void;
 
 type Geste = {
   finger: number;
@@ -26,11 +33,11 @@ type Geste = {
 
 /**
  * Liest den Finger auf `flaeche`, am Rechner auch die Maus (nur die linke Taste). `flaeche` muss den ganzen
- * Bildschirm füllen, danach richten sich die %B. Es zählt der Finger, der in der Arbeitsfläche aufsetzt, während kein
- * anderer zählt. Er zählt weiter, wenn er sie verlässt; die Orte liegen dann außerhalb. Wer außerhalb aufsetzt, zählt
- * nie, auch wenn er hineinrutscht, und sperrt niemanden.
+ * Bildschirm füllen, danach richten sich die %B. Es zählt der Finger, dessen Ort beim Aufsetzen `zaehlt`, während kein
+ * anderer zählt. Gefragt wird nur dann: Er zählt weiter, wohin er auch zieht. Wer woanders aufsetzt, zählt nie, auch
+ * wenn er hineinrutscht oder `zaehlt` seinen Ort später annimmt, und sperrt niemanden.
  */
-export const leseFinger: LeseFinger = (flaeche, melde) => {
+export const leseFinger: LeseFinger = (flaeche, melde, zaehlt = inArbeitsflaeche) => {
   const abmeldung = new AbortController();
   const nurAngemeldet = { signal: abmeldung.signal };
   let geste: Geste | undefined;
@@ -71,11 +78,12 @@ export const leseFinger: LeseFinger = (flaeche, melde) => {
         py: ereignis.clientY,
       };
       // Erst hier, nach dem Ausweg oben: Auch ein Finger, der selbst nicht zählt, zeigt, dass der alte weg ist.
-      if (!inArbeitsflaeche(ort(neue))) return;
+      const start = ort(neue);
+      if (!zaehlt(start)) return;
       // Ein Finger bleibt von selbst bei dem Element, auf dem er aufgesetzt hat, die Maus nur so.
       flaeche.setPointerCapture(ereignis.pointerId);
       geste = neue;
-      melde({ art: 'aufsetzen', ort: ort(geste) });
+      melde({ art: 'aufsetzen', ort: start });
     },
     nurAngemeldet,
   );
