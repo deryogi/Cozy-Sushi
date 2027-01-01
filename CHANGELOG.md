@@ -3,6 +3,37 @@
 Gepflegt von build-release. Neueste Version oben, formuliert aus Spielersicht.
 Änderungen an der Factory stehen in `docs/factory-aenderungen.md`.
 
+## 0.3.0 · 2027-01-01 · Nigiri selbst machen
+
+Du machst deine Nigiri jetzt Schritt für Schritt selbst, vom Reis bis zum Teller.
+
+- Tippe auf „Nigiri machen". Forme den Reis durch Kreisen, lege den Lachs auf, drücke mit zwei Tipps an und setze das Nigiri auf den Teller.
+- Das fertige Nigiri bekommt 1 bis 3 Blüten und den Namen seiner Stufe. Du ziehst es rechts aufs Brettchen, danach machst du ein zweites.
+- Beim ersten Mal macht eine Hilfe-Hand jeden Schritt vor.
+- Ein eigenwilliges Nigiri wackelt jetzt als Ganzes: Reis und Lachs kippen gemeinsam, auch wenn du beim Kreisen die Richtung wechselst. Eine kurze Berührung nimmt die Hilfe-Hand sofort weg.
+- Die Gäste treten jetzt als dunkler Umriss aus der Tür.
+
+Erledigte Einträge: B-006, B-114, B-115, B-116, B-010, B-013, B-118, B-011, B-121, B-135, B-008, B-012, B-119, B-120, B-014, B-009, B-126
+
+Getrennt:
+- B-127: Der Bauch der Gäste ist erledigt. Der dunkle Fleck am Boden bleibt offen.
+- B-024: Gebaut bis auf Vibration, die nicht in diesem Sprint lag.
+
+Gebaut, wartet auf Rückmeldung: B-099, B-098
+
+Bekannt:
+- Nach zwei Nigiri geht nichts mehr, bis du die App neu öffnest. Das ist so gewollt, bis Gäste bestellen.
+- Der leuchtende Teller wirkt milchig hell statt blau.
+- Das Namensschild verdeckt den oberen Tellerrand.
+- Vibration und Klang fehlen.
+- Auf dem iPhone ist das Spiel noch nicht geprüft.
+
+Zur Kenntnis: Der Knopf „Nigiri machen" wird später durch „die erste Zutat bestimmt das Sushi" ersetzt.
+
+0.3.0 ist der Probierstand plus das behobene Wackeln.
+
+Spielstand-Commit: 3e88911
+
 ## 0.3.0-probe.1 · 2027-01-01 · Probierstand, Gesamttest steht aus
 
 Ein spielbarer Zwischenstand zum Anspielen am Handy. Die Version 0.3.0 folgt nach dem Gesamttest und der Rückmeldung.
