@@ -15,7 +15,7 @@ export type MeldeEingabe = (eingabe: Eingabe) => void;
 /**
  * Was gerade passiert ist. Ansicht und Oberfläche reagieren darauf mit Bewegung, Klang und Vibration.
  * Schließt eine Eingabe einen Handgriff ab, kommen die Ereignisse immer so: `teilschritt`, `handgriffFertig`, `durchgangFertig`.
- * Was nicht zutrifft, fehlt: Ablegen und Kreisen haben keinen Teilschritt, `durchgangFertig` kommt nur nach dem letzten Handgriff.
+ * Was nicht zutrifft, fehlt: Ablegen, Kreisen und Ausstreichen haben keinen Teilschritt, `durchgangFertig` kommt nur nach dem letzten Handgriff.
  */
 export type Ereignis =
   | { art: 'regalGeoeffnet' }
@@ -26,7 +26,7 @@ export type Ereignis =
   | { art: 'geschnitten'; zutat: string; nummer: number; note: Note; abweichung: number }
   /** `platz` zählt ab 0 wie `zutatenreihe` im Spielstand. */
   | { art: 'eingeraeumt'; zutat: string; platz: number }
-  /** Die erste Zutat liegt vor dem Chef. */
+  /** Die erste Zutat liegt vor dem Chef. Hat sie damit schon den ersten Handgriff erledigt, folgt gleich `handgriffFertig`. */
   | { art: 'durchgangBegonnen'; sushi: Sushi }
   /** Diese Zutat geht jetzt nicht: falsche Schüssel, oder beim Holen passt nichts mehr hinein. */
   | { art: 'platzWippt'; platz: number }
@@ -34,7 +34,7 @@ export type Ereignis =
   | { art: 'tuerWippt' }
   /** Vor dem Chef liegt noch Fertiges, darum geht weder Nehmen noch Holen. */
   | { art: 'fertigesWippt' }
-  /** Ein Schnitt, ein gezählter Tipp, ein Rollabschnitt oder ein gelegter Streifen ist geschafft. `nummer` zählt ab 0, beim Tippen die Markierung. */
+  /** Ein Schnitt, ein gezählter Tipp oder ein Rollabschnitt ist geschafft. `nummer` zählt ab 0, beim Tippen die Markierung. */
   | { art: 'teilschritt'; nummer: number }
   /** Ein Tipp auf eine schon gedrückte Markierung. Er zählt nicht, das Werkstück federt nur. */
   | { art: 'federt'; nummer: number }
@@ -54,7 +54,7 @@ export type Ereignis =
 export type Gezogen =
   /** Der Gegenstand des aktiven Handgriffs, wenn sein `start` ein Ort ist */
   | { was: 'gegenstand'; ort: Ort }
-  /** Aus der Schüssel `platz`: in der Lage `frei` die erste Zutat, in `handgriff` der Gegenstand. Gezählt wird erst beim Ablegen. */
+  /** Aus der Schüssel `platz`: in der Lage `frei` die erste Zutat, in `handgriff` der Gegenstand oder der Haufen zum Ausstreichen. Gezählt wird erst beim Ablegen. */
   | { was: 'zutat'; platz: number; ort: Ort }
   /** Die ganze geholte Zutat auf dem Weg in eine Schüssel. Wohin sie passt, sagt `passendePlaetze`. */
   | { was: 'geholtes'; ort: Ort }

@@ -1,9 +1,10 @@
 /** Fragen an Stand und Daten, auf die Regeln und Ansicht dieselbe Antwort brauchen: was noch zu schneiden ist, was wohin passt. */
-import type { Inhalte, Rezept, Zutat } from './inhalte.ts';
+import { type Balancing, type Inhalte, nimmtZutat, type Rezept, type Zutat } from './inhalte.ts';
 import { lage, type Spielstand } from './spielstand.ts';
 
 type Reihe = Spielstand['zutatenreihe'];
 type Bedarf = Rezept['zutaten'][number];
+type Plaetze = Balancing['zutatenreihe']['plaetze'];
 
 /** So viele Schnitte fehlen der geholten Zutat noch. Bei 0 lässt sie sich einräumen. */
 export function schnitteOffen({ schnitte }: NonNullable<Spielstand['geholt']>, { holen, schneiden }: Zutat): number {
@@ -12,13 +13,16 @@ export function schnitteOffen({ schnitte }: NonNullable<Spielstand['geholt']>, {
 
 /**
  * In welche Plätze sich die Zutat einräumen lässt. Liegt schon etwas von ihr in der Reihe, kommt nur dieser Platz in
- * Frage, sonst jeder leere. Geschnittenes muss ganz hineinpassen, alles andere füllt auf. Ohne Platz lässt sie sich nicht holen.
+ * Frage, sonst der, der ihr allein gehört, und ohne einen solchen jede leere Schüssel. Geschnittenes muss ganz hineinpassen, alles andere füllt auf. Ohne Platz lässt sie sich nicht holen.
  */
-export function nimmtAuf(reihe: Reihe, { id, holen, fasst, schneiden }: Zutat): number[] {
-  const eigener = reihe.findIndex((inhalt) => inhalt?.zutat === id);
-  if (eigener < 0) return reihe.flatMap((inhalt, platz) => (inhalt ? [] : [platz]));
-  const { menge } = reihe[eigener]!;
-  return (schneiden ? menge + holen <= fasst : menge < fasst) ? [eigener] : [];
+export function nimmtAuf(reihe: Reihe, { id, holen, fasst, schneiden }: Zutat, plaetze: Plaetze): number[] {
+  const belegter = reihe.findIndex((inhalt) => inhalt?.zutat === id);
+  if (belegter < 0) {
+    const gehoert = plaetze.some(({ nur }) => nur === id) ? id : undefined;
+    return reihe.flatMap((inhalt, platz) => (!inhalt && plaetze[platz]?.nur === gehoert ? [platz] : []));
+  }
+  const { menge } = reihe[belegter]!;
+  return (schneiden ? menge + holen <= fasst : menge < fasst) ? [belegter] : [];
 }
 
 /**
@@ -35,12 +39,12 @@ export function rezeptDesDurchgangs(
 /**
  * Welche Plätze der Zutatenreihe jetzt dran sind:
  * - `geholt`, sobald nichts mehr zu schneiden ist: wohin die Zutat darf.
- * - `handgriff`: woraus der Spieler den Gegenstand nehmen darf.
+ * - `handgriff`: woraus der Spieler nehmen darf, was dieser Handgriff braucht. Liegt es schon da, keiner mehr.
  * - `frei`: womit ein Sushi beginnt, für das alles daliegt.
  */
 export function passendePlaetze(
   stand: Pick<Spielstand, 'zutatenreihe' | 'regalOffen' | 'geholt' | 'durchgang' | 'vorDemChef' | 'ablauf'>,
-  { rezepte, zutaten }: Pick<Inhalte, 'rezepte' | 'zutaten'>,
+  { rezepte, zutaten, balancing }: Pick<Inhalte, 'rezepte' | 'zutaten'> & { balancing: Pick<Balancing, 'zutatenreihe'> },
 ): number[] {
   const { zutatenreihe, geholt, durchgang } = stand;
   const reicht = ({ zutat, menge }: Bedarf) => zutatenreihe.some((inhalt) => inhalt?.zutat === zutat && inhalt.menge >= menge);
@@ -50,16 +54,17 @@ export function passendePlaetze(
   switch (lage(stand)) {
     case 'geholt': {
       const zutat = zutaten.zutaten.find(({ id }) => id === geholt!.zutat)!;
-      return schnitteOffen(geholt!, zutat) > 0 ? [] : nimmtAuf(zutatenreihe, zutat);
+      return schnitteOffen(geholt!, zutat) > 0 ? [] : nimmtAuf(zutatenreihe, zutat, balancing.zutatenreihe.plaetze);
     }
     case 'handgriff': {
-      const { sushi, rezept: sorte, handgriffe } = durchgang!;
+      const { sushi, rezept: sorte, handgriffe, zwischenstand } = durchgang!;
+      // Was aus der Reihe kommt, liegt entweder noch darin oder der Handgriff hat damit begonnen.
+      if (zwischenstand) return [];
       const moeglich = rezepte.filter((rezept) => (sorte === null ? rezept.sushi === sushi : rezept.id === sorte));
       return plaetzeMit(
         moeglich.flatMap((rezept) => {
           const handgriff = rezept.handgriffe[handgriffe.length];
-          if (handgriff?.geste !== 'ablegen' || !('zutat' in handgriff.start)) return [];
-          const { zutat } = handgriff.start;
+          const zutat = handgriff ? nimmtZutat(handgriff) : null;
           return rezept.zutaten.filter((bedarf) => bedarf.zutat === zutat);
         }),
       );

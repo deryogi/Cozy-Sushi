@@ -84,7 +84,11 @@ export const Zutaten = z.strictObject({
 });
 export type Zutaten = z.infer<typeof Zutaten>;
 
-/** Von hier gleitet etwas herein, das vorher nicht da war. Ohne Angabe vom Bildrand: bei x bis 0 von links, sonst von rechts. */
+/**
+ * Von hier gleitet etwas herein, das vorher nicht da war, und dorthin geht es wieder, wenn der nächste Handgriff es nicht
+ * mehr nennt. Ohne Angabe kommt es vom Bildrand, bei x bis 0 von links, sonst von rechts, und verschwindet an Ort und
+ * Stelle: Es ist im nächsten Werkstück aufgegangen.
+ */
 const von = Ort.optional();
 
 const gemeinsam = {
@@ -94,11 +98,19 @@ const gemeinsam = {
    * `modell` nennt einen Eintrag aus `werkstuecke` oder, wenn es dort keinen gibt, ein Modell.
    */
   aufbau: z.array(z.strictObject({ modell: Kennung, ort: Ort, von })),
+  /** Die Zutatenreihe ist bei diesem Handgriff links hinausgeglitten, weil er den ganzen Platz braucht. */
+  reiheWeg: z.literal(true).optional(),
 };
 
 /** Auch eine leere Liste ist falsch: Jeder Wert ab 0 braucht eine Stufe. */
 const beginntBei0UndSteigt = (stufen: { ab: number }[]) =>
   stufen[0]?.ab === 0 && steigt(stufen);
+
+/** Der Platz der Zutatenreihe mit dieser Zutat. Wie viel davon genommen wird, steht in `zutaten` des Rezepts. */
+const AusDerReihe = z.strictObject({ zutat: Kennung });
+
+/** So heißt das Werkstück, sobald der Handgriff fertig ist. Unter demselben Namen liegt es beim nächsten Handgriff da. */
+const wird = Kennung;
 
 /** Eine Teilaufgabe beim Sushi-Machen. `geste` bestimmt die Regel, die übrigen Felder ihre Maße. */
 export const Handgriff = z.discriminatedUnion('geste', [
@@ -107,8 +119,8 @@ export const Handgriff = z.discriminatedUnion('geste', [
     geste: z.literal('ablegen'),
     /** Wie `modell` in `aufbau` */
     gegenstand: Kennung,
-    /** Wo der Gegenstand vorher liegt: an einem Ort oder in der Schüssel mit dieser Zutat. Wie viel davon, steht in `zutaten`. */
-    start: z.union([Ort, z.strictObject({ zutat: Kennung })]),
+    /** Wo der Gegenstand vorher liegt: an einem Ort oder in der Zutatenreihe. */
+    start: z.union([Ort, AusDerReihe]),
     ziel: Ort,
     /** Welche Zeile aus `versatz` in den Balancing-Daten sagt, wie weit daneben der Gegenstand liegen bleibt. */
     versatz: z.enum(['auflegen', 'anrichten']),
@@ -116,8 +128,12 @@ export const Handgriff = z.discriminatedUnion('geste', [
   z.strictObject({
     ...gemeinsam,
     geste: z.literal('linie'),
-    grenzwert: z.enum(['schnitt', 'legen']),
-    linien: z.array(Linie).min(1),
+    /**
+     * Die Schnitte nacheinander. Jeder halbiert alles, was daliegt: erst 1 Teil, dann 2, dann 4. `orte` sind die Mitten
+     * der Teile, durch jede geht die Linie. Aus Teil n wird links der Linie Teil 2n des nächsten Schnitts und rechts
+     * Teil 2n + 1, gezählt ab 0. Nach dem letzten Schnitt zählen so die fertigen Stücke. `modell` wie in `aufbau`.
+     */
+    schnitte: z.array(z.strictObject({ linie: Linie, modell: Kennung, orte: z.array(Ort) })).min(1),
   }),
   z.strictObject({
     ...gemeinsam,
@@ -130,8 +146,7 @@ export const Handgriff = z.discriminatedUnion('geste', [
     stufen: z
       .array(z.strictObject({ ab: z.number().min(0), modell: Kennung }))
       .refine(beginntBei0UndSteigt, 'ab muss bei 0 beginnen und steigen'),
-    /** So heißt das Werkstück, sobald der Handgriff fertig ist: derselbe Name wie im `aufbau` oder `gegenstand` des nächsten Handgriffs. */
-    wird: Kennung,
+    wird,
     von,
   }),
   z.strictObject({
@@ -144,6 +159,12 @@ export const Handgriff = z.discriminatedUnion('geste', [
   z.strictObject({
     ...gemeinsam,
     geste: z.literal('ausstreichen'),
+    /** Zuerst zieht der Spieler diese Zutat auf das Feld, ohne Note. Erst dann lässt sie sich verteilen. */
+    start: AusDerReihe,
+    /** So sieht sie am Finger aus und danach als Haufen in der Mitte des Felds. */
+    haufen: Kennung,
+    /** Das volle Feld. Beim Verteilen ist davon zu sehen, was bedeckt ist. */
+    wird,
     /** Linke untere und rechte obere Ecke des Felds */
     feldVon: Ort,
     feldBis: Ort,
@@ -155,12 +176,44 @@ export const Handgriff = z.discriminatedUnion('geste', [
   z.strictObject({
     ...gemeinsam,
     geste: z.literal('rollen'),
+    /** So weit schiebt der Finger insgesamt nach oben, und so weit wandert die Rolle dabei. */
     weg: Mass,
+    /** Mitte der Rolle am Anfang: die vordere Kante dessen, was flach daliegt. */
+    kante: Ort,
+    /** Was sich aufrollt, in voller Größe. Nach dem letzten Stück Weg wird es zu `wird`. */
+    rolle: Kennung,
+    wird,
     /** So oft knistert das Noriblatt, gleichmäßig über den Weg verteilt. Zählt nicht für die Note. */
     abschnitte: z.int().positive(),
   }),
 ]);
 export type Handgriff = z.infer<typeof Handgriff>;
+
+/** Welche Zutat der Spieler bei diesem Handgriff aus der Zutatenreihe nimmt, null wenn keine. */
+export function nimmtZutat(handgriff: Handgriff): string | null {
+  return 'start' in handgriff && 'zutat' in handgriff.start ? handgriff.start.zutat : null;
+}
+
+/**
+ * Die Mitten der Kästchen beim Ausstreichen. Ihre Stelle in der Liste ist die Nummer in `bedeckt` im Spielstand:
+ * Zeile für Zeile von links nach rechts, die vorderste zuerst.
+ */
+export function kaestchen(
+  { feldVon, feldBis, spalten, zeilen }: Pick<Extract<Handgriff, { geste: 'ausstreichen' }>, 'feldVon' | 'feldBis' | 'spalten' | 'zeilen'>,
+): Ort[] {
+  const mitte = (achse: 0 | 1, nummer: number, anzahl: number) =>
+    feldVon[achse] + ((feldBis[achse] - feldVon[achse]) * (nummer + 0.5)) / anzahl;
+  return Array.from({ length: spalten * zeilen }, (_, nummer) => [
+    mitte(0, nummer % spalten, spalten),
+    mitte(1, Math.floor(nummer / spalten), zeilen),
+  ]);
+}
+
+/** Liegt der Ort auf der Messstrecke, bis auf Rundungsfehler? */
+function aufDerMessstrecke([x, y]: Ort, { messVon: [ax, ay], messBis: [bx, by] }: Linie): boolean {
+  const umweg = Math.hypot(x - ax, y - ay) + Math.hypot(bx - x, by - y) - Math.hypot(bx - ax, by - ay);
+  return umweg < 1e-6;
+}
 
 /** Ein Modell in einem Werkstück. Beide Zusätze nennen die `id` eines Handgriffs aus demselben Rezept. */
 const Teil = z.strictObject({
@@ -169,6 +222,8 @@ const Teil = z.strictObject({
   fassungNach: Kennung.optional(),
   /** Das Teil liegt so weit neben der Mitte, wie `versatz` dieses Handgriffs im Spielstand sagt. */
   versatzNach: Kennung.optional(),
+  /** Das Teil ist ein fertiges Stück und liegt so weit neben der Mitte, auf gleicher Höhe wie die anderen. */
+  neben: Ort.optional(),
 });
 
 /** `content/rezepte/<id>.json` */
@@ -177,30 +232,40 @@ export const Rezept = z
     id: Kennung,
     sushi: Sushi,
     /**
-     * Was ein Durchgang verbraucht. Die erste Zutat beginnt ihn: Der Spieler zieht sie vor sich hin.
-     * Jede weitere nimmt genau ein Handgriff aus ihrer Schüssel (`start`).
+     * Was ein Durchgang verbraucht, in der Reihenfolge des Nehmens. Die erste Zutat beginnt ihn, die letzte ist Belag oder
+     * Füllung und bestimmt die Sorte. Jede nimmt genau ein Handgriff (`start`). Nur die erste nimmt keiner, wenn der
+     * erste Handgriff `kreisen` ist: Dann zieht der Spieler sie vorher an dessen Mitte.
      */
     zutaten: z.array(z.strictObject({ zutat: Kennung, menge: z.int().positive() })).min(1),
     /** Was ein Durchgang ergibt. `modell` ist ein einzelnes fertiges Stück, `breite` seine Breite auf der Ablage und beim Gast. */
     ergibt: z.strictObject({ stuecke: z.int().positive(), modell: Kennung, breite: Mass }),
-    /** Werkstücke, die mehr sind als ein Modell. Teile von unten nach oben, der Ort gilt für die Mitte des untersten. */
+    /**
+     * Werkstücke, die mehr sind als ein Modell. Teile von unten nach oben, der Ort gilt für die Mitte des untersten.
+     * Mit `neben` liegen sie nebeneinander, dann gilt er für die Mitte der Gruppe. Ergibt ein Durchgang mehrere Stücke,
+     * ist der letzte `gegenstand` so ein Werkstück.
+     */
     werkstuecke: z.record(Kennung, z.array(Teil).min(1)).default({}),
     /** Der letzte Handgriff ist immer `ablegen`: Er bringt das Fertige auf den Teller. */
     handgriffe: z.array(Handgriff).min(1),
   })
-  .superRefine(({ zutaten, handgriffe, werkstuecke }, ctx) => {
+  .superRefine(({ zutaten, ergibt, handgriffe, werkstuecke }, ctx) => {
     const melde = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
     const nummerVon = (id: string) => handgriffe.findIndex((h) => h.id === id);
     const legtAb = (id: string) => handgriffe[nummerVon(id)]?.geste === 'ablegen';
     const liegtBei = (handgriff: Handgriff) => [
       ...handgriff.aufbau.map((teil) => teil.modell),
       ...(handgriff.geste === 'ablegen' ? [handgriff.gegenstand] : []),
+      ...(handgriff.geste === 'linie' ? handgriff.schnitte.map(({ modell }) => modell) : []),
     ];
 
-    const genommen = handgriffe.flatMap((h) => (h.geste === 'ablegen' && 'zutat' in h.start ? [h.start.zutat] : []));
+    const genommen = handgriffe.flatMap((h) => nimmtZutat(h) ?? []);
+    const kreistZuerst = handgriffe[0]!.geste === 'kreisen';
+    if (!kreistZuerst && !(handgriffe[0]!.geste === 'ablegen' && genommen[0] === zutaten[0]!.zutat && nimmtZutat(handgriffe[0]!))) {
+      melde(['handgriffe', 0], 'der erste Handgriff muss kreisen sein oder die erste Zutat ablegen');
+    }
     zutaten.forEach(({ zutat }, nummer) => {
       if (zutaten.findIndex((eintrag) => eintrag.zutat === zutat) !== nummer) melde(['zutaten', nummer], `"${zutat}" gibt es doppelt`);
-      const noetig = nummer === 0 ? 0 : 1;
+      const noetig = nummer === 0 && kreistZuerst ? 0 : 1;
       if (genommen.filter((id) => id === zutat).length !== noetig) {
         melde(['zutaten', nummer], noetig ? `"${zutat}" muss genau ein Handgriff nehmen` : `"${zutat}" liegt schon da, kein Handgriff nimmt es`);
       }
@@ -208,8 +273,23 @@ export const Rezept = z
     for (const id of genommen) {
       if (!zutaten.some(({ zutat }) => zutat === id)) melde(['zutaten'], `"${id}" wird genommen, steht aber nicht hier`);
     }
-    if (handgriffe.at(-1)!.geste !== 'ablegen') melde(['handgriffe'], 'der letzte Handgriff muss ablegen sein');
+    const reihenfolge = zutaten.slice(kreistZuerst ? 1 : 0).map(({ zutat }) => zutat);
+    if (!ctx.issues.length && reihenfolge.some((zutat, i) => zutat !== genommen[i])) {
+      melde(['zutaten'], `müssen in der Reihenfolge stehen, in der sie genommen werden: ${genommen.join(', ')}`);
+    }
+
+    const letzter = handgriffe.at(-1)!;
+    if (letzter.geste !== 'ablegen') melde(['handgriffe'], 'der letzte Handgriff muss ablegen sein');
+    else if (ergibt.stuecke > 1) {
+      const einzeln = werkstuecke[letzter.gegenstand]?.filter(({ modell, neben }) => neben && modell === ergibt.modell) ?? [];
+      if (einzeln.length !== ergibt.stuecke) {
+        melde(['werkstuecke', letzter.gegenstand], `muss aus ${ergibt.stuecke} Teilen "${ergibt.modell}" mit neben bestehen`);
+      }
+    }
     for (const [name, teile] of Object.entries(werkstuecke)) {
+      if (new Set(teile.map(({ neben }) => neben === undefined)).size > 1) {
+        melde(['werkstuecke', name], 'neben gehört an alle Teile oder an keines');
+      }
       teile.forEach(({ fassungNach, versatzNach }, i) => {
         if (fassungNach && nummerVon(fassungNach) < 0) {
           melde(['werkstuecke', name, i, 'fassungNach'], `Handgriff "${fassungNach}" fehlt`);
@@ -225,7 +305,23 @@ export const Rezept = z
         melde(['handgriffe', nummer, 'stufen'], 'die letzte Stufe beginnt erst, wenn der Handgriff schon fertig ist');
       }
       const danach = handgriffe[nummer + 1];
-      if (handgriff.geste === 'kreisen' && danach && !liegtBei(danach).includes(handgriff.wird)) {
+      if (handgriff.reiheWeg && nimmtZutat(handgriff)) {
+        melde(['handgriffe', nummer, 'reiheWeg'], `"${nimmtZutat(handgriff)}" liegt in der Zutatenreihe, sie muss zu sehen sein`);
+      }
+      if (handgriff.geste === 'ausstreichen' && handgriff.noetig > handgriff.spalten * handgriff.zeilen) {
+        melde(['handgriffe', nummer, 'noetig'], 'so viele Kästchen hat das Feld nicht');
+      }
+      if (handgriff.geste === 'linie') {
+        handgriff.schnitte.forEach(({ linie, orte }, i) => {
+          const pfad = ['handgriffe', nummer, 'schnitte', i, 'orte'];
+          if (orte.length !== 2 ** i) melde(pfad, `hier liegen ${2 ** i} Teile, jeder Schnitt halbiert alle`);
+          if (!orte.every((ort) => aufDerMessstrecke(ort, linie))) melde(pfad, 'die Messstrecke muss durch die Mitte jedes Teils gehen');
+        });
+        if (ergibt.stuecke !== 2 ** handgriff.schnitte.length) {
+          melde(['ergibt', 'stuecke'], `${handgriff.schnitte.length} Schnitte ergeben ${2 ** handgriff.schnitte.length} Stücke`);
+        }
+      }
+      if ('wird' in handgriff && danach && !liegtBei(danach).includes(handgriff.wird)) {
         melde(['handgriffe', nummer, 'wird'], `"${handgriff.wird}" kommt im nächsten Handgriff "${danach.id}" nicht vor`);
       }
       if (handgriff.geste === 'tippen' && handgriff.rueckt) {
@@ -243,6 +339,11 @@ export const Rezept = z
     });
   });
 export type Rezept = z.infer<typeof Rezept>;
+
+/** Die Nummer des Handgriffs, der die Sorte bestimmt: Er nimmt Belag oder Füllung, die letzte Zutat des Rezepts. */
+export function sortenhandgriff({ zutaten, handgriffe }: Rezept): number {
+  return handgriffe.findIndex((handgriff) => nimmtZutat(handgriff) === zutaten.at(-1)!.zutat);
+}
 
 export const Note = z.enum(['sauber', 'ordentlich', 'eigenwillig']);
 export type Note = z.infer<typeof Note>;
@@ -271,7 +372,6 @@ export const Balancing = z.strictObject({
   grenzwerte: z.strictObject({
     ablegen: Grenzwert,
     schnitt: Grenzwert,
-    legen: Grenzwert,
     tippen: Grenzwert,
     kreisen: Grenzwert,
     /** Anteil des Fingerwegs außerhalb des Felds in Prozent */
@@ -287,7 +387,7 @@ export const Balancing = z.strictObject({
     ablegenMindestweg: Mass,
     /** So weit neben der Mitte ihres Platzes greift der Finger eine Zutat aus der Zutatenreihe. */
     reiheGreifradius: Mass,
-    /** So weit neben `mitte` des ersten Handgriffs darf die erste Zutat beim Loslassen höchstens sein. */
+    /** So weit neben der Mitte darf beim Loslassen höchstens sein, was danach bearbeitet wird: beim Kreisen und beim Ausstreichen. */
     beginnenZielradius: Mass,
     linieGreifabstand: Mass,
     /** Größere Abstände zur Führung zählen als dieser Wert. */
@@ -323,6 +423,8 @@ export const Balancing = z.strictObject({
     /** Nach dem letzten Schnitt */
     faechern: Mass,
     eingeraeumt: Mass,
+    /** Zwischen zwei Schnitten eines Handgriffs */
+    umlegen: Mass,
   }),
   /** Dauer kurzer Bewegungen in Bildzeit. Nur `ansicht` liest sie, keine Regel hängt daran. */
   bewegung: z.strictObject({
@@ -341,10 +443,23 @@ export const Balancing = z.strictObject({
   }),
   /** Der Anrichte-Teller. `ort` ist zugleich das Ziel des letzten Handgriffs, der Teller bleibt danach liegen. */
   teller: z.strictObject({ modell: Kennung, durchmesser: Mass, ort: Ort }),
-  /** Die Schüsseln links. Platz n hier ist Platz n in `zutatenreihe` im Spielstand, neue kommen ans Ende. */
+  /** Die Plätze links. Platz n hier ist Platz n in `zutatenreihe` im Spielstand, neue kommen ans Ende. */
   zutatenreihe: z.strictObject({
     breite: Mass,
-    plaetze: z.array(z.strictObject({ modell: Kennung, ort: Ort })).min(1),
+    plaetze: z
+      .array(
+        z.strictObject({
+          modell: Kennung,
+          ort: Ort,
+          /** Gehört dieser Zutat allein, und sie kommt nirgendwo sonst hin. Ohne Angabe ist es eine Schüssel für alle übrigen. */
+          nur: Kennung.optional(),
+        }),
+      )
+      .min(1)
+      .refine((liste) => {
+        const eigene = liste.flatMap(({ nur }) => nur ?? []);
+        return new Set(eigene).size === eigene.length;
+      }, 'eine Zutat hat höchstens einen eigenen Platz'),
   }),
   /** Der Finger trifft Tür, Regal und Brett im Rechteck um ihre Mitte. Was auf den Brettern liegt, sagt `zutaten.json`. */
   lager: z.strictObject({
