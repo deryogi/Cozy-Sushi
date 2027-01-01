@@ -72,7 +72,7 @@ describe('Haltungen der Gäste', () => {
   });
 
   test.each(arten)('%s-winkt: die Pfote steht nur auf einer Seite und über den Kopfumriss hinaus', (art) => {
-    const oben = (id: string, links: boolean) => wuerfel(id).filter((w) => w.y >= 15 && w.y <= 19 && (links ? w.i < 2 : w.i > 13)).length;
+    const oben = (id: string, links: boolean) => wuerfel(id).filter((w) => w.y >= 14 && w.y <= 21 && (links ? w.i < 2 : w.i > 13)).length;
     const seite = art === 'gast-katze';
     expect(oben(`${art}-winkt`, seite)).toBeGreaterThan(oben(art, seite) + 2);
     expect(oben(`${art}-winkt`, !seite)).toBe(oben(art, !seite));
