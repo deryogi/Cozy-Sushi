@@ -15,9 +15,19 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-072**.
+Die nächste freie Nummer ist **E-073**.
 
 ## Einträge
+
+### E-072 · 2027-01-01 · Wunsch
+Direkt nach E-071.
+
+> Fang außerdem an generell ein Inventarsystem mit Anzahle  zu bauen, wir starten zB mit 4 Packungen Nori, 2 filets lachs
+> Reis würde ich sagen 1 Reis für nigiri, 3 Reis für maki, später 4 für California roll. Die Menge Reis die in der Schüssel sein kann ist 50 und im Lager sind anfangs 100
+
+- Status: Rückfrage
+- Daraus wurde: (offen)
+- Anmerkung: Berührt Design 2.9 (Lager, Schüsseln, Vorräte) und den Reisverbrauch des Maki (bisher 4 Portionen je Rolle, neu 3). Der Lead hat zurückgefragt, was geschieht, wenn etwas ausgeht (Vorschlag: im Lager für Pfotentaler nachkaufen; großes Einkaufen später). Stückzahlen je Packung und je Filet balanciert der game-designer realistisch (E-050).
 
 ### E-071 · 2027-01-01 · Antwort
 Zu den Vorschlägen des Leads zum Teller (E-065): Tellerstapel am oberen Rand der Arbeitsfläche; der Gast nimmt Sushi erst an, wenn sein Teller steht; nach dem Kassieren zieht man den Teller zurück auf den Stapel, erst dann kommt ein neuer Gast; das Ganze vor Gurke und Avocado. In der Liste des Leads war das Punkt 1 („Teller: Passen meine vier Vorschläge?").
