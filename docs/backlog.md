@@ -16,7 +16,7 @@ Gepflegt vom product-owner. Reihenfolge innerhalb eines Abschnitts ist die Prior
   - In der Luft ist kein zweiter Sprung möglich.
 ```
 
-IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-124**.
+IDs werden fortlaufend vergeben und nie wiederverwendet. Die nächste freie ID ist **B-126**.
 
 Bereiche und Dateibereiche (siehe `docs/architektur.md`): `gameplay` meint je Eintrag entweder die Regeln
 (`game/src/gameplay/`, Titel „Regeln:") oder die 3D-Darstellung (`game/src/ansicht/`, Titel „Ansicht:").
@@ -153,6 +153,7 @@ Reihenfolge und was gleichzeitig geht:
   - Die Tür sitzt sichtbar höher und weiter hinten als auf dem Vorschaubild („bisschen tief und nah", E-033). Der technical-artist zeigt das am Bild, und der Stakeholder wird gefragt, ob es jetzt passt.
   - Die Referenzbilder und die Stilvorgabe zeigen den gebauten Stand (Tür, Boden und Laternen nicht mehr als Vorschlag); Zeichenaufrufe und Dreiecke werden gemeldet und bleiben in den Grenzen für das Handy.
   - Nach der Veröffentlichung wird er gefragt, ob ihm (und der Playtesterin) die Theke so gefällt, samt den Spiegelbildern im Lack.
+- Vermerk (E-038): Beim Ansehen der Bilder der neuen Theke sagte er: „Die Tür ist okay, ich denke", die Perspektive passt, „nicht ganz so gedrungen". Die Frage zur Tür ist damit beantwortet.
 
 ### B-105 Die Szene nennt Eingang und Absprungpunkte, die Tiere stehen nicht mehr fest darin
 - Art: Aufräumen
@@ -189,7 +190,7 @@ Reihenfolge und was gleichzeitig geht:
 - Herkunft: E-036, Arbeitsregeln (Teil von B-087)
 - Hängt ab von: B-108, B-109 (übernommen mit B-101, B-105, B-110)
 - Akzeptanzkriterien:
-  - Ein Rechentest belegt: Bei Zeit 0 ist niemand zu sehen. Am Ende stimmen Ort, Drehung und Größe genau mit `plaetze` überein. Dazwischen springt nichts, die Streckung bleibt unter 10 %, im Eingang liegt 1 Sekunde zwischen den beiden.
+  - Ein Rechentest belegt: Bei Zeit 0 ist niemand zu sehen. Am Ende stimmen Ort, Drehung und Größe genau mit `plaetze` überein. Dazwischen springt nichts, die Streckung beträgt höchstens 10 %, im Eingang liegt 1 Sekunde zwischen den beiden.
   - `theke-gaeste.test.ts` belegt, dass je Hocker ein Gast aus den Daten aufgestellt wird und keiner mehr fest in der Szene steht.
 
 ### B-111 Die Zeit läuft ins Bild, und der Bild-Befehl kennt `--zeit`
@@ -610,7 +611,7 @@ Reihenfolge und was gleichzeitig geht:
   - Der Spieler sieht über jedem Gast die Sprechblase mit den fehlenden Stücken, die Stücke auf dem Servierbrett landen und den Gast eines nach dem anderen essen. Halstuch und Gesicht bleiben frei. Es gibt kein Laufband.
   - Ist die Bestellung bedient, freut sich der Gast, immer erfreut, je nach Blütenzahl.
   - Die Hilfe-Hand macht das Hinüberschieben vor.
-  - Jeder Gast spiegelt sich richtig; seine Teile liegen in einer `Group`, nie als Netz in einem Netz.
+  - Der Spieler sieht unter jedem Gast sein Spiegelbild, und es verzieht sich nicht, auch wenn der Gast gestreckt wird oder sich bewegt.
   - Auch nur aus dem Spielstand sitzen die richtigen Gäste an ihrem Platz.
 
 ### B-119 Ansicht: Vorratsbretter und Hinüberschieben
@@ -992,13 +993,21 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-032
 - Akzeptanzkriterien: noch offen. Leitplanke: Erfahrung wird je Stück (V, seit E-034) nach derselben Regel berechnet wie das Geld (B-039), auch für Sushi und Handgriffe des Chefs: mindestens 90 Prozent, die Qualität entscheidet über die letzten 10 Prozent (Startwert fürs Balancing).
 
-### B-069 Weitere Hocker an der Theke (Phase 2, weitere in Phase 3)
+### B-069 Der dritte Hocker: erster Kauf und erstes Aufstellen (Phase 2)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-018, Design 3 „Mehr Plätze"
+- Herkunft: E-018, E-039, Design 3 „Ausbau des ersten Restaurants" und „Mehr Plätze"
 - Hängt ab von: B-034, B-039
-- Akzeptanzkriterien: noch offen. Leitplanken: Der dritte Hocker ist der erste Kauf beim Planen (Vorschlag des Teams), Zielwert rund 10 Minuten an der Theke. Damit er spürbar ist, essen Gäste länger (Startwert 75 Sekunden je Bestellung statt 3 je Stück, Design 3). Bestellkarten für mehr als drei Hocker passen nicht nebeneinander und brauchen eine neue Anordnung. Alle Gäste warten geduldig.
+- Akzeptanzkriterien: noch offen. Leitplanken: Kommt das Planen dazu, lässt sich zuerst nur dieser eine Gegenstand kaufen, alles andere ist ausgegraut. Der Spieler kauft den Hocker, stellt ihn selbst auf und lernt daran das Platzieren (ein einfaches Aufstellen gehört deshalb schon in Phase 2; „vielleicht" später als Tutorial). Danach hat die Theke drei Plätze, mehr werden es dort nie, und Deko wird frei (B-043). Der Kauf eilt nicht. Zielwert rund 10 Minuten an der Theke. Damit er spürbar ist, essen Gäste länger (Startwert 75 Sekunden je Bestellung statt 3 je Stück, Design 3). Bestellkarten für mehr als drei Hocker passen nicht nebeneinander und brauchen eine neue Anordnung. Alle Gäste warten geduldig.
+
+### B-043 Deko und Einrichten (Phase 2 erste Stücke, Phase 3 Auswahl)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-001, E-038, E-039, Vision
+- Hängt ab von: B-034, B-039, B-069
+- Akzeptanzkriterien: noch offen. Leitplanken: Deko wird frei, sobald der dritte Hocker steht. Im ersten Restaurant gibt es außer Hocker und Deko nichts einzurichten; Möbel und Tische kommen in größeren Restaurants (B-046, B-073). Die Aufteilung auf Phase 2 und 3 ist Vorschlag des Teams (V).
 
 ### B-093 Schema: Qualitätsstufe ohne Blüte (Phase 2)
 - Art: Aufräumen
@@ -1047,7 +1056,7 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Status: offen
 - Herkunft: E-003, E-007, E-011, Design 3
 - Hängt ab von: B-035, B-036
-- Akzeptanzkriterien: noch offen. Leitplanken: Kommt in einfacher Form zusammen mit dem ersten Einkauf. Solange kein Helfer dafür eingestellt ist, räumt der Spieler selbst: Er zieht Kisten ins Kühlhaus oder in die Vorräte, am falschen Ort gleiten sie sanft zurück. Es gibt keine Note und keine Uhr.
+- Akzeptanzkriterien: noch offen. Leitplanken: Kommt in einfacher Form zusammen mit dem ersten Einkauf. Solange kein Helfer dafür eingestellt ist, räumt der Spieler selbst: Er zieht Kisten ins Kühlhaus oder in die Vorräte, am falschen Ort gleiten sie sanft zurück. Es gibt keine Note und keine Uhr. Im ersten Restaurant räumt er immer selbst ein, dort ist für Helfer kein Platz (E-038).
 
 ### B-037 Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden (Phase 2)
 - Art: Feature
@@ -1061,9 +1070,10 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, E-003
+- Herkunft: E-001, E-003, E-039
 - Hängt ab von: B-039
 - Akzeptanzkriterien: noch offen. Leitplanke: einmal gekauft (E-016, endgültig im Balancing).
+- **Offene Frage an den Stakeholder, vor Phase 2** (E-039): Ist besseres Werkzeug, etwa ein schärferes Messer, im ersten Restaurant auch ausgegraut, oder ging es nur um Dinge, die Platz brauchen? Vorschlag des Teams (V): Werkzeug erlauben, das Kühlhaus bleibt dort klein. Bei „ausgegraut" kommt dieser Eintrag erst nach dem ersten Umzug (B-046).
 - **Offene Frage an den Stakeholder, vor der Ausarbeitung** (am 2026-12-31 gestellt, Antwort steht aus): Mit der 90-Prozent-Regel bringen Geschick und Ausrüstung kaum noch Geld. Soll bessere Ausrüstung vor allem schönere Teller und mehr Blüten bringen, oder noch etwas anderes können?
 
 ### B-042 Weitere Rezepte (Phase 3)
@@ -1073,22 +1083,6 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Herkunft: Vision, Design 4, E-006 (Zutaten nach und nach)
 - Hängt ab von: B-040
 - Akzeptanzkriterien: noch offen
-
-### B-043 Restaurant einrichten (Phase 3)
-- Art: Feature
-- Bereich: design
-- Status: offen
-- Herkunft: E-001, Vision
-- Hängt ab von: B-034, B-039
-- Akzeptanzkriterien: noch offen
-
-### B-056 Mehr Platz: Kühlhaus ausbauen (Phase 3)
-- Art: Feature
-- Bereich: design
-- Status: offen
-- Herkunft: E-008
-- Hängt ab von: B-036, B-039
-- Akzeptanzkriterien: noch offen. Leitplanke: Der Ausbau ist ein Gewinn (mehr Vorrat, mehr Auswahl, seltener einkaufen); ohne ihn geht alles weiter, nur in kleineren Mengen.
 
 ### B-044 Lichtstimmung nach der Uhrzeit des Handys (Phase 3)
 - Art: Feature
@@ -1106,15 +1100,49 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-042
 - Akzeptanzkriterien: noch offen. Leitplanke: Der Blickfang entsteht aus Spiegelung, Glanz und Leuchten, nicht aus mehr Geometrie (E-023).
 
-### B-049 Personal automatisiert Arbeiten (Phase 4a)
+### B-046 Ein anderes Restaurant mieten und mitnehmen, was man hat (Phase 4a)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-003, E-015, E-016, Design 3 „Automatik" und 4
-- Hängt ab von: B-059, B-037, B-048
-- Akzeptanzkriterien: noch offen. Leitplanken: Personal wird einmal gekauft, ohne Löhne (endgültig im Balancing), ist sehr teuer und nie nötig. Höchstens halb so schnell und halb so gut wie von Hand. Vor dem Kauf sieht der Spieler, welche Arbeit übernommen wird und wie schnell. Jede Reihenfolge funktioniert. Rollen (Vorschlag des Teams): Küchenhilfe, Einkäufer, Lagerhilfe, Servicekraft; die Servicekraft kommt erst mit dem Laufband (B-038).
+- Herkunft: E-001, E-016, E-038, Design 3 „Hocharbeiten statt anbauen"
+- Hängt ab von: B-043, B-069
+- Akzeptanzkriterien: noch offen. Leitplanken: Statt anzubauen mietet der Spieler ein anderes Restaurant mit eigenen Gegebenheiten, jedes weitere hat etwas mehr Platz. Freigeschaltetes nimmt er mit und stellt es dort auf, auch die Küchengeräte („vielleicht"). Es bleibt ein Restaurant zur Zeit. Der Umzug ist nie Pflicht, und nichts geht dabei verloren (V für Gekauftes).
+- **Offene Frage an den Stakeholder, vor Phase 2** (E-038): Heißt „mieten" einmal bezahlen, ohne laufende Miete? Vorschlag des Teams (V): ja, es bleibt bei „keine Miete" (E-003).
+- Ebenfalls offen (Design 3): was aus dem bisherigen Restaurant wird, bis im Endgame alle offenstehen.
 
-### B-047 Minispiel: Einkauf im Großhandel (Phase 4a)
+### B-124 Neue Restaurants mit der Stufe des Sushi-Chefs freischalten (Phase 4a)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-038, Design 3 „Hocharbeiten statt anbauen"
+- Hängt ab von: B-040, B-046
+- Akzeptanzkriterien: noch offen. Leitplanken: Weitere Restaurants muss man freischalten, „vielleicht" über eine Stufe des Sushi-Chefs. Die höchste Stufe gehört zum Chef, nicht zum Restaurant. Freigeschaltetes geht nie verloren.
+
+### B-073 Tische für mehr Gäste in größeren Restaurants (Phase 4a)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-038, Design 3 „Mehr Plätze"
+- Hängt ab von: B-046
+- Akzeptanzkriterien: noch offen. Leitplanke: nur in größeren Restaurants, nie im ersten. Die Phase ist Vorschlag des Teams (V).
+
+### B-056 Mehr Platz: Kühlhaus ausbauen (Phase 4a)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-008, E-039
+- Hängt ab von: B-036, B-039, B-046
+- Akzeptanzkriterien: noch offen. Leitplanken: Der Ausbau ist ein Gewinn (mehr Vorrat, mehr Auswahl, seltener einkaufen); ohne ihn geht alles weiter, nur in kleineren Mengen. Nicht im ersten Restaurant (Lesart des Teams (V) aus E-039, offene Frage bei B-041).
+
+### B-049 Personal nimmt in größeren Restaurants Arbeiten ab (Phase 4b)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-003, E-015, E-016, E-038, Design 3 „Automatik" und 4
+- Hängt ab von: B-046, B-059, B-037, B-048
+- Akzeptanzkriterien: noch offen. Leitplanken: Personal gibt es erst in größeren Restaurants, nie im ersten. Es wird einmal gekauft, ohne Löhne (endgültig im Balancing), ist sehr teuer und nie nötig. Höchstens halb so schnell und halb so gut wie von Hand; alles geht auch selbst und dann schneller. Vor dem Kauf sieht der Spieler, welche Arbeit übernommen wird und wie schnell. Jede Reihenfolge funktioniert. Denkbare Helfer (Auswahl offen): Küchenhilfe (etwa Gurken schneiden), Lagerhilfe (räumt ein, wenn der Laster vorfährt), „vielleicht" Einkäufer, Servierer und Backoffice. Was Servierer und Backoffice tun, ist offen. Es geht nicht darum, viel zu automatisieren, sondern Lästiges abgeben zu können.
+
+### B-047 Minispiel: Einkauf im Großhandel (Phase 4b)
 - Art: Feature
 - Bereich: design
 - Status: offen
@@ -1122,29 +1150,30 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 - Hängt ab von: B-035
 - Akzeptanzkriterien: noch offen
 
-### B-046 Umzug in größere Räume (Phase 4b)
+### B-038 Laufband (Running Sushi) in großen Restaurants (Phase 4c)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-001, E-016
-- Hängt ab von: B-043
-- Akzeptanzkriterien: noch offen. Leitplanke: Es bleibt dasselbe Restaurant, alles Gekaufte kommt mit.
-
-### B-038 Laufband: mehr Gäste im Restaurant (Phase 4b)
-- Art: Feature
-- Bereich: design
-- Status: offen
-- Herkunft: E-001, E-009, E-014
+- Herkunft: E-001, E-009, E-014, E-038
 - Hängt ab von: B-046
-- Akzeptanzkriterien: noch offen. Leitplanke: später Ausbau, mit dem mehr Gäste Platz finden; die Theke bleibt, alle Gäste warten geduldig.
+- Akzeptanzkriterien: noch offen. Leitplanken: nur in Restaurants, die groß genug sind, nie im ersten. Der Spieler legt Stücke aufs Band, die Gäste nehmen sie sich herunter. Mehr Gäste finden Platz, die Theke bleibt, alle Gäste warten geduldig.
 
-### B-070 Mehrere Restaurants (Endgame)
+### B-070 Alle Restaurants gleichzeitig (Endgame)
 - Art: Feature
 - Bereich: design
 - Status: offen
-- Herkunft: E-016
-- Hängt ab von: B-046
-- Akzeptanzkriterien: noch offen. Wird erst ausgearbeitet, wenn das eine Restaurant rund ist.
+- Herkunft: E-016, E-017, E-038
+- Hängt ab von: B-046, B-124, B-049
+- Akzeptanzkriterien: noch offen. Leitplanken: Wird frei, sobald der Chef im letzten Restaurant ganz aufgelevelt ist. Der Spieler wechselt zwischen den Restaurants („vielleicht" per Wischen). Wo er nicht ist, arbeitet ein Chef weiter, den er für jedes Restaurant zuerst einstellt.
+
+### B-125 Draußen vor dem Restaurant: Gehweg und Leben an der Straße (später, nicht eingeplant)
+- Art: Feature
+- Bereich: design
+- Status: offen
+- Herkunft: E-038 (nicht dringend), Design 4 „Draußen vor dem Restaurant"
+- Hängt ab von: nichts
+- Akzeptanzkriterien: noch offen. Leitplanken: Hinter der Tür ist „vielleicht" ein Gehweg zu sehen. Leute oder Tiere gehen am Fenster vorbei, in Abständen fährt ein Fahrzeug vorbei, Gäste kommen von dort herein. Reine Stimmung: nichts anzutippen, nichts zu zählen, keine Eile. Offen ist, ob draußen nur Tiere unterwegs sind.
+- Anmerkung: Heute tritt der Gast aus einer dunklen Türfläche, weil das Material keine Durchsichtigkeit kennt (B-105). Ein sichtbarer Gehweg braucht dafür eine andere Lösung.
 
 ### B-072 Gästewünsche (später, nicht eingeplant)
 - Art: Feature
@@ -1165,15 +1194,6 @@ Je Teil ein Eintrag. Kriterien werden ausgearbeitet, wenn die Phase ansteht. All
 ## Vorschläge des Teams
 
 Ideen, die nicht vom Stakeholder kommen oder auf sein Ja warten. Sie werden erst eingeplant, wenn er zustimmt.
-
-### B-073 Tische für mehr Gäste (ab Phase 3)
-- Art: Vorschlag
-- Bereich: design
-- Status: offen
-- Herkunft: Design 3 „Mehr Plätze"
-- Hängt ab von: B-043, B-069
-- Akzeptanzkriterien:
-  - Beschreibung im Design-Dokument.
 
 ### B-058 Planen: Speisekarte und Einnahmen-Überblick (Phase 4a)
 - Art: Vorschlag

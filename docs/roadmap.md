@@ -14,14 +14,17 @@ Es beginnt als Theke mit zwei Hockern. Der Wechsel zwischen beiden Seiten ist na
 |---|---|---|
 | 0. Einrichtung | Factory eingerichtet, Kickoff durchgeführt: Vision, Stil, Plattform und Weg aufs Handy stehen. | erledigt (2026-12-31) |
 | 1. Prototyp | Am Handy an einer Theke mit zwei Hockern Lachs-Nigiri und Gurken-Maki von Hand machen, einen kleinen Vorrat aufbauen und den Gästen daraus ihre Stücke über die Theke schieben, rund fünf Minuten, mit Platzhaltergrafik. Frage: Ist das Sushi-Machen von Hand ruhig, genau und macht es Spaß? | **aktuell** |
-| 2. Kernschleife | Der Kreis schließt sich einmal: Mit Sushi Geld verdienen, den dritten Hocker kaufen *(V)*, mehr Gäste bedienen. Dazu Vorbereiten sowie zur Auflockerung Einkaufszettel, Einkauf und Einräumen. | offen |
-| 3. Erste Inhalte | Rezepte, weitere Hocker, Einrichtung und Ausrüstung für eine halbe Stunde Spielzeit im endgültigen Stil. | offen |
-| 4a. Planen und Personal *(V: Teilung)* | Das eine Restaurant wird zum vollwertigen Planer: sehr teures Personal, das einmal gekauft wird, und der Großhandel als Minispiel. | offen |
-| 4b. Größere Räume *(V: Teilung)* | Dasselbe Restaurant zieht in größere Räume, ein Laufband bringt mehr Gäste unter. Dazu Wünsche aus dem Feedback. | offen |
+| 2. Kernschleife | Der Kreis schließt sich einmal: Mit Sushi Geld verdienen, den dritten Hocker kaufen und selbst aufstellen, danach wird Deko frei (erste Stücke *(V)*), mehr Gäste bedienen. Dazu Vorbereiten sowie zur Auflockerung Einkaufszettel, Einkauf und Einräumen. | offen |
+| 3. Erste Inhalte *(V: Zuschnitt)* | Das kleine Restaurant an der Straße wird fertig und gemütlich: Rezepte und Deko für eine halbe Stunde Spielzeit im endgültigen Stil. Mehr Hocker oder Tische gibt es dort nicht. | offen |
+| 4a. Das nächste Restaurant *(V: Teilung)* | Du mietest ein anderes Restaurant mit mehr Platz, nimmst Freigeschaltetes mit und stellst es dort auf, dazu weitere Hocker und Tische. | offen |
+| 4b. Helfer *(V: Teilung)* | In größeren Restaurants gibst du Lästiges ab, wenn du magst: sehr teures Personal, das einmal gekauft wird. Dazu der Großhandel als Minispiel. | offen |
+| 4c. Running Sushi und weitere Restaurants *(V: Teilung)* | Restaurants, die groß genug sind, bekommen ein Laufband. Dazu Wünsche aus dem Feedback. | offen |
 | 5. Feinschliff | Jeder Handgriff fühlt sich rund an, das Spiel läuft flüssig und fehlerfrei auf dem Handy. Veröffentlichungsreif. | offen |
-| Endgame | Mehrere Restaurants. Erst wenn das eine Restaurant rund ist (E-016). | später |
+| Endgame | Ist dein Chef im letzten Restaurant ganz aufgelevelt, betreibst du alle Restaurants gleichzeitig (E-016, E-038). | später |
 
-Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe zu voll war. Verweise auf „Phase 4" meinen beide Teile.
+Die bisherige Phase 4 ist in 4a, 4b und 4c geteilt *(V)*. Verweise auf „Phase 4" meinen alle drei. Die Reihenfolge hat sich mit E-038 gedreht: Personal und Running Sushi gibt es im ersten Restaurant nicht, deshalb kommt zuerst der Umzug.
+
+**Wie es wächst (E-038, E-039):** Du baust nicht an, sondern arbeitest dich durch gemietete Restaurants hoch, jedes mit eigenen Gegebenheiten und etwas mehr Platz. Das erste ist klein: Dort gibt es nur den dritten Hocker und Deko, arbeiten kann dort nur der Sushi-Chef. Es geht nicht darum, viel zu automatisieren, sondern dir die Ecke auszusuchen, in der du es gemütlich haben willst.
 
 ## Geplante Teile aus der Vision
 
@@ -35,29 +38,38 @@ Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe 
 | Schattierung in Ecken und Fugen, vorab eingerechnet | 1 *(V: Zeitpunkt)* | Dein Wunsch (E-024). Kommt direkt nach dem Lachsschneiden. |
 | Sicht schräg von oben, nahtloser Wechsel in beide Richtungen | 2 | (E-012, E-015) |
 | Geld, Geldstand und Erfahrungsleiste | 2 | Geld und Erfahrung kommen aus der Arbeit als Chef (E-018). |
-| Dritter Hocker als erster Kauf *(V)* | 2 | Weitere Hocker in Phase 3. |
+| Dritter Hocker als erster und zunächst einziger Kauf, selbst aufstellen | 2 | Daran lernst du das Platzieren, „vielleicht" später als Tutorial (E-039). |
+| Deko | 2 erste Stücke *(V)*, 3 Auswahl | Wird frei, sobald der Hocker steht (E-039). |
 | Der Chef macht langsam weiter und füllt den Vorrat | 2 *(V)* | Er braucht deutlich länger. Geld und Erfahrung nach derselben Regel wie bei deinem Sushi: mindestens 90 Prozent, die Qualität entscheidet über den Rest (E-021, E-022). Dass er der eigene Avatar ist, ist ein „vielleicht" von dir (E-015). |
 | Einkaufszettel, einfacher Einkauf, Lieferung einräumen | 2 | Auflockerung (E-007, E-011). |
 | Kühlhaus und Vorräte, am Anfang wenig Platz | 2 | Volles Lager: Es wird nur gekauft, was hineinpasst (E-008, E-016). |
 | Vorbereiten: Reis kochen, Fisch zerteilen, Zutaten klein schneiden | 2 | |
-| Ausrüstung | 2 erste Verbesserung, 3 Auswahl | |
+| Ausrüstung | **offen:** 2 erste Verbesserung, 3 Auswahl *(V)* | Gilt, wenn besseres Werkzeug im ersten Restaurant erlaubt ist, sonst erst ab 4a (siehe „Offen"). |
 | Weitere Rezepte | 3 | |
-| Einrichten | 3 | |
-| Kühlhaus ausbauen | 3 | (E-008) |
-| Tische *(V)* | ab 3 | |
+| Kühlhaus ausbauen | 4a *(V)* | (E-008) Nicht im ersten Restaurant; wörtlich nach E-039 ausgegraut, noch nicht bestätigt (siehe „Offen"). |
+| Weitere Hocker, Tische und Möbel | 4a *(V)* | Nur in größeren Restaurants (E-038). |
 | Lichtstimmung nach der Uhrzeit des Handys | 3 | Gehört zum endgültigen Stil (E-005). |
-| Personal: sehr teuer, einmal gekauft, höchstens halb so schnell und halb so gut wie du | 4a | Einmalkauf wird im Balancing endgültig entschieden (E-016). Welche Rollen es gibt, ist *(V)*. |
+| Andere Restaurants mieten und Freigeschaltetes mitnehmen | 4a *(V)* | Statt anzubauen (E-038). Küchengeräte mitnehmen: „vielleicht". |
+| Neue Restaurants über die Stufe des Sushi-Chefs freischalten | 4a *(V)* | Von dir als „vielleicht" genannt (E-038). |
 | Speisekarte und Einnahmen-Überblick *(V)* | 4a | Planen wie bei Pizza Syndicate (E-013). |
-| Zutaten-Minispiel: Einkauf im Großhandel | 4a *(V)* | |
-| Umzug in größere Räume | 4b | |
-| Laufband | 4b | Bringt mehr Gäste unter, die Theke bleibt (E-009). |
-| Mehrere Restaurants | Endgame | (E-016) |
+| Personal: sehr teuer, einmal gekauft, höchstens halb so schnell und halb so gut wie du | 4b *(V)* | Nur in größeren Restaurants (E-038). Denkbar: Küchenhilfe (etwa Gurken schneiden), Einräumen, dazu „vielleicht" Servierer, Einkäufer, Backoffice. Alles geht auch selbst, und dann schneller. Einmalkauf wird im Balancing endgültig entschieden (E-016). |
+| Zutaten-Minispiel: Einkauf im Großhandel | 4b *(V)* | |
+| Laufband (Running Sushi) | 4c *(V)* | Nur in Restaurants, die groß genug sind, nie im ersten (E-038). Bringt mehr Gäste unter, die Theke bleibt (E-009). |
+| Alle Restaurants gleichzeitig, je Restaurant ein eingestellter Chef | Endgame | (E-016, E-038) Wechseln „vielleicht" per Wischen. |
+| Gehweg hinter der Tür, Leben vor dem Fenster | nicht eingeplant | Nicht dringend (E-038); der Gehweg ist ein „vielleicht". |
 | Gästewünsche als schneller, einmaliger kleiner Verdienst | später, nicht eingeplant | (E-019) |
 | Spiel läuft im Hintergrund mit 5 bis 10 Prozent weiter | nicht eingeplant | Langfristig vielleicht (E-015). Die Technik verbaut es nicht. |
 
+## Offen, vor Phase 2 zu klären
+
+Fragen des game-designers an dich, nicht eilig:
+
+1. Ist besseres Werkzeug, etwa ein schärferes Messer, im ersten Restaurant auch ausgegraut, oder ging es dir nur um Dinge, die Platz brauchen? Vorschlag *(V)*: Werkzeug erlauben, das Kühlhaus bleibt dort klein.
+2. Heißt „mieten": einmal bezahlen, ohne laufende Miete? Vorschlag *(V)*: ja, denn es bleibt bei „keine Miete" (E-003).
+
 ## Regeln
 
-- Das Sushi-Machen bekommt den meisten Aufwand, in jeder Phase (E-010). Vorschlag des Teams, noch ohne dein Ja: In 4a und 4b darf das Planen in einzelnen Sprints den größeren Teil bekommen, weil es dort vollwertig wird. Bis zu deinem Ja gilt die Regel ohne Ausnahme.
+- Das Sushi-Machen bekommt den meisten Aufwand, in jeder Phase (E-010). Vorschlag des Teams, noch ohne dein Ja: In Phase 4 darf das Planen in einzelnen Sprints den größeren Teil bekommen, weil es dort vollwertig wird. Bis zu deinem Ja gilt die Regel ohne Ausnahme.
 - In Phase 1 bleiben die Modelle Platzhalter. Ausnahme ist das Licht, das du dir gewünscht hast: Spiegelung, Leuchten und die Schattierung in den Ecken (E-023, E-024). Wie sich die Handgriffe anfühlen (Genauigkeit, sofortige Reaktion, Ruhe), ist gerade der Gegenstand dieser Phase und wird so lange verbessert, bis es trägt. Trägt der Kern trotzdem nicht, wird die Idee geändert, nicht die Grafik verschönert.
 - Kein Zeitdruck und kein Scheitern, in keiner Phase.
 - Bekannte Kinderkrankheiten und Edge Cases am bestehenden Stand kommen vor oder zusammen mit dem nächsten Feature dran, statt sich anzusammeln (E-025).
@@ -76,7 +88,9 @@ Die bisherige Phase 4 ist in 4a und 4b geteilt *(V)*, weil sie für eine Etappe 
 | M0 | Du öffnest deine Sushi-Theke mit zwei Hockern auf dem Handy und siehst, wie sie dort aussieht. | 1 |
 | M1 | Du schneidest mit dem Finger deinen ersten Lachs. | 1 |
 | M2 | Du machst Nigiri und Maki, legst dir einen kleinen Vorrat an, schiebst deinen Tiergästen ihre Stücke über die Theke und entscheidest, ob das ruhig ist, Spaß macht und sich befriedigend anfühlt. | Ende 1 |
-| M3 | Du verdienst Geld, kaufst den dritten Hocker und bedienst mehr Gäste. Dazwischen kaufst du ein, räumst ein und bereitest vor. | Ende 2 |
-| M4 | Du richtest dein Restaurant ein und spielst eine halbe Stunde, tagsüber hell und abends im Laternenlicht. | Ende 3 |
-| M5 | Du stellst Personal ein und entscheidest, welche Arbeit du abgibst und welche du behältst. | Ende 4a |
-| M6 | Du ziehst in größere Räume und holst mit dem Laufband mehr Gäste herein. | Ende 4b |
+| M3 | Du verdienst Geld, kaufst den dritten Hocker, stellst ihn selbst auf und stellst dein erstes Stück Deko dazu. Du bedienst mehr Gäste, und zwischendurch kaufst du ein, räumst ein und bereitest vor. | Ende 2 |
+| M4 | Du machst dein kleines Restaurant an der Straße mit Deko gemütlich und spielst eine halbe Stunde mit neuen Rezepten, tagsüber hell und abends im Laternenlicht. | Ende 3 |
+| M5 | Du mietest dein zweites Restaurant, nimmst deine Sachen mit und stellst sie dort auf, mit Platz für mehr Hocker und Tische. | Ende 4a |
+| M6 | Du stellst in einem größeren Restaurant Personal ein und entscheidest, welche Arbeit du abgibst und welche du behältst. | Ende 4b |
+| M7 | Du legst deine Stücke aufs Laufband, und die Gäste nehmen sie sich herunter. | Ende 4c |
+| M8 | Du betreibst alle deine Restaurants gleichzeitig und wechselst zwischen ihnen. | Endgame |
