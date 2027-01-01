@@ -2,11 +2,21 @@
  * Servieren (Design-Dokument 2.7): wer das Gezogene bekommt, wie viele Stücke davon und was das Loslassen ändert.
  * Die Stücke kommen vom Teller vor dem Chef oder von der Ablage.
  */
-import { type Ereignis, fehltNoch, type Inhalte, istHungrig, nimmtNichtsAn, type Platz, type Spielstand } from '../schema/index.ts';
+import {
+  type Ereignis,
+  fehltNoch,
+  type Inhalte,
+  istHungrig,
+  nimmtNichtsAn,
+  type Platz,
+  sitztFest,
+  type Spielstand,
+} from '../schema/index.ts';
 import { sushiVon, vomTeller } from './ablage.ts';
 import type { Schritt } from './gaeste.ts';
+import { ganzeZahl } from './zufall.ts';
 
-export type Von = Extract<Ereignis, { art: 'gegeben' }>['von'];
+type Von = Extract<Ereignis, { art: 'gegeben' }>['von'];
 type Sitzt = Extract<Platz, { zustand: 'sitzt' }>;
 
 /** Wen der Finger gerade meint, und so viele Stücke gingen an ihn. */
@@ -46,6 +56,7 @@ function freieOrte({ stuecke }: Sitzt, rezept: string, { rezepte, balancing }: I
 
 /**
  * An wen `da` Stücke der Sorte gehen, wenn der Finger bei `x` loslässt, null wenn an niemanden. So viele, wie ihm fehlen.
+ * Fehlt ihm keines, ist es falsch, und es ist genau eines.
  */
 export function angebot(stand: Spielstand, x: number, rezept: string, da: number, seite: number, inhalte: Inhalte): Angebot | null {
   const nummer = gemeint(stand, x, rezept, seite, inhalte);
@@ -53,22 +64,38 @@ export function angebot(stand: Spielstand, x: number, rezept: string, da: number
   const platz = stand.plaetze[nummer] as Sitzt;
   const frei = freieOrte(platz, rezept, inhalte);
   const fehlt = fehltNoch(platz, rezept);
-  if (nimmtNichtsAn(platz) || frei < 1 || fehlt === 0) return null;
-  return { platz: nummer, falsch: false, stuecke: Math.min(fehlt, da, frei) };
+  if (nimmtNichtsAn(platz) || frei < 1) return null;
+  return { platz: nummer, falsch: fehlt === 0, stuecke: fehlt === 0 ? 1 : Math.min(fehlt, da, frei) };
 }
 
-/** Die Stücke verlassen Teller oder Ablage und gehören ab jetzt dem Gast. Von der Ablage gehen die ältesten. */
+/**
+ * Die Stücke verlassen Teller oder Ablage und gehören ab jetzt dem Gast. Von der Ablage gehen die ältesten. Für ein
+ * falsches wird jetzt gezogen, welchen Anteil er zahlt. Hat er schon genug Falsches bekommen, winkt er ab, und nichts
+ * ändert sich, außer der Spieler säße sonst fest.
+ */
 export function gib(stand: Spielstand, { platz: nummer, falsch, stuecke: anzahl }: Angebot, rezept: string, von: Von, inhalte: Inhalte): Schritt {
-  const { hinuebergleiten } = inhalte.balancing.gaeste;
+  const { hinuebergleiten, falsches } = inhalte.balancing.gaeste;
   const platz = stand.plaetze[nummer] as Sitzt;
+  const bisherFalsche = platz.stuecke.filter(({ anteil }) => anteil !== null).length;
+  if (falsch && bisherFalsche >= falsches.hoechstens && !sitztFest(stand, inhalte)) {
+    return { stand, ereignisse: [{ art: 'winktAb', platz: nummer }] };
+  }
+  const gezogen = falsch ? ganzeZahl(stand.zufall, falsches.anteil) : null;
+  /** Wo auf der Ablage die Stücke liegen, die gehen. */
+  const stellen = von === 'ablage' ? stand.ablage.flatMap((stueck, i) => (stueck.rezept === rezept ? [i] : [])).slice(0, anzahl) : [];
   const genommen =
     von === 'teller'
       ? Array.from({ length: anzahl }, () => ({ rezept, qualitaet: stand.vorDemChef!.qualitaet }))
-      : stand.ablage.filter((stueck) => stueck.rezept === rezept).slice(0, anzahl);
-  const ohne = von === 'teller' ? vomTeller(stand, anzahl) : { ...stand, ablage: stand.ablage.filter((stueck) => !genommen.includes(stueck)) };
-  const neue = genommen.map((stueck) => ({ ...stueck, anteil: null, ankunftIn: hinuebergleiten, gegessen: false }));
+      : stellen.map((i) => stand.ablage[i]!);
+  const ohne = von === 'teller' ? vomTeller(stand, anzahl) : { ...stand, ablage: stand.ablage.filter((_, i) => !stellen.includes(i)) };
+  const anteil = gezogen?.wert ?? null;
+  const neue = genommen.map((stueck) => ({ ...stueck, anteil, ankunftIn: hinuebergleiten, gegessen: false }));
   return {
-    stand: { ...ohne, plaetze: stand.plaetze.map((alt, i) => (i === nummer ? { ...platz, stuecke: [...platz.stuecke, ...neue] } : alt)) },
+    stand: {
+      ...ohne,
+      zufall: gezogen?.zufall ?? stand.zufall,
+      plaetze: stand.plaetze.map((alt, i) => (i === nummer ? { ...platz, stuecke: [...platz.stuecke, ...neue] } : alt)),
+    },
     ereignisse: [{ art: 'gegeben', platz: nummer, rezept, stuecke: neue.length, von, falsch }],
   };
 }

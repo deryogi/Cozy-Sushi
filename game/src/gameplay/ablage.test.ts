@@ -68,7 +68,7 @@ describe('den Teller aufnehmen', () => {
     const stand = geladen(spiel);
 
     expect(spiel.eingabe({ art: 'aufsetzen', ort: [x, y] })).toEqual([]);
-    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [x, y + 10], ziel: { art: 'ablage', stuecke: 1 } });
+    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [x, y + 10], stuecke: 1, ziel: { art: 'ablage', stuecke: 1 } });
     expect(geladen(spiel)).toEqual(stand);
   });
 
@@ -92,7 +92,7 @@ describe('den Teller aufnehmen', () => {
     const stand = geladen(spiel);
 
     expect(fahre(spiel, [AM_TELLER, UEBER_DER_ABLAGE, [80, -60]])).toEqual([]);
-    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [80, -50], ziel: { art: 'ablage', stuecke: 1 } });
+    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [80, -50], stuecke: 1, ziel: { art: 'ablage', stuecke: 1 } });
     expect(spiel.finger).toEqual([80, -60]);
     expect(geladen(spiel)).toEqual(stand);
   });
@@ -250,7 +250,7 @@ describe('der Nigiri-Platz ist belegt', () => {
     const spiel = allesBelegt();
     spiel.eingabe({ art: 'aufsetzen', ort: AM_TELLER });
 
-    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [0, 26], ziel: null });
+    expect(spiel.gezogen).toEqual({ was: 'fertiges', ort: [0, 26], stuecke: 1, ziel: null });
   });
 
   test.each([

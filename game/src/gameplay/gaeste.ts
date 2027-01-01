@@ -11,9 +11,9 @@ import {
   type Platz,
   type Spielstand,
 } from '../schema/index.ts';
-import { bestellqualitaet, preisFuer } from './preis.ts';
+import { abrechnung, bestellqualitaet } from './preis.ts';
 import { TOLERANZ } from './toleranz.ts';
-import { ziehe } from './zufall.ts';
+import { ganzeZahl, ziehe } from './zufall.ts';
 
 type Sitzt = Extract<Platz, { zustand: 'sitzt' }>;
 export type Schritt = { stand: Spielstand; ereignisse: Ereignis[] };
@@ -36,6 +36,11 @@ function eingangFrei(stand: Spielstand, inhalte: Inhalte): boolean {
   );
 }
 
+function pausendauer({ art }: NonNullable<Sitzt['pause']>, { balancing }: Inhalte): number {
+  return art === 'freut' ? balancing.gaeste.freuen : balancing.gaeste.falsches.blockade;
+}
+
+/** In wie vielen Sekunden an diesem Hocker etwas geschieht, je Anlass ein Eintrag. */
 function dauern(platz: Platz, inhalte: Inhalte): number[] {
   const { gaeste } = inhalte.balancing;
   switch (platz.zustand) {
@@ -45,7 +50,7 @@ function dauern(platz: Platz, inhalte: Inhalte): number[] {
       return [gaeste.hereinkommen + gaeste.hinsetzen - platz.seit];
     case 'sitzt': {
       const unterwegs = platz.stuecke.flatMap(({ ankunftIn }) => (ankunftIn > 0 ? [ankunftIn] : []));
-      if (platz.pause) return [...unterwegs, gaeste.freuen - platz.pause.seit];
+      if (platz.pause) return [...unterwegs, pausendauer(platz.pause, inhalte) - platz.pause.seit];
       return platz.isst ? [...unterwegs, gaeste.essen - platz.isst.seit] : unterwegs;
     }
     case 'zahlt':
@@ -129,8 +134,13 @@ function ersteAnkunft(stand: Spielstand, { balancing }: Inhalte): Spielstand {
   };
 }
 
-/** Das älteste Stück, das vor ihm liegt, sonst nichts. */
+/**
+ * Die Nummer des Stücks, das er als nächstes anfängt: ein falsches, sonst das älteste auf seinem Brett. -1 heißt
+ * keines, auch solange ein falsches noch zu ihm gleitet.
+ */
 function naechstesStueck({ stuecke }: Sitzt): number {
+  const falsches = stuecke.findIndex(({ anteil, gegessen }) => anteil !== null && !gegessen);
+  if (falsches >= 0) return stuecke[falsches]!.ankunftIn === 0 ? falsches : -1;
   return stuecke.findIndex(({ ankunftIn, gegessen }) => ankunftIn === 0 && !gegessen);
 }
 
@@ -148,8 +158,7 @@ function amTisch(stand: Spielstand, nummer: number, vorher: Sitzt, inhalte: Inha
   if (angekommen.length) {
     ereignisse.push({ art: 'serviert', platz: nummer });
     jetzt = ersteAnkunft(jetzt, inhalte);
-    const bedient = offeneWuensche(platz).length === 0;
-    if (bedient) {
+    if (angekommen.some(({ anteil }) => anteil === null) && offeneWuensche(platz).length === 0) {
       const { blueten } = bestellqualitaet(platz.stuecke, inhalte);
       platz = { ...platz, pause: { art: 'freut', blueten, seit: 0 } };
       ereignisse.push({ art: 'bedient', platz: nummer, blueten });
@@ -163,10 +172,12 @@ function amTisch(stand: Spielstand, nummer: number, vorher: Sitzt, inhalte: Inha
       isst: null,
       stuecke: platz.stuecke.map((eines, i) => (i === stueck ? { ...eines, gegessen: true } : eines)),
     };
-    ereignisse.push({ art: 'aufgegessen', platz: nummer, rezept: platz.stuecke[stueck]!.rezept, falsch: false });
+    const { rezept, anteil } = platz.stuecke[stueck]!;
+    if (anteil !== null) platz = { ...platz, pause: { art: 'blockiert', seit: 0 } };
+    ereignisse.push({ art: 'aufgegessen', platz: nummer, rezept, falsch: anteil !== null });
   }
 
-  if (platz.pause && platz.pause.seit >= gaeste.freuen - TOLERANZ) platz = { ...platz, pause: null };
+  if (platz.pause && platz.pause.seit >= pausendauer(platz.pause, inhalte) - TOLERANZ) platz = { ...platz, pause: null };
 
   if (!platz.pause && !platz.isst) {
     const stueck = naechstesStueck(platz);
@@ -175,9 +186,10 @@ function amTisch(stand: Spielstand, nummer: number, vorher: Sitzt, inhalte: Inha
 
   const satt = !platz.pause && offeneWuensche(platz).length === 0 && platz.stuecke.every(({ gegessen }) => gegessen);
   if (!satt) return { stand: mitPlatz(jetzt, nummer, platz), ereignisse };
-  const preis = preisFuer(platz.stuecke, inhalte);
+  const { wert, zufall } = ganzeZahl(jetzt.zufall, inhalte.balancing.geld.trinkgeld.zufall);
+  const zahlt: Platz = { zustand: 'zahlt', gast: platz.gast, ...abrechnung(platz.stuecke, wert, inhalte) };
   ereignisse.push({ art: 'moechteZahlen', platz: nummer });
-  return { stand: mitPlatz(jetzt, nummer, { zustand: 'zahlt', gast: platz.gast, preis, trinkgeld: 0 }), ereignisse };
+  return { stand: { ...mitPlatz(jetzt, nummer, zahlt), zufall }, ereignisse };
 }
 
 /** Was an einem Hocker nach dem Schritt geschieht. */
