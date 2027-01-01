@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-083**.
+Die nächste freie Nummer ist **E-084**.
 
 ## Einträge
+
+### E-083 · 2027-01-01 · Antwort
+Zum Vorschlag des Leads für die Reihenfolge: „1. Jetzt die Feinschliff-Etappe, danach Version 0.5.0. 2. Sprint 6: Gurke und Avocado mit ihren Sorten, dazu Schüsseln kaufen und ein größeres Brettchen. 3. Sprint 7: Inventar mit Nachkaufen. Passt das so?"
+
+> Klingt gut
+
+- Status: offen
+- Daraus wurde: (offen; der product-owner trägt die Reihenfolge zu Beginn der nächsten Sitzung in Backlog und Roadmap ein)
+- Anmerkung: Damit gilt: Sprint 5 endet nach Etappe 3 (B-187 bis B-193) mit v0.5.0. Sprint 6: B-155, B-158, B-157 samt Schüsseln kaufen und größerer Ablage (E-082). Sprint 7: Inventar mit Nachkaufen (B-178 bis B-184, im Backlog noch als „Etappe 4" geführt). Speichern und Laden (B-027, B-028) danach neu einordnen.
 
 ### E-082 · 2027-01-01 · Antwort
 Zur Frage des product-owner: „Was meinst du mit Upgrades: besseres Werkzeug, mehr Ablage, einen dritten Hocker, Deko?"
