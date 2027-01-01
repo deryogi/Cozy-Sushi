@@ -88,7 +88,7 @@ test('das Hereinkommen besteht aus ganzen Schritten', () => {
   for (const [weg, schritt] of [[2, 0.5], [2.5, 0.5], [0.6, 0.2], [2.1, 0.7], [0.5, 0.5]] as const) {
     expect(mit(weg, schritt).success, `${weg} in Schritten zu ${schritt}`).toBe(true);
   }
-  for (const [weg, schritt] of [[2, 0.6], [2, 0.45], [0.5, 1], [0.5, 2]] as const) {
+  for (const [weg, schritt] of [[2, 0.6], [2, 0.45], [2, 0.51], [0.5, 1], [0.5, 2]] as const) {
     expect(mit(weg, schritt).success, `${weg} in Schritten zu ${schritt}`).toBe(false);
   }
   expect(mit(2, 0.6).error!.issues[0]!.path).toEqual(['schritt']);

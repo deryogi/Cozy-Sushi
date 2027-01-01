@@ -142,8 +142,9 @@ Eingeschaltet wird er allein über die Höhe der Spiegelfläche in der Szenendat
 `symbol` steht auf −0,01: Dort zählt nur das Aussehen des Lacks, angehoben wird praktisch nichts.
 
 - **Keine Spiegelfläche für den Boden eintragen,** solange y diese Doppelbedeutung hat. Eine Fläche bei y = −39,9 erschiene ohne Fehlermeldung als Schleier bei 0,05 vor den Beinen der Gäste. Vor einer zweiten Art von Spiegelfläche braucht der tiefe Spiegel ein eigenes Feld im Schema.
-- **Teile eines Gasts in eine `Group` legen, nie als Netz in ein Netz.** Angehoben wird jedes Netz einzeln. Ein Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, also 168 statt 84. `baueSzene` baut keine Kind-Netze, betroffen ist erst die Ansicht der Gäste (B-018).
-  Wird eine solche `Group` in der Höhe gestaucht, schrumpft auch das Anheben: bei 10 % auf 75,6. Das Spiegelbild rutscht dann kurz.
+- **Ein Gast ist ein einziges Netz.** So baut ihn `baueModell`, und so stellt ihn die Ansicht der Gäste auf (B-110).
+- **Beim Hoppeln das Netz selbst strecken, nie eine `Group` darum.** Angehoben wird jedes Netz über seine eigene Höhe. Eine `Group`, die auf 90 % gestaucht ist, staucht auch das Anheben, von 84 auf 75,6: Das Spiegelbild rutscht dann kurz.
+- **Nie ein Netz in ein Netz legen.** Das Kind-Netz bekäme das Anheben des Eltern-Netzes dazu, also 168 statt 84. Besteht ein Gast später aus mehreren Teilen, liegen sie nebeneinander in einer ungestreckten `Group`, und jedes Netz wird einzeln gestreckt.
 - **Kosten:** 25 statt 9 Bildproben je Bildpunkt der Lackfläche, dazu in jedem Bild Verkleinerungsstufen des Spiegelbilds. Zeichenaufrufe und Dreiecke zeigen das nicht, die Zeit auf dem Handy ist nicht belegt.
 - **Abschalten:** in `game/assets/szenen/theke.json` y auf 0,05 setzen. Die Gäste verschwinden dann aus dem Lack. `theke.test.ts` verlangt ihr Spiegelbild und schlägt fehl, der technical-artist muss ihn mit ändern. Werte im Vergleich stehen unter „Grenzen für das Handy".
 
@@ -210,7 +211,7 @@ Die letzte Spalte sagt, was davon steht. Was als gebaut gilt, ist im Code maßge
 | **Schrittweite egal:** `vergehen(10)` ergibt dieselben Ereignisse in derselben Reihenfolge wie 100-mal `vergehen(0.1)`. Ein Test belegt das. | `gameplay` | offen (B-015) |
 | **Anzeigen aus dem Stand:** `ansicht` und `ui` zeigen das Richtige auch dann, wenn sie nur `Spiel.stand` bekommen und keine Ereignisse. Ereignisse lösen nur Bewegung, Klang und Vibration aus. | `ansicht`, `ui` | offen (B-008, B-012, B-014, B-016, B-018) |
 | **Gesten ohne Teller:** Ablegen, Linie folgen und Tippen laufen als eigene Bausteine, die weder Teller noch Note voraussetzen. Einräumen und Vorbereiten benutzen sie später. | `gameplay` | offen (B-007, B-010) |
-| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | Schema und Szene `theke` gebaut (B-060, B-005), Ansicht offen (B-018) |
+| **Hocker stehen in der Szenendatei:** Eine Szene nennt unter `plaetze` je Hocker Ort und Drehung des Gasts. | Schema `Szene` | Schema und Szene `theke` gebaut (B-060, B-005), Ansicht offen (B-110) |
 
 **Zwei Arten von Zeit.** Spielzeit vergeht nur über `Spiel.vergehen` und steuert Gäste, später Chef und Personal.
 Bildzeit ist der Wert `sekunden` in `Anzeige.aktualisiere` und steuert Bewegungen, Kamerafahrt und Licht. Eine Regel hängt nie an der Bildzeit, eine Bewegung nie an der Spielzeit.
