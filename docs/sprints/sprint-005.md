@@ -22,10 +22,10 @@ Stufe 1: Tests des Entwicklers am Feature, sein eigener Blick, ein automatischer
 | B-103 Vertrag | architekt | Design 2.7 | `233c011`, `0271c22`; Entscheidung 0015; `docs/architektur-bedienen.md` |
 | B-104 Daten | game-designer | B-103 | fertig, im Sammelzweig |
 | B-015 Regeln | gameplay-entwickler | B-103, B-104 | fertig, `2396060`, `90753cb`; 422 Tests der Regeln grün |
-| B-018 Ansicht | gameplay-entwickler | B-103, B-104 | Faden `d7cda52`, im Sammelzweig; Feinschliff läuft |
+| B-018 Ansicht | gameplay-entwickler | B-103, B-104 | fertig, `d7cda52`, `0220478`, `dcea8c2`, `4cfd8b0`; 382 Tests der Ansicht grün |
 | B-140 Modelle | technical-artist | B-103 | fertig, `bedb104`, `93f783e`, `f5cf7e7` |
 | B-016 Geldanzeige | ui-entwickler | B-103, `bild-pfoetchen` | fertig, `610c168`; 23 Tests der ui grün |
-| B-019 Verbinden und Spieltest | engine-entwickler | alle | Teil 1 `3d40431` (Abkassier-Tipp in der Eingabe); Teil 2 läuft |
+| B-019 Verbinden und Spieltest | engine-entwickler | alle | fertig, `3d40431`, `aa0b101` |
 
 Sammelzweig `s5` (vom Stand `s4` mit den Lachsstreifen). Reihenfolge laut architekt: Daten; dann gleichzeitig der Faden in Regeln, Ansicht, Modellen, Oberfläche, Eingabe; zusammenführen; dann alle auffüllen; Spieltest.
 
@@ -39,6 +39,13 @@ Sammelzweig `s5` (vom Stand `s4` mit den Lachsstreifen). Reihenfolge laut archit
 - B-140 Modelle (Bilder `/tmp/cozy-sushi/s5-modelle/`, vom Lead angesehen: Sprechblase, Brett mit Stücken, Zahlschale und Münze gut lesbar): Abweichungen: winkende Figuren 15 statt 14 breit, neue Farbe `muenze`, Frosch mit hellen Händen. Schwach: Frosch-satt weniger klar als die Katze; dreistellige Beträge knapp. **Achtung Zeichenaufrufe:** beide Bretter voll mit zwei Blasen rechnerisch bis rund 160 von 150 → Ansicht: Stücke auf dem Brett ohne Schattenwurf; der Spieltest misst. `abkassieren.bis` 97 → 101 (game-designer), damit ein Tipp auf die Blase zählt. **Fragen an den Stakeholder:** Pfötchen-Zeichen so richtig? Sprechblase groß genug?
 - B-018 Ansicht, Faden: `aktualisiere()` zeigt die Gäste selbst; Netze `gast-katze`/`gast-frosch`, `sprechblase-0`/`-1`, Gruppe `tresen` mit `brett-0`/`-1`.
 - Sprint 4 geschlossen (v0.4.0, E-061); `s5` enthält den Hauptzweig.
+- B-018 Ansicht vollständig (Bilder `/tmp/cozy-sushi/s5-ansicht/`, vom Lead angesehen): Kommen, Blase (leuchtet beim Ziel, blass bei Blockade), Gleiten aufs Brett, Essen, Freude, Abwinken, Zahlschale, Betrag und Münzflug, Hinausgehen, Hilfe-Hand. **Befund, behoben:** Auf niedrigen Bildschirmen (390×797 und kleiner) lagen die Servierbretter hinter den Gästen → Bretter bleiben in der Welt vor dem Hocker, unter 390×797 bis 5 Einheiten angehoben; an sechs Formaten im Bild geprüft (`dcea8c2`, Bilder `/tmp/cozy-sushi/s5-bretter/`). Offen: `kassierplatz` zählt erst ab y > 44, die Schalenmitte liegt bei 360×640 auf 36 (Tipp auf den Gast geht) → gameplay/schema, später. Konstanten in der Ansicht statt in den Daten: Bissenzahl 3, Anhebung 5.
+- E-062 (Stakeholder): Währung heißt „Pfotentaler"; Zeichen ein normales P mit einem senkrechten Strich. Design nachgezogen (game-designer, `77570ee`), Zeichen neu (technical-artist, `1a43240`, 9×13); er wählte aus zwei Fassungen **A** (E-064). Interne Namen (`bild-pfoetchen`) bleiben. Alter Name noch in `vision.md`, `roadmap.md`, `architektur*.md`, `backlog.md`, Kommentaren → beim Aufräumen am Sprintende.
+- E-063 (Stakeholder): Das gegessene Stück wird in drei Bissen kleiner (gebaut, `4cfd8b0`); Stücke dürfen das Halstuch leicht verdecken.
+- `abkassieren.bis` 97 → 101 (game-designer, `67bdb8f`); Rechenbeispiel 3 in Design 2.7 berichtigt.
+- B-019 Spieltest (engine-entwickler, `aa0b101`; Bilder `/tmp/cozy-sushi/s5-spiel/`): `bedienen.browser.ts` spielt am gebauten Stand leere Theke, Bestellen, Servieren, Essen, Zahlen, Kassieren, Gehen, nächster Gast; dazu falsches Stück, Kassieren mitten im Reisformen, App-Wechsel beim Essen. Zwei volle Läufe rot, beide wegen seiner eigenen Tests (Hilfe-Hand über dem gemessenen Teller; Stück schrumpft jetzt beim Essen); korrigiert, danach nur die betroffenen Dateien grün. **Lehre:** Der eine volle Lauf gehört ans Ende, nach dem letzten Zusammenführen, und erst nach grünem Einzellauf der eigenen neuen Tests; zwei volle Läufe kosteten 35 Minuten. Zeichenaufrufe im Spieltest höchstens 123; im gestellten vollsten Bild 156 von 150 (Abhilfe laut Ansicht: ruhende Brett-Stücke je Sorte als ein InstancedMesh, gerechnet 138) → Backlog. Unschön, offen: zweizeilige Blase eng; gehender und kommender Gast laufen in der Tür ineinander; eine Münze fliegt übers Gesicht. Blockade: liegt alles bereit, wartet man rund 13,6 s auf diesen Gast.
+- Sammelzweig `s5` in den Hauptzweig zusammengeführt (`5ef8988`); der vollständige Lauf auf diesem Stand läuft bei build-release vor dem Probierstand 0.5.0-probe.1.
+- **Probierstand 0.5.0-probe.1 veröffentlicht** (Hauptzweig `b531725`, `gh-pages` `85cd9b4`; voller Lauf davor grün: 1452 schnelle Tests, 19 Browsertests, 19 min 46 s; vom Lead nachgesehen). Etappe 1 ohne Review und ohne Gesamttest (Testplan Stufe 1); jetzt entscheidet das Urteil des Stakeholders.
 
 ## Ergebnis
 
