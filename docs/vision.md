@@ -1,6 +1,6 @@
 # Vision
 
-> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038 und E-039.**
+> **Bestätigt vom Stakeholder am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-021, E-022, E-034, E-035, E-038, E-039 und E-042.**
 > Jede spätere Entscheidung wird an diesem Dokument gemessen.
 > *(A)* = Annahme des Teams. *(V)* = Vorschlag des Teams. *(vielleicht)* = Idee des Stakeholders, noch nicht fest.
 
@@ -12,7 +12,7 @@ Ganz in Ruhe machst du Sushi mit den eigenen Händen und arbeitest dich von eine
 
 Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt ohne die andere aus. Den Schwerpunkt setzt du selbst, der Wechsel ist jederzeit nahtlos.
 
-- **Sushi machen, in Nahansicht:** schneiden, Reis formen, rollen, per Wischen und Tippen. Meditativ, akkurat, gut funktionierend. Realistisch, aber nie hakelig oder kompliziert. Du machst auf Bestellung oder auf Vorrat und schiebst den Gästen ihre Stücke über die Theke.
+- **Sushi machen, in Nahansicht:** Reis formen, belegen, rollen, schneiden, per Wischen und Tippen. Meditativ, akkurat, gut funktionierend. Realistisch, aber nie hakelig oder kompliziert. Du machst auf Bestellung oder auf Vorrat und schiebst den Gästen ihre Stücke über die Theke.
 - **Restaurant planen, schräg von oben, ein vollwertiger Teil:** einrichten, dekorieren, mehr Plätze schaffen, ins nächste Restaurant umziehen, dort Personal einstellen, dazu Speisekarte und Einnahmen-Überblick *(V)*.
 
 **Zur Auflockerung:** Einkaufszettel schreiben, einkaufen, ins Kühlhaus oder in die Vorräte einräumen.
@@ -31,7 +31,7 @@ Sushi machen bringt das Geld, Planen lässt den Laden wachsen. Keine Seite kommt
 
 ## Wie es wächst
 
-- **Zuerst gebaut wird das Sushi-Machen:** Dort steckt der meiste Aufwand.
+- **Zuerst gebaut wird das Sushi-Machen:** Dort steckt der meiste Aufwand. Erst Nigiri machen und Gäste bedienen, dann Maki mit Rollen und Schneiden. Später bereitest du auch die Zutaten selbst vor: Lachs schneiden, Reis waschen, kochen, würzen und abkühlen lassen.
 - **Lange ein einziges Restaurant zur Zeit,** das richtig schön und cozy wird. Das Lager ist anfangs klein, das Kühlhaus baust du später aus.
 - **Das erste ist klein und liegt an der Straße.** Es wächst genau um einen dritten Hocker: dein erster Kauf beim Planen, an dem du das Aufstellen lernst. Danach kommt Deko dazu. Mehr gibt es dort nicht, arbeiten kann dort nur der Sushi-Chef.
 - **Später hocharbeiten statt anbauen:** Du mietest andere Restaurants, jedes mit eigenen Gegebenheiten und etwas mehr Platz. Frei werden sie mit der Stufe deines Sushi-Chefs *(vielleicht)*. Was du freigeschaltet hast, nimmst du mit und stellst es dort auf, auch die Küchengeräte *(vielleicht)*.
@@ -56,7 +56,7 @@ Nur Handy, per Touch. Hochformat, mit einer Hand spielbar, jederzeit unterbrechb
 
 Die Frage: **Macht das Sushi-Machen von Hand Spaß?**
 
-- Drin: Theke mit zwei Hockern, Lachs-Nigiri, Gurken-Maki, Vorrat, Bestellungen in Stückzahlen, eine Anzeige, wie schön das Sushi wurde. Platzhaltergrafik, rund fünf Minuten.
+- Drin: Theke mit zwei Hockern, zuerst Lachs-Nigiri, danach Gurken-Maki, Vorrat, Bestellungen in Stückzahlen, eine Anzeige, wie schön das Sushi wurde. Die Zutaten liegen fertig bereit. Platzhaltergrafik, rund fünf Minuten.
 - Noch nicht drin: alles andere.
 - Gelungen, wenn du nach zehn Durchgängen, also zehn Nigiri oder Rollen, freiwillig weitermachst *(A)*.
 

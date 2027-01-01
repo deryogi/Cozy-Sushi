@@ -1,6 +1,6 @@
 # Game-Design-Dokument
 
-> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039. Ausgearbeitet für die erste spielbare Version.**
+> **Vision bestätigt am 2026-12-31 (E-003), zuletzt geändert mit E-018, E-019, E-021, E-022, E-032 bis E-039, E-042 und E-043. Ausgearbeitet für die erste spielbare Version.**
 > Gepflegt vom game-designer. Beschreibt das Spiel so genau, dass Entwickler ohne Rückfrage bauen können.
 > Konkrete Zahlen statt Adjektive. Ideen stehen am Ende.
 >
@@ -34,14 +34,26 @@ Den Schwerpunkt setzt der Spieler selbst, aber früher oder später braucht er b
 **Reihenfolge beim Bauen (E-010, E-011):** Zuerst kommt das Sushi-Machen, dort steckt der meiste Aufwand. Das Planen wächst danach dazu.
 Einkaufszettel, Einkauf und Einräumen lockern auf. Sie bleiben kürzer und einfacher als das Sushi-Machen.
 
+**Reihenfolge der Inhalte (E-042, bestätigt mit E-043).** So entstehen die Teile, und so lernt der Spieler sie kennen:
+
+| Schritt | Inhalt | Stand |
+|---|---|---|
+| 1 | **Nigiri machen,** ohne Schneiden. Reis und Lachsscheibe liegen fertig bereit (2.4) | [V1] |
+| 2 | **Bedienen,** gleich danach: Gäste bestellen Nigiri, der Spieler schiebt sie über die Theke (2.7, „Nigiri-Runde") | [V1] |
+| 3 | **Maki,** mit Rollen und Schneiden (2.5). Bei M5 schneidet der Spieler zum ersten Mal mit dem Finger | [V1] |
+| 4 | **Zutaten vorbereiten,** auch den Lachs in Scheiben schneiden (Abschnitt 3) | [Später] |
+| 5 | **Reis zubereiten:** waschen, im Reiskocher kochen, würzen, abkühlen lassen (Abschnitt 3) | [Später] |
+
+Bis Schritt 4 und 5 dran sind, sind alle Zutaten einfach da.
+
 ### Alle paar Sekunden: der Handgriff (2 bis 5 Sekunden) [V1]
 
 Nahansicht an der Theke. Ein Handgriff ist eine kurze Aufgabe aus Wisch- oder Tippgesten, auf die sofort eine sichtbare Reaktion folgt.
-Fünf oder sechs Handgriffe ergeben einen Durchgang.
+Ein Durchgang hat vier Handgriffe beim Nigiri und sechs beim Maki.
 
 | Sorte | Handgriffe | Dauer pro Durchgang | Ertrag (E-035) |
 |---|---|---|---|
-| Lachs-Nigiri | Fisch schneiden, Reis formen, Fisch auflegen, andrücken, anrichten | 15 bis 25 Sekunden | 1 Stück |
+| Lachs-Nigiri | Reis formen, Fisch auflegen, andrücken, anrichten (E-042) | 12 bis 20 Sekunden | 1 Stück |
 | Gurken-Maki | Noriblatt legen, Reis verteilen, Gurke legen, rollen, schneiden, anrichten | 20 bis 40 Sekunden | 8 Stücke |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
@@ -53,11 +65,11 @@ Jeder Durchgang gelingt. Die Qualität entscheidet später über die letzten 10 
 
 **In der ersten Version [V1] (E-033, E-034):** Gast hoppelt herein und bestellt ein paar Stücke → der Spieler macht sie oder hat sie schon im Vorrat → er schiebt sie hinüber → der Gast freut sich, isst und hoppelt hinaus → der nächste kommt.
 Das wiederholt sich ohne Ende und ohne Abschluss. Der Spieler entscheidet nach jedem Durchgang selbst, was er als Nächstes macht, für eine Bestellung oder auf Vorrat.
-Zehn Durchgänge dauern rund fünf Minuten und machen rund sieben Gäste satt.
+Zehn Durchgänge dauern rund vier bis fünf Minuten und machen rund sieben Gäste satt. Solange es nur Nigiri gibt, sind es rund drei Gäste, denn jedes Nigiri ist ein eigener Durchgang (2.7, „Nigiri-Runde").
 
 **Im vollen Spiel an der Theke [Später], 3 bis 5 Minuten:**
 
-1. **Zutaten vorbereiten (E-006, geplant für Phase 2):** Zutaten aus dem Lager holen, Reis kochen, Zutaten klein schneiden, in ruhigen, einfachen Handgriffen.
+1. **Zutaten vorbereiten (E-006, E-042, geplant für Phase 2, nach Nigiri, Bedienen und Maki):** Zutaten aus dem Lager holen, Lachs in Scheiben schneiden, anderes klein schneiden, später auch den Reis zubereiten, in ruhigen, einfachen Handgriffen. Das geschieht auf Vorrat und nicht bei jedem Nigiri.
 2. **Sushi machen:** sechs bis zehn Durchgänge, auf Bestellung oder auf Vorrat. Der Spieler schiebt die Stücke über die Theke, die Gäste sitzen dort (E-009).
 3. **Kurz ins Restaurant, Sicht schräg von oben (Phase 2):** Gästen zusehen, den Geldstand sehen, den dritten Hocker kaufen und aufstellen. Er ist der erste und zunächst einzige Kauf (E-039, Abschnitt 3). Danach wird Deko freigeschaltet. Das freie Einrichten kommt in Phase 3.
 4. **Auflockerung (E-007, E-011, Phase 2), wenn der Spieler Nachschub möchte:**
@@ -128,7 +140,7 @@ Ohne eigene Arbeit an der Theke kommen Geld und Erfahrung nur sehr langsam, ohne
 
 ## 2. Mechaniken
 
-Dieser Abschnitt beschreibt nur die erste spielbare Version [V1]. Zutaten sind darin unbegrenzt vorhanden.
+Dieser Abschnitt beschreibt nur die erste spielbare Version [V1]. Zutaten sind darin unbegrenzt vorhanden und fertig vorbereitet (E-042).
 Welche Regel woher kommt und was später folgt, steht gesammelt in 2.9.
 
 ### 2.1 Maße und Koordinaten
@@ -138,7 +150,7 @@ Welche Regel woher kommt und was später folgt, steht gesammelt in 2.9.
 - Die **Arbeitsfläche** ist 100 %B breit und 88 %B hoch. Ihre Unterkante liegt 8 %H über dem unteren Bildschirmrand.
 - Positionen (x, y) zählen in %B ab der Mitte der Arbeitsfläche. x wächst nach rechts, y nach oben.
 - Die Maße gelten auf dem Bildschirm, so wie der Spieler die Gegenstände sieht. Bei allem, was auf der Arbeitsfläche liegt, ist damit die Oberseite gemeint. Dass die Kamera schräg schaut, gleicht die Ansicht aus ([Entscheidung 0011](entscheidungen/0011-ansicht-gleicht-die-schraege-kamera-aus.md)), am Design ändert das nichts.
-- Der Untergrund der Arbeitsfläche ist der Lack der Theke. Nur bei N1 und M5 liegt ein Schneidebrett darauf, siehe Abschnitt 5, „Untergrund".
+- Der Untergrund der Arbeitsfläche ist der Lack der Theke. Nur bei M5 liegt ein Schneidebrett darauf, später auch beim Vorbereiten, siehe Abschnitt 5, „Untergrund".
 
 ### 2.2 Regeln für alle Handgriffe
 
@@ -186,7 +198,7 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7.
 - Bis 20 %B Abstand gilt der Handgriff als erledigt. Darüber bleibt der Gegenstand liegen, wo er losgelassen wurde, und kann neu aufgenommen werden. Außerhalb der Arbeitsfläche losgelassen, gleitet er an den nächsten Rand der Arbeitsfläche.
 - Bei „Sauber" rückt der Gegenstand in 0,1 Sekunden genau in die Zielmitte. Sonst bleibt er sichtbar versetzt liegen.
 
-**Linie folgen** (Fisch schneiden, Gurke legen, Maki schneiden)
+**Linie folgen** (Gurke legen, Maki schneiden, später Lachs schneiden)
 
 - Eine gestrichelte Linie zeigt den Weg. Beide Richtungen sind erlaubt.
 - Der Spieler setzt höchstens 15 %B neben der Linie auf. Das Ergebnis (Schnitt oder Gurke) entsteht direkt unter dem Finger.
@@ -217,15 +229,18 @@ Grenzwerte dieser Gesten:
 
 Ein Durchgang ergibt immer 1 Nigiri aus einer Scheibe Lachs (E-035). Es wird groß dargestellt.
 
-**N1 Fisch schneiden** (Linie folgen)
-- Aufbau: Schneidebrett, 72 breit, 48 hoch, Mitte (0, 0). Darauf der Lachsblock, 60 breit, 30 hoch, Mitte (0, 0). Senkrechte Linie bei x = 12, von y = 20 bis y = −20.
-- Geste: einmal senkrecht über den Block wischen. Messstrecke: y = 15 bis y = −15.
-- Sofort: Das Messer folgt dem Finger, der Schnitt öffnet sich dahinter.
-- Erledigt: Die rechte Scheibe kippt zur Seite. Ihre Kante ist je nach Note gerade, leicht schräg oder deutlich schräg.
-- Übergang zu N2: Das Brett gleitet mit Block und Scheibe nach links aus dem Bild. Die Scheibe kommt im Übergang zu N3 von links zurück.
+**Geschnitten wird dabei nicht (E-042):** Reis und Lachsscheibe liegen fertig bereit. Ein Durchgang hat vier Handgriffe, N2 bis N5.
+Die Zählung beginnt bei N2, damit alle Verweise auf N2 bis N5 gültig bleiben. N1 ist weiter der Name für das Schneiden des Lachses. Es gehört jetzt zur Zutatenvorbereitung [Später] und steht in Abschnitt 3.
+
+**Anfang des Durchgangs (V):** Der Spieler tippt auf „Nigiri machen". Im Übergang von 0,4 Sekunden gleitet der Vorrat aus dem Bild, das lockere Reishäufchen kommt von links und die fertige Lachsscheibe von rechts. Danach liegt der Reis mit seiner Führung in der Mitte und die Scheibe davor, schon an ihrem Platz für N3.
+
+**Daran sieht man, dass die Zutaten einfach da sind (V):** Während eines Nigiri-Durchgangs stehen am linken Rand eine Schale Reis, Mitte (−39, 18), 18 im Durchmesser, und am rechten Rand ein Stapel Lachsscheiben, Mitte (39, 18), 16 breit und 34 hoch.
+- Reishäufchen und Scheibe kommen sichtbar von dort. Schale und Stapel werden nie leerer.
+- Beides ist nur Anblick: Es reagiert nicht auf den Finger, sperrt keine Geste und gleitet am Ende des Durchgangs mit hinaus.
+- Fehlen die beiden Modelle noch, kommen Reis und Scheibe vom Bildrand. An den Handgriffen ändert das nichts.
 
 **N2 Reis formen** (kreisen)
-- Aufbau: lockeres Reishäufchen, Mitte (0, 0). Darum eine Ellipse als Führung, 44 breit, 34 hoch.
+- Aufbau: lockeres Reishäufchen, Mitte (0, 0). Darum eine Ellipse als Führung, 44 breit, 34 hoch. Davor liegt die Lachsscheibe bei (0, −30) (V). Sie reagiert hier noch nicht auf den Finger, der Spieler darf auch über ihr kreisen.
 - Geste: mit dem Finger zwei Runden um die Mitte des Reises kreisen. Der Finger darf überall in der Arbeitsfläche aufsetzen, der Kreis darf klein oder groß sein. Richtung frei, Richtungswechsel und Absetzen erlaubt.
 - Zählweise: Gezählt wird der Winkel, um den sich der Finger um die Mitte (0, 0) bewegt. Beide Richtungen zählen als Fortschritt, nichts wird abgezogen. Nötig sind insgesamt 720 Grad, also zwei Runden. Auch Kreise neben der Mitte bringen Fortschritt, nur weniger. Ein Kreis muss nicht geschlossen sein.
 - Nicht gezählt und nicht gemessen wird, solange der Finger näher als 3 %B an der Mitte oder außerhalb der Arbeitsfläche ist, denn dort ist der Winkel nicht sinnvoll. Kommt der Finger zurück, zählt es ab dieser Stelle weiter.
@@ -235,7 +250,7 @@ Ein Durchgang ergibt immer 1 Nigiri aus einer Scheibe Lachs (E-035). Es wird gro
 - Erledigt bei 720 Grad: fertiger Reisballen, 32 breit, 16 hoch. Je nach Note glatt, leicht uneben oder knubbelig.
 
 **N3 Fisch auflegen** (Ablegen)
-- Aufbau: Reisballen bei (0, 10), Fischscheibe (34 breit, 16 hoch) bei (0, −30). Ziel: (0, 10).
+- Aufbau: Reisballen bei (0, 10), Fischscheibe (34 breit, 16 hoch) bei (0, −30), wo sie seit N2 liegt. Ziel: (0, 10).
 - Sofort: Die Scheibe schwebt mit, ihr Schatten fällt auf den Reis.
 - Erledigt: Die Scheibe sinkt ab und schmiegt sich an den Reis.
 
@@ -252,6 +267,7 @@ Ein Durchgang ergibt immer 1 Nigiri aus einer Scheibe Lachs (E-035). Es wird gro
 ### 2.5 Gurken-Maki
 
 Ein Durchgang ergibt eine Rolle, und aus der Rolle werden immer 8 Maki (E-035). M1 bis M4 macht der Spieler einmal je Rolle. Die Gurke liegt fertig in Streifen bereit.
+Das Maki kommt nach der Nigiri-Runde (E-042). Es ist aufwendiger, und bei M5 schneidet der Spieler zum ersten Mal mit dem Finger.
 
 **M1 Noriblatt legen** (Ablegen)
 - Aufbau: Bambusmatte, 72 breit, 60 hoch, bei (0, 6). Noristapel, 24 breit, 18 hoch, bei (0, −35). Ziel: (0, 6).
@@ -337,20 +353,26 @@ Rechenbeispiele:
 
 | Durchgang | Noten | Rechnung | Ergebnis |
 |---|---|---|---|
-| Nigiri | 3 Sauber, 2 Ordentlich | 450 / 5 | 90, Prachtstück |
-| Nigiri | 2 Sauber, 2 Ordentlich, 1 Eigenwillig | 400 / 5 | 80, Schöner Teller |
+| Nigiri | 3 Sauber, 1 Ordentlich | 375 / 4 = 93,75 | 94, Prachtstück |
+| Nigiri | 2 Sauber, 1 Ordentlich, 1 Eigenwillig | 325 / 4 = 81,25 | 81, Schöner Teller |
 | Maki | 3 Sauber, 3 Ordentlich | 525 / 6 = 87,5 | 88, Schöner Teller |
 | Maki | 6 Eigenwillig | 300 / 6 | 50, Hausgemacht |
+
+**Folge aus E-042:** Das Nigiri hat vier statt fünf Handgriffe, jeder zählt also ein Viertel statt ein Fünftel.
+- 3 Blüten gibt es, wenn mindestens drei Handgriffe „Sauber" sind und der vierte mindestens „Ordentlich".
+- Drei „Ordentlich" und ein „Eigenwillig" ergeben 275 / 4 = 68,75, gerundet 69, also knapp 1 Blüte. Mit fünf Handgriffen glich ein weiteres „Ordentlich" das noch aus. Die Grenzen der Stufen bleiben vorerst, was bei Bedarf zu ändern ist, steht in Abschnitt 6.
 
 **Anzeige:** Nach dem letzten Handgriff erscheinen die Blüten nacheinander über dem Teller, alle 0,3 Sekunden eine, darunter der Name der Stufe.
 Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken gezeigt. Im Vorrat zeigen die Stücke keine Blüten (V).
 
 **Qualität einer Bestellung (V):** Durchschnitt aller Stücke, die der Gast bekommen hat, kaufmännisch gerundet. Danach richtet sich nur, wie er sich freut (2.7), nach denselben Stufen.
-Beispiel: 2 Nigiri mit 90 und 80, dazu 2 Maki mit je 88, sind 346 / 4 = 86,5, gerundet 87, also 2 Blüten.
+Beispiel: 2 Nigiri mit 94 und 81, dazu 2 Maki mit je 88, sind 351 / 4 = 87,75, gerundet 88, also 2 Blüten.
 
 ### 2.7 Vorrat, Gäste und Bestellungen
 
 **Zweck:** Jedes Stück hat jemanden, der sich darauf freut. Der Spieler bestimmt, was er wann macht, und darf in Ruhe vorarbeiten.
+
+Beschrieben ist hier der volle Stand mit beiden Sorten. Was gilt, solange es nur Nigiri gibt, steht am Ende von 2.7 unter „Nigiri-Runde".
 
 **Leitgedanke (E-037):** Sich einen kleinen Vorrat aufzubauen und daraus zu bedienen soll sich befriedigend anfühlen. Die Handgriffe bleiben realistisch, beim Vorrat geht der Spaß vor. Kleine Portionen passen dazu, denn Tiere essen keine Menschenportionen.
 Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich einen kleinen Vorrat zu bauen und aus dem dann zu bedienen, das könnte sehr befriedigend sein."
@@ -390,7 +412,7 @@ Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich
 | Nur Nigiri | 2 | keine | 1 Bestellung | 1 von 12 |
 
 - Wie daraus gewählt wird, steht unten unter „Zufall".
-- Im Mittel sind das rund 1 Nigiri und 3 Maki je Gast, also rund 30 bis 45 Sekunden Arbeit. Nigiri wird bewusst seltener verlangt, denn jedes einzelne braucht einen eigenen Durchgang. So kommen auf eine Rolle zwei bis drei Nigiri, und die Handgriffe wechseln sich ab.
+- Im Mittel sind das rund 1 Nigiri und 3 Maki je Gast, also rund 25 bis 40 Sekunden Arbeit. Nigiri wird bewusst seltener verlangt, denn jedes einzelne braucht einen eigenen Durchgang. So kommen auf eine Rolle zwei bis drei Nigiri, und die Handgriffe wechseln sich ab.
 - Zwei Bestellungen, die nacheinander entstehen, sind nie genau gleich (V).
 - **Die ersten beiden Bestellungen sind fest (V):** zuerst 2 Nigiri für die Katze, dann 2 Maki für den Frosch. So lernt der Spieler zuerst eine Sorte und dann die andere, und nach der ersten Rolle bleiben 6 Maki übrig: Er sieht von selbst, wozu der Vorrat gut ist.
 - Die Bestellung steht in dem Moment fest, in dem der Gast sitzt, und ändert sich danach nicht mehr. Dann erscheinen über ihm die Sprechblase und in der Arbeitsfläche seine Bestellkarte.
@@ -475,7 +497,7 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 | Hocker | Tier | Modell | Kommt zum ersten Mal | Erste Bestellung |
 |---|---|---|---|---|
 | 1, links | Katze | `gast-katze` | tritt 0,5 Sekunden nach dem ersten Bild ein, sitzt nach 3 Sekunden | 2 Lachs-Nigiri |
-| 2, rechts | Frosch | `gast-frosch` | tritt 1 Sekunde nach dem allerersten Servieren ein, sitzt nach 3,5 Sekunden | 2 Gurken-Maki |
+| 2, rechts | Frosch | `gast-frosch` | tritt 1 Sekunde nach dem allerersten Servieren ein, sitzt nach 3,5 Sekunden | 2 Gurken-Maki, in der Nigiri-Runde 3 Lachs-Nigiri (V) |
 
 - Jeder Hocker behält sein Tier: Links setzt sich immer eine Katze, rechts immer ein Frosch. So sitzen nie zwei gleiche Tiere nebeneinander.
 - Die Zuordnung folgt der Reihenfolge der Liste: Hocker 1 bekommt die erste Tierart, Hocker 2 die zweite. Gibt es mehr Hocker als Arten, beginnt die Liste von vorn.
@@ -523,7 +545,7 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 | **Summe in Sekunden** | **13,5** | **19,5** | **25,5** |
 
 Die frühere Grenze von 14 Sekunden entfällt. Sie sollte verhindern, dass der Spieler ohne Bestellung dasteht. Jetzt hat er immer etwas zu tun, denn er kann vorarbeiten.
-In aller Regel wartet ohnehin schon der andere Gast: Eine Bestellung macht rund 30 bis 45 Sekunden Arbeit, ein Platz ist nach dem letzten Schub nur rund 13 bis 26 Sekunden ohne.
+In aller Regel wartet ohnehin schon der andere Gast: Eine Bestellung macht rund 25 bis 40 Sekunden Arbeit, ein Platz ist nach dem letzten Schub nur rund 13 bis 26 Sekunden ohne.
 Wirkt der Weg im Bild zu eilig, dürfen Hereinkommen und Hinausgehen auf je 2,5 Sekunden steigen.
 
 **Sonderfall:** Hat der Spieler beide Gäste aus dem Vorrat bedient, ist einen Moment lang keine Karte da. Vorratsbretter und Knöpfe bleiben. Er sieht den Gästen beim Essen zu oder macht in Ruhe Nachschub. Das ist eine Belohnung fürs Vorarbeiten und kein Leerlauf.
@@ -536,7 +558,7 @@ Zufällig sind nur Art und Stückzahlen der Bestellungen, ab der dritten. Nicht 
 1. Grundlage ist die Liste der 12 Bestellungen aus der Tabelle oben, in fester Reihenfolge: 1+2, 1+3, 1+4, 2+2, 2+3, 2+4 (Nigiri + Maki), dann 2, 3, 4, 5, 6 Maki, dann 2 Nigiri.
 2. Gestrichen wird, was der Spieler noch nicht machen kann, und die zuletzt entstandene Bestellung, egal an welchem Hocker. Auch die beiden festen zählen als zuletzt entstanden.
 3. Aus dem Rest, in aller Regel 11 Bestellungen, wird eine gewählt, jede mit derselben Wahrscheinlichkeit. Dafür genügt eine Zufallszahl.
-4. Bliebe nichts übrig, gilt die letzte Bestellung noch einmal. Das kommt nur vor, solange es nur Nigiri gibt.
+4. Bliebe nichts übrig, gilt die letzte Bestellung noch einmal. Mit dieser Liste und der aus der Nigiri-Runde kommt das nicht vor.
 5. Gewählt wird genau einmal, wenn der Gast sitzt. Setzen sich zwei im selben Moment, kommt der linke zuerst. Die beiden festen Bestellungen brauchen keine Zufallszahl.
 
 Aus Sicht des Spielers muss gelten:
@@ -546,10 +568,40 @@ Aus Sicht des Spielers muss gelten:
 
 Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 
+#### Nigiri-Runde: solange es noch kein Maki gibt [V1, E-042]
+
+**Zweck:** Der Spieler macht Sushi und bedient damit seine Gäste, von der ersten Minute an und ohne Ende. Diese Runde soll für sich allein Spaß machen (E-036): Das Brett füllt sich sichtbar, und ein gut gefülltes Brett macht einen Gast mit einem einzigen Schub glücklich.
+
+Alles aus 2.7 gilt unverändert, mit diesen Ausnahmen:
+
+| Punkt | In der Nigiri-Runde |
+|---|---|
+| Vorrat | nur das Nigiri-Brett, Platz für 6 Stück (E-037). Es liegt schon an seinem späteren Platz links (V), rechts bleibt der Lack frei |
+| Knopf | nur „Nigiri machen", links unter dem Brett |
+| Bestellung | 2, 3 oder 4 Nigiri (V), zufällig und gleich wahrscheinlich, nie zweimal nacheinander dieselbe Zahl (V) |
+| Erste Bestellungen (V) | fest: 2 Nigiri für die Katze, dann 3 Nigiri für den Frosch |
+| Servierbrett | bis zu 4 Nigiri, 2 nebeneinander und 2 hintereinander, zusammen 28 breit und 14 hoch |
+| Karte und Sprechblase | eine Zeile |
+
+- **Warum höchstens 4 und nicht 6 (V):** Der Stakeholder hat 2 bis 6 Stücke je Bestellung festgelegt (E-037). 2 bis 4 liegt darin. Jedes Nigiri ist ein eigener Durchgang, 6 davon wären bis zu zwei Minuten derselben vier Handgriffe für einen Gast. Außerdem passen 6 nicht auf das Servierbrett.
+- **Der Vorrat füllt sich** um 1 Nigiri je Durchgang, auf Bestellung oder zum Vorarbeiten. Nach sechs Durchgängen ohne Servieren ist das Brett voll.
+- **Ein Gast möchte mehr, als da ist:** Der Spieler schiebt hinüber, was daliegt. Der Gast isst es, Karte und Sprechblase zeigen den Rest, und er wartet vergnügt (E-037). Der Spieler darf auch erst alles fertig machen und dann auf einmal servieren. Beides ist gleich gut.
+- **Beide Gäste möchten Nigiri:** Das ist hier der Normalfall. Wohin der Spieler schiebt, entscheidet (siehe „Servieren aus dem Vorrat").
+- **Das Brett ist voll:** 6 Nigiri reichen immer für mindestens eine ganze Bestellung. Festsitzen kann also niemand. Hat gerade keiner einen Wunsch offen, kommt der nächste Gast von selbst.
+- **So wird gewählt (V):** aus der Liste 2, 3, 4 ohne die zuletzt entstandene Bestellung, also immer aus zwei Möglichkeiten. Sonst gelten die Regeln unter „Zufall".
+- **Zeit:** Eine Bestellung macht rund 25 bis 80 Sekunden Arbeit. Einer der beiden Gäste wartet also fast immer, und es eilt trotzdem nie.
+- **Ende der Nigiri-Runde:** Mit dem Maki kommen das rechte Brett, der zweite Knopf und die Liste der 12 Bestellungen. Der volle Stand gilt dann ohne Ausnahme. Eine Bestellung, die schon auf einer Karte steht, bleibt, wie sie ist.
+
+**Zwischenstand, falls Machen und Bedienen nicht in denselben Sprint passen (V):** Dann kommt zuerst nur das Nigiri-Machen, noch ohne Bestellung, Vorratsbrett und Knopf.
+- Katze und Frosch hoppeln herein wie in der Vorstufe oben, sitzen da und schauen zu.
+- Reis und Lachsscheibe liegen beim Öffnen gleich bereit. Der Spieler fängt an, wann er mag, auch während die Gäste noch kommen.
+- 1 Sekunde nach der letzten Blüte gleitet der Teller mit dem Nigiri in 0,6 Sekunden nach rechts hinaus, und die Zutaten für das nächste liegen nach 0,4 Sekunden bereit. So kann er beliebig viele machen, ein volles Brett kann ihn nicht aufhalten.
+- Mit dem Bedienen entfällt dieser Zwischenstand.
+
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
-- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (Schnitte, bei M5 auch der wievielte, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten des laufenden Durchgangs, der Vorrat mit der Qualität und Reihenfolge der Stücke, Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, Gästezähler. Bei Gästen gehört dazu, wer gerade kommt, isst oder geht und wie weit er ist.
+- Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten des laufenden Durchgangs, der Vorrat mit der Qualität und Reihenfolge der Stücke, Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, Gästezähler. Bei Gästen gehört dazu, wer gerade kommt, isst oder geht und wie weit er ist.
 - Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder an seinem Ausgangsort. Stücke, die der Spieler gerade schiebt, liegen wieder im Vorrat. Stücke, die schon von selbst gleiten, gelten als angekommen.
 - In der Abwesenheit steht alles still. Niemand kommt, niemand geht, niemand isst, und der Vorrat bleibt genau so liegen.
 - **Gäste nach der Unterbrechung [V1, E-032]:** Wer saß, sitzt sofort wieder da und kommt nicht noch einmal herein. Wer gerade kam oder ging, setzt seinen Weg an derselben Stelle fort. Eine Pause am freien Platz läuft mit ihrer Restzeit weiter.
@@ -559,6 +611,13 @@ Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 
 | Regel | Stand | Herkunft |
 |---|---|---|
+| Nigiri ohne Schneiden, die Zutaten sind fertig da | [V1] | E-042 |
+| Reihenfolge: Nigiri, Bedienen, Maki, Zutaten vorbereiten, Reis zubereiten | [V1] bis Maki, der Rest [Später] | E-042, E-043 |
+| Die Lachsscheibe liegt schon bei N2 da, Reisschale und Lachsstapel am Rand | [V1] | (V) |
+| Nigiri-Runde: 2 bis 4 Nigiri je Bestellung, die ersten zwei fest (2 und 3) | [V1], bis es Maki gibt | (V), im Rahmen von E-037 |
+| Zwischenstand nur mit Nigiri-Machen, ohne Bestellungen | [V1], nur falls nötig | (V) |
+| Lachs in Scheiben schneiden als Vorbereitung | [Später, Phase 2] | E-042, E-043 |
+| Reis waschen, kochen, würzen, abkühlen lassen | [Später, Phase 2 (V)] | E-042 |
 | Eine Rolle ergibt 8 Maki, durch Halbieren | [V1] | E-035 |
 | Drei Schnitte: ganz, Hälften, Viertel, jeweils alles mit einem Schnitt | [V1] | E-037 |
 | Die Teile legen sich zwischen den Schnitten von selbst hintereinander, Pause 0,4 Sekunden | [V1] | (V) |
@@ -583,12 +642,12 @@ Wie der Zufall für Tests wiederholbar wird, entscheidet der architekt.
 | Geld und Erfahrung je Stück | [Später, Phase 2] | E-021, E-022, je Stück ist (V) |
 | Der Chef arbeitet in den Vorrat | [Später, Phase 2] | E-015, E-034 |
 
-**Empfehlung für die erste Fassung (V), in zwei Schritten:**
+**Die erste Version entsteht in zwei Schritten (E-042):**
 
-1. **Nigiri-Runde:** ein Vorratsbrett, ein Knopf, das Hinüberschieben. Solange es nur Nigiri gibt, bestellt jeder Gast 2 Nigiri, auch der Frosch (2.7, „Zufall", Punkt 4). Das prüft früh, ob sich Vorrat und Schieben gut anfühlen.
-2. **Mit dem Maki:** das zweite Brett, das Halbieren, gemischte und zufällige Bestellungen nach der Tabelle in 2.7.
+1. **Nigiri-Runde:** Nigiri ohne Schneiden, ein Vorratsbrett, ein Knopf, das Hinüberschieben, Bestellungen nur mit Nigiri (2.7). Das prüft früh, ob sich Machen, Vorrat und Schieben gut anfühlen.
+2. **Mit dem Maki:** Rollen und Halbieren, das zweite Brett, gemischte Bestellungen nach der Tabelle in 2.7.
 
-**Das Lachsschneiden (N1) ändert sich nicht:** Ein Nigiri bleibt ein Stück aus einer Scheibe, also ein Schnitt an derselben Linie mit denselben Grenzwerten und denselben Modellen.
+**Das Lachsschneiden (N1) gehört nicht mehr dazu.** Seine Regeln und Maße bleiben erhalten und stehen in Abschnitt 3, „Zutaten vorbereiten".
 
 ## 3. Progression
 
@@ -632,11 +691,33 @@ Der Hocker eilt nicht: Der Spieler kauft ihn, wann er möchte, und kann bis dahi
 3. **Laufband:** bringt darüber hinaus Gäste unter, nur in Restaurants, die groß genug sind, Phase 4.
 
 Damit ein neuer Hocker spürbar ist, lassen sich Gäste im vollen Spiel mehr Zeit beim Essen: 75 Sekunden je Bestellung (Startwert) statt 3 je Stück in der ersten Version.
-Eine Bestellung macht rund 40 Sekunden Arbeit. Mit zwei Hockern hat der Spieler dann ungefähr zwei Drittel seiner Zeit eine Bestellung. Die ruhigen Momente dazwischen passen zum Vorarbeiten, Einräumen und Planen.
+Eine Bestellung macht rund 35 Sekunden Arbeit. Mit zwei Hockern hat der Spieler dann ungefähr 60 Prozent seiner Zeit eine Bestellung. Die ruhigen Momente dazwischen passen zum Vorarbeiten, Einräumen und Planen.
 Mit dem dritten Hocker werden diese Momente seltener. Ab etwa vier Plätzen, also in größeren Restaurants, liegt immer eine Bestellung bereit, und er sucht sich aus, was er machen möchte. Mehr Gäste bedeuten nie Eile, alle warten unbegrenzt.
 Zielwert (Startwert): Nach rund 10 Minuten an der Theke reicht das Geld für den dritten Hocker. Weitere Zahlen und Preise folgen, wenn die Phase ansteht.
 
-**Zutaten vorbereiten (E-006, E-014) [Später, geplant für Phase 2].** Reis kochen und Zutaten klein schneiden kommen als neue, ruhige Handgriffe dazu.
+**Zutaten vorbereiten (E-006, E-014, E-042) [Später, geplant für Phase 2].** Das kommt erst, wenn Nigiri, Bedienen und Maki stehen. Der Stakeholder: „Und später kommt erst Zutatenvorbereitung. Sushi machen ist doch der wichtigste und spaßigere geil".
+Bis dahin sind alle Zutaten einfach da (2.4). Danach bereitet der Spieler sie in neuen, ruhigen Handgriffen auf Vorrat vor. Einfache Zutaten gibt es weiter auch ohne das (Abschnitt 1, Regel 3), niemand steckt fest.
+
+*Lachs in Scheiben schneiden (E-042, E-043).* Das ist der frühere erste Handgriff des Nigiri. Er gehört nicht mehr zu jedem Nigiri, sondern geschieht vorab:
+
+**N1 Fisch schneiden** (Linie folgen, 2.3)
+- Aufbau: Schneidebrett, 72 breit, 48 hoch, Mitte (0, 0). Darauf der Lachsblock, 60 breit, 30 hoch, Mitte (0, 0). Senkrechte Linie bei x = 12, von y = 20 bis y = −20.
+- Geste: einmal senkrecht über den Block wischen. Messstrecke: y = 15 bis y = −15.
+- Sofort: Das Messer folgt dem Finger, der Schnitt öffnet sich dahinter.
+- Erledigt: Die rechte Scheibe kippt zur Seite. Ihre Kante ist je nach Note gerade, leicht schräg oder deutlich schräg.
+- Offen, bis die Phase ansteht: wie viele Scheiben ein Block ergibt, wo sie liegen und ob die Note beim Nigiri mitzählt.
+
+*Reis zubereiten (E-042).* Der Stakeholder: „Später machen wir auch Reiszubereitung : waschen, im Reiskocher kochen, würzen, abkühlen lassen."
+Die vier Schritte und ihre Reihenfolge stehen fest. Die Handgriffe dazu sind nur ein erster Gedanke (V) und noch nicht ausgearbeitet:
+
+| Schritt | Erster Gedanke (V) |
+|---|---|
+| 1. Waschen | mit dem Finger durch das Wasser kreisen, bis es klar ist |
+| 2. Im Reiskocher kochen | Deckel auflegen und einmal antippen. Der Reis kocht von selbst, nichts brennt an |
+| 3. Würzen | Essig darübergießen und in ruhigen Zügen unterheben |
+| 4. Abkühlen lassen | den Reis ausbreiten. Er kühlt von selbst ab und wird nie schlecht |
+
+Kein Schritt hat eine Uhr gegen den Spieler. Was von selbst läuft, läuft nebenher, und er macht solange etwas anderes.
 
 **Laufband (E-009, E-038) [Später, Phase 4].** Am Anfang wird nur über die Theke serviert. Das Laufband gibt es nur in Restaurants, die groß genug sind, im ersten nie.
 Der Spieler legt Stücke auf das Band, und die Gäste nehmen sie sich herunter. Es bringt mehr Gäste unter, als an der Theke Platz haben. Auch diese Gäste warten geduldig. Ohne Laufband geht nichts verloren.
@@ -677,7 +758,7 @@ Die Regeln gelten für den Chef, für jeden Helfer und für alles Automatische, 
 4. **Automatik schadet nie:** Sie verdirbt nichts, verliert nichts und macht kein Minus. Gäste freuen sich auch über schlichtes Sushi.
 5. **Automatik gibt kein Geld aus,** außer für Einkäufe, die der Spieler selbst auf den Zettel geschrieben hat.
 
-**Maßstab „von Hand":** Tempo ist das gemütliche Ende aus Abschnitt 1, also 25 Sekunden je Nigiri und 40 Sekunden je Rolle.
+**Maßstab „von Hand":** Tempo ist das gemütliche Ende aus Abschnitt 1, also 20 Sekunden je Nigiri und 40 Sekunden je Rolle.
 Güte ist ein Durchgang mit derselben Ausrüstung, bei dem jeder Handgriff „Ordentlich" ist, also 75 Punkte plus Ausrüstung. Beim Tempo hält die Grenze auch gegenüber Spielern, die sich Zeit lassen.
 
 #### Geld und Erfahrung je Stück (E-021, E-022)
@@ -696,7 +777,7 @@ Die Qualität ist die des Durchgangs, aus dem das Stück kommt (2.6). Der Sockel
 
 - Hebt Ausrüstung die Qualität über 100, läuft die Rechnung weiter: Qualität 120 bringt 102 Prozent (Startwert).
 - Ein Stück bringt Geld und Erfahrung in dem Moment, in dem es serviert ist, auch bei einer erst teilweise bedienten Bestellung (V). Was im Vorrat liegt, bringt noch nichts, verliert aber auch nichts.
-- **Verhältnis der Sorten (V):** Ein Nigiri ist rund fünfmal so viel wert wie ein einzelnes Maki, denn es braucht rund fünfmal so viel Handarbeit (25 gegen 40 / 8 = 5 Sekunden). So lohnen sich beide Sorten gleich, und keine Bestellung ist die schlechtere.
+- **Verhältnis der Sorten (V):** Ein Nigiri ist rund viermal so viel wert wie ein einzelnes Maki, denn es braucht rund viermal so viel Handarbeit (20 gegen 40 / 8 = 5 Sekunden). So lohnen sich beide Sorten gleich, und keine Bestellung ist die schlechtere.
 - **Nie ein Minus:** Der Grundwert liegt so hoch, dass schon 90 Prozent davon mehr sind, als die Zutaten gekostet haben.
 - Grundwerte und Rundung folgen, wenn die Phase ansteht.
 
@@ -734,7 +815,7 @@ Empfehlung für den Zeitpunkt: Phase 2, zusammen mit der Sicht schräg von oben,
 | Wert | Am Anfang (Startwert) | Als Drei-Sterne-Chef bestenfalls (Startwert) |
 |---|---|---|
 | Dauer je Handgriff und je Schub | 60 Sekunden | 14 Sekunden |
-| Ein Nigiri (5 Handgriffe) | 5 Minuten | 70 Sekunden |
+| Ein Nigiri (4 Handgriffe) | 4 Minuten | 56 Sekunden |
 | Eine Rolle, 8 Maki (6 Handgriffe) | 6 Minuten | 84 Sekunden |
 | Gütefaktor | 0,2 | 0,5 (feste Grenze) |
 
@@ -751,8 +832,8 @@ Die Stufen dazwischen folgen, wenn die Phase ansteht.
 | Beispiel, neuer Chef ohne Ausrüstung | Rechnung | Qualität | Ertrag |
 |---|---|---|---|
 | Maki, je 3 Handgriffe: Spieler lauter „Sauber", dann Chef | (300 + 45) / 6 = 57,5 | 57, Hausgemacht | 95,7 Prozent |
-| Nigiri: Spieler 3 „Sauber", dann Chef 2 | (300 + 30) / 5 | 66, Hausgemacht | 96,6 Prozent |
-| Nigiri ganz vom Chef | 75 / 5 | 15, Schlichter Teller | 91,5 Prozent |
+| Nigiri: Spieler 3 „Sauber", dann Chef 1 | (300 + 15) / 4 = 78,75 | 78, Schöner Teller | 97,8 Prozent |
+| Nigiri ganz vom Chef | 60 / 4 | 15, Schlichter Teller | 91,5 Prozent |
 
 **Geld und Erfahrung:** nach derselben Regel wie bei jedem Stück, siehe oben. Der Avatar sammelt also auch Erfahrung, wenn er allein arbeitet, nur viel langsamer.
 
@@ -826,17 +907,17 @@ Das ist ein schneller Nebenverdienst und keine feste Einnahme. Wünsche haben ke
 
 Rezepte, Zutaten, Ausrüstung und Einrichtung mit ihren Eigenschaften.
 
-**Wird nach dem Prototyp ausgearbeitet.** Die erste Version enthält zwei Rezepte, Lachs-Nigiri und Gurken-Maki, mit den Zutaten Reis, Lachs, Noriblatt und Gurke.
+**Wird nach dem Prototyp ausgearbeitet.** Die erste Version enthält zwei Rezepte, Lachs-Nigiri und Gurken-Maki, mit den Zutaten Reis, Lachs, Noriblatt und Gurke. Zuerst kommt das Nigiri, danach das Maki (E-042).
 Weitere Rezepte, kaufbare Ausrüstung und Einrichtung kommen später. Mit weiteren Sorten braucht der Vorrat eine neue Aufteilung, denn die erste Version hat genau zwei Bretter.
 
 **Lagerorte der Zutaten (E-007) [Später, Phase 2].** Gekühltes kommt ins Kühlhaus, alles andere in die Vorräte. In der ersten Version gibt es kein Lager.
 Die Zuordnung ist eine Annahme des Teams:
 
-| Zutat | Lagerort | Vorbereiten (E-006) [Später, Phase 2] |
+| Zutat | Lagerort | Vorbereiten (E-006, E-042) [Später, Phase 2] |
 |---|---|---|
-| Lachs | Kühlhaus | zerteilen |
+| Lachs | Kühlhaus | in Scheiben schneiden (N1, Abschnitt 3) |
 | Gurke | Kühlhaus | in Streifen schneiden |
-| Reis (ungekocht) | Vorräte | kochen |
+| Reis (ungekocht) | Vorräte | waschen, im Reiskocher kochen, würzen, abkühlen lassen |
 | Noriblatt | Vorräte | keins |
 
 Der Platz ist am Anfang klein, das Kühlhaus wird später ausgebaut (E-008), erst in einem größeren Restaurant (V, Phase 4a). Zahlen folgen, wenn die Phase ansteht.
@@ -847,7 +928,7 @@ Für alle gelten die Regeln der Automatik aus Abschnitt 3. Der Chef gehört dem 
 | Rolle | Nimmt diese Arbeit ab | Bleibt beim Spieler | Herkunft |
 |---|---|---|---|
 | Chef (der eigene Avatar) | Sushi machen und servieren, wenn der Spieler plant | jedes Sushi mit Blüten | E-015 |
-| Küchenhilfe | Zutaten klein schneiden, etwa Gurken. Dazu Reis kochen und zerteilen (V) | was er selbst vorbereiten möchte | E-038 |
+| Küchenhilfe | Zutaten klein schneiden, etwa Gurken. Dazu Lachs schneiden und Reis zubereiten (V) | was er selbst vorbereiten möchte | E-038 |
 | Einkäufer | kauft ein, und zwar, was auf dem Zettel steht (V) | den Zettel schreiben (V) | E-038, „vielleicht" |
 | Lagerhilfe | räumt ein, wenn der Laster vorfährt | den Ausbau entscheiden (V) | E-038 |
 | Servierer | hilft in größeren Restaurants beim Servieren. Was genau, ist offen | selbst servieren und Stücke aufs Laufband legen, wann er mag | E-038, „vielleicht" |
@@ -883,7 +964,7 @@ Beschreibt die erste spielbare Version [V1].
 | Freier Rand | oberste 6 %H | nichts, Platz für Kamera und Statusleiste |
 | Obere Leiste | 14 %B hoch, direkt unter dem freien Rand | in der Mitte die Handgriffleiste (V), rechts der Gästezähler |
 | Gäste | bis zur Arbeitsfläche | der Eingang in der Rückwand, davor die 2 Gäste direkt an der Theke, über ihnen die Sprechblasen, vor ihnen die Servierbretter. Ein Hocker ist bis auf einen schmalen Rand an den Seiten verdeckt, solange ein Gast darauf sitzt |
-| Arbeitsfläche | 88 %B hoch | Lack der Theke mit den Handgriffen, nur bei N1 und M5 das Schneidebrett. Zwischen zwei Durchgängen Bestellkarten, Vorratsbretter und Knöpfe |
+| Arbeitsfläche | 88 %B hoch | Lack der Theke mit den Handgriffen, nur bei M5 das Schneidebrett. Zwischen zwei Durchgängen Bestellkarten, Vorratsbretter und Knöpfe |
 | Freier Rand | unterste 8 %H | nichts, Platz für die Wischgesten des Handys |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
@@ -899,6 +980,7 @@ Beschreibt die erste spielbare Version [V1].
 - Plätze auf den Brettern: Nigiri 2 nebeneinander und 3 hintereinander, Maki 4 mal 4. Gefüllt wird von hinten links nach vorn rechts. Werden Stücke entnommen, rücken die übrigen in 0,2 Sekunden auf.
 - Das Schieben beginnt immer auf einem Vorratsbrett. Der Weg nach oben führt über die Karten hinweg, sie reagieren nicht auf den Finger.
 - Karten, Gäste und Sprechblasen anzutippen bewirkt nichts.
+- In der Nigiri-Runde (2.7) fehlen das rechte Brett und der rechte Knopf. Die linken liegen schon an ihrem endgültigen Platz, so muss der Spieler später nichts umlernen (V).
 
 **Gäste im Bild [V1, E-032]**
 
@@ -911,27 +993,27 @@ Den Rahmen setzt dieses Dokument, das Aussehen die Stilvorgabe.
 - Der Spieler sieht mindestens die letzten 3 Schritte (1,5 Sekunden) des Wegs.
 - Unterwegs verdeckt kein Gast eine Sprechblase oder den Gästezähler.
 
-**Untergrund (B-004)**
+**Untergrund (B-004, E-042)**
 
-Der Spieler arbeitet direkt auf dem schwarzroten Lack der Theke. Ein helles Schneidebrett liegt nur bei den beiden Schneide-Handgriffen da, N1 und M5.
+Der Spieler arbeitet direkt auf dem schwarzroten Lack der Theke. Ein helles Schneidebrett liegt nur da, wenn geschnitten wird: in der ersten Version bei M5, später auch beim Vorbereiten (N1). Beim Nigiri erscheint es nicht.
 Grund: So bleibt die Spiegelung, die der Stakeholder ausdrücklich möchte (E-001), bei der Arbeit fast immer sichtbar. Beim Schneiden heben sich Linie und Schnitt auf hellem Holz besser ab, und das Brett kündigt an, dass jetzt geschnitten wird.
 
 | Schneidebrett | Wert |
 |---|---|
 | Maße | 72 breit, 48 tief (auf dem Bildschirm die Höhe), 4 dick |
-| Lage | flach auf dem Lack, nicht gedreht. Mitte bei N1 (0, 0), bei M5 (0, −7) (V, siehe 2.5) |
-| Sichtbarer Lack bei N1 | links und rechts je 14 %B, oben und unten je 20 %B |
+| Lage | flach auf dem Lack, nicht gedreht. Mitte bei M5 (0, −7) (V, siehe 2.5), bei N1 [Später] (0, 0) |
 | Sichtbarer Lack bei M5 (Sicht 1,2-fach) | links und rechts je rund 7 %B, oben rund 22 %B, unten rund 8 %B (V) |
+| Sichtbarer Lack bei N1 [Später] | links und rechts je 14 %B, oben und unten je 20 %B |
 | Farbe | helles Holz nach Stilvorgabe |
 
-- **Kommen und Gehen:** Es gleitet in den 0,4 Sekunden des Übergangs von links herein und nach links hinaus. Bei N1 kommt es mit dem Lachsblock darauf, sobald der Spieler „Nigiri machen" angetippt hat.
+- **Kommen und Gehen:** Es gleitet in den 0,4 Sekunden des Übergangs von links herein und nach links hinaus.
 - **Nur Untergrund:** Es reagiert nicht auf den Finger. Gesten dürfen neben dem Brett beginnen und enden. Alle Positionen und Messungen gelten auf dem Bildschirm, die Dicke des Bretts verschiebt nichts.
-- **Nach einer Unterbrechung** liegt es da, wenn N1 oder M5 aktiv ist, sonst nicht.
-- **Alles andere** liegt auf dem Lack: Reis und Nigiri direkt, Maki auf der Bambusmatte, frisch Angerichtetes auf dem Teller, der Vorrat auf den Vorratsbrettern.
-- Kommen später weitere Schneide-Handgriffe dazu, etwa beim Vorbereiten der Zutaten, benutzen sie dasselbe Brett [Später].
+- **Nach einer Unterbrechung** liegt es da, wenn M5 aktiv ist, sonst nicht.
+- **Alles andere** liegt auf dem Lack: Reis, Lachsscheibe und Nigiri direkt, Maki auf der Bambusmatte, frisch Angerichtetes auf dem Teller, der Vorrat auf den Vorratsbrettern.
+- Alle Schneide-Handgriffe beim Vorbereiten der Zutaten, N1 und weitere, benutzen dasselbe Brett [Später].
 
 **Anzeigen**
-- **Handgriffleiste:** nur während eines Durchgangs. Erledigte Handgriffe zeigen das Symbol ihrer Note, der aktive pulsiert, kommende sind kleine Punkte. Der Name hat höchstens drei Wörter, zum Beispiel „Fisch schneiden".
+- **Handgriffleiste:** nur während eines Durchgangs. Erledigte Handgriffe zeigen das Symbol ihrer Note, der aktive pulsiert, kommende sind kleine Punkte. Der Name hat höchstens drei Wörter, zum Beispiel „Reis formen".
   **Lage [V1, E-032] (V):** in der oberen Leiste, 60 breit, Mitte bei x = 0, auf eigenem dunklem Grund. Bisher lag sie direkt über der Arbeitsfläche. Dort säßen jetzt die Gäste dahinter, und sie verdeckte Halstuch, Brust und Servierbrett. Oben verdeckt sie nur Rückwand und Laternen.
   Der Spieler muss sie zum Spielen nicht lesen: Was zu tun ist, zeigt die Hilfe-Hand, und die Note zeigt sich sofort am Werkstück.
 - **Bestellkarten [V1, E-034]:** zwei feste Stellen, passend zu den Hockern. Je bestellter Sorte eine Zeile: Bild, Zahl der noch fehlenden Stücke, kurzer Name, zum Beispiel „2 Maki". Ist die Zeile bedient, steht dort ein Häkchen statt der Zahl. Freie oder ganz bediente Plätze haben keine Karte. Eine einzelne Karte bleibt an ihrer Stelle und rückt nicht in die Mitte.
@@ -955,12 +1037,12 @@ Die Ziele prüfen das Spiel, nicht den Spieler. Er sieht sie nie.
 | Nr. | Zielwert | Soll | So wird gemessen | Zuletzt gemessen |
 |---|---|---|---|---|
 | 1 | Zeit bis zum ersten fertigen Nigiri, neuer Spieler | höchstens 60 Sekunden | vom ersten Bild bis zur letzten Blüte | |
-| 2 | Dauer pro Durchgang, Durchgang 4 bis 10 | Nigiri 15 bis 25 Sekunden, Maki 20 bis 40 Sekunden | Median, vom Antippen des Knopfs bis zur letzten Blüte | |
+| 2 | Dauer pro Durchgang, Durchgang 4 bis 10 | Nigiri 12 bis 20 Sekunden, Maki 20 bis 40 Sekunden | Median, vom Antippen des Knopfs bis zur letzten Blüte | |
 | 3 | Anteil „Sauber", neuer Spieler, Durchgang 1 bis 3 | 35 bis 55 Prozent | saubere Handgriffe geteilt durch alle | |
 | 4 | Anteil „Sauber", Durchgang 8 bis 10 | 60 bis 75 Prozent | wie Nr. 3, zeigt spürbares Besserwerden | |
 | 5 | Verteilung der Stufen | Durchgang 1 bis 3: höchstens 15 Prozent Hausgemacht. Durchgang 8 bis 10: 40 bis 60 Prozent Prachtstück | Anteil der Durchgänge | |
 | 6 | Freiwilliges Weiterspielen | mindestens 3 von 5 Testern beginnen Durchgang 11 | ohne Aufforderung | |
-| 7 | Gäste je zehn Durchgänge (V) | 5 bis 9 | Stand des Gästezählers nach Durchgang 10 | |
+| 7 | Gäste je zehn Durchgänge (V) | 5 bis 9, in der Nigiri-Runde 2 bis 4 | Stand des Gästezählers nach Durchgang 10 | |
 | 8 | Vorarbeiten wird entdeckt (V) | mindestens 3 von 5 Testern bis Durchgang 10 | mindestens ein Durchgang einer Sorte, von der zu Beginn schon so viele Stücke im Vorrat liegen, wie den Gästen zusammen fehlen (auch 0 bei 0) | |
 
 *Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
@@ -979,20 +1061,28 @@ Liegt der Anteil „Sauber" über dem Soll, ist das kein Grund, einen Handgriff 
 - Nr. 2 endet mit der letzten Blüte, weil das Servieren nicht mehr zum Durchgang gehört. Beim Maki bleibt es bei drei Schnitten, dazu kommen zwei Pausen von 0,4 Sekunden. Das bleibt in der Spanne.
 - Nr. 7 folgt aus der Liste der Bestellungen in 2.7: Ein Gast braucht im Mittel 0,9 Nigiri und 3,2 Maki, also rund 1,3 Durchgänge. Zehn Durchgänge reichen im Mittel für 7 bis 8 Gäste.
 
+**Was E-042 an den Zielwerten ändert:**
+- Nr. 1 bleibt bei 60 Sekunden. Ohne das Schneiden ist das leichter zu schaffen.
+- Nr. 2 sinkt beim Nigiri von 15 bis 25 auf 12 bis 20 Sekunden, weil einer von fünf Handgriffen entfällt. Das ist gerechnet, nicht gemessen.
+- Nr. 5 bleibt. Mit vier Handgriffen sind 3 Blüten und 1 Blüte beim Nigiri etwas anders verteilt (2.6). Gibt es am Anfang zu oft nur 1 Blüte, ist die erste Stellschraube die Grenze für „Schöner Teller": 68 statt 70.
+- Nr. 7 hat für die Nigiri-Runde einen eigenen Wert, denn dort braucht ein Gast im Mittel rund 3 Durchgänge.
+
 Beim Anspielen wird darauf geachtet, ob das Hereinhoppeln des ersten Gasts als schöner Moment oder als Warten wirkt. Wirkt es als Warten, tritt die Katze sofort ein statt nach 0,5 Sekunden.
 
-**Am Handy zu prüfen.** Diese Stellen bleiben vorerst, wie sie sind. Ändern wir etwas, dann möglichst nur Zahlen. Am wichtigsten ist die erste Zeile, denn daran liegt dem Stakeholder besonders (E-037):
+**Am Handy zu prüfen.** Diese Stellen bleiben vorerst, wie sie sind. Ändern wir etwas, dann möglichst nur Zahlen. Am wichtigsten ist die erste Zeile, denn daran liegt dem Stakeholder besonders (E-037). Die Spalte „Ab" sagt, mit welchem Schritt aus Abschnitt 1, „Reihenfolge der Inhalte", die Frage dran ist:
 
-| Stelle | Frage | Wenn ja |
-|---|---|---|
-| Vorrat aufbauen und daraus bedienen | Fühlt es sich wie bloßes Ablegen an statt befriedigend? Gefragt wird nach dem ersten vollen Brett und nach dem ersten Gast, der ganz aus dem Vorrat bedient wurde | Die Stücke landen einzeln nacheinander mit leisem Klacken, auf dem Brett und beim Gast, insgesamt weiter in 0,6 Sekunden |
-| M2 Reis verteilen | Sucht der Spieler am Ende die letzten Lücken? | Erledigt schon ab 50 statt 57 Kästchen |
-| M3 Gurke legen | Verdirbt der natürliche Bogen des Daumens die Note? | Grenzen 7 und 12 statt 5 und 10 %B |
-| N1 Fisch schneiden, M5 Schneiden | Verdeckt der Finger die Linie so, dass „Sauber" Glück ist? | „Sauber" bis 5 oder 6 statt 4 %B |
-| M5 Schneiden | Fühlen sich die Pausen zwischen den Schnitten wie Stocken an? | 0,3 statt 0,4 Sekunden, beide Wege je 0,15 |
-| M5 Schneiden | Ist der dritte Schnitt über alle vier Viertel (56 %B) zu lang für einen ruhigen Wisch? | Messstrecke nur y = 21 bis −21, der Rest schneidet sich von selbst |
-| Hinüberschieben | Landen Stücke beim anderen Gast als gedacht? | Der Gast wechselt erst, wenn der Finger 8 %B über die Mitte hinaus ist |
-| Bestellungen | Macht der Spieler zu oft dasselbe hintereinander, vor allem Nigiri? | 2+2, 2+3 und 2+4 aus der Liste streichen |
+| Stelle | Ab | Frage | Wenn ja |
+|---|---|---|---|
+| Vorrat aufbauen und daraus bedienen | Bedienen | Fühlt es sich wie bloßes Ablegen an statt befriedigend? Gefragt wird nach dem ersten vollen Brett und nach dem ersten Gast, der ganz aus dem Vorrat bedient wurde | Die Stücke landen einzeln nacheinander mit leisem Klacken, auf dem Brett und beim Gast, insgesamt weiter in 0,6 Sekunden |
+| N2 Reis formen | Nigiri | Will der Spieler zuerst die Lachsscheibe ziehen, statt den Reis zu formen? | Die Scheibe kommt erst im Übergang zu N3 von rechts herein |
+| Hinüberschieben | Bedienen | Landen Stücke beim anderen Gast als gedacht? | Der Gast wechselt erst, wenn der Finger 8 %B über die Mitte hinaus ist |
+| Nigiri-Runde | Bedienen | Wird es eintönig, immer nur Nigiri zu machen? | Gäste bestellen nur 2 oder 3 statt 2 bis 4 Nigiri |
+| M2 Reis verteilen | Maki | Sucht der Spieler am Ende die letzten Lücken? | Erledigt schon ab 50 statt 57 Kästchen |
+| M3 Gurke legen | Maki | Verdirbt der natürliche Bogen des Daumens die Note? | Grenzen 7 und 12 statt 5 und 10 %B |
+| M5 Schneiden | Maki | Verdeckt der Finger die Linie so, dass „Sauber" Glück ist? Hier schneidet der Spieler zum ersten Mal. Die Antwort gilt später auch für N1 | „Sauber" bis 5 oder 6 statt 4 %B |
+| M5 Schneiden | Maki | Fühlen sich die Pausen zwischen den Schnitten wie Stocken an? | 0,3 statt 0,4 Sekunden, beide Wege je 0,15 |
+| M5 Schneiden | Maki | Ist der dritte Schnitt über alle vier Viertel (56 %B) zu lang für einen ruhigen Wisch? | Messstrecke nur y = 21 bis −21, der Rest schneidet sich von selbst |
+| Bestellungen | Maki | Macht der Spieler zu oft dasselbe hintereinander, vor allem Nigiri? | 2+2, 2+3 und 2+4 aus der Liste streichen |
 
 ## 7. Ideen (nicht Teil der Spezifikation)
 

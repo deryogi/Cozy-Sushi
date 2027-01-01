@@ -215,4 +215,83 @@ Nach dem nächsten Sprint formst du auf deinem Handy mit dem Finger Reis, legst 
 
 ## Einschätzung des game-designer
 
-(folgt, sobald das Design-Dokument nachgezogen ist)
+Der game-designer hat `docs/game-design.md` und `docs/vision.md` an E-042/E-043 angepasst. Zeiten und Anteile sind gerechnet, nicht gemessen. Einen unauflösbaren Widerspruch zu früheren Aussagen des Stakeholders hat er nicht gefunden.
+
+### Was im Design geändert ist
+
+- **Abschnitt 1:** neue Tabelle „Reihenfolge der Inhalte": Nigiri, Bedienen, Maki, Zutaten, Reis. Das Nigiri hat vier Handgriffe und dauert 12 bis 20 statt 15 bis 25 Sekunden.
+- **2.1 bis 2.3:** Schneidebrett nur bei M5. Lachsschneiden steht bei „Linie folgen" als „später".
+- **2.4:** Nigiri ohne Schneiden; neu beschrieben sind der Anfang des Durchgangs und woran man sieht, dass die Zutaten da sind.
+- **2.5:** Das Maki kommt nach der Nigiri-Runde, M5 ist der erste Fingerschnitt.
+- **2.6:** Rechenbeispiele auf vier Handgriffe umgestellt, Folgen für die Blüten benannt.
+- **2.7:** neuer Teil „Nigiri-Runde" samt Zwischenstand, falls Machen und Bedienen nicht in einen Sprint passen.
+- **2.8, 2.9:** Herkunftstabelle ergänzt; die alte Empfehlung und der Satz „Lachsschneiden ändert sich nicht" sind ersetzt.
+- **Abschnitt 3:** N1 steht unverändert in Maßen und Geste unter „Zutaten vorbereiten" [Später]. Die vier Reisschritte stehen im Wortlaut (waschen, im Reiskocher kochen, würzen, abkühlen lassen), je mit einem Gedanken (V). Automatik: Nigiri von Hand 20 statt 25 Sekunden, der Chef braucht 4 Minuten, als Drei-Sterne-Chef 56 Sekunden; ein Nigiri ist rund vier statt fünf Maki wert (V).
+- **Abschnitt 5:** Brett nur bei M5, Angaben zu N1 als [Später]. Das Nigiri-Brett liegt schon an seinem endgültigen Platz.
+- **Abschnitt 6:** Zielwerte 2 und 7 angepasst. Die Fragen ans Anspielen haben eine Spalte „Ab" (Nigiri, Bedienen, Maki); die Frage, ob der Finger die Linie verdeckt, gehört jetzt zu M5; neu sind zwei Fragen, zu N2 und zur Eintönigkeit.
+- **Namen:** N2 bis N5 bleiben, N1 heißt weiter das Lachsschneiden. Neu zu zählen würde alle Verweise brechen; die Rezeptdatei nutzt ohnehin Wörter (`reis-formen` usw.).
+
+### Das Nigiri jetzt
+
+Start: Knopf „Nigiri machen", 0,4 Sekunden Übergang. Der Reis kommt von links, die fertige Scheibe von rechts. Sie liegt von Anfang an bei (0, −30), dem bisherigen Startplatz von N3.
+
+1. **N2 Reis formen:** mit dem Finger zweimal um den Reis kreisen.
+2. **N3 Fisch auflegen:** die Scheibe auf den Reis ziehen.
+3. **N4 Andrücken:** zwei Stellen antippen.
+4. **N5 Anrichten:** das Nigiri auf den Teller ziehen, dann kommen die Blüten.
+
+**Folge für die Blüten:** 3 Blüten brauchen drei „Sauber" und mindestens ein „Ordentlich". Dreimal „Ordentlich" und einmal „Eigenwillig" ergibt 69 Punkte, also knapp nur 1 Blüte; mit fünf Handgriffen glich ein weiteres „Ordentlich" das noch aus. Die Grenze ist nicht geändert. Erste Stellschraube wäre 68 statt 70.
+
+### Nigiri-Runde (solange es kein Maki gibt)
+
+**Unverändert vom Stakeholder:** 6 Plätze, 1 Nigiri je Durchgang, Vorarbeiten erlaubt, Servieren in Teilen, der Gast isst, was kommt, nichts verdirbt.
+
+**Vorschlag des game-designer (V):**
+
+- Gäste bestellen zufällig 2, 3 oder 4 Nigiri, nie zweimal nacheinander dieselbe Zahl. Das liegt in seinen 2 bis 6. Sechs wären bis zu zwei Minuten dieselben Handgriffe und passen nicht aufs Servierbrett, vier passen genau.
+- Fest sind die ersten zwei: Katze 2, Frosch 3.
+- Brett und Knopf liegen links am endgültigen Platz, rechts bleibt frei.
+- Reisschale und Lachsstapel am Rand sind reiner Anblick und verzichtbar.
+- Will ein Gast mehr, als da ist, bekommt er den Teil, isst und wartet vergnügt. Ein volles Brett reicht immer für eine ganze Bestellung, festsitzen kann niemand.
+- **Zwischenstand (V), nur falls nötig:** Nigiri machen ohne Brett, Knopf und Bestellung. Der fertige Teller gleitet hinaus, die nächsten Zutaten liegen bereit.
+
+Mit dem Maki gilt die volle Regel mit den 12 Bestellungen.
+
+### Was außerhalb des Designs nachziehen muss
+
+**Daten und Texte (game-designer, im Sprint):** In `game/content/rezepte/lachs-nigiri.json` den Block `fisch-schneiden` entfernen; bei `reis-formen` im `aufbau` `lachsscheibe` bei [0, −30] ergänzen, wahlfrei Schale (−39, 18) und Stapel (39, 18); das Schema erlaubt das schon. `handgriff.fisch-schneiden` in `de.json` darf bleiben. In `balancing.json` mit B-104 die Liste der Nigiri-Runde und ihre festen ersten zwei; der Grenzwert `schnitt` bleibt für M5.
+
+**Backlog (product-owner):**
+
+| Eintrag | Änderung |
+|---|---|
+| „Als Nächstes", Ausblick, Frage zum kurzen Format | Sprint 3 und Ausblick neu schneiden; die Frage hängt jetzt am ersten Nigiri statt an B-008/B-009 |
+| B-007 | wandert zum Maki (Gurke legen, M5); „Lachs" aus Titel und Kriterien |
+| B-008 | das Allgemeine (Orte, Größen, Platzhalter, Glanz, Vibration) wird für N2 gebraucht; der Lachsschnitt wandert zu B-037 |
+| B-009 | neu: „Nigiri ist auf dem Handy spielbar"; Linienfrage zu B-022 |
+| B-010 | Abhängigkeit von B-007 und „Nach dem Schnitt" entfallen; „Linie folgen" heraus |
+| B-011 | Reishäufchen, Reisballen und Lachsscheibe fehlen noch als Modelle; wahlfrei Schale und Stapel |
+| B-012 | „vom Block bis auf den Teller" ändern; Abhängigkeit von B-008 prüfen |
+| B-013 | neue Rechenbeispiele aus 2.6 |
+| B-015, B-104, B-123 | statt „jeder 2 Nigiri": 2 bis 4, zufällig, erste zwei 2 und 3; einfacher Zufall also schon vor B-123 |
+| B-016, B-018, B-119 bis B-121 | erst nur ein Brett, ein Knopf, eine Zeile; Servierbrett mit bis zu 4 Nigiri |
+| B-076 | zurück zu „Später", mit B-037 |
+| B-037 | Lachsschneiden und die vier Reisschritte aufnehmen, gegebenenfalls eigener Eintrag für den Reis |
+| B-114, B-115 | `fisch-schneiden` entfällt; `schritte` braucht erst das Maki |
+| B-020 | braucht künftig B-007 |
+| B-081 | Abhängigkeit von B-076 entfällt |
+
+**Übrige Dokumente:** Roadmap („Stand Phase 1", Schattierung „direkt nach dem Lachsschneiden", Vorbereiten mit Scheiben und vier Reisschritten, M1). Architektur (die Stellen zu N1 bleiben richtig, gelten aber erst später; als erstes Werkstück fehlt N2; B-007 als Träger der Gesten, Beispiel Lachsblock und Vorbereiten prüfen; Entscheidung 0011 bleibt gültig). Stilvorgabe (wartende Lachsscheibe, gegebenenfalls Schale und Stapel, neue Modelle). Code und Tests: Nach Textsuche hängt kein Test an N1 oder an fünf Handgriffen; der Kommentar in `baue-modelle.mjs` („Design 2.4, N1") zeigt jetzt auf Abschnitt 3.
+
+### Vorschlag für die Sprints
+
+- **Nächster Sprint:** Du formst mit dem Finger den Reis, legst den Lachs auf, drückst an und richtest dein erstes eigenes Nigiri an, so oft du magst, während Katze und Frosch zuschauen. Spaß macht, dass alles sofort auf deinen Finger reagiert und am Ende Blüten zeigen, wie schön es geworden ist.
+- **Übernächster Sprint:** Katze und Frosch bestellen, du legst dir einen kleinen Vorrat an und schiebst ihnen ihre Nigiri über die Theke. Spaß macht das Brett, das sich füllt, und der Gast, der sich freut und gleich losisst.
+
+Offene Fragen an den Stakeholder, die den Bau aufhalten: keine. Beim Vorstellen des Zuschnitts soll er hören, dass Gäste 2 bis 4 Nigiri bestellen, solange es kein Maki gibt, damit er widersprechen kann.
+
+## Vom Lead: Wo die beiden Einschätzungen nicht zusammenpassen
+
+1. **Zufall in der Nigiri-Runde.** Der architekt rechnet für Sprint 4 ohne Zufall („jeder bestellt 2 Nigiri", Zufall erst mit Maki, B-123). Der game-designer schlägt jetzt 2 bis 4 Nigiri vor, zufällig, nie zweimal dieselbe Zahl, die ersten zwei fest (2 und 3). Dann braucht Sprint 4 einen einfachen Zufall im Spielstand und die Entscheidung dazu fürs Protokoll. Der architekt stuft den Zufall als klein ein.
+2. **Volles Brett in Sprint 3.** Nach dem architekt landet jedes Nigiri schon in Sprint 3 auf dem Vorratsbrett; nach sechs Stücken ist es voll, und weil noch niemand bestellt und nichts gespeichert wird, geht es erst nach dem Neuöffnen weiter. Der game-designer verspricht für den nächsten Sprint „so oft du magst" und nennt als Ausweichfassung eine ohne Brett, bei der der fertige Teller hinausgleitet. Das muss vor dem Bauen festgelegt werden (Frage 3 des architekt an den game-designer), und der Stakeholder muss die Grenze kennen.
+3. **Offen für die Vorarbeit von Sprint 3** bleiben die sechs Punkte „Was der game-designer festlegen sollte" (größter sichtbarer Versatz, Stufen beim Reis, volles Brett, Start über den Knopf, Rechenbeispiele, Maße von N1 aufheben). Rechenbeispiele und N1 hat der game-designer schon erledigt.
