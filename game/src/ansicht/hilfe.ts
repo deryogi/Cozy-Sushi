@@ -397,7 +397,8 @@ export function erzeugeHilfe(szene: Scene, kamera: PerspectiveCamera, inhalte: I
     if ((vor?.anlass ?? null) !== anlass) {
       anlass = vor?.anlass ?? null;
       ohne = 0;
-      angefasst = getippt;
+      // Was jetzt `getippt` meldet, hat den alten Anlass erledigt und verbraucht nicht das Sofort des neuen.
+      angefasst = false;
       nochVonVorher = finger !== null;
       sichtbar = null;
     } else if (finger || getippt) {
