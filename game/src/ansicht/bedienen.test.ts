@@ -1,12 +1,12 @@
 /** B-018: Was die Ansicht zum Bedienen zeigt, gegen von Hand geschriebene Spielstände. */
-import { FrontSide, type InstancedMesh, type Mesh, type MeshBasicMaterial, type Object3D, Vector3 } from 'three';
+import { Color, FrontSide, type InstancedMesh, type Mesh, type MeshBasicMaterial, type Object3D, Raycaster, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
-import { inhalte, ladeModell } from '../engine/index.ts';
-import type { Ereignis, Gezogen, Ort, Spielstand } from '../schema/index.ts';
+import { inhalte, ladeModell, palette } from '../engine/index.ts';
+import { ARBEITSFLAECHE, type Ereignis, type Gezogen, type Ort, type Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
 import { aufstellung } from './aufstellung.ts';
 import { vormachen } from './hilfe.ts';
-import { aufDemBild, buehneMitGaesten, GAST, gegeben, MAKI, MAKI_REIHE, MAKI_WUNSCH, mitGaesten, NIGIRI_WUNSCH, STAENDE, szene } from './proben.probe.ts';
+import { aufDemBild, buehneMitGaesten, GAST, gegeben, kasten, MAKI, MAKI_REIHE, MAKI_WUNSCH, mitGaesten, NIGIRI_WUNSCH, STAENDE, szene } from './proben.probe.ts';
 
 const { gaeste, bewegung, ablauf } = inhalte.balancing;
 const FROSCH = 'gast-frosch';
@@ -278,6 +278,34 @@ describe('die Stücke auf dem Weg zum Gast', () => {
     expect(neu.welt(neu.aufDemBrett(0)[0]!).distanceTo(liegt)).toBeLessThan(0.01);
   });
 
+  test.each([
+    // Nigiri sind länger als tief: Das Ende zur Brettmitte fehlt. Maki sind rund: Die Seite beim Gast fehlt.
+    ['lachs-nigiri', 'x', 'min'],
+    ['lachs-maki', 'z', 'max'],
+  ] as const)('%s wird beim Essen in drei Bissen kleiner, die andere Kante bleibt', (rezept, achse, kante) => {
+    const b = baue();
+    const bestellung = [{ rezept, stuecke: 2 }];
+    const isst = (seit: number) =>
+      mitGaesten([GAST.sitzt({ bestellung, stuecke: [gegeben(rezept), gegeben(rezept)], isst: { stueck: 0, seit } }), GAST.leer]);
+    const masse = (nummer: number) => {
+      const box = kasten(b.aufDemBrett(0)[nummer]!);
+      return { laenge: box.max[achse] - box.min[achse], kante: box[kante][achse] };
+    };
+    b.zeige(isst(0));
+    const ganz = masse(0);
+    // Vor dem ersten Bissen, nach dem ersten und nach dem zweiten. Dazwischen springt nichts.
+    for (const [anteil, bleibt] of [[0.3, 1], [0.35, 2 / 3], [0.65, 2 / 3], [0.7, 1 / 3], [0.99, 1 / 3]] as const) {
+      b.zeige(isst(anteil * gaeste.essen));
+      expect(masse(0).laenge / ganz.laenge).toBeCloseTo(bleibt, 1);
+      expect(masse(0).kante).toBeCloseTo(ganz.kante);
+      expect(masse(1).laenge).toBeCloseTo(ganz.laenge);
+    }
+    // Aufgegessen ist nur noch das andere da, und es ist ganz. Das Netz des ersten wird dafür wieder ganz.
+    b.zeige(mitGaesten([GAST.sitzt({ bestellung, stuecke: [gegeben(rezept, { gegessen: true }), gegeben(rezept)] }), GAST.leer]));
+    expect(b.aufDemBrett(0)).toHaveLength(1);
+    expect(masse(0).laenge).toBeCloseTo(ganz.laenge);
+  });
+
   test('isst er eines, rückt das nächste auf seinen Platz nach', () => {
     const b = baue();
     const stand = (gegessen: boolean) => mitGaesten([frosch({ stuecke: [gegeben('lachs-maki', { gegessen }), gegeben('lachs-maki')] }), GAST.leer]);
@@ -314,6 +342,108 @@ describe('die Stücke auf dem Weg zum Gast', () => {
     expect(b.aufDemBrett(0)).toHaveLength(2);
     b.zeige(nach, { sekunden: bewegung.absinken });
     b.sichtbar('ablage', 'lachs-maki').forEach((netz, i) => expect(b.welt(netz).distanceTo(orte[i]!)).toBeLessThan(0.01));
+  });
+});
+
+describe('das Servierbrett auf jedem Hochformat', () => {
+  const FORMATE = [
+    [360, 640],
+    [390, 750],
+    [390, 797],
+    [390, 844],
+    [412, 915],
+    [430, 932],
+  ] as const;
+  const voll = (gast: string) =>
+    GAST.sitzt({
+      gast,
+      bestellung: [NIGIRI_WUNSCH(3), MAKI_WUNSCH(6)],
+      stuecke: ['lachs-nigiri', 'lachs-nigiri', 'lachs-maki', 'lachs-maki', 'lachs-maki', 'lachs-maki'].map((rezept) => gegeben(rezept)),
+    });
+  /** Auch der Teller vor dem Chef liegt voll. */
+  const TELLER = { vorDemChef: MAKI.bereit().vorDemChef, zutatenreihe: MAKI_REIHE };
+
+  /** Jede Ecke eines Dings einmal, in der Welt. Mit `farben` nur die in diesen Farben der Palette. */
+  function ecken(ding: Object3D, farben?: readonly string[]): Vector3[] {
+    const gesucht = farben?.map((name) => new Color(palette.farben[name]!.farbe).toArray());
+    const alle = new Map<string, Vector3>();
+    ding.traverse((teil) => {
+      const { geometry, matrixWorld } = teil as Mesh;
+      const orte = geometry?.getAttribute('position');
+      if (!orte) return;
+      const farbe = geometry.getAttribute('color');
+      for (let i = 0; i < orte.count; i++) {
+        if (gesucht && !gesucht.some((rgb) => rgb.every((wert, k) => Math.abs(wert - farbe.getComponent(i, k)) < 1e-3))) continue;
+        const ecke = new Vector3().fromBufferAttribute(orte, i).applyMatrix4(matrixWorld);
+        alle.set(ecke.toArray().map((wert) => wert.toFixed(2)).join(), ecke);
+      }
+    });
+    return [...alle.values()];
+  }
+
+  test.each(FORMATE)('bei %i × %i liegt es mit allem darauf unter Augen und Mund seines Gasts', (breite, hoehe) => {
+    const b = baue(breite, hoehe);
+    for (const rechts of [voll(FROSCH), GAST.zahlt(FROSCH)]) {
+      b.zeige(mitGaesten([voll(KATZE), rechts], TELLER));
+      for (const platz of [0, 1]) {
+        const gesicht = ecken(b.netze[platz]!, ['nacht', 'wange']).map((ecke) => aufDemBild(ecke, b.kamera)[1]);
+        const brett = ecken(b.gruppe(`brett-${platz}`)!).map((ecke) => aufDemBild(ecke, b.kamera)[1]);
+        expect(gesicht.length).toBeGreaterThan(8);
+        expect(Math.max(...brett)).toBeLessThan(Math.min(...gesicht));
+      }
+    }
+  });
+
+  test.each(FORMATE)('bei %i × %i verdeckt nichts von der Arbeitsfläche, was darauf liegt', (breite, hoehe) => {
+    const b = baue(breite, hoehe);
+    b.zeige(mitGaesten([voll(KATZE), GAST.zahlt(FROSCH)], TELLER));
+    const strahl = new Raycaster();
+    const verdeckt = (ecke: Vector3) => {
+      const weit = ecke.distanceTo(b.kamera.position);
+      strahl.set(b.kamera.position, ecke.clone().sub(b.kamera.position).normalize());
+      const treffer = strahl.intersectObject(b.gruppe('arbeitsplatz')!)[0];
+      return treffer !== undefined && treffer.distance < weit - 0.1;
+    };
+    for (const platz of [0, 1]) {
+      for (const ding of b.aufDemBrett(platz)) expect(ecken(ding).filter(verdeckt), ding.name).toEqual([]);
+    }
+  }, 30_000);
+
+  test('auf 390 × 844 liegt es, wo die Daten es nennen, und auf jedem Format vor demselben Hocker', () => {
+    const lagen = FORMATE.map(([breite, hoehe]) => {
+      const b = baue(breite, hoehe);
+      b.zeige(mitGaesten([GAST.sitzt(), GAST.sitzt()]));
+      return [0, 1].map((platz) => b.welt(b.gruppe(`brett-${platz}`)!));
+    });
+    const muster = lagen[3]!;
+    for (const lage of lagen) {
+      lage.forEach(({ x, z }, platz) => {
+        expect(x).toBeCloseTo(muster[platz]!.x);
+        expect(z).toBeCloseTo(muster[platz]!.z);
+        expect(Math.abs(x - szene.plaetze[platz]!.ort[0])).toBeLessThan(3);
+      });
+    }
+    const b = baue();
+    b.zeige(mitGaesten([GAST.sitzt(), GAST.leer]));
+    const oben = b.welt(b.gruppe('brett-0')!).add(new Vector3(0, 2, 0));
+    aufDemBild(oben, b.kamera).forEach((wert, i) => expect(wert).toBeCloseTo(gaeste.hocker[0]!.brett[i]!, 0));
+  });
+
+  test.each(FORMATE)('bei %i × %i fliegen die Münzen von der Schale los, und die Hand tippt über der Arbeitsfläche', (breite, hoehe) => {
+    const b = baue(breite, hoehe);
+    const zahlt = mitGaesten([GAST.zahlt(), GAST.leer]);
+    b.zeige(zahlt);
+    // Nach 0,35 Sekunden ist die Fingerkuppe am Ziel.
+    b.zeige(zahlt, { sekunden: 0.35 });
+    const schale = b.aufDemBrett(0)[0]!;
+    const oben = aufDemBild(b.welt(schale).setY(kasten(schale).max.y), b.kamera);
+    const kuppe = aufDemBild(b.welt(b.gruppe('hilfe')!.children[0]!), b.kamera);
+    expect(kuppe[0]).toBeCloseTo(oben[0], 0);
+    expect(kuppe[1]).toBeCloseTo(Math.max(oben[1], ARBEITSFLAECHE.hoehe / 2 + 1), 0);
+
+    b.zeige(mitGaesten([GAST.geht(0), GAST.leer]), { ereignisse: [{ art: 'abkassiert', platz: 0, preis: 1, trinkgeld: 1 }] });
+    const muenze = aufDemBild(new Vector3().setFromMatrixPosition(matrix(b.gruppe('bild-pfoetchen') as InstancedMesh)), b.kamera);
+    expect(Math.hypot(muenze[0] - oben[0], muenze[1] - oben[1])).toBeLessThan(1);
   });
 });
 

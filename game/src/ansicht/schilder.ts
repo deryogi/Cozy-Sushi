@@ -82,8 +82,15 @@ function imStreifen(netz: Mesh, kamera: PerspectiveCamera, links: number, rechts
   return { oben, unten };
 }
 
-export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte: Inhalte, gaeste: Pick<Gaestebuehne, 'sitzprobe'>) {
-  const { hocker, servierbrett, abkassieren, freuen } = inhalte.balancing.gaeste;
+export function erzeugeSchilder(
+  szene: Scene,
+  kamera: PerspectiveCamera,
+  inhalte: Inhalte,
+  gaeste: Pick<Gaestebuehne, 'sitzprobe'>,
+  /** Wo die Zahlschale vor dem Hocker im Bild erscheint, von dort fliegen die Münzen los. */
+  schaleImBild: (platz: number) => Ort,
+) {
+  const { hocker, abkassieren, freuen } = inhalte.balancing.gaeste;
   const { federn, geldFlug, betragStehen } = inhalte.balancing.bewegung;
   const alle = new Group();
   alle.name = 'schilder';
@@ -229,8 +236,7 @@ export function erzeugeSchilder(szene: Scene, kamera: PerspectiveCamera, inhalte
 
   /** Von der Schale in hohem Bogen zur Geldanzeige, alle sind nach `geldFlug` dort. */
   function zeigeMuenzen(nummer: number, seit: number, wo: Ueber): void {
-    const { brett } = hocker[nummer]!;
-    const von: Ort = [brett[0] + servierbrett.schale.ort[0], brett[1] + servierbrett.schale.ort[1]];
+    const von = schaleImBild(nummer);
     const bildschirm = { breite: kamera.aspect, hoehe: 1 };
     const nach = zuFlaeche(GELD.x * kamera.aspect, GELD.rand + GELD.darunter * kamera.aspect, bildschirm);
     const dauer = geldFlug - MUENZEN.abstand * (MUENZEN.zahl - 1);

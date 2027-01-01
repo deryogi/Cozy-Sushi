@@ -3,7 +3,7 @@
  * %B, wie der Spieler es sieht. Dass die Kamera schräg schaut, gleicht allein dieses Modul aus.
  */
 import { type PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
-import { zuBildschirm } from '../engine/index.ts';
+import { zuBildschirm, zuFlaeche } from '../engine/index.ts';
 import type { Ort } from '../schema/index.ts';
 
 const strahl = new Raycaster();
@@ -17,6 +17,13 @@ export function inDieWelt(kamera: PerspectiveCamera, ort: Ort, hoehe: number): V
   strahl.setFromCamera(new Vector2((2 * px) / kamera.aspect - 1, 1 - 2 * py), kamera);
   const { origin, direction } = strahl.ray;
   return strahl.ray.at((hoehe - origin.y) / direction.y, new Vector3());
+}
+
+/** Der Rückweg zu Regel 1: wo ein Punkt der Welt im Bild erscheint, in %B. */
+export function imBild(kamera: PerspectiveCamera, punkt: Vector3): Ort {
+  kamera.updateMatrixWorld();
+  const { x, y } = punkt.clone().project(kamera);
+  return zuFlaeche(((x + 1) / 2) * kamera.aspect, (1 - y) / 2, { breite: kamera.aspect, hoehe: 1 });
 }
 
 /**
