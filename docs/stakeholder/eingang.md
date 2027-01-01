@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-086**.
+Die nächste freie Nummer ist **E-087**.
 
 ## Einträge
+
+### E-086 · 2027-01-01 · Antwort
+Zur Frage des Leads zum Tagesablauf (E-084): „2. Soll ein Tag ein natürliches Ende haben, etwa wenn Vorräte oder saubere Teller ausgehen, oder bleibt offen, solange du willst?"
+
+> Tag solange man will, es gehen halt irgendwann die aktionen aus, gute Idee
+
+- Status: offen
+- Daraus wurde: (offen; für den Tagesablauf, vorgeschlagen als Sprint 8)
+- Anmerkung: Ein Tag dauert, solange der Spieler will; er endet von selbst nur dadurch, dass nichts mehr zu tun bleibt (Vorräte verbraucht, keine sauberen Teller). Kein Zwang, keine Uhr. Noch offen: Kommt das Speichern zusammen mit dem Tagesablauf?
 
 ### E-085 · 2027-01-01 · Antwort
 Zur Frage des Leads zum Tagesablauf (E-084): „1. Passt ‚du drehst das Schild, keine Uhr'?" (Vorschlag: Der Spieler dreht selbst ein Schild auf „geöffnet" und „geschlossen"; wer schon sitzt, isst zu Ende; das Licht folgt der Phase im Spiel statt der Handy-Uhr.)
