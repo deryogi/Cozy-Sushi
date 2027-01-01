@@ -15,6 +15,7 @@ Ein Probierstand zum Anspielen. Die Version 0.4.0 folgt erst nach dem Gesamttest
 - Die Hilfe-Hand zeigt beim ersten Mal jeden Schritt.
 
 Enthält: B-082, B-151, B-152, B-153, B-154, B-150
+Spielstand: Commit b87d295
 
 Bekannt:
 - Ist das Brettchen voll (ein Nigiri, acht Maki) und liegt etwas vor dir, geht nichts mehr, bis du die App neu öffnest. Das ist so gewollt, bis Gäste bestellen.
