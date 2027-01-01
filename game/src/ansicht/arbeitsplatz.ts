@@ -1,22 +1,25 @@
-/** Der Arbeitsplatz in 3D: stellt je Bild auf die Theke, was laut Spielstand dort liegt, und zeigt die Gäste. */
-import { Box3, Group, MathUtils, type Mesh } from 'three';
+/** Der Arbeitsplatz in 3D: stellt je Bild auf die Theke, was laut Spielstand dort liegt, und zeigt die Gäste und ihre Teller. */
+import { Box3, Group, MathUtils, type Mesh, Vector3 } from 'three';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import { type Buehne, erzeugeVoxelmaterial } from '../grafik/index.ts';
-import { type Anzeige, type Inhalte, type Modell, Note } from '../schema/index.ts';
+import { type Anzeige, type Gezogen, type Inhalte, type Modell, Note, type Ort, zwischenDurchgaengen } from '../schema/index.ts';
 import { erzeugeAblage } from './ablage.ts';
 import { AM_FINGER, aufstellung, ausSchuessel, type Stueck } from './aufstellung.ts';
 import { erzeugeBewegung } from './bewegung.ts';
 import { erzeugeFuehrungen, fuehrung } from './fuehrungen.ts';
 import { erzeugeHilfe, vormachen } from './hilfe.ts';
-import { IN_DER_SCHUESSEL, platzName } from './lager.ts';
+import { GEHOLTES, IM_MUELL, IN_DER_SCHUESSEL, platzName, rechtsDa, reiheDa, ueberDemMuell } from './lager.ts';
 import { erzeugeStreufeld } from './feld.ts';
 import type { Gaestebuehne } from './gaeste.ts';
+import { erzeugeMuell } from './muell.ts';
 import { erzeugeNetze, masseVon } from './netze.ts';
 import { erzeugeRueckmeldung } from './rueckmeldung.ts';
 import { erzeugeSchilder } from './schilder.ts';
 import { erzeugeSchnitt } from './schnitt.ts';
 import { erzeugeTresen, type Pose } from './tresen.ts';
+import { inDieWelt } from './umrechnung.ts';
 import { TOLERANZ } from './werte.ts';
+import { weich, zwischen } from './weg.ts';
 import { lege, staple } from './werkstueck.ts';
 
 /** So weit schwebt der Fuß des Gezogenen über dem Höchsten, was sonst daliegt (Architektur, Regel 3). */
@@ -26,7 +29,7 @@ const oberkante = (ding: Group | Mesh): number => new Box3().setFromObject(ding)
 
 /** Je Modell so viele Netze, wie höchstens zugleich daliegen. */
 function bedarf({ rezepte, zutaten, balancing }: Inhalte): Map<string, number> {
-  const { teller, zutatenreihe, lager } = balancing;
+  const { zutatenreihe, lager } = balancing;
   const anzahl = new Map<string, number>();
   /** `teile`: was zugleich daliegt, je Teil die Modelle, die es sein kann. */
   const merke = (teile: readonly string[][]) => {
@@ -49,16 +52,17 @@ function bedarf({ rezepte, zutaten, balancing }: Inhalte): Map<string, number> {
         ...daliegt,
         ...(handgriff.geste === 'kreisen' ? [handgriff.stufen.map(({ modell }) => modell)] : []),
         ...(handgriff.geste === 'ablegen' ? teileVon(handgriff.gegenstand) : []),
-        ...(handgriff.geste === 'ausstreichen' ? [[handgriff.haufen], [handgriff.wird]] : []),
+        ...(handgriff.geste === 'ausstreichen' ? [[handgriff.klumpen.modell], [handgriff.wird]] : []),
         ...(handgriff.geste === 'rollen' ? [[handgriff.rolle]] : []),
       ]);
       if (handgriff.geste === 'linie') {
         for (const { modell, orte } of handgriff.schnitte) merke([...daliegt, ...orte.map(() => [modell])]);
       }
-      // Fertig liegt das zuletzt Abgelegte auf dem Teller.
-      if (handgriff.geste === 'ablegen') merke([[teller.modell], ...teileVon(handgriff.gegenstand)]);
     });
-    merke([[teller.modell], ...Array.from({ length: rezept.ergibt.stuecke }, () => [rezept.ergibt.modell])]);
+    // Fertig liegen alle Stücke an ihren Orten. Am Finger sind es die fertigen Modelle.
+    const { stueck, orte } = rezept.fertig;
+    merke(orte.length > 1 ? orte.map(() => [stueck]) : teileVon(stueck));
+    merke(Array.from({ length: rezept.ergibt.stuecke }, () => [rezept.ergibt.modell]));
   }
   // Ein Platz und eine Unterlage können dasselbe Modell sein, und beide liegen zugleich da.
   const plaetze = zutatenreihe.plaetze.map(({ modell }) => [modell]);
@@ -79,12 +83,10 @@ function bedarf({ rezepte, zutaten, balancing }: Inhalte): Map<string, number> {
 
 /** Maße für Platzhalter, die schon in den Daten stehen. */
 function grundflaechen({ rezepte, zutaten, balancing }: Inhalte): Record<string, { breite: number; tiefe: number }> {
-  const { teller, zutatenreihe, lager, gaeste } = balancing;
-  const { servierbrett } = gaeste;
+  const { zutatenreihe, lager, gaeste } = balancing;
   const rund = (seite: number) => ({ breite: seite, tiefe: seite });
   return {
-    [teller.modell]: rund(teller.durchmesser),
-    [servierbrett.modell]: { breite: servierbrett.breite, tiefe: servierbrett.hoehe },
+    [gaeste.stapel.modell]: rund(gaeste.stapel.greifen.breite),
     ...Object.fromEntries(zutatenreihe.plaetze.map(({ modell }) => [modell, rund(zutatenreihe.breite)])),
     [lager.tuer.modell]: { breite: lager.tuer.breite, tiefe: lager.tuer.hoehe },
     [lager.regal.modell]: { breite: lager.regal.breite, tiefe: lager.regal.hoehe },
@@ -97,8 +99,11 @@ function grundflaechen({ rezepte, zutaten, balancing }: Inhalte): Record<string,
       rezepte.flatMap(({ handgriffe }) =>
         handgriffe.flatMap((handgriff) => {
           if (handgriff.geste !== 'ausstreichen') return [];
-          const { wird, feldVon, feldBis } = handgriff;
-          return [[wird, { breite: feldBis[0] - feldVon[0], tiefe: feldBis[1] - feldVon[1] }]];
+          const { wird, feldVon, feldBis, klumpen } = handgriff;
+          return [
+            [wird, { breite: feldBis[0] - feldVon[0], tiefe: feldBis[1] - feldVon[1] }],
+            [klumpen.modell, rund(klumpen.breite)],
+          ];
         }),
       ),
     ),
@@ -141,6 +146,19 @@ export function erzeugeArbeitsplatz(
   const hilf = erzeugeHilfe(buehne.szene, buehne.kamera, inhalte);
   const tresen = erzeugeTresen(buehne.szene, buehne.kamera, inhalte, netze);
   const schilder = erzeugeSchilder(buehne.szene, buehne.kamera, inhalte, buehne, tresen.schaleImBild);
+  const muell = erzeugeMuell(buehne.szene, buehne.kamera, inhalte, netze);
+  const { hereingleiten } = inhalte.balancing.bewegung;
+  /** Ablage, Tür und Zutatenreihe: wo sie laut Stand im letzten Bild standen, und seit wann sie wieder hereingleiten. */
+  let standen: { rechts: number | null; reihe: number | null } | null = null;
+  const hereinSeit = { rechts: Infinity, reihe: Infinity };
+  /** Seit dem letzten Handgriff in Bildzeit: So lange legen sich die Stücke an ihre Orte. */
+  let fertigSeit = Infinity;
+  /** Was im letzten Bild dalag, und die Unterlagen, die gerade hinausgleiten. */
+  let zuletzt: Stueck[] = [];
+  let hinaus: { stueck: Stueck; seit: number }[] = [];
+  /** Die Netze, die im letzten Bild über dem Müll hingen, und was da gezogen wurde. */
+  let ueberDemEimer: Mesh[] = [];
+  let zuletztGezogen: Gezogen | null = null;
   /** Wo im letzten Bild zu sehen war, was zu einem Gast geschoben werden kann. Von dort gleitet es zu ihm. */
   let inDerLuft: Pose[] = [];
   /** Die Sorten auf der Ablage im letzten Bild. */
@@ -151,13 +169,15 @@ export function erzeugeArbeitsplatz(
   const werkstuecke: Group[] = [];
   /** Nur zum Messen einer Höhe, nie in der Szene. */
   const probe = new Group();
-  /** Von der Ablage sind die `stuecke` ältesten Stücke dieser Sorte fort, die übrigen zählen neu und rücken auf. */
-  function rueckeAuf(rezept: string, stuecke: number): void {
+  const artVon = (id: string) => inhalte.rezepte.find((eintrag) => eintrag.id === id)?.sushi;
+
+  /** Von der Ablage sind die `stuecke` ältesten, auf die `passt`, fort. Die übrigen zählen neu und rücken auf. */
+  function rueckeAuf(passt: (rezept: string) => boolean, stuecke: number): void {
     let offen = stuecke;
     const namen: [string, string][] = [];
     const weg: string[] = [];
     aufDerAblage.forEach((sorte, nummer) => {
-      if (sorte === rezept && offen > 0) {
+      if (passt(sorte) && offen > 0) {
         offen--;
         weg.push(`ablage-${nummer}`);
       } else {
@@ -167,6 +187,26 @@ export function erzeugeArbeitsplatz(
     bewegung.benenneUm(namen, weg);
   }
 
+  /** Was angefangen ist, hängt zusammen am Finger: so wie es lag, nur höher, und mit `hoechstens` auch kleiner. */
+  function anhaengen(haengende: readonly Group[], unter: readonly Group[], ort: Ort, hoechstens?: number): void {
+    const kasten = new Box3();
+    for (const gruppe of haengende) {
+      gruppe.updateMatrixWorld(true);
+      kasten.expandByObject(gruppe);
+    }
+    if (kasten.isEmpty()) return;
+    const mitte = kasten.getCenter(new Vector3());
+    const groesse = kasten.getSize(new Vector3());
+    const faktor = hoechstens === undefined ? 1 : Math.min(1, hoechstens / Math.max(groesse.x, groesse.z));
+    const fuss = Math.max(0, ...unter.map(oberkante)) + SCHWEBT_UEBER;
+    const { x, z } = inDieWelt(buehne.kamera, ort, fuss + groesse.y * faktor);
+    for (const gruppe of haengende) {
+      gruppe.position.sub(new Vector3(mitte.x, kasten.min.y, mitte.z)).multiplyScalar(faktor).add(new Vector3(x, fuss, z));
+      gruppe.scale.multiplyScalar(faktor);
+      gruppe.updateMatrixWorld(true);
+    }
+  }
+
   /** Was im letzten Bild aus einer Schüssel am Finger hing. */
   let inDerHand: { platz: number; ids: string[] } | null = null;
   /** Nicht angenommen gleitet es zurück in seine Schüssel und ist dann wieder nur deren Inhalt. */
@@ -174,7 +214,30 @@ export function erzeugeArbeitsplatz(
 
   return {
     aktualisiere({ stand, finger, gezogen }, ereignisse, sekunden) {
-      const liegt = aufstellung(stand, inhalte, gezogen, netze.vorhanden);
+      // Noch stehen die Netze, wie sie im letzten Bild zu sehen waren.
+      if (ereignisse.some(({ art }) => art === 'weggeworfen')) {
+        muell.wirfWeg(ueberDemEimer);
+        if (zuletztGezogen?.was === 'vorrat') {
+          const art = artVon(zuletztGezogen.rezept);
+          rueckeAuf((rezept) => artVon(rezept) === art, Infinity);
+        }
+      }
+      zuletztGezogen = gezogen;
+
+      const steht = { rechts: rechtsDa(stand, inhalte), reihe: reiheDa(stand, inhalte) };
+      for (const seite of ['rechts', 'reihe'] as const) {
+        const kommt = standen !== null && standen[seite] === null && steht[seite] !== null && zwischenDurchgaengen(stand);
+        hereinSeit[seite] = kommt ? 0 : hereinSeit[seite] + sekunden;
+      }
+      standen = steht;
+      const fertig = ereignisse.some(({ art }) => art === 'durchgangFertig');
+      fertigSeit = fertig ? 0 : fertigSeit + sekunden;
+      const herein = {
+        rechts: weich(hereinSeit.rechts / hereingleiten),
+        reihe: weich(hereinSeit.reihe / hereingleiten),
+      };
+      const bild = { ...herein, gekippt: Math.min(1, fertigSeit / hereingleiten) };
+      const liegt = aufstellung(stand, inhalte, gezogen, netze.vorhanden, bild);
       const da = new Set(liegt.flatMap(({ teile }) => teile.map((teil) => teil.id)));
 
       if (rueckweg) rueckweg.seit += sekunden;
@@ -195,7 +258,20 @@ export function erzeugeArbeitsplatz(
       ) {
         rueckweg = null;
       }
-      const alles: Stueck[] = rueckweg ? [...liegt, { ...zurueck!, auf: platzName(rueckweg.platz), hoechstens: IN_DER_SCHUESSEL }] : liegt;
+      // Nach dem Fertigen oder dem Müll gleiten Matte, Brett und Unterlagen hinaus.
+      for (const eintrag of hinaus) eintrag.seit += sekunden;
+      if (fertig || ereignisse.some(({ art }) => art === 'weggeworfen')) {
+        const noch = new Set(liegt.map((stueck) => stueck.name));
+        hinaus.push(...zuletzt.filter((stueck) => stueck.hinaus && !noch.has(stueck.name)).map((stueck) => ({ stueck, seit: 0 })));
+      }
+      hinaus = hinaus.filter(({ seit }) => seit < hereingleiten - TOLERANZ && !stand.durchgang && !stand.geholt);
+      zuletzt = liegt;
+      const gehen = hinaus.map(({ stueck, seit }): Stueck => {
+        const ort = zwischen(stueck.ort, stueck.hinaus!, weich(seit / hereingleiten));
+        return { ...stueck, ort, auf: null, fest: true };
+      });
+      const alles: Stueck[] = [...gehen, ...liegt];
+      if (rueckweg) alles.push({ ...zurueck!, auf: platzName(rueckweg.platz), hoechstens: IN_DER_SCHUESSEL });
 
       for (const [platz, seit] of winktAb) {
         if (seit + sekunden >= inhalte.balancing.bewegung.abwinken - TOLERANZ) winktAb.delete(platz);
@@ -203,16 +279,17 @@ export function erzeugeArbeitsplatz(
       }
       for (const ereignis of ereignisse) {
         if (ereignis.art === 'winktAb') winktAb.set(ereignis.platz, 0);
-        if (ereignis.art === 'gegeben' && ereignis.von === 'ablage') rueckeAuf(ereignis.rezept, ereignis.stuecke);
+        if (ereignis.art === 'gegeben' && ereignis.von === 'ablage') rueckeAuf((rezept) => rezept === ereignis.rezept, ereignis.stuecke);
       }
       aufDerAblage = stand.ablage.map(({ rezept }) => rezept);
       buehne.zeigeGaeste(stand.plaetze, winktAb);
-      tresen.stelle(stand.plaetze, inDerLuft, sekunden);
+      tresen.stelle(stand.plaetze, gezogen, ereignisse, inDerLuft, sekunden);
+      muell.stelle(ueberDemMuell(gezogen), sekunden);
 
       bewegung.bereiteVor(alles, sekunden);
       const hinweise = fuehrung(stand, inhalte, liegt, gezogen);
       let arbeitshoehe = 0;
-      const abgelegtes = ablage.stelle(stand, gezogen);
+      const abgelegtes = ablage.stelle(stand, gezogen, herein.rechts);
 
       const vergeben = new Map<string, number>();
       /** Das nächste freie Netz eines Modells. Neu entsteht eines nur für einen Stand, den kein Spiel erreicht. */
@@ -267,8 +344,8 @@ export function erzeugeArbeitsplatz(
         } else {
           staple(ziel, teile.map((teil) => teil.versatz));
         }
-        // Das Geschobene kommt bis an die Servierbretter, es schwebt auch über ihnen.
-        const unter = name === AM_FINGER ? [ablage.gruppe, tresen.gruppe, ...darunter] : [ablage.gruppe, ...darunter];
+        // Das Geschobene kommt bis an die Teller, es schwebt auch über ihnen.
+        const unter = [ablage.gruppe, muell.gruppe, ...(name === AM_FINGER ? [tresen.gruppe] : []), ...darunter];
         let fuss = schwebt ? Math.max(0, ...unter.map(oberkante)) + SCHWEBT_UEBER : undefined;
         if (fussAuf) fuss = fussAuf.modelle.reduce((summe, modell) => summe + masseVon(netze.bauplan(modell))[1], 0) * fussAuf.anteil;
         const traeger = auf === undefined ? darunter : darunter.filter((g) => g.name === auf);
@@ -287,6 +364,11 @@ export function erzeugeArbeitsplatz(
         tisch.add(werkstueck);
         return werkstueck;
       });
+      const haengend = gruppen.filter((_, nummer) => alles[nummer]!.haengt);
+      if (gezogen?.was === 'angefangenes') {
+        const unter = [ablage.gruppe, tresen.gruppe, muell.gruppe, ...gruppen.filter((gruppe) => !haengend.includes(gruppe))];
+        anhaengen(haengend, unter, gezogen.ort, ueberDemMuell(gezogen) ? IM_MUELL : undefined);
+      }
       // Die Höhe für die Hinweise ist die, die das Werkstück an deren Ort hätte, auf dem, was vor ihm daliegt.
       const mass = hinweise?.mass;
       if (mass) {
@@ -316,6 +398,13 @@ export function erzeugeArbeitsplatz(
           groesse: netz.scale.clone().multiply(gruppe.scale),
         }));
       });
+      ueberDemEimer = !ueberDemMuell(gezogen)
+        ? []
+        : gruppen.flatMap((gruppe, nummer) => {
+            const { name, haengt } = alles[nummer]!;
+            const amFinger = name === AM_FINGER || haengt || (gezogen?.was === 'geholtes' && name === GEHOLTES);
+            return amFinger ? (gruppe.children.slice() as Mesh[]) : [];
+          });
       schilder(stand.plaetze, gezogen, ereignisse, sekunden);
       ablage.wippe(ereignisse, sekunden, abgelegtes);
       // Der Rand einer Schüssel liegt über ihrem ersten Netz, der Inhalt darf höher ragen.
@@ -323,12 +412,12 @@ export function erzeugeArbeitsplatz(
         const schuessel = gruppe(name)?.children[0] as Mesh | undefined;
         return schuessel ? oberkante(schuessel) : 0;
       });
-      zeigeSchnitt(stand, arbeitshoehe);
-      melde(stand, ereignisse, sekunden, alles, gruppen);
+      zeigeSchnitt(stand, arbeitshoehe, gezogen?.was === 'angefangenes' || gezogen?.was === 'geholtes');
+      melde(stand, ereignisse, sekunden, gezogen, alles, gruppen);
       const vor = vormachen(stand, inhalte, liegt, tresen.schaleImBild);
       // Die Hand liegt auf der Höhe dessen, was bearbeitet wird, beim Handgriff wie die übrigen Hinweise.
       const traegt = vor?.stueck ?? null;
-      const daneben = traegt === null ? undefined : (gruppe(traegt) ?? tresen.brett(traegt));
+      const daneben = traegt === null ? undefined : (gruppe(traegt) ?? tresen.teil(traegt));
       const handhoehe = traegt !== null && mass?.name === traegt ? arbeitshoehe : daneben ? oberkante(daneben) : 0;
       hilf(vor, finger, ereignisse, sekunden, handhoehe);
     },

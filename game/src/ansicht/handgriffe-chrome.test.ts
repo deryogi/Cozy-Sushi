@@ -6,7 +6,7 @@ import { starteBrowser } from '../../tools/browser.ts';
 import { inhalte } from '../engine/index.ts';
 import type { Gezogen, Ort, Spielstand } from '../schema/index.ts';
 import { aufstellung } from './aufstellung.ts';
-import { amFinger, ausPlatz, LACHSPLATZ, MAKI, STAENDE } from './proben.probe.ts';
+import { ausPlatz, LACHSPLATZ, MAKI, STAENDE } from './proben.probe.ts';
 
 /**
  * Misst je Handgriff am gerenderten Bild bei 390 × 844, mit den echten Modellen: Das Werkstück und seine Führung
@@ -198,39 +198,23 @@ describe('am gerenderten Bild bei 390 × 844', () => {
 
   test('N4: der Fisch auf dem Reis und darauf zwei Markierungen, dann eine', async () => {
     await zeige(STAENDE.andruecken());
-    await siehtBei('lachs', [0, 0], 34, 16);
-    for (const x of [-10, 10]) await siehtBei('hinweis', [x, 0], 9, 11, 1);
+    await siehtBei('lachs', [0, 10], 34, 16);
+    for (const x of [-10, 10]) await siehtBei('hinweis', [x, 10], 9, 11, 1);
     await zeige(STAENDE.andruecken([0, 0], [2, null]));
-    expect(await hinweispunkte([-10, 0], 9, 11)).toBe(0);
-    await siehtBei('hinweis', [10, 0], 9, 11, 1);
+    expect(await hinweispunkte([-10, 10], 9, 11)).toBe(0);
+    await siehtBei('hinweis', [10, 10], 9, 11, 1);
     expect(fehler).toEqual([]);
   }, 120_000);
 
-  test('N5: am Finger schwebt das Nigiri über dem gezogenen Ort', async () => {
-    await zeige(STAENDE.anrichten(), amFinger([10, -10]));
-    await siehtBei('lachs', [11, -10], 34, 16, 2);
+  test('fertig vom Lack genommen schwebt das Nigiri klein über dem gezogenen Ort', async () => {
+    await zeige(STAENDE.bereit(), { was: 'fertiges', ort: [10, -10], stuecke: 1, ziel: null });
+    await siehtBei('lachs', [10, -10], 14, 7, 2);
   }, 120_000);
 
-  test('N5: der Teller hinten, das Nigiri davor, der Umriss auf dem Teller', async () => {
-    await zeige(STAENDE.anrichten());
-    const teller = await miss('porzellan', [0, 16], 44, 44);
-    expect(Math.abs(teller.mitte[0]), JSON.stringify(teller)).toBeLessThan(1);
-    expect(Math.abs(teller.breite - 44), JSON.stringify(teller)).toBeLessThan(3);
-    // Von Hand: N3 ordentlich, 1 %B nach rechts.
-    await siehtBei('lachs', [1, -26], 34, 16);
-    await siehtBei('hinweis', [0, 16], 37, 19, 1);
-    expect(fehler).toEqual([]);
-  }, 120_000);
-
-  test('danach liegt das Nigiri auf dem Teller, und kein Hinweis bleibt', async () => {
-    for (const [stand, ort] of [
-      [STAENDE.blueten(), [1, 15]],
-      [STAENDE.bereit([0, -1]), [1, 15]],
-    ] as [Spielstand, Ort][]) {
-      await zeige(stand);
-      await siehtBei('lachs', ort, 34, 16, 2);
-      expect(await hinweispunkte([0, 0], 100, 88)).toBe(0);
-    }
+  test('fertig bleibt das Nigiri vor dem Chef liegen, und kein Hinweis bleibt', async () => {
+    await zeige(STAENDE.bereit([0, -1]));
+    await siehtBei('lachs', [0, 9], 34, 16, 2);
+    expect(await hinweispunkte([0, 0], 100, 88)).toBe(0);
     expect(fehler).toEqual([]);
   }, 120_000);
 
@@ -245,12 +229,12 @@ describe('am gerenderten Bild bei 390 × 844', () => {
     expect(fehler).toEqual([]);
   }, 120_000);
 
-  test('Maki M6: 8 Stücke als Blüte auf dem Teller, jedes mit Reis und Lachs auf der Schnittfläche', async () => {
-    await zeige(MAKI.blueten());
-    const bluete = aufstellung(MAKI.blueten(), inhalte, null).at(-1)!;
-    expect(bluete.teile).toHaveLength(8);
-    for (const { versatz } of bluete.teile) {
-      const ort: Ort = [bluete.ort[0] + versatz[0], bluete.ort[1] + versatz[1]];
+  test('Maki M6: 8 fertige Stücke vor dem Chef, jedes mit Reis und Lachs auf der Schnittfläche', async () => {
+    await zeige(MAKI.bereit());
+    const fertig = aufstellung(MAKI.bereit(), inhalte, null).at(-1)!;
+    expect(fertig.teile).toHaveLength(8);
+    for (const { versatz } of fertig.teile) {
+      const ort: Ort = [fertig.ort[0] + versatz[0], fertig.ort[1] + versatz[1]];
       expect((await miss('reis', ort, 4, 4)).punkte, `Reis bei ${ort}`).toBeGreaterThan(20);
       expect((await miss('lachs', ort, 4, 4)).punkte, `Lachs bei ${ort}`).toBeGreaterThan(5);
     }

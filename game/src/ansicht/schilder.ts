@@ -120,7 +120,7 @@ export function erzeugeSchilder(
     let wo = orte.get(kennung);
     if (wo !== undefined) return wo;
     const probe = gaeste.sitzprobe(platz, gast);
-    const mitte = probe ? mitteVon(probe, hocker[platz]!.brett[0]) : 0;
+    const mitte = probe ? mitteVon(probe, hocker[platz]!.teller[0]) : 0;
     const kopf = probe && imStreifen(probe, kamera, mitte - KOPF_BREIT, mitte + KOPF_BREIT).oben;
     wo = null;
     if (kopf?.welt) {
@@ -137,15 +137,15 @@ export function erzeugeSchilder(
     return wo;
   }
 
-  /** Mittig über dem Gast, wie er im Bild sitzt, aber so, dass die Blase im Tippbereich um sein Brett bleibt. */
-  function mitteVon(netz: Mesh, brett: number): number {
+  /** Mittig über dem Gast, wie er im Bild sitzt, aber so, dass die Blase im Tippbereich um seinen Teller bleibt. */
+  function mitteVon(netz: Mesh, teller: number): number {
     netz.geometry.computeBoundingBox();
     const punkt = netz.geometry.boundingBox!.getCenter(new Vector3()).applyMatrix4(netz.matrixWorld);
     kamera.updateMatrixWorld();
     punkt.project(kamera);
     const [x] = zuFlaeche(((punkt.x + 1) / 2) * kamera.aspect, (1 - punkt.y) / 2, { breite: kamera.aspect, hoehe: 1 });
     const spiel = (abkassieren.breite - BLASE.breite) / 2;
-    return Math.min(brett + spiel, Math.max(brett - spiel, x));
+    return Math.min(teller + spiel, Math.max(teller - spiel, x));
   }
 
   const strahl = new Raycaster();

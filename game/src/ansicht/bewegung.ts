@@ -8,6 +8,7 @@ import { Box3, type Group, MathUtils, type Mesh, type PerspectiveCamera, Vector3
 import { type Ereignis, type Gezogen, type Inhalte, lage, type Ort, type Spielstand } from '../schema/index.ts';
 import type { Abgelegtes } from './ablage.ts';
 import { angetippt, offen, type Stueck } from './aufstellung.ts';
+import { ueberDemMuell } from './lager.ts';
 import { inDieWelt } from './umrechnung.ts';
 import { hinterDemRand, weich } from './weg.ts';
 
@@ -25,7 +26,7 @@ type Fahrt =
 type Stauchung = { seit: number; dauer: number };
 
 /** Was vom letzten Bild gebraucht wird, um zu erkennen, dass etwas geschehen ist. */
-type Merkmale = { schritt: number | 'fertig' | null; gezogen: boolean; schwebende: number };
+type Merkmale = { schritt: number | 'fertig' | null; hand: string | null; schwebende: number };
 
 /** Einmal hin und zurück: 0, in der Mitte der Dauer 1, wieder 0. */
 const schwung = ({ seit, dauer }: Stauchung): number => (seit > 0 && seit < dauer ? Math.sin((Math.PI * seit) / dauer) : 0);
@@ -43,7 +44,7 @@ const zwischenPose = (von: Pose, nach: Pose, anteil: number): Pose => {
 const verschoben = (pose: Pose, um: Vector3): Pose => ({ ...pose, ort: pose.ort.clone().add(um) });
 
 export function erzeugeBewegung(inhalte: Inhalte) {
-  const { bewegung: zeiten, ablauf, teller } = inhalte.balancing;
+  const { bewegung: zeiten, ablauf } = inhalte.balancing;
   const fahrten = new Map<string, Fahrt>();
   const stauchungen = new Map<string, Stauchung>();
   /** Wo und wie jedes Teil im letzten Bild zu sehen war. */
@@ -112,7 +113,8 @@ export function erzeugeBewegung(inhalte: Inhalte) {
       const wo = lage(stand);
       const nun: Merkmale = {
         schritt: stand.durchgang?.handgriffe.length ?? (stand.vorDemChef ? 'fertig' : null),
-        gezogen: gezogen !== null,
+        // Was am Finger hängt, und ob der Müll schon alles von dort dazugeholt hat.
+        hand: gezogen && `${gezogen.was} ${ueberDemMuell(gezogen)}`,
         schwebende: gezogen?.was === 'fertiges' || gezogen?.was === 'vorrat' ? gezogen.stuecke : 0,
       };
       /** Wohin ein Netz nach Aufstellung und Ablage gehört. */
@@ -200,13 +202,12 @@ export function erzeugeBewegung(inhalte: Inhalte) {
               fahrten.set(id, { art: 'uebergang', von: von[k]!, zwischen, einrasten });
             });
           });
-        } else if (vorher.gezogen && !nun.gezogen) {
-          const dauer = neuerSchritt ? absinken(stand) : zeiten.absinken;
-          gleite(dauer);
-          // Aufgesetzt: Der Teller schwingt einmal nach (Design 2.4, N5).
-          if (wo === 'blueten') stauchungen.set(teller.modell, { seit: -dauer, dauer: zeiten.federn });
-        } else if (nun.gezogen && !vorher.gezogen) {
+        } else if (vorher.hand && !nun.hand) {
+          gleite(neuerSchritt ? absinken(stand) : zeiten.absinken);
+        } else if (nun.hand && !vorher.hand) {
           gleite(gezogen!.was === 'zutat' ? zeiten.wachsen : zeiten.aufnehmen);
+        } else if (nun.hand !== vorher.hand) {
+          gleite(zeiten.aufnehmen);
         } else if (nun.schwebende !== vorher.schwebende) {
           // Der Finger hat den Gast gewechselt: Was er nicht braucht, gleitet zurück, Fehlendes kommt dazu.
           gleite(zeiten.aufnehmen);

@@ -10,7 +10,7 @@ import {
   kameraFuer,
   kasten,
   LACHSPLATZ,
-  oberseite,
+  MAKI,
   REISPLATZ,
   STAENDE,
   uebergang,
@@ -41,7 +41,7 @@ function baue() {
     const amFinger: Gezogen | null = gezogen
       ? aus === undefined
         ? { was: 'gegenstand', ort: gezogen }
-        : { was: 'zutat', platz: aus, ort: gezogen }
+        : { was: 'zutat', platz: aus, ort: gezogen, ziel: null }
       : (griff ?? null);
     arbeitsplatz.aktualisiere({ stand, finger: null, gezogen: amFinger }, ereignisse, sekunden);
     const tisch = buehne.szene.getObjectByName('arbeitsplatz')!;
@@ -198,35 +198,34 @@ describe('Ziehen und Loslassen', () => {
     }
   });
 
-  test('ihr Fuß schwebt 2 über dem Höchsten: dem Ballen bei N3, den Schüsseln bei N5', () => {
+  test('ihr Fuß schwebt 2 über dem Höchsten auf der Arbeitsfläche, dem Mülleimer mit seinen 11', () => {
     const { zeige, wo } = baue();
-    // Ohne Reis in der Schüssel ist der Ballen mit seinen 10 das Höchste.
-    const wenig: Spielstand = { ...STAENDE.auflegen(), zutatenreihe: [{ zutat: 'lachs', menge: 6 }, null, null] };
-    const scheibe = wo(zeige(wenig, { gezogen: [30, -20], aus: LACHSPLATZ }), 'lachsscheibe');
+    const wenig: Spielstand = { ...STAENDE.auflegen(), zutatenreihe: [{ zutat: 'lachs', menge: 6 }, null, null, null] };
+    zeige(wenig, { gezogen: [30, -20], aus: LACHSPLATZ });
     const oben = wo(zeige(wenig, { gezogen: [30, -20], aus: LACHSPLATZ, sekunden: 1 }), 'lachsscheibe');
-    expect(scheibe).toBeDefined();
-    expect(oben.fuss).toBeCloseTo(12);
-    expect(kasten(oben.netz).max.y).toBeCloseTo(16);
-    // Die volle Schüssel Reis reicht bis 11.
-    const nigiri = wo(zeige(STAENDE.anrichten(), { gezogen: [30, -20], sekunden: 1 }), 'reisballen');
-    expect(nigiri.fuss).toBeCloseTo(13);
-    expect(kasten(wo(zeige(STAENDE.anrichten(), { gezogen: [30, -20] }), 'lachsscheibe').netz).max.y).toBeCloseTo(27);
+    expect(oben.fuss).toBeCloseTo(13);
+    expect(kasten(oben.netz).max.y).toBeCloseTo(17);
   });
 
+  /** Wo der vordere Lachsstreifen liegt: Er ist beim Maki der Gegenstand, den man aufs Blatt zieht. */
+  const streifenOrt = (liegt?: Ort) => {
+    const { zeige, wo } = baue();
+    return wo(zeige(MAKI.einlegen(liegt)), 'lachsstreifen-vorn').ort;
+  };
+
   test.each([
-    ['zu kurz gezogen oder abgebrochen', undefined, [0, -26]],
-    ['zu weit weg losgelassen', [30, -20], [30, -20]],
-  ] as [string, Ort | undefined, Ort][])('%s: in 0,2 Sekunden dorthin, wo es laut Stand liegt', (_, liegt, ziel) => {
-    const { zeige, nigiri } = baue();
-    zeige(STAENDE.anrichten());
-    zeige(STAENDE.anrichten(), { gezogen: [24, -2], sekunden: 1 });
-    zeige(STAENDE.anrichten(), { gezogen: [24, -2], sekunden: 1 });
-    const danach = (sekunden: number) => zeige(STAENDE.anrichten(liegt), { sekunden });
-    nah(nigiri(danach(0)), [24, -2], 1);
-    dazwischen(nigiri(danach(zeiten.absinken / 2)), [24, -2], ziel);
-    const da = danach(zeiten.absinken / 2);
-    nah(nigiri(da), ziel, 1);
-    expect(da.get('reisballen')!.getWorldPosition(new Vector3()).y).toBeCloseTo(0);
+    ['zu kurz gezogen oder abgebrochen', undefined],
+    ['zu weit weg losgelassen', [30, -20]],
+  ] as [string, Ort | undefined][])('%s: in 0,2 Sekunden dorthin, wo es laut Stand liegt', (_, liegt) => {
+    const { zeige, wo } = baue();
+    const ort = (netze: Map<string, Mesh>) => wo(netze, 'lachsstreifen-vorn').ort;
+    zeige(MAKI.einlegen());
+    zeige(MAKI.einlegen(), { gezogen: [24, -2], sekunden: 1 });
+    const schwebt = ort(zeige(MAKI.einlegen(), { gezogen: [24, -2], sekunden: 1 }));
+    const danach = (sekunden: number) => zeige(MAKI.einlegen(liegt), { sekunden });
+    nah(ort(danach(0)), schwebt, 1);
+    dazwischen(ort(danach(zeiten.absinken / 2)), schwebt, streifenOrt(liegt));
+    nah(ort(danach(zeiten.absinken / 2)), streifenOrt(liegt), 1);
   });
 
   test('die Zutat, die nicht angenommen wurde, gleitet zurück in ihre Schüssel', () => {
@@ -242,12 +241,13 @@ describe('Ziehen und Loslassen', () => {
   });
 
   test('wer mitten im Aufnehmen loslässt, sieht es von dort zurückgleiten', () => {
-    const { zeige, nigiri } = baue();
-    zeige(STAENDE.anrichten());
-    zeige(STAENDE.anrichten(), { gezogen: [0, -6] });
-    const halb = nigiri(zeige(STAENDE.anrichten(), { gezogen: [0, -6], sekunden: zeiten.aufnehmen / 2 }));
-    nah(nigiri(zeige(STAENDE.anrichten())), halb);
-    nah(nigiri(zeige(STAENDE.anrichten(), { sekunden: zeiten.absinken })), [0, -26]);
+    const { zeige, wo } = baue();
+    const ort = (netze: Map<string, Mesh>) => wo(netze, 'lachsstreifen-vorn').ort;
+    zeige(MAKI.einlegen());
+    zeige(MAKI.einlegen(), { gezogen: [0, -6] });
+    const halb = ort(zeige(MAKI.einlegen(), { gezogen: [0, -6], sekunden: zeiten.aufnehmen / 2 }));
+    nah(ort(zeige(MAKI.einlegen())), halb);
+    nah(ort(zeige(MAKI.einlegen(), { sekunden: zeiten.absinken })), streifenOrt());
   });
 });
 
@@ -271,7 +271,7 @@ describe('Fisch aufgelegt (N3 → N4)', () => {
   test.each([
     ['sauber', zeiten.einrasten, [0, 0]],
     ['ordentlich', zeiten.absinken, [2, 0]],
-  ] as const)('%s: erst legt sich die Scheibe in %s s auf den Reis, dann gleiten beide in die Mitte', (note, dauer, versatz) => {
+  ] as const)('%s: erst legt sich die Scheibe in %s s auf den Reis, dann rückt das Nigiri als Ganzes an seinen Ort', (note, dauer, versatz) => {
     const { danach, wo, nigiri, fertig, zeige } = legeAuf(note, [...versatz]);
     const beginn = danach(0);
     nah(wo(beginn, 'lachsscheibe').ort, [6, 8]);
@@ -293,11 +293,11 @@ describe('Fisch aufgelegt (N3 → N4)', () => {
     expect(Math.abs(sitz.z)).toBeLessThan(0.3);
 
     const gleitet = danach((dauer + U) / 2);
-    dazwischen(nigiri(gleitet), aufgelegt, [0, 0]);
+    dazwischen(nigiri(gleitet), aufgelegt, [0, 10]);
     expect(aufDemBallen(gleitet).distanceTo(sitz)).toBeLessThan(0.3);
 
     const da = zeige(fertig);
-    nah(nigiri(da), [0, 0]);
+    nah(nigiri(da), [0, 10]);
     expect(aufDemBallen(da).distanceTo(sitz)).toBeLessThan(0.3);
     expect(wo(da, 'lachsscheibe').fuss).toBeCloseTo(10);
   });
@@ -347,71 +347,47 @@ describe('Andrücken (N4)', () => {
     expect(ort(zeige(nachher, { sekunden: zeiten.federn }))[0]).toBeCloseTo(vorher[0] - 0.97, 1);
   });
 
-  test('auch der letzte Tipp federt, während das Nigiri schon weitergleitet', () => {
-    const { zeige, wo, nigiri } = baue();
-    zeige(versetzt([3, 0], [2, null]));
-    const weiter = STAENDE.anrichten();
-    zeige(uebergang(weiter, 0), { ereignisse: [{ art: 'teilschritt', nummer: 1 }] });
-    const mitte = zeige(uebergang(weiter, zeiten.federn / 2), { sekunden: zeiten.federn / 2 });
+  const fertigEreignisse: Ereignis[] = [
+    { art: 'teilschritt', nummer: 1 },
+    { art: 'durchgangFertig', rezept: 'lachs-nigiri', qualitaet: 92, stufe: 'fein', blueten: 2 },
+  ];
+
+  test('auch der letzte Tipp federt, und das fertige Nigiri bleibt liegen', () => {
+    const { zeige, nigiri } = baue();
+    const davor = nigiri(zeige(versetzt([3, 0], [2, null])));
+    zeige(STAENDE.bereit(), { ereignisse: fertigEreignisse });
+    const mitte = zeige(STAENDE.bereit(), { sekunden: zeiten.federn / 2 });
     expect(mitte.get('lachsscheibe')!.scale.y).toBeCloseTo(0.9);
-    dazwischen(nigiri(mitte), [0, 0], [0, -26]);
-    expect(oberseite(mitte.get('teller')!, kameraFuer()).links).toBeGreaterThan(0);
-    const da = zeige(weiter, { sekunden: 1 });
-    nah(nigiri(da), [0, -26]);
-    nah(wo(da, 'teller').ort, [0, 16]);
+    nah(nigiri(mitte), davor, 1);
+    const da = zeige(STAENDE.bereit(), { sekunden: 1 });
+    nah(nigiri(da), [0, 10]);
     expect(da.get('lachsscheibe')!.scale.y).toBe(1);
   });
 
-  test('der Teller kommt von rechts herein', () => {
-    const { zeige, kamera } = baue();
-    zeige(versetzt([3, 0], [2, null]));
-    expect(oberseite(zeige(uebergang(STAENDE.anrichten(), 0)).get('teller')!, kamera).links).toBeGreaterThan(50);
-  });
-});
-
-describe('Anrichten (N5 → Blüten)', () => {
-  function richteAn() {
-    const platz = baue();
-    platz.zeige(STAENDE.anrichten());
-    platz.zeige(STAENDE.anrichten(), { gezogen: [5, 18], sekunden: 1 });
-    platz.zeige(STAENDE.anrichten(), { gezogen: [5, 18], sekunden: 1 });
-    return platz;
-  }
-
-  test('das Nigiri sinkt ab, wo es losgelassen wurde, mit dem Versatz der Note auf dem Teller', () => {
-    const { zeige, wo, nigiri } = richteAn();
-    nah(nigiri(zeige(STAENDE.blueten())), [5, 18], 1);
-    const halb = zeige(STAENDE.blueten(), { sekunden: zeiten.absinken / 2 });
-    dazwischen(nigiri(halb), [5, 18], [0, 15]);
-    // Auf halbem Weg vom Schweben bei 13 auf den Teller bei 2.
-    expect(wo(halb, 'reisballen').fuss).toBeCloseTo(7.5);
-    const liegt = zeige(STAENDE.blueten(), { sekunden: zeiten.absinken / 2 });
-    // Der Stand von Hand: anrichten ordentlich, 1 %B nach unten. Höhe auf dem Teller: 2 + 14.
-    nah(nigiri(liegt), [0, 15], 1);
-    expect(wo(liegt, 'reisballen').fuss).toBeCloseTo(2);
-    nah(wo(liegt, 'teller').ort, [0, 16]);
-  });
-
-  test('dann schwingt der Teller einmal nach', () => {
-    const { zeige } = richteAn();
-    zeige(STAENDE.blueten());
-    const teller = (sekunden: number) => zeige(STAENDE.blueten(), { sekunden }).get('teller')!.scale;
-    expect(teller(zeiten.absinken * 0.9).toArray()).toEqual([1, 1, 1]);
-    const schwingt = teller(zeiten.absinken * 0.1 + zeiten.federn / 2);
-    expect(schwingt.y).toBeCloseTo(0.9);
-    expect(schwingt.x).toBeCloseTo(1.05);
-    expect(teller(zeiten.federn).toArray()).toEqual([1, 1, 1]);
-  });
-
-  test('Teller und Nigiri bleiben danach stehen, wo angerichtet wurde', () => {
-    const { zeige, wo, nigiri } = richteAn();
-    zeige(STAENDE.blueten());
-    for (const stand of [STAENDE.blueten(), STAENDE.ablageHerein(0.1), STAENDE.bereit([0, -1])]) {
-      const netze = zeige(stand, { sekunden: 1 });
-      expect([...netze.keys()].sort()).toEqual(['lachsscheibe', 'reisballen', 'teller']);
-      nah(wo(netze, 'teller').ort, [0, 16]);
-    }
-    nah(nigiri(zeige(STAENDE.bereit([0, -1]), { sekunden: 0.016 })), [0, 15], 1);
+  test('danach gleiten Tür, Ablage und Zutatenreihe in Bildzeit herein, ein schneller Griff springt nicht', () => {
+    const { zeige, szene, nigiri } = baue();
+    zeige(uebergang(STAENDE.formen(), U / 2));
+    zeige(STAENDE.andruecken());
+    const tuer = () => szene.getObjectByName('tuer')?.position.x;
+    const ablage = () => szene.getObjectByName('ablage')!.position.x;
+    const bild = (sekunden: number, griff?: Gezogen) =>
+      zeige(STAENDE.bereit(), { sekunden, ...(griff && { griff }), ...(sekunden === 0 && !griff && { ereignisse: fertigEreignisse }) });
+    bild(0);
+    const draussen = [tuer()!, ablage()];
+    bild(zeiten.hereingleiten / 2);
+    const mitte = [tuer()!, ablage()];
+    // Mitten im Gleiten greift der Spieler schon zu: Das Nigiri ist gleich am Finger, alles andere gleitet weiter.
+    const amFinger = bild(0, { was: 'fertiges', ort: [20, -5], stuecke: 1, ziel: null });
+    expect(amFinger.has('lachs-nigiri')).toBe(true);
+    expect([tuer()!, ablage()]).toEqual(mitte);
+    bild(zeiten.hereingleiten / 2, { was: 'fertiges', ort: [20, -5], stuecke: 1, ziel: null });
+    const da = [tuer()!, ablage()];
+    draussen.forEach((x, i) => {
+      expect(mitte[i]!).toBeLessThan(x - 5);
+      expect(mitte[i]!).toBeGreaterThan(da[i]! + 5);
+    });
+    bild(1);
+    nah(nigiri(bild(1)), [0, 10]);
   });
 });
 
@@ -454,13 +430,13 @@ describe('Nichts bleibt hängen', () => {
     ['zieht Fisch', STAENDE.auflegen(), { gezogen: [9, 9], aus: LACHSPLATZ }],
     ['nach N3', uebergang(STAENDE.andruecken([4, 0]), 0.05), {}],
     ['andrücken', STAENDE.andruecken([3, 0], [2, null]), { ereignisse: [{ art: 'teilschritt', nummer: 0 }] }],
-    ['nach N4', uebergang(STAENDE.anrichten(), 0.3), {}],
-    ['anrichten', STAENDE.anrichten(), {}],
-    ['zieht Nigiri', STAENDE.anrichten(), { gezogen: [-9, 30] }],
-    ['blueten', STAENDE.blueten(), {}],
-    ['Ablage kommt', STAENDE.ablageHerein(0.1), {}],
     ['bereit', STAENDE.bereit(), {}],
-    ['tellerHinaus', STAENDE.tellerHinaus(0.1), {}],
+    ['zieht Nigiri', STAENDE.bereit(), { griff: { was: 'fertiges', ort: [-9, 30], stuecke: 1, ziel: null } }],
+    ['Nigiri über dem Müll', STAENDE.bereit(), { griff: { was: 'fertiges', ort: [-6, -50], stuecke: 1, ziel: { art: 'muell' } } }],
+    ['Angefangenes über dem Müll', STAENDE.andruecken(), { griff: { was: 'angefangenes', ort: [-6, -50], ziel: { art: 'muell' } } }],
+    ['Schüssel über dem Müll', STAENDE.frei(), { griff: { was: 'zutat', platz: REISPLATZ, ort: [-6, -50], ziel: { art: 'muell' } } }],
+    ['weggeworfen', STAENDE.frei(), { ereignisse: [{ art: 'weggeworfen', was: 'fertiges' }] }],
+    ['zuletzt', STAENDE.bereit(), {}],
   ];
 
   /** Alles, was in der Szene liegt, mit Ort und Maß. Die Drehung zählt nur bis auf eine halbe. */
@@ -502,17 +478,18 @@ describe('Nichts bleibt hängen', () => {
     }
   }, 60_000);
 
-  test('ein ganzer Durchgang: Am Ende liegen genau Teller, Nigiri und die Ablage da', () => {
+  test('ein ganzer Durchgang: Am Ende liegen genau Nigiri, Ablage, Eimer und Stapel da', () => {
     const { zeige, szene } = baue();
-    for (const [, stand, bild] of BILDER.slice(0, -1)) zeige(stand, { ...bild, sekunden: 0.016 });
+    for (const [, stand, bild] of BILDER) zeige(stand, { ...bild, sekunden: 0.016 });
+    zeige(STAENDE.bereit(), { sekunden: 100 });
     const namen = alles(szene).map((ding) => ding.split(' ')[0]);
     const moebel = ['lagertuer', 'nori-platz', 'schuessel', 'schuessel', 'schuessel', 'schuessel-lachs-3', 'schuessel-reis-4'];
-    expect(namen).toEqual(['ablage', 'lachsscheibe', ...moebel, 'reisballen-sauber', 'teller'].sort());
+    expect(namen).toEqual(['ablage', 'lachsscheibe', ...moebel, 'muell', 'reisballen-sauber', 'tellerstapel'].sort());
     expect(szene.getObjectByName('schnitt')!.children).toHaveLength(0);
     expect(szene.getObjectByName('hinweise')!.children).toHaveLength(0);
     expect(szene.getObjectByName('rueckmeldung')!.children).toHaveLength(0);
-    // Ohne Gäste liegt kein Brett da und steht nichts über den Hockern.
-    expect(szene.getObjectByName('tresen')!.children).toHaveLength(0);
+    // Ohne Gäste steht kein Teller da, nur der Stapel, und nichts über den Hockern.
+    expect(szene.getObjectByName('tresen')!.children.map((ding) => ding.name)).toEqual(['tellerstapel']);
     expect(szene.getObjectByName('schilder')!.children).toHaveLength(0);
     expect(szene.children.map((ding) => ding.name)).toEqual([
       'arbeitsplatz',
@@ -523,6 +500,8 @@ describe('Nichts bleibt hängen', () => {
       'hilfe',
       'tresen',
       'schilder',
+      'muell',
+      'faellt',
     ]);
   });
 });

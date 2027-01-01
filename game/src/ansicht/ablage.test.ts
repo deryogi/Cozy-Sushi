@@ -1,13 +1,15 @@
-/** B-119 und B-147: der feste Teller und die Ablage, gegen von Hand geschriebene Spielstände (Design 2.7 und 5). */
+/** B-119 und B-147: die Ablage und das Fertige vor dem Chef, gegen von Hand geschriebene Spielstände (Design 2.7 und 5). */
 import { Box3, Group, type Mesh, Scene, Vector3 } from 'three';
 import { describe, expect, test, vi } from 'vitest';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import type { Ereignis, Gezogen, Ort, Spielstand } from '../schema/index.ts';
 import { brettOrt } from './ablage.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { aufDemBild, istMoebel, kameraFuer, kasten, mitteImBild, oberseite, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
+import { aufDemBild, istMoebel, kameraFuer, kasten, mitteImBild, STAENDE, uebergang, OHNE_GAESTE } from './proben.probe.ts';
 
-const { ablauf, bewegung: zeiten, teller: TELLER, ablage } = inhalte.balancing;
+const { ablauf, bewegung: zeiten, ablage } = inhalte.balancing;
+/** Wo das fertige Nigiri vor dem Chef liegt. */
+const VOR_DEM_CHEF: Ort = [0, 10];
 const NIGIRI = { rezept: 'lachs-nigiri', qualitaet: 88 };
 const MAKI = { rezept: 'probe-maki', qualitaet: 60 };
 
@@ -26,8 +28,6 @@ function mitProbeMaki(pruefe: () => void): void {
 }
 
 const mitAblage = (stand: Spielstand, anzahl = 1): Spielstand => ({ ...stand, ablage: Array(anzahl).fill(NIGIRI) });
-const herein = (seit: number): Spielstand => STAENDE.ablageHerein(seit);
-const hinaus = (seit: number): Spielstand => mitAblage(STAENDE.tellerHinaus(seit));
 const amFinger = (ort: Ort, frei = true): Gezogen => ({ was: 'fertiges', ort, stuecke: 8, ziel: frei ? { art: 'ablage', stuecke: 1 } : null });
 const wippt: Ereignis[] = [{ art: 'ablageWippt', sushi: 'nigiri' }];
 
@@ -83,11 +83,11 @@ describe('wann das Brettchen wo ist', () => {
   const draussen = (x: number) => x - ablage.breite / 2 > 50;
 
   test('zwischen zwei Durchgängen rechts an seinem Platz', () => {
-    for (const stand of [STAENDE.frei(), STAENDE.bereit(), STAENDE.tellerHinaus()]) expect(ort(stand)).toEqual(ablage.ort);
+    for (const stand of [STAENDE.frei(), STAENDE.bereit()]) expect(ort(stand)).toEqual(ablage.ort);
   });
 
   test('während eines Durchgangs, der Blüten, im Regal und beim Schneiden ist es weg', () => {
-    const ohne = [STAENDE.formen(), STAENDE.auflegen(), uebergang(STAENDE.auflegen(), 0.1), STAENDE.anrichten(), STAENDE.blueten()];
+    const ohne = [STAENDE.formen(), STAENDE.auflegen(), uebergang(STAENDE.auflegen(), 0.1), STAENDE.andruecken()];
     for (const stand of [...ohne, STAENDE.regal(), STAENDE.geholt('lachs'), STAENDE.nachruecken(2), STAENDE.faechern()]) {
       expect(ort(stand)).toBeNull();
     }
@@ -101,35 +101,11 @@ describe('wann das Brettchen wo ist', () => {
     expect(draussen(bei(ablauf.uebergang)[0])).toBe(true);
   });
 
-  test('nach den Blüten gleitet es von rechts herein, in seiner eigenen Zeit', () => {
-    const bei = (seit: number) => ort(herein(seit))!;
+  test('nach dem fertigen Sushi gleitet es in Bildzeit von rechts herein', () => {
+    const bei = (da: number) => brettOrt(STAENDE.bereit(), inhalte, da)!;
     expect(draussen(bei(0)[0])).toBe(true);
-    expect(bei(ablauf.ablageHerein / 2)[0]).toBeCloseTo((bei(0)[0] + ablage.ort[0]) / 2);
-    expect(bei(ablauf.ablageHerein)).toEqual(ablage.ort);
-  });
-});
-
-describe('der Teller bleibt an seiner Stelle und geht nach unten', () => {
-  test('von den Blüten bis zum Ablegen bewegen sich Teller und Nigiri nicht', () => {
-    const { zeige, kamera } = baue();
-    for (const stand of [STAENDE.blueten(), herein(0.1), herein(0.5), STAENDE.bereit([0, -1])]) {
-      const [teller, nigiri] = zeige(stand, { sekunden: 0.1 }).tisch.map((gruppe) => mitteImBild(gruppe, kamera));
-      nah(teller!, [0, 16]);
-      nah(nigiri!, [0, 15]);
-    }
-  });
-
-  test('der leere Teller gleitet nach unten ganz aus dem Bild, nach der Spielzeit', () => {
-    const { zeige, kamera } = baue();
-    const teller = (seit: number, sekunden = 0) => zeige(hinaus(seit), { sekunden }).tisch[0]!;
-    expect(zeige(hinaus(0)).namen).toEqual(['teller']);
-    nah(mitteImBild(teller(0), kamera), TELLER.ort);
-    const mitte = mitteImBild(teller(ablauf.tellerHinaus / 2), kamera);
-    expect(mitte[1]).toBeLessThan(TELLER.ort[1] - 20);
-    expect(Math.abs(mitte[0])).toBeLessThan(0.6);
-    // Die Bildzeit allein bewegt nichts.
-    expect(mitteImBild(teller(ablauf.tellerHinaus / 2, 5), kamera)).toEqual(mitte);
-    expect(oberseite(teller(ablauf.tellerHinaus * 0.999), kamera).hinten).toBeLessThan(-60);
+    expect(bei(0.5)[0]).toBeCloseTo((bei(0)[0] + ablage.ort[0]) / 2);
+    expect(bei(1)).toEqual(ablage.ort);
   });
 });
 
@@ -168,7 +144,7 @@ describe('Stücke auf der Ablage (Architektur, Regel 3)', () => {
     const { zeige } = baue();
     expect(zeige(mitAblage(STAENDE.frei())).stuecke).toHaveLength(1);
     expect(zeige(STAENDE.frei()).stuecke).toHaveLength(0);
-    expect(zeige(STAENDE.blueten()).brett.children).toHaveLength(0);
+    expect(zeige(STAENDE.formen()).brett.children).toHaveLength(0);
   });
 
   test('mehr Stücke als Plätze und unbekannte Rezepte: kein Absturz, jedes höchstens an seinem Platz', () => {
@@ -198,7 +174,7 @@ describe('Stücke auf der Ablage (Architektur, Regel 3)', () => {
     });
   });
 
-  test('Brettchen und Stück verdecken kein Werkstück und liegen nicht unter dem Teller', () => {
+  test('Brettchen und Stück verdecken kein Werkstück', () => {
     const { zeige } = baue();
     const { tisch, brett } = zeige(mitAblage(STAENDE.bereit()));
     for (const gruppe of tisch) expect(new Box3().setFromObject(gruppe).intersectsBox(new Box3().setFromObject(brett))).toBe(false);
@@ -215,47 +191,31 @@ describe('Fertiges ziehen', () => {
     expect(verhaeltnis).toBeLessThan(1.3);
   });
 
-  test('nach dem Ablegen geht der leere Teller nach der Spielzeit hinaus, nicht nach der Bildzeit', () => {
-    const { zeige, kamera } = baue();
-    zeige(STAENDE.bereit(), { gezogen: amFinger([30, -8]) });
-    // Am Netz gemessen: `bewegung` verschiebt das Netz, nicht seine Gruppe.
-    const mitte = (bild: ReturnType<typeof zeige>) => oben(bild.netz('teller')!, kamera);
-    // Ohne vergangene Bildzeit steht er dort, wo die Spielzeit ihn hat.
-    const nachher = mitte(zeige(hinaus(ablauf.tellerHinaus / 2)));
-    nah(nachher, mitte(baue().zeige(hinaus(ablauf.tellerHinaus / 2))));
-    expect(nachher[1]).toBeLessThan(TELLER.ort[1] - 10);
-  });
-
-  test('am Finger: das fertige Modell, gerade, 14 breit, mitten über dem gezogenen Ort, der Teller bleibt', () => {
+  test('am Finger: das fertige Modell, gerade, 14 breit, mitten über dem gezogenen Ort', () => {
     const { zeige, kamera } = baue();
     for (const ort of [[-14, -4], [8, 4], [30, -8], [-40, 30], [60, -44]] as Ort[]) {
-      const { tisch, netz, namen } = zeige(STAENDE.bereit(), { gezogen: amFinger(ort), sekunden: 1 });
       zeige(STAENDE.bereit(), { gezogen: amFinger(ort), sekunden: 1 });
-      expect(namen).toEqual(['teller', 'lachs-nigiri']);
+      const { netz, namen } = zeige(STAENDE.bereit(), { gezogen: amFinger(ort), sekunden: 1 });
+      expect(namen).toEqual(['lachs-nigiri']);
       const nigiri = netz('lachs-nigiri')!;
       nah(oben(nigiri, kamera), ort);
       // Auf dem Bildschirm, am Rand durch die Perspektive bis 8 % daneben.
       expect(Math.abs(aufDemSchirm(nigiri, kamera) - 14)).toBeLessThan(14 * 0.08);
       expect(nigiri.rotation.y).toBe(0);
-      nah(mitteImBild(tisch[0]!, kamera), TELLER.ort);
     }
   });
 
-  test('es schwebt 2 über dem Höchsten: den Schüsseln, oder dem Nigiri, das schon auf der Ablage liegt', () => {
+  test('es schwebt 2 über dem Höchsten auf dem Lack, dem Mülleimer mit seinen 11', () => {
     const fuss = (stand: Spielstand) => fussVon(baue().zeige(stand, { gezogen: amFinger([8, 4]) }).netz('lachs-nigiri')!);
-    const leer: Spielstand = { ...STAENDE.bereit(), zutatenreihe: [null, null, null] };
-    // Die leere Schüssel ist 5 hoch, mit der höchsten Füllung Reis reicht sie bis 11.
-    expect(fuss(leer)).toBeCloseTo(5 + 2, 5);
-    expect(fuss(mitAblage(leer))).toBeCloseTo(2 + 14 * (14 / 34) + 2, 5);
-    expect(fuss(STAENDE.bereit())).toBeCloseTo(11 + 2, 5);
+    for (const stand of [STAENDE.bereit(), mitAblage(STAENDE.bereit())]) expect(fuss(stand)).toBeCloseTo(11 + 2, 5);
   });
 
-  test('beim Aufnehmen hebt es sich vom Teller und schrumpft in 0,1 Sekunden', () => {
+  test('beim Aufnehmen hebt es sich vom Lack und schrumpft in 0,1 Sekunden', () => {
     const { zeige, kamera } = baue();
     zeige(STAENDE.bereit());
     const bei = (sekunden: number) => zeige(STAENDE.bereit(), { gezogen: amFinger([8, 4]), sekunden }).netz('lachs-nigiri')!;
     const start = bei(0);
-    nah(oben(start, kamera), TELLER.ort, 1);
+    nah(oben(start, kamera), VOR_DEM_CHEF, 1);
     expect(breiteVon(start)).toBeGreaterThan(32);
     const halb = bei(zeiten.aufnehmen / 2);
     expect(breiteVon(halb)).toBeLessThan(28);
@@ -276,7 +236,7 @@ describe('Fertiges ziehen', () => {
     expect(zeige(STAENDE.bereit()).umrisse).toHaveLength(0);
   });
 
-  test('ohne Ablegen zurück: in 0,2 Sekunden klein vom Finger auf den Teller, wieder in voller Größe und versetzt', () => {
+  test('ohne Ablegen zurück: in 0,2 Sekunden klein vom Finger vor den Chef, wieder in voller Größe und versetzt', () => {
     const { zeige, kamera } = baue();
     const stand = STAENDE.bereit([2, 1]);
     const vorher = zeige(stand);
@@ -286,7 +246,7 @@ describe('Fertiges ziehen', () => {
     zeige(stand, { gezogen: amFinger([8, 4]), sekunden: 1 });
     zeige(stand, { gezogen: amFinger([8, 4]), sekunden: 1 });
     const start = zeige(stand);
-    expect(start.namen).toEqual(['teller', 'reisballen-sauber', 'lachsscheibe']);
+    expect(start.namen).toEqual(['reisballen-sauber', 'lachsscheibe']);
     const ballen = () => zeige(stand, { sekunden: 0 }).netz('reisballen-sauber')!;
     const fuss = start.netz('reisballen-sauber')!.getWorldPosition(new Vector3());
     nah(aufDemBild(fuss.clone().setY(fuss.y + 14 * (14 / 34)), kamera), [8, 4], 1);
@@ -312,30 +272,26 @@ describe('Fertiges ziehen', () => {
     expect(drehung()).toBeCloseTo(Math.PI);
   });
 
-  test('abgelegt: vom Finger in 0,2 Sekunden in die Mulde, während der Teller nach der Uhr hinausgleitet', () => {
+  test('abgelegt: vom Finger in 0,2 Sekunden in die Mulde', () => {
     const { zeige, kamera } = baue();
     zeige(STAENDE.bereit());
     zeige(STAENDE.bereit(), { gezogen: amFinger([16, -2]), sekunden: 1 });
     zeige(STAENDE.bereit(), { gezogen: amFinger([16, -2]), sekunden: 1 });
-    const abgelegt: Ereignis[] = [{ art: 'abgelegt', rezept: 'lachs-nigiri', stuecke: 1 }];
-    const start = zeige(hinaus(0), { ereignisse: abgelegt });
-    expect(start.namen).toEqual(['teller']);
+    const danach = mitAblage(STAENDE.frei());
+    const start = zeige(danach, { ereignisse: [{ art: 'abgelegt', rezept: 'lachs-nigiri', stuecke: 1 }] });
+    expect(start.namen).toEqual([]);
     nah(oben(start.stuecke[0]!, kamera), [16, -2]);
-    const halb = zeige(hinaus(zeiten.absinken / 2), { sekunden: zeiten.absinken / 2 });
-    const unterwegs = oben(halb.stuecke[0]!, kamera);
+    const unterwegs = oben(zeige(danach, { sekunden: zeiten.absinken / 2 }).stuecke[0]!, kamera);
     expect(unterwegs[0]).toBeGreaterThan(19);
     expect(unterwegs[0]).toBeLessThan(27);
-    // Der Teller hängt an der Spielzeit und folgt nicht dem Absinken.
-    const teller = mitteImBild(halb.tisch[0]!, kamera);
-    nah(mitteImBild(baue().zeige(hinaus(zeiten.absinken / 2)).tisch[0]!, kamera), teller, 0.01);
-    const da = zeige(hinaus(zeiten.absinken), { sekunden: zeiten.absinken / 2 });
+    const da = zeige(danach, { sekunden: zeiten.absinken / 2 });
     expect(da.stuecke[0]!.position.toArray().map((wert) => wert.toFixed(4))).toEqual(['0.0000', '2.0000', '-8.0000']);
     nah(oben(da.stuecke[0]!, kamera), [29.8, -13], 0.5);
   });
 
   test('beim Gleiten herein und hinaus bleibt das Stück in seiner Mulde', () => {
     const { zeige } = baue();
-    for (const stand of [herein(0.1), herein(0.3), uebergang(STAENDE.formen(), 0.2)]) {
+    for (const stand of [STAENDE.regalZu(null, 0.1), STAENDE.regalZu(null, 0.3), uebergang(STAENDE.formen(), 0.2)]) {
       const { stuecke } = zeige(mitAblage(stand), { sekunden: 0.01 });
       expect(stuecke[0]!.position.toArray()).toEqual([0, 2, -8]);
     }
@@ -346,7 +302,6 @@ describe('Wippen', () => {
   test.each([
     ['bereit', mitAblage(STAENDE.bereit())],
     ['frei', mitAblage(STAENDE.frei())],
-    ['tellerHinaus', hinaus(0.1)],
   ])('%s: das liegende Nigiri wippt einmal, 0,2 Sekunden lang, das Brettchen nicht', (_, stand) => {
     const { zeige } = baue();
     zeige(stand);
