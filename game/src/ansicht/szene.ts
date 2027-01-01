@@ -1,15 +1,23 @@
 import { Box3, Sphere, Vector3 } from 'three';
-import { baueSzene, ladeModell, ladeSzene, palette } from '../engine/index.ts';
+import { baueSzene, inhalte, ladeModell, ladeSzene, palette } from '../engine/index.ts';
 import { type Buehne, erzeugeBuehne, erzeugeSpiegelflaeche, erzeugeVoxelmaterial } from '../grafik/index.ts';
+import { stelleGaesteAuf } from './gaeste.ts';
 
-/** Baut eine Szenendatei vollständig auf: Modelle, Kamera, Licht, Spiegelflächen. */
-export function stelleSzeneAuf(canvas: HTMLCanvasElement, id: string): Buehne {
+/**
+ * Baut eine Szenendatei vollständig auf: Modelle, Gäste auf ihren Plätzen, Kamera, Licht, Spiegelflächen.
+ * `zeigeAuftritt` stellt die Gäste in die Haltung `sekunden` nach dem ersten Bild. Davor sitzen sie.
+ */
+export function stelleSzeneAuf(canvas: HTMLCanvasElement, id: string): Buehne & { zeigeAuftritt(sekunden: number): void } {
   const daten = ladeSzene(id);
   const hintergrund = palette.farben[daten.hintergrund];
   if (!hintergrund) throw new Error(`Farbe "${daten.hintergrund}" fehlt in assets/palette.json`);
 
   const buehne = erzeugeBuehne(canvas, hintergrund.farbe);
-  const modelle = baueSzene(daten, ladeModell, palette, erzeugeVoxelmaterial());
+  const material = erzeugeVoxelmaterial();
+  const modelle = baueSzene(daten, ladeModell, palette, material);
+  // Die sitzenden Gäste zählen mit, wenn unten Licht und Schatten ausgerichtet werden.
+  const gaeste = stelleGaesteAuf(daten, inhalte.balancing.gaeste, material);
+  for (const netz of gaeste.netze) modelle.add(netz);
   buehne.szene.add(modelle);
   for (const flaeche of daten.spiegelflaechen) {
     const spiegel = erzeugeSpiegelflaeche(flaeche.breite, flaeche.tiefe, flaeche.staerke);
@@ -25,5 +33,5 @@ export function stelleSzeneAuf(canvas: HTMLCanvasElement, id: string): Buehne {
 
   const umfang = new Box3().setFromObject(modelle).getBoundingSphere(new Sphere());
   buehne.beleuchte(umfang.center, umfang.radius);
-  return buehne;
+  return Object.assign(buehne, { zeigeAuftritt: gaeste.zeige });
 }
