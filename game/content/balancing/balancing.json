@@ -132,7 +132,7 @@
       ],
       "schale": { "modell": "zahlschale", "ort": [0, 3] }
     },
-    "abkassieren": { "breite": 32, "bis": 97, "tippweg": 5 }
+    "abkassieren": { "breite": 32, "bis": 101, "tippweg": 5 }
   },
   "geld": { "sockel": 90, "trinkgeld": { "wuensche": 10, "zufall": { "von": 0, "bis": 10 } } },
   "qualitaetsstufen": [

@@ -146,7 +146,7 @@ function muenze(y: number, durchmesser: number): Flaeche[] {
 /** Maße der Blase in %B, samt Zipfel. */
 const BLASE = { breite: 16, hoehe: 14, zipfel: 2 };
 /** Platz im Inneren: die Breite, die Höhe einer Zeile allein und die von zweien, dazu ihr Abstand. */
-const INNEN = { breite: 14.2, einzeln: 6, doppelt: 4.7, abstand: 0.7 };
+const INNEN = { breite: 13.2, einzeln: 6, doppelt: 4.7, abstand: 0.7 };
 
 /** Der Umriss der Blase, um `rand` nach innen gezogen, mit Ecken in Stufen. Ihre Spitze liegt im Ursprung. */
 function umriss(rand: number, farbe: string): Flaeche[] {
