@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-057**.
+Die nächste freie Nummer ist **E-058**.
 
 ## Einträge
+
+### E-057 · 2027-01-01 · Wunsch
+Nach dem Anspielen des Probierstands 0.4.0-probe.2 (erstes Maki):
+
+> Okay ist Klasse! Für maki schneidet man den Lachs ja nochmal in Streifen. Wollen wir das umsetzen? Oder ist das doof? Würde dann 1 Lachs was sonst aufs nigiri gehen würde davor legen, schneiden dann auf den Reis schieben
+
+- Status: Rückfrage
+- Daraus wurde:
+- Anmerkung: Etappe 2 abgenommen („ist Klasse"). Neuer Wunsch als Frage: Fürs Maki eine Lachsscheibe (wie fürs Nigiri) vor die Matte legen, in Streifen schneiden, auf den Reis schieben. Empfehlung des Leads: ja, passt zum ruhigen, genauen Sushi-Machen und braucht nur Vorhandenes (Ablegen, Linie); Vorschlag: 1 Scheibe, 1 Längsschnitt, beide Streifen in einem Zug auf den Reis, Verbrauch 1 statt 2 Scheiben je Rolle. Wartet auf sein Wort.
 
 ### E-056 · 2027-01-01 · Antwort
 Auf zwei Geschmacksfragen zum Maki (1: Sollen die Teile nach jedem Schnitt ein Stück auseinanderrücken? 2: Ist die stufige Reiskante beim Ausstreichen in Ordnung, oder soll sie weicher werden?):
