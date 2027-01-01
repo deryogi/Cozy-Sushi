@@ -705,3 +705,79 @@ baue('noriblatt', 1, 60, 1, 48, (x, y, z) => {
   return zufall(Math.floor((x + 30) / 3), 0, z, 33) < 0.09 ? 'nori-glanz' : 'nori';
 });
 
+// Bambusmatte, 72 x 60 x 2: Stäbe längs der Rolle, 3 tief, dazwischen eine Fuge, und zwei Fäden außerhalb
+// des Noriblatts. In der Mitte liegt ein Stab, darauf stellt `ansicht` das Blatt.
+baue('bambusmatte', 1, 72, 2, 60, (x, y, z) => {
+  if (y === 0) return 'holz-hell';
+  if (Math.abs(Math.abs(x) - 33) < 1) return 'stoff-creme';
+  const k = Math.round(z + 29.5);
+  if (k % 4 === 3) return null;
+  // Die Stabenden sind abwechselnd um 1 kürzer.
+  if (Math.abs(x) > 35 && Math.floor(k / 4) % 2) return null;
+  return 'bambus';
+});
+
+// Der ausgestrichene Reis, 60 x 38 x 3. Die unterste Lage ist dicht, damit kein Nori durchscheint, die beiden
+// darüber geben ihm Rand und Korn. Die Ansicht zeigt davon, was schon bestrichen ist.
+baue('reisfeld', 1, 60, 3, 38, (x, y, z) => {
+  const [ax, az] = [Math.abs(x), Math.abs(z)];
+  if (ax > 29 && az > 18) return null;
+  if (y === 1 && (ax > 29 || az > 18)) return null;
+  if (y === 2) {
+    // Körnerhäufchen von 2 x 2, je Doppelspalte um 1 in der Tiefe versetzt, sonst stünden sie in Reihen.
+    const i = Math.floor((x + 30) / 2);
+    const klumpen = zufall(i, 0, Math.floor((z + 19 + (i % 2)) / 2), 35);
+    if (ax > 28 || az > 17 || klumpen > 0.42) return null;
+  }
+  return reiskorn(x, y, z);
+});
+
+// Die Bambusmatte im Rollen, 72 x 14 x 14: eine Walze aus Stäben mit zwei Fäden. Die Enden sind 4 tief offen,
+// darin sieht man die Lagen Matte, Nori, Reis und Lachs.
+baue('mattenrolle', 1, 72, 14, 14, (x, y, z) => {
+  const q = y - 6.5;
+  const r = Math.hypot(z, q);
+  if (r > 7.1) return null;
+  if (Math.abs(x) > 32 && r <= 4.3) return null;
+  if (r > 5.6) {
+    if (Math.abs(Math.abs(x) - 24) < 1) return 'stoff-creme';
+    // Zwölf Stäbe ringsum, abwechselnd getönt.
+    return Math.floor((Math.atan2(q, z) / Math.PI) * 8 + 8) % 2 ? 'holz-hinoki' : 'bambus';
+  }
+  if (r > 4.3) return 'holz-hinoki';
+  if (r > 3) return 'nori';
+  return r > 1.6 ? 'reis' : 'lachs';
+});
+
+// ---------------------------------------------------------------------------
+// Nori: Platz, Stapel, Vorrat (voxel 1), Design-Dokument 2.9 und 5
+// ---------------------------------------------------------------------------
+
+// Der quadratische Platz links unter den Schüsseln, 18 x 18 x 2. Innen liegt der Boden bei 1.
+baue('nori-platz', 1, 18, 2, 18, (x, y, z) => {
+  const [ax, az] = [Math.abs(x), Math.abs(z)];
+  if (ax > 8 && az > 8) return null;
+  if (y === 0) return ax > 8 || az > 8 ? 'holz-hell' : 'holz-hinoki';
+  return ax > 8 || az > 8 ? 'holz-hell' : null;
+});
+
+// Der Stapel, 14 x 14, je Blatt eine Lage: Die Ränder wechseln den Ton, so sieht man die Blätter.
+for (let n = 1; n <= 10; n++) {
+  baue(`nori-stapel-${n}`, 1, 14, n, 14, (x, y, z) => {
+    // Vom obersten Blatt aus gezählt: So hat jeder Stapel oben denselben hellen Rand.
+    if (Math.abs(x) > 6 || Math.abs(z) > 6) return (n - 1 - y) % 2 ? 'nori' : 'nori-glanz';
+    return zufall(Math.floor((x + 7) / 3), y, z, 33) < 0.09 ? 'nori-glanz' : 'nori';
+  });
+}
+
+// Norivorrat im obersten Fach, 58 x 18 x 7: drei Stapel mit Banderole auf einem Bambustablett.
+baue('regal-nori', 1, 58, 7, 18, (x, y, z) => {
+  if (y === 0) return Math.abs(x) > 28 && Math.abs(z) > 8 ? null : 'bambus';
+  const stapel = x - Math.round(x / 19) * 19;
+  if (Math.abs(x) > 27 || Math.abs(stapel) > 8 || Math.abs(z) > 8) return null;
+  // Die Banderole liegt über Deckel und Vorderseite, darauf ein rotes Siegel.
+  if (Math.abs(stapel) < 3 && (y === 6 || Math.abs(z) > 7)) {
+    return y === 6 && Math.abs(stapel) < 2 && Math.abs(z) < 2 ? 'lack-rot' : 'stoff-creme';
+  }
+  return y % 2 ? 'nori' : 'nori-glanz';
+});
