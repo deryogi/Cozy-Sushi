@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { Browser } from 'playwright-core';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { inhalte, texte } from '../src/engine/index.ts';
-import type { Handgriff, Ort } from '../src/schema/index.ts';
+import type { Ort } from '../src/schema/index.ts';
 import { starteBrowser } from '../tools/browser.ts';
 import { ausschnitt, lachsIn, liefereBuildAus, vergleiche } from './gebauter-stand.ts';
 import { gerade, halb, platzVon, rollstrich, setzeDichHin, zutatenFuer } from './spieler.ts';
@@ -100,7 +100,7 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
   const voll = await reihe();
   expect(await geaendert(ohneNori, voll), 'jede Zutat liegt auf ihrem Platz').toEqual(zutaten.map(({ id }) => id));
 
-  // Beim ersten Mal macht die Hilfe-Hand alles vor, auch jeden der drei Schnitte. Nur vor dem Blatt zeigt sie noch das
+  // Beim ersten Mal macht die Hilfe-Hand alles vor, auch jeden einzelnen Schnitt. Nur vor dem Blatt zeigt sie noch das
   // Nigiri (Design-Dokument 2.9), und `reihe` hat eben schon einen Finger aufgesetzt.
   let vorher = await fotografiere('zutaten');
   for (const { name, tue } of s.durchgang(maki)) {
@@ -145,30 +145,32 @@ test('Nori, Reis und Lachs holen, ein Maki und danach ein Nigiri machen, am Ende
   await seite.close();
 });
 
-test('App-Wechsel mitten im Rollen und mitten im Schnitt: Der Zwischenstand bleibt, die andere Hälfte genügt', GEDULD, async () => {
+test('App-Wechsel mitten im Lachsschnitt, im Rollen und im Schnitt durch die Rolle: Der Zwischenstand bleibt, die andere Hälfte genügt', GEDULD, async () => {
   const s = await setzeDichHin(browser, build.adresse);
   const { seite } = s;
-  const geste = <G extends Handgriff['geste']>(art: G) =>
-    maki.handgriffe.find((h): h is Extract<Handgriff, { geste: G }> => h.geste === art)!;
-  const [vorn, hinten] = rollstrich(geste('rollen'));
-  const zweiter = geste('linie').schnitte[1]!.linie;
+  /** Alles, was bei einem Handgriff aus einem Strich besteht: Zug für Zug, wie `durchgang` ihn nennt. */
+  const striche = new Map<string, [Ort, Ort]>();
+  for (const h of maki.handgriffe) {
+    if (h.geste === 'rollen') striche.set(h.id, rollstrich(h));
+    if (h.geste === 'linie') h.schnitte.forEach(({ linie }, i) => striche.set(`${h.id}-${i + 1}`, [linie.von, linie.bis]));
+  }
+  const unterbrochen = ['lachs-schneiden-1', 'rollen', 'schneiden-2'];
   /** Der alte Finger geht nach dem Wechsel noch bis ans Ende. Zählte er, wäre das Werkstück schon ein anderes. */
   const unterbrich = async (name: string, von: Ort, bis: Ort) => {
+    // Um die Mitte des Strichs liegt das Werkstück.
+    const mitte: Ort = name === 'lachs-schneiden-1' ? halb(von, bis) : [0, 0];
     const bilder = await s.unterbrich(von, halb(von, bis), bis);
-    const { anteil } = await vergleiche(seite, bilder.nachher, bilder.vorher, { nur: ausschnitt([0, 0], 76, 50) });
+    const { anteil } = await vergleiche(seite, bilder.nachher, bilder.vorher, { nur: ausschnitt(mitte, 76, 50) });
     for (const [wann, bild] of Object.entries(bilder)) writeFileSync(join(ordner, `maki-wechsel-${name}-${wann}.png`), bild);
     expect(anteil, `${name}: alles liegt noch wie vorher`).toBeLessThan(0.1);
   };
 
   await holeAlles(s);
   for (const { name, tue } of s.durchgang(maki)) {
-    if (name === 'rollen') {
-      await unterbrich(name, vorn, hinten);
-      await s.ziehe(...gerade(vorn, halb(vorn, hinten)));
-      await s.lassVergehen(1);
-    } else if (name === 'schneiden-2') {
-      await unterbrich(name, zweiter.von, zweiter.bis);
-      await s.ziehe(...gerade(halb(zweiter.von, zweiter.bis), zweiter.bis));
+    if (unterbrochen.includes(name)) {
+      const [von, bis] = striche.get(name)!;
+      await unterbrich(name, von, bis);
+      await s.ziehe(...gerade(halb(von, bis), bis));
       await s.lassVergehen(1);
     } else await tue();
   }

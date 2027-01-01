@@ -14,6 +14,8 @@ const maki = () => daten.rezepte.find((r) => r.id === 'lachs-maki')!;
 function handgriff<G extends Handgriff['geste']>(geste: G, rezept = nigiri()) {
   return rezept.handgriffe.find((h): h is Extract<Handgriff, { geste: G }> => h.geste === geste)!;
 }
+/** Die Schnitte durch die Rolle. Das Maki schneidet vorher schon den Lachs. */
+const rollenschnitte = () => maki().handgriffe.find((h): h is Extract<Handgriff, { geste: 'linie' }> => h.id === 'schneiden')!.schnitte;
 const zutat = (id: string) => daten.zutaten.zutaten.find((z) => z.id === id)!;
 /** Nur, was durch die Änderung dazukam: Welche Modelle gerade wirklich fehlen, ändert sich laufend. */
 function neuOhneModell() {
@@ -120,10 +122,10 @@ test.each<[string, () => void]>([
   ['rezepte/lachs-nigiri: werkstuecke.nigiri', () => (nigiri().werkstuecke.nigiri![1]!.modell = 'tippfehler')],
   ['rezepte/lachs-maki: reis-verteilen.haufen', () => (handgriff('ausstreichen', maki()).haufen = 'tippfehler')],
   ['rezepte/lachs-maki: rollen.rolle', () => (handgriff('rollen', maki()).rolle = 'tippfehler')],
-  ['rezepte/lachs-maki: schneiden.schnitte', () => (handgriff('linie', maki()).schnitte[1]!.modell = 'tippfehler')],
+  ['rezepte/lachs-maki: schneiden.schnitte', () => (rollenschnitte()[1]!.modell = 'tippfehler')],
   [
     'rezepte/lachs-maki: rollen.wird; rezepte/lachs-maki: schneiden.schnitte',
-    () => (handgriff('rollen', maki()).wird = handgriff('linie', maki()).schnitte[0]!.modell = 'tippfehler'),
+    () => (handgriff('rollen', maki()).wird = rollenschnitte()[0]!.modell = 'tippfehler'),
   ],
 ])('ein Tippfehler im Modell erscheint mit seiner Fundstelle: %s', (stelle, vertippe) => {
   vertippe();
