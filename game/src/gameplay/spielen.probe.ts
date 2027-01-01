@@ -62,6 +62,25 @@ export function beiHandgriff(inhalte: Inhalte, handgriff: string): Spiel {
   throw new Error(`Handgriff "${handgriff}" gibt es nicht`);
 }
 
+/** Aus der Lage `frei`: ein ganzes Nigiri, alles sauber, bis der Teller am Ruheplatz steht. */
+export function macheNigiri(inhalte: Inhalte, spiel: Spiel): void {
+  const { ablauf } = inhalte.balancing;
+  spiel.eingabe({ art: 'durchgangBeginnen', rezept: NIGIRI });
+  for (const mache of Object.values(HANDGRIFFE)) {
+    spiel.vergehen(ablauf.uebergang);
+    mache(inhalte, spiel);
+  }
+  // Mehr als Blüten und Gleiten je dauern: Danach läuft nichts mehr.
+  spiel.vergehen(1000);
+}
+
+/** Ein neues Spiel, in dem das erste Nigiri fertig vor dem Chef liegt. */
+export function bereit(inhalte: Inhalte): Spiel {
+  const spiel = erzeugeSpiel(inhalte, null, 1);
+  macheNigiri(inhalte, spiel);
+  return spiel;
+}
+
 /** Wie beim Laden: Der Stand geht durch JSON und muss das Schema bestehen. Wirft sonst. */
 export function geladen(spiel: Spiel): Spielstand {
   return Spielstand.parse(JSON.parse(JSON.stringify(spiel.stand)));

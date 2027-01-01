@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { leseInhalte } from '../../tools/inhalte-lesen.ts';
-import { type Eingabe, lage, type Lage, type Ort, type Spiel, Spielstand } from '../schema/index.ts';
+import { type Eingabe, type Ereignis, type Inhalte, lage, type Lage, type Ort, type Spiel, Spielstand } from '../schema/index.ts';
 import { erzeugeSpiel } from './index.ts';
 import { NIGIRI } from './spielen.probe.ts';
 
@@ -18,32 +18,45 @@ function zufallsfolge(start: number): () => number {
   };
 }
 
-type Aufnahme = { stand: Spielstand; lage: Lage };
+type Stueck = Spielstand['ablage'][number];
+/** `gemacht`: jedes Stück, das in diesem Spiel bisher fertig wurde, in der Reihenfolge des Fertigwerdens. */
+type Aufnahme = { eingabe: Eingabe['art'] | null; ereignisse: Ereignis[]; stand: Spielstand; lage: Lage; gemacht: Stueck[] };
+
+/** Auf dem Platz der Sorte, die vor dem Chef liegt, ist nichts mehr frei: Weiter geht es dort nicht. */
+function haengtFest({ balancing }: Inhalte, { vorDemChef, ablage }: Spielstand): boolean {
+  if (!vorDemChef) return false;
+  const platz = balancing.ablage.plaetze.find((p) => p.rezept === vorDemChef.rezept)!;
+  return ablage.filter((s) => s.rezept === vorDemChef.rezept).length >= platz.stuecke.length;
+}
 
 /**
  * Wildes Spielen: Tipps, Züge, Kreise, Abbrüche und Zeitschritte in zufälliger Reihenfolge, oft in der Nähe dessen,
- * worauf es ankommt, oft daneben. Nach jedem Aufruf wird der Stand festgehalten. Liegt Fertiges vor dem Chef,
- * beginnt ein neues Spiel, denn ohne Ablage geht es dort nicht weiter.
+ * worauf es ankommt, oft daneben. Nach jedem Aufruf wird der Stand festgehalten. Ist die Ablage voll und vor dem Chef
+ * liegt wieder etwas, geht es eine Weile so weiter, dann beginnt ein neues Spiel.
  */
-function wildesSpielen(start: number, schritte: number): Aufnahme[] {
+function wildesSpielen(daten: Inhalte, start: number, schritte: number): Aufnahme[] {
   const zufall = zufallsfolge(start);
-  let spiel: Spiel = erzeugeSpiel(inhalte, null, start);
+  let spiel: Spiel = erzeugeSpiel(daten, null, start);
+  let gemacht: Stueck[] = [];
   const aufnahmen: Aufnahme[] = [];
-  const merke = () => aufnahmen.push({ stand: spiel.stand, lage: lage(spiel.stand) });
-  const gib = (eingabe: Eingabe) => {
-    spiel.eingabe(eingabe);
-    merke();
+  const merke = (ereignisse: Ereignis[], eingabe: Eingabe['art'] | null = null) => {
+    for (const e of ereignisse) {
+      if (e.art !== 'durchgangFertig') continue;
+      const { stuecke } = daten.rezepte.find((r) => r.id === e.rezept)!.ergibt;
+      gemacht = [...gemacht, ...Array.from({ length: stuecke }, () => ({ rezept: e.rezept, qualitaet: e.qualitaet }))];
+    }
+    aufnahmen.push({ eingabe, ereignisse, stand: spiel.stand, lage: lage(spiel.stand), gemacht });
   };
-  const warte = (sekunden: number) => {
-    spiel.vergehen(sekunden);
-    merke();
-  };
+  const gib = (eingabe: Eingabe) => merke(spiel.eingabe(eingabe), eingabe.art);
+  const warte = (sekunden: number) => merke(spiel.vergehen(sekunden));
   const wuerfel = <T>(liste: T[]): T => liste[Math.floor(zufall() * liste.length)]!;
   const irgendwo = (): Ort => [zufall() * 140 - 70, zufall() * 120 - 60];
-  const ziel = (): Ort => {
-    const [x, y] = wuerfel<Ort>([[0, -30], [0, -26], [0, 10], [0, 0], [0, 6], [-10, 0], [10, 0], irgendwo()]);
-    return [x + zufall() * 16 - 8, y + zufall() * 16 - 8];
-  };
+  const nahe = ([x, y]: Ort): Ort => [x + zufall() * 16 - 8, y + zufall() * 16 - 8];
+  // Der Teller am Ruheplatz, und wo der Finger die Mitte des Fertigen auf die Ablage bringt
+  const teller: Ort = [-14, -14];
+  const ablage: Ort = [30, -14];
+  const ziel = (): Ort =>
+    nahe(wuerfel<Ort>([[0, -30], [0, -26], [0, 10], [0, 0], [0, 6], [-10, 0], [10, 0], teller, ablage, irgendwo()]));
   while (aufnahmen.length < schritte) {
     const wurf = zufall();
     if (wurf < 0.06) gib({ art: 'durchgangBeginnen', rezept: wuerfel([NIGIRI, NIGIRI, 'gurken-maki', 'nichts']) });
@@ -58,29 +71,61 @@ function wildesSpielen(start: number, schritte: number): Aufnahme[] {
       gib({ art: 'aufsetzen', ort: kreis(0) });
       const laenge = Math.floor(zufall() * 60);
       for (let i = 1; i < laenge; i++) gib({ art: 'ziehen', ort: kreis(i) });
-    } else if (lage(spiel.stand) === 'bereit') {
-      spiel = erzeugeSpiel(inhalte, null, start);
+    } else if (wurf < 0.98) {
+      // Ein ganzer Zug in einem, oft vom Teller zur Ablage: So kommt das wilde Spielen auch dorthin weit genug.
+      const vomTeller = zufall() < 0.3;
+      gib({ art: 'aufsetzen', ort: vomTeller ? nahe(teller) : ziel() });
+      gib({ art: 'ziehen', ort: vomTeller ? nahe(ablage) : ziel() });
+      gib({ art: 'absetzen' });
+    } else if (wurf > 0.99 && haengtFest(daten, spiel.stand)) {
+      spiel = erzeugeSpiel(daten, null, start);
+      gemacht = [];
     }
   }
   return aufnahmen;
 }
 
-const aufnahmen = [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(start, 6000));
+const spieleMit = (daten: Inhalte) => [1, 2, 3, 4, 5].flatMap((start) => wildesSpielen(daten, start, 12000));
+const aufnahmen = spieleMit(inhalte);
+
+// Beim Nigiri ist es ein Stück auf einen Platz. Drei Stücke auf zwei Plätze kommen nur zum Teil hinüber.
+const dreiAufZwei = structuredClone(inhalte);
+dreiAufZwei.rezepte.find((r) => r.id === NIGIRI)!.ergibt.stuecke = 3;
+dreiAufZwei.balancing.ablage.plaetze[0]!.stuecke = [[23, -4], [37, -4]];
+
+const ablageSpiele = [
+  { daten: inhalte, aufnahmen },
+  { daten: dreiAufZwei, aufnahmen: spieleMit(dreiAufZwei) },
+];
 const rezeptVon = (id: string) => inhalte.rezepte.find((r) => r.id === id);
 const fertige = (stand: Spielstand) => stand.durchgang ?? stand.vorDemChef;
 
 // Architektur, „Was die Regeln nie erzeugen dürfen": je Punkt ein Test über alles, was beim wilden Spielen entsteht.
 describe('was die Regeln nie erzeugen dürfen', () => {
   test('das wilde Spielen kommt überall vorbei', () => {
-    expect(new Set(aufnahmen.map((a) => a.lage))).toEqual(new Set(['frei', 'uebergang', 'handgriff', 'blueten', 'zumRuheplatz', 'bereit']));
+    expect(new Set(aufnahmen.map((a) => a.lage))).toEqual(
+      new Set(['frei', 'uebergang', 'handgriff', 'blueten', 'zumRuheplatz', 'bereit', 'tellerHinaus']),
+    );
     const nummern = new Set(aufnahmen.filter((a) => a.stand.durchgang?.zwischenstand).map((a) => a.stand.durchgang!.handgriffe.length));
     expect(nummern).toEqual(new Set([0, 1, 2, 3]));
     const noten = new Set(aufnahmen.flatMap((a) => fertige(a.stand)?.handgriffe.map((h) => h.note) ?? []));
     expect(noten).toEqual(new Set(['sauber', 'ordentlich', 'eigenwillig']));
   });
 
+  test('das wilde Spielen legt ab, auch zum Teil, und versucht es bei vollem Platz', () => {
+    for (const spiele of ablageSpiele) {
+      const ereignisse = spiele.aufnahmen.flatMap((a) => a.ereignisse);
+      expect(ereignisse.filter((e) => e.art === 'abgelegt').length).toBeGreaterThan(5);
+      // Wippen beim Loslassen: Das Fertige war über der Ablage, und der Platz war voll.
+      const abgewiesen = spiele.aufnahmen.filter((a) => a.eingabe === 'absetzen' && a.ereignisse[0]?.art === 'ablageWippt');
+      expect(abgewiesen.length).toBeGreaterThan(5);
+    }
+    const teile = ablageSpiele[1]!.aufnahmen.filter((a) => a.stand.vorDemChef && a.stand.vorDemChef.stuecke < 3);
+    expect(teile.length).toBeGreaterThan(0);
+  });
+
   test('jeder Stand besteht das Schema', () => {
-    const ungueltig = aufnahmen.filter(({ stand }) => !Spielstand.safeParse(JSON.parse(JSON.stringify(stand))).success);
+    const ungueltig = ablageSpiele.flatMap((s) => s.aufnahmen).filter(({ stand }) => !Spielstand.safeParse(JSON.parse(JSON.stringify(stand))).success);
     expect(ungueltig).toEqual([]);
   });
 
@@ -90,10 +135,27 @@ describe('was die Regeln nie erzeugen dürfen', () => {
   });
 
   test('mehr Stücke einer Sorte auf der Ablage, als ihr Platz Orte hat', () => {
-    for (const { stand } of aufnahmen) {
-      for (const platz of balancing.ablage.plaetze) {
-        expect(stand.ablage.filter((s) => s.rezept === platz.rezept).length).toBeLessThanOrEqual(platz.stuecke.length);
+    for (const { daten, aufnahmen } of ablageSpiele) {
+      for (const platz of daten.balancing.ablage.plaetze) {
+        const meiste = Math.max(...aufnahmen.map(({ stand }) => stand.ablage.filter((s) => s.rezept === platz.rezept).length));
+        expect(meiste).toBeLessThanOrEqual(platz.stuecke.length);
       }
+    }
+  });
+
+  test('ein Stück zugleich vor dem Chef und auf der Ablage, oder eines, das verschwindet', () => {
+    for (const { aufnahmen } of ablageSpiele) {
+      const falsch = aufnahmen.filter(
+        ({ stand, gemacht }) => stand.ablage.length + (stand.vorDemChef?.stuecke ?? 0) !== gemacht.length,
+      );
+      expect(falsch.slice(0, 1)).toEqual([]);
+    }
+  });
+
+  // Auf die Ablage kommt nur, was ein abgeschlossener Durchgang ergeben hat, mit seiner Qualität.
+  test('ein unfertiges Stück auf der Ablage', () => {
+    for (const { aufnahmen } of ablageSpiele) {
+      for (const { stand, gemacht } of aufnahmen) expect(stand.ablage).toEqual(gemacht.slice(0, stand.ablage.length));
     }
   });
 

@@ -14,6 +14,7 @@ import {
   type Ort,
   type Spielstand,
 } from '../schema/index.ts';
+import { nachDemAblegen, passendeStuecke, trifftBrettchen } from './ablage.ts';
 import { vergangen } from './ablauf.ts';
 import { abstand, aufLaenge, begrenzeAufArbeitsflaeche } from './geometrie.ts';
 import { greift, losgelassen, schwebeOrt } from './gesten/ablegen.ts';
@@ -29,10 +30,11 @@ type Zwischenstand = NonNullable<Durchgang['zwischenstand']>;
 type Art<G extends Handgriff['geste']> = Extract<Handgriff, { geste: G }>;
 
 /**
- * Was der aufliegende Finger beim Aufsetzen ergriffen hat, sonst null. Endet der Handgriff, ist es weg:
- * Dann bewirkt der Finger bis zum nächsten Aufsetzen nichts mehr.
+ * Was der aufliegende Finger beim Aufsetzen ergriffen hat, sonst null: den Gegenstand des Handgriffs `ablegen`,
+ * das `fertige` auf dem Teller oder den Kreis. Endet der Handgriff, ist es weg: Dann bewirkt der Finger bis zum
+ * nächsten Aufsetzen nichts mehr.
  */
-type Griff = { geste: 'ablegen'; aufsetzOrt: Ort } | { geste: 'kreisen'; zuletzt: Ort };
+type Griff = { geste: 'ablegen' | 'fertiges'; aufsetzOrt: Ort } | { geste: 'kreisen'; zuletzt: Ort };
 
 export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallsstart) => {
   const { rezepte, balancing } = inhalte;
@@ -148,6 +150,40 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     return [teilschritt, ...beende(mittel, noteFuer(mittel, grenzwerte.tippen))];
   }
 
+  /** Nach dem Loslassen des Fertigen: Über der Ablage kommt es hinüber, soweit Platz ist, sonst bleibt alles. */
+  function legeAufDieAblage(mitte: Ort): Ereignis[] {
+    const { ablage } = balancing;
+    if (abstand(ablage.ort, mitte) > ablage.fangbereich) return [];
+    const { rezept } = stand.vorDemChef!;
+    const anzahl = passendeStuecke(stand, ablage);
+    if (!anzahl) return [{ art: 'ablageWippt', rezept }];
+    stand = nachDemAblegen(stand, anzahl);
+    return [{ art: 'abgelegt', rezept, stuecke: anzahl }];
+  }
+
+  /**
+   * Aufsetzen ohne offenen Handgriff: den Teller mit dem Fertigen aufnehmen oder an die Ablage stoßen.
+   * Während eines Übergangs, der Blüten und des Gleitens zum Ruheplatz zählt der Finger nicht.
+   */
+  function fasseZwischenDurchgaengen(ort: Ort): Ereignis[] {
+    const jetzt = lage(stand);
+    const { teller } = balancing.vorDemChef;
+    if (jetzt === 'bereit' && greift(ort, teller.ruheplatz, teller.durchmesser / 2)) {
+      const passend = passendeStuecke(stand, balancing.ablage);
+      griff = { geste: 'fertiges', aufsetzOrt: ort };
+      gezogen = {
+        was: 'fertiges',
+        ort: schwebeOrt(ort, gesten.ablegenSchwebehoehe),
+        ziel: passend ? { art: 'ablage', stuecke: passend } : null,
+      };
+      return [];
+    }
+    const anfassbar = jetzt === 'frei' || jetzt === 'bereit' || jetzt === 'tellerHinaus';
+    const [vorderstes] = stand.ablage;
+    if (!anfassbar || !vorderstes || !trifftBrettchen(ort, balancing.ablage)) return [];
+    return [{ art: 'ablageWippt', rezept: vorderstes.rezept }];
+  }
+
   /** Die Berührung ist vorbei, nichts hängt mehr am Finger. */
   function loseFinger(): void {
     finger = null;
@@ -159,7 +195,7 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     loseFinger();
     finger = ort;
     const jetzt = offen();
-    if (!jetzt) return [];
+    if (!jetzt) return fasseZwischenDurchgaengen(ort);
     const { durchgang, handgriff } = jetzt;
     switch (handgriff.geste) {
       case 'kreisen':
@@ -185,20 +221,21 @@ export const erzeugeSpiel: ErzeugeSpiel = (inhalte: Inhalte, geladen, zufallssta
     // Ohne Aufsetzen davor, etwa nach `abbrechen`, gibt es keinen zählenden Finger.
     if (!finger) return [];
     finger = ort;
-    if (griff?.geste === 'ablegen') {
-      gezogen = { was: 'gegenstand', ort: schwebeOrt(ort, gesten.ablegenSchwebehoehe) };
-    } else if (griff?.geste === 'kreisen') {
+    if (griff?.geste === 'kreisen') {
       const von = griff.zuletzt;
       griff = { geste: 'kreisen', zuletzt: ort };
       return kreise(offen()!.handgriff as Art<'kreisen'>, von, ort);
     }
+    if (gezogen) gezogen = { ...gezogen, ort: schwebeOrt(ort, gesten.ablegenSchwebehoehe) };
     return [];
   }
 
   function setzeAb(): Ereignis[] {
-    const ort = griff?.geste === 'ablegen' ? losgelassen(griff.aufsetzOrt, finger!, gesten) : null;
+    const traegt = griff && griff.geste !== 'kreisen' ? griff : null;
+    const mitte = traegt ? losgelassen(traegt.aufsetzOrt, finger!, gesten) : null;
     loseFinger();
-    return ort ? legeAb(offen()!.handgriff as Art<'ablegen'>, ort) : [];
+    if (!mitte) return [];
+    return traegt!.geste === 'fertiges' ? legeAufDieAblage(mitte) : legeAb(offen()!.handgriff as Art<'ablegen'>, mitte);
   }
 
   function beginne(id: string): Ereignis[] {
