@@ -857,48 +857,43 @@ gaesteteller(
   ),
 );
 
-// Tellerstapel, 16 x 16: drei Teller. Jeder hat einen eingerückten Fuß in Blau und darüber eine helle Kante, so
-// zählt man sie von vorn. Obenauf der Rand wie beim Teller des Gasts.
+// Tellerstapel, 16 x 16: drei Teller. An der Seite wechseln helle Kante und Blau, so zählt man sie von vorn. Eine
+// eingerückte Fuge sähe man von schräg oben nicht. Obenauf der Rand wie beim Teller des Gasts.
 baue('tellerstapel', 1, 16, 7, 16, (x, y, z) => {
   const [ax, az] = [Math.abs(x), Math.abs(z)];
   const rand = Math.max(ax, az);
-  if (y < 6 && y % 2 === 0) return rand > 6 ? null : 'porzellan';
+  if (y === 0) return rand > 6 ? null : 'porzellan';
   if (ecke(ax, az, 8)) return null;
   const aussen = rand > 7 || ecke(ax, az, 7);
   if (y === 6) return aussen ? 'porzellan-rand' : null;
-  if (aussen) return 'porzellan-rand';
+  if (aussen) return y % 2 ? 'porzellan-rand' : 'porzellan';
   return y === 5 && rand === 5.5 && Math.min(ax, az) < 5 ? 'porzellan-hell' : 'porzellan';
 });
 
-// Mülleimer aus Holz, 16 breit, 8 tief: von schräg oben ein runder Eimer. Dauben, zwei dunkle Reifen, an den Seiten
-// zwei Ösen. Zu liegt ein dunkler Deckel mit hellem Knopf darauf. Offen steht der Deckel hinten, innen ist es dunkel.
-// Das offene Modell ist im Raster um 2 nach hinten und vorn größer, so bleibt der Eimer am selben Ort.
+// Mülleimer aus Holz, 16 breit, 6 tief, mit Knopf 11 hoch: mehr Wand als Deckel, sonst liest er sich als Scheibe.
+// Dauben, zwei Metallreifen, ein Deckel mit dunklem Rand und Griff. Offen steht der Deckel hinten, innen ist es
+// dunkel. Das offene Raster ist hinten und vorn um je 1 größer, so bleibt der Eimer am selben Ort.
 {
   const oval = (x, z, a, b) => (x / a) ** 2 + (z / b) ** 2 <= 1;
   const eimer = (x, y, z) => {
-    const schmal = y < 2 ? 1 : 0;
-    const [a, b] = [7.6 - schmal, 4.2 - schmal / 2];
-    if (Math.abs(x) === 7.5 && Math.abs(z) < 1 && (y === 4 || y === 5)) return 'nacht';
-    if (!oval(x, z, a, b)) return null;
-    if (y === 1 || y === 5) return 'holz-dunkel';
+    const schmal = y < 3 ? 1 : 0;
+    if (!oval(x, z, 8 - schmal, 3.4)) return null;
+    if (y === 1 || y === 7) return 'stahl';
     return rest(Math.floor((x + 8) / 2), 2) ? 'holz-hell' : 'holz-hinoki';
   };
-  baue('muell', 1, 16, 10, 8, (x, y, z) => {
-    if (y < 7) return eimer(x, y, z);
-    if (y === 7) return oval(x, z, 8, 4.5) ? (oval(x, z, 6, 3) ? 'holz-hell' : 'holz-dunkel') : null;
-    return Math.abs(x) < (y === 8 ? 1 : 2) && Math.abs(z) < 1 ? 'holz-hinoki' : null;
+  baue('muell', 1, 16, 11, 6, (x, y, z) => {
+    if (y < 9) return eimer(x, y, z);
+    if (y === 9) return oval(x, z, 7.6, 3.2) ? (oval(x, z, 5.6, 2) ? 'holz-hell' : 'holz-dunkel') : null;
+    return Math.abs(x) < 2 && Math.abs(z) < 1 ? 'holz-dunkel' : null;
   });
-  baue('muell-offen', 1, 16, 14, 12, (x, y, z) => {
-    // Der Deckel, hochgeklappt: seine helle Unterseite schaut zum Spieler.
-    if (z === -4.5 || z === -3.5) {
-      const imDeckel = oval(x, y - 10, 7.6, 3.8);
-      if (imDeckel && y >= 7) {
-        if (z === -4.5) return 'holz-dunkel';
-        return oval(x, y - 10, 6, 2.6) ? 'holz-hinoki' : 'holz-dunkel';
-      }
+  baue('muell-offen', 1, 16, 16, 8, (x, y, z) => {
+    // Der Deckel, hochgeklappt: seine Unterseite schaut zum Spieler.
+    if (z === -3.5 && y >= 9) {
+      if (!oval(x, y + 0.5 - 12.5, 7.6, 3.6)) return null;
+      return oval(x, y + 0.5 - 12.5, 5.6, 2.4) ? 'holz-hinoki' : 'holz-dunkel';
     }
-    if (y >= 7) return null;
-    if (y >= 3 && oval(x, z, 6, 3)) return y === 3 ? 'nacht' : null;
+    if (y >= 9) return null;
+    if (y >= 5 && oval(x, z, 6, 2.2)) return y === 5 ? 'nacht' : null;
     return eimer(x, y, z);
   });
 }

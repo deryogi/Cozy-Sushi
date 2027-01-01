@@ -1,105 +1,93 @@
 {
   "id": "muell",
   "voxel": 1,
-  "farben": {"a":"holz-hell","b":"holz-hinoki","c":"holz-dunkel","d":"nacht"},
+  "farben": {"a":"holz-hell","b":"holz-hinoki","c":"stahl","d":"holz-dunkel"},
   "schichten": [
     [
-      "......aabb......",
       "...abbaabbaab...",
       "..aabbaabbaabb..",
       ".baabbaabbaabba.",
       ".baabbaabbaabba.",
       "..aabbaabbaabb..",
-      "...abbaabbaab...",
-      "......aabb......"
-    ],
-    [
-      "......cccc......",
-      "...cccccccccc...",
-      "..cccccccccccc..",
-      ".cccccccccccccc.",
-      ".cccccccccccccc.",
-      "..cccccccccccc..",
-      "...cccccccccc...",
-      "......cccc......"
-    ],
-    [
-      "....bbaabbaa....",
-      "..aabbaabbaabb..",
-      ".baabbaabbaabba.",
-      "bbaabbaabbaabbaa",
-      "bbaabbaabbaabbaa",
-      ".baabbaabbaabba.",
-      "..aabbaabbaabb..",
-      "....bbaabbaa...."
-    ],
-    [
-      "....bbaabbaa....",
-      "..aabbaabbaabb..",
-      ".baabbaabbaabba.",
-      "bbaabbaabbaabbaa",
-      "bbaabbaabbaabbaa",
-      ".baabbaabbaabba.",
-      "..aabbaabbaabb..",
-      "....bbaabbaa...."
-    ],
-    [
-      "....bbaabbaa....",
-      "..aabbaabbaabb..",
-      ".baabbaabbaabba.",
-      "dbaabbaabbaabbad",
-      "dbaabbaabbaabbad",
-      ".baabbaabbaabba.",
-      "..aabbaabbaabb..",
-      "....bbaabbaa...."
-    ],
-    [
-      "....cccccccc....",
-      "..cccccccccccc..",
-      ".cccccccccccccc.",
-      "dccccccccccccccd",
-      "dccccccccccccccd",
-      ".cccccccccccccc.",
-      "..cccccccccccc..",
-      "....cccccccc...."
-    ],
-    [
-      "....bbaabbaa....",
-      "..aabbaabbaabb..",
-      ".baabbaabbaabba.",
-      "bbaabbaabbaabbaa",
-      "bbaabbaabbaabbaa",
-      ".baabbaabbaabba.",
-      "..aabbaabbaabb..",
-      "....bbaabbaa...."
+      "...abbaabbaab..."
     ],
     [
       "...cccccccccc...",
-      ".ccccaaaaaacccc.",
-      "cccaaaaaaaaaaccc",
-      "ccaaaaaaaaaaaacc",
-      "ccaaaaaaaaaaaacc",
-      "cccaaaaaaaaaaccc",
-      ".ccccaaaaaacccc.",
+      "..cccccccccccc..",
+      ".cccccccccccccc.",
+      ".cccccccccccccc.",
+      "..cccccccccccc..",
       "...cccccccccc..."
     ],
     [
-      "................",
-      "................",
-      "................",
-      ".......bb.......",
-      ".......bb.......",
-      "................",
-      "................",
-      "................"
+      "...abbaabbaab...",
+      "..aabbaabbaabb..",
+      ".baabbaabbaabba.",
+      ".baabbaabbaabba.",
+      "..aabbaabbaabb..",
+      "...abbaabbaab..."
+    ],
+    [
+      "...abbaabbaab...",
+      ".baabbaabbaabba.",
+      "bbaabbaabbaabbaa",
+      "bbaabbaabbaabbaa",
+      ".baabbaabbaabba.",
+      "...abbaabbaab..."
+    ],
+    [
+      "...abbaabbaab...",
+      ".baabbaabbaabba.",
+      "bbaabbaabbaabbaa",
+      "bbaabbaabbaabbaa",
+      ".baabbaabbaabba.",
+      "...abbaabbaab..."
+    ],
+    [
+      "...abbaabbaab...",
+      ".baabbaabbaabba.",
+      "bbaabbaabbaabbaa",
+      "bbaabbaabbaabbaa",
+      ".baabbaabbaabba.",
+      "...abbaabbaab..."
+    ],
+    [
+      "...abbaabbaab...",
+      ".baabbaabbaabba.",
+      "bbaabbaabbaabbaa",
+      "bbaabbaabbaabbaa",
+      ".baabbaabbaabba.",
+      "...abbaabbaab..."
+    ],
+    [
+      "...cccccccccc...",
+      ".cccccccccccccc.",
+      "cccccccccccccccc",
+      "cccccccccccccccc",
+      ".cccccccccccccc.",
+      "...cccccccccc..."
+    ],
+    [
+      "...abbaabbaab...",
+      ".baabbaabbaabba.",
+      "bbaabbaabbaabbaa",
+      "bbaabbaabbaabbaa",
+      ".baabbaabbaabba.",
+      "...abbaabbaab..."
+    ],
+    [
+      "...dddddddddd...",
+      ".dddaaaaaaaaddd.",
+      "dddaaaaaaaaaaddd",
+      "dddaaaaaaaaaaddd",
+      ".dddaaaaaaaaddd.",
+      "...dddddddddd..."
     ],
     [
       "................",
       "................",
-      "................",
-      "......bbbb......",
-      "......bbbb......",
-      "................",
+      "......dddd......",
+      "......dddd......",
       "................",
       "................"
     ]
