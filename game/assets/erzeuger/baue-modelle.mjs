@@ -66,6 +66,20 @@ baue('teller', 1, 44, 3, 44, (x, y, z) => {
   return d > 20.9 ? 'porzellan-rand' : 'porzellan';
 });
 
+// Reis und Lachs sehen in jedem Modell gleich aus: dieselbe Körnung, dieselben Fettstreifen.
+const reiskorn = (x, y, z) => (zufall(x, y, z, 2) < 0.2 ? 'reis-schatten' : 'reis');
+// Schräge, leicht gebogene Bänder.
+const lachsfarbe = (x, z) => {
+  const s = rest(x + 0.75 * z + 0.04 * z * z + 2, 7.5);
+  return s < 1.1 ? 'lachs-fett' : s < 2.2 ? 'lachs-hell' : 'lachs';
+};
+// Umriss der Scheibe in der Aufsicht, 34 x 16, mit schrägen Enden.
+const imFisch = (x, z) => {
+  const schraeg = x - 0.3 * z;
+  return Math.abs(z) < 8 && Math.abs(schraeg) < 15 && !(Math.abs(schraeg) > 13 && Math.abs(z) > 6);
+};
+const fischdicke = (x, z) => (Math.abs(x) < 11 && Math.abs(z) < 5 ? 4 : 3);
+
 // Lachs-Nigiri: Reisballen 32 x 16, darauf die Scheibe 34 x 16, die an den Enden herabhängt.
 {
   const reis = (x, y, z) => {
@@ -76,25 +90,138 @@ baue('teller', 1, 44, 3, 44, (x, y, z) => {
   // Unterseite der Scheibe: liegt in der Mitte auf, hängt an Enden und Seiten herab.
   const fischUnten = (x, z) =>
     Math.floor(10 - 3.8 * (Math.max(0, Math.abs(x) - 8) / 9) ** 1.8 - 1.2 * (Math.max(0, Math.abs(z) - 3) / 4.5) ** 2);
-  const imFisch = (x, z) => {
-    const schraeg = x - 0.3 * z;
-    return Math.abs(z) < 8 && Math.abs(schraeg) < 15 && !(Math.abs(schraeg) > 13 && Math.abs(z) > 6);
-  };
   baue('lachs-nigiri', 1, 36, 14, 18, (x, y, z) => {
     const unten = fischUnten(x, z);
-    if (imFisch(x, z)) {
-      const dick = Math.abs(x) < 11 && Math.abs(z) < 5 ? 4 : 3;
-      if (y >= unten && y < unten + dick) {
-        // Fettstreifen: schräge, leicht gebogene Bänder.
-        const s = rest(x + 0.75 * z + 0.04 * z * z + 2, 7.5);
-        if (s < 1.1) return 'lachs-fett';
-        if (s < 2.2) return 'lachs-hell';
-        return 'lachs';
-      }
-    }
+    if (imFisch(x, z) && y >= unten && y < unten + fischdicke(x, z)) return lachsfarbe(x, z);
     // Der Reis endet überall unter der Scheibe, auch dort, wo er seitlich hervorschaut.
     if (y >= unten || !reis(x, y, z)) return null;
-    return zufall(x, y, z, 2) < 0.2 ? 'reis-schatten' : 'reis';
+    return reiskorn(x, y, z);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Die Teile des Nigiri beim Machen (voxel 1): vier Stufen Reis und die Scheibe
+// ---------------------------------------------------------------------------
+
+/** Abgerundetes Rechteck in der Aufsicht mit den halben Maßen a und b. */
+const oval = (x, z, a, b) => Math.abs(x / a) ** 3 + Math.abs(z / b) ** 2.6 <= 1;
+
+// Die Scheibe, bevor sie auf dem Reis liegt und darauf. Unten ganz eben, damit nichts zwischen ihr und dem
+// Ballen klafft; dass Fisch an den Enden herabhängt, zeigt hier die nach außen dünnere Oberseite.
+// Umriss, Dicke und Fettstreifen wie im fertigen Nigiri.
+baue('lachsscheibe', 1, 34, 4, 16, (x, y, z) => {
+  const dick = Math.abs(x - 0.3 * z) > 13 ? 2 : fischdicke(x, z);
+  return imFisch(x, z) && y < dick ? lachsfarbe(x, z) : null;
+});
+
+// Stufe 1: loses Häufchen, 34 x 30. Klumpig, mit Lücken, ringsum einzelne Körner.
+{
+  // [x, z, längs x (sonst längs z)] der losen Körner, je zwei Würfel.
+  const koerner = [
+    [-16, -3, false], [16, 4, false], [-14, 8, true], [13, -11, true], [-3, 14, true], [6, -14, true],
+    [-12, -11, false], [12, 11, false], [-8, 12, false], [16, -5, false],
+  ];
+  const luecken = [[-6, -3], [5, 4], [4, -7], [-3, 6]];
+  baue('reishaeufchen', 1, 34, 10, 30, (x, y, z) => {
+    const imKorn = koerner.some(([kx, kz, laengs]) => {
+      const [dx, dz] = [x - kx, z - kz];
+      return laengs ? Math.abs(dx) <= 1 && Math.abs(dz) <= 0.5 : Math.abs(dx) <= 0.5 && Math.abs(dz) <= 1;
+    });
+    if (y === 0 && imKorn) return reiskorn(x, y, z);
+    const winkel = Math.atan2(z, x);
+    const r = Math.hypot(x / 14, z / 12.4) * (1 + 0.1 * Math.sin(3 * winkel + 1) + 0.07 * Math.sin(5 * winkel + 2));
+    if (r >= 1) return null;
+    // Klumpen von zwei mal zwei: So liest sich die Oberfläche als Körner und nicht als Rauschen.
+    const klumpen = zufall(Math.floor((x + 40) / 2), 0, Math.floor((z + 40 + (rest(Math.floor(x / 2), 2))) / 2), 7);
+    let hoch = Math.round(10.6 * (1 - r ** 2.2) ** 0.55 + (klumpen - 0.6) * 3.2);
+    if (luecken.some(([lx, lz]) => abstand(x, z, lx, lz) < 2.3)) hoch -= 6;
+    return y < Math.max(1, Math.min(10, hoch)) ? reiskorn(x, y, z) : null;
+  });
+}
+
+// Von locker zu fest wird die Oberfläche ruhiger: Häufchen mit Lücken, dann Buckel und welliger Rand,
+// dann wenige Dellen, am Ende glatt. Körnung und Höhe bleiben, so liest es sich als derselbe Reis.
+
+// Stufe 2: halb geformt, 34 x 26. Zusammenhängend, der Rand noch wellig, oben Buckel.
+baue('reis-halb-geformt', 1, 34, 10, 26, (x, y, z) => {
+  const winkel = Math.atan2(z / 13, x / 17);
+  // Acht flache Wellen ringsum; an den Achsen reicht der Rand bis zum vollen Maß.
+  const welle = (0.13 * (1 - Math.cos(8 * winkel))) / 2;
+  const r = (Math.abs(x / 17.2) ** 2.4 + Math.abs(z / 13.2) ** 2.4) ** (1 / 2.4) / (1 - welle);
+  if (r >= (y === 0 ? 0.9 : 1)) return null;
+  const buckel = zufall(Math.floor((x + 40) / 3), 0, Math.floor((z + 40) / 3), 11);
+  // Nach außen gewölbt, darauf Klumpen, die um ein oder zwei Würfel tiefer liegen.
+  const hoch = Math.round(11 * (1 - (r / 1.08) ** 2.5) ** 0.45) - (buckel < 0.22 ? 2 : buckel < 0.5 ? 1 : 0);
+  return y < Math.max(2, Math.min(10, hoch)) ? reiskorn(x, y, z) : null;
+});
+
+// Stufe 3: fast fertig, 32 x 20. Geschlossene Form mit runden Schultern, nur noch kleine Dellen oben und am Rand.
+{
+  const dellen = [[-7, -2], [3, 3], [8, -3], [-1, -5]];
+  const kerben = [[-9, 10.5], [8, 10.5], [6, -10.5]];
+  const einzug = [2, 1, 0, 0, 0, 0, 0, 1, 2, 4];
+  baue('reis-fast-fertig', 1, 32, 10, 20, (x, y, z) => {
+    if (!oval(x, z, 16 - einzug[y], 10 - 0.8 * einzug[y])) return null;
+    if (y >= 2 && kerben.some(([kx, kz]) => abstand(x, z, kx, kz) < 2.6)) return null;
+    // Eine Delle ist 1 tief, gemessen an der Oberfläche an dieser Stelle.
+    const oben = y === 9 || !oval(x, z, 16 - einzug[y + 1], 10 - 0.8 * einzug[y + 1]);
+    if (oben && y >= 7 && dellen.some(([dx, dz]) => abstand(x, z, dx, dz) < 2.1)) return null;
+    return reiskorn(x, y, z);
+  });
+}
+
+// Der fertige Ballen, 32 x 16 x 10, in drei Fassungen. Oben bei allen eine ebene Fläche für die Scheibe,
+// unten schmaler wie im fertigen Nigiri, damit er gut steht.
+{
+  /** So viel ist jede Lage gegenüber der Mitte eingezogen, längs und quer. */
+  const einzug = [[2, 1], [1, 0.6], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0.5, 0.2], [1.4, 0.7], [2, 1]];
+  const rumpf = (x, y, z, a, b) => oval(x, z, a - einzug[y][0], b - einzug[y][1]);
+
+  // Sauber: gleichmäßig gerundet, spiegelgleich, keine Delle.
+  baue('reisballen-sauber', 1, 32, 10, 16, (x, y, z) => (rumpf(x, y, z, 16, 8) ? reiskorn(x, y, z) : null));
+
+  // Ordentlich: der Rumpf ringsum 1 schmaler, dafür stehen vier einzelne Körner bis zum vollen Maß vor.
+  // Sie sitzen hoch, wo der Umriss sich gegen den dunklen Lack abhebt, und enden bündig mit der Oberseite.
+  // [x von, x bis, z von, z bis, unterste Lage]. Jedes Korn ist zwei Würfel lang und zwei hoch.
+  const koerner = [
+    [-9, -7, -8, -6, 7],
+    [14, 16, -2, 0, 7],
+    [-16, -14, 1, 3, 6],
+    [6, 8, 6, 8, 5],
+  ];
+  baue('reisballen-ordentlich', 1, 32, 10, 16, (x, y, z) => {
+    if (rumpf(x, y, z, 15, 7)) return reiskorn(x, y, z);
+    const imKorn = koerner.some(([x0, x1, z0, z1, h]) => x > x0 && x < x1 && z > z0 && z < z1 && (y === h || y === h + 1));
+    return imKorn ? 'reis' : null;
+  });
+
+  // Eigenwillig: schief, aber geschlossen. Zwei rundliche Beulen von rund 2, vorn links und rechts hinten.
+  const beule = (x, y, z, mx, mz, rx, rz) =>
+    ((x - mx) / rx) ** 2 + ((z - mz) / rz) ** 2 + ((y + 0.5 - 4.5) / 5.2) ** 2 <= 1;
+  baue('reisballen-eigenwillig', 1, 32, 10, 16, (x, y, z) => {
+    const inBeule = beule(x, y, z, -9, 3.6, 7, 4.6) || beule(x, y, z, 11, -3.4, 5.4, 4.8);
+    // Der Rumpf ist in der Aufsicht geschert: vorn nach links, hinten nach rechts.
+    return rumpf(x + z / 8, y, z, 15, 6.4) || inBeule ? reiskorn(x, y, z) : null;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Ablage (voxel 1): das Brettchen rechts, 32 x 30 x 3, mit zwei Mulden, 1 tief
+// ---------------------------------------------------------------------------
+
+// Hinten die Mulde für 1 Nigiri (16 x 10, Mitte 8 hinter der Brettmitte), vorn die für 8 Maki
+// (28 x 14, Mitte 6 davor). Der Boden der Mulden ist dunkel: So sieht man sie auch leer, und das Sushi hebt sich ab.
+{
+  const inMulde = (x, z, mz, halbeBreite, halbeTiefe) => {
+    const [dx, dz] = [Math.abs(x), Math.abs(z - mz)];
+    // Die Ecken sind um einen Würfel gebrochen.
+    return dx < halbeBreite && dz < halbeTiefe && !(dx > halbeBreite - 1 && dz > halbeTiefe - 1);
+  };
+  const mulde = (x, z) => inMulde(x, z, -8, 8, 5) || inMulde(x, z, 6, 14, 7);
+  baue('ablage', 1, 32, 3, 30, (x, y, z) => {
+    if (Math.hypot(Math.max(0, Math.abs(x) - 13), Math.max(0, Math.abs(z) - 12)) > 3.1) return null;
+    if (mulde(x, z)) return y === 0 ? 'holz-hell' : y === 1 ? 'holz-dunkel' : null;
+    return 'holz-hell';
   });
 }
 
