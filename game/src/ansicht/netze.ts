@@ -20,6 +20,7 @@ export const masseVon = ({ schichten, voxel }: Modell): [number, number, number]
  * `netz` gibt je Aufruf ein neues Netz mit dem Namen des Modells. Gebaut wird jedes Modell nur einmal, alle Netze
  * davon teilen sich Geometrie und Material. `bekannt` nennt Maße, die schon in den Daten stehen.
  * `bauplan` ist das Modell dazu, beim Platzhalter ein Quader, `vorhanden` sagt, ob es das Modell wirklich gibt.
+ * `baue` macht aus einem abgewandelten Bauplan ein eigenes Netz mit demselben Material.
  */
 export function erzeugeNetze(holeModell: (id: string) => Modell, material: Material, bekannt: Record<string, Grundflaeche>) {
   const geladen = new Map<string, Modell | null>();
@@ -51,15 +52,17 @@ export function erzeugeNetze(holeModell: (id: string) => Modell, material: Mater
   }
 
   const bauplan = (id: string): Modell => lade(id) ?? platzhalter(id);
+  const baue = (modell: Modell): Mesh => baueModell(modell, palette, material);
 
   return {
     bauplan,
+    baue,
     vorhanden: (id: string): boolean => lade(id) !== null,
     /** Alle späteren Netze dieses Modells sind wie `vorlage` und teilen sich deren Geometrie. */
     ersetze: (id: string, vorlage: Mesh): void => void vorlagen.set(id, vorlage),
     netz(id: string): Mesh {
       let vorlage = vorlagen.get(id);
-      if (!vorlage) vorlagen.set(id, (vorlage = baueModell(bauplan(id), palette, material)));
+      if (!vorlage) vorlagen.set(id, (vorlage = baue(bauplan(id))));
       return vorlage.clone();
     },
   };

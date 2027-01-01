@@ -3,10 +3,11 @@
  * gleitet, und beim Zahlen die Schale. Wie auf der Ablage steht alles in einer Gruppe, deren Ort und Streckung aus
  * dem leeren Brett kommen (Architektur, Regel 3). Das Brett gehört zu seinem Gast: Es liegt nicht auf jedem
  * Bildschirm an derselben Stelle in %B, sondern in der Welt vor seinem Hocker. Aus dem Stand folgt, was daliegt.
- * Gemerkt wird nur, von wo ein Stück gleitet.
+ * Gemerkt wird nur, von wo ein Stück gleitet. Dem Stück, an dem der Gast gerade isst, fehlt, was er abgebissen hat.
  */
 import { Box3, Group, MathUtils, type Mesh, type PerspectiveCamera, Raycaster, type Scene, Vector3 } from 'three';
 import type { Inhalte, Ort, Platz, Sushi } from '../schema/index.ts';
+import { angebissen, BISSE } from './bissen.ts';
 import type { erzeugeNetze } from './netze.ts';
 import { imBild } from './umrechnung.ts';
 import { TOLERANZ } from './werte.ts';
@@ -47,7 +48,7 @@ export function erzeugeTresen(
   inhalte: Inhalte,
   netze: ReturnType<typeof erzeugeNetze>,
 ) {
-  const { servierbrett, hocker, hinuebergleiten } = inhalte.balancing.gaeste;
+  const { servierbrett, hocker, hinuebergleiten, essen } = inhalte.balancing.gaeste;
   const { absinken } = inhalte.balancing.bewegung;
   const alle = new Group();
   alle.name = 'tresen';
@@ -69,12 +70,15 @@ export function erzeugeTresen(
   const schalenOrt = aufDemBrett(servierbrett.schale.ort);
   const schalenHoehe = new Box3().setFromObject(netze.netz(servierbrett.schale.modell)).max.y;
 
-  /** Je Sorte das Modell eines Stücks und seine Größe auf dem Brett. */
+  /** Je Sorte das Modell eines Stücks, seine Größe auf dem Brett und seine Form nach 0, 1, 2 … Bissen. */
   const sorten = new Map(
     inhalte.rezepte.map(({ id, sushi, ergibt }) => {
       const netz = netze.netz(ergibt.modell);
       const { min, max } = new Box3().setFromObject(netz);
-      return [id, { sushi, modell: ergibt.modell, faktor: ergibt.breite / (max.x - min.x) }];
+      const formen = Array.from({ length: BISSE }, (_, bisse) =>
+        bisse === 0 ? netz.geometry : netze.baue(angebissen(netze.bauplan(ergibt.modell), bisse)).geometry,
+      );
+      return [id, { sushi, modell: ergibt.modell, faktor: ergibt.breite / (max.x - min.x), formen }];
     }),
   );
 
@@ -104,7 +108,7 @@ export function erzeugeTresen(
   const wege = new Map<string, Weg>();
 
   /** Legt die Stücke eines sitzenden Gasts auf sein Brett. `herkunft` wird von vorn verbraucht. */
-  function belege(platz: number, { stuecke }: Sitzend, herkunft: Pose[], sekunden: number, da: Set<string>): void {
+  function belege(platz: number, { stuecke, isst }: Sitzend, herkunft: Pose[], sekunden: number, da: Set<string>): void {
     const { gruppe, stuecke: vorrat } = bretter[platz]!;
     const belegt = new Map<Sushi, number>();
     const genommen = new Map<string, number>();
@@ -135,6 +139,9 @@ export function erzeugeTresen(
       }
 
       netz.rotation.set(0, 0, 0);
+      // Aus dem Stand gerechnet, so stimmt der Bissen auch nach einer Unterbrechung. Beim letzten ist das Stück fort.
+      const bisse = isst?.stueck === nummer ? Math.floor((isst.seit * BISSE) / essen + TOLERANZ) : 0;
+      netz.geometry = sorte.formen[Math.min(BISSE - 1, bisse)]!;
       // Auf dem Brett spart das je Stück einen Zeichenaufruf, erst unterwegs über dem Lack sieht man den Schatten.
       netz.castShadow = ankunftIn > 0;
       netz.scale.setScalar(sorte.faktor);
