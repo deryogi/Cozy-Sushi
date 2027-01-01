@@ -25,10 +25,15 @@ describe('Szene theke', () => {
     }
   });
 
-  test('setzt jedes fest aufgestellte Tier auf den Hocker seiner Art', () => {
-    for (const tier of szene.modelle.filter((eintrag) => eintrag.modell.startsWith('gast-'))) {
-      const platz = szene.plaetze[arten.indexOf(tier.modell)]!;
-      expect({ ort: tier.ort, drehung: tier.drehung }).toEqual({ ort: platz.ort, drehung: platz.drehung });
+  // Die Gäste stellt `ansicht` auf: Gast n kommt auf Platz n, je Hocker aus den Daten einer.
+  test('stellt keinen Gast fest auf und hat unter jedem Hocker der Daten genau einen Platz', () => {
+    expect(stehtFest.filter((id) => id.startsWith('gast-'))).toEqual([]);
+    const stehen = szene.modelle.filter((eintrag) => eintrag.modell === 'hocker');
+    expect(stehen).toHaveLength(hocker.length);
+    const hoehe = masse('hocker').y;
+    for (const { ort } of stehen) {
+      const sitze = szene.plaetze.filter((platz) => String(platz.ort) === String([ort[0], ort[1] + hoehe, ort[2]]));
+      expect(sitze).toHaveLength(1);
     }
   });
 
@@ -78,11 +83,10 @@ function stelle(id: string, ort: [number, number, number], drehung = 0) {
 
 const kasten = (ding: Object3D) => new Box3().setFromObject(ding, true);
 
-/** Die feststehende Einrichtung, ohne Gäste. `name` ist das Modell. */
+/** Die feststehende Einrichtung, also alles aus `modelle`. `name` ist das Modell. */
 const einrichtung = (() => {
-  const eintraege = szene.modelle.filter((eintrag) => !eintrag.modell.startsWith('gast-'));
-  const gruppe = baueSzene({ ...szene, modelle: eintraege }, ladeModell, palette, new MeshStandardMaterial());
-  gruppe.children.forEach((netz, i) => (netz.name = eintraege[i]!.modell));
+  const gruppe = baueSzene(szene, ladeModell, palette, new MeshStandardMaterial());
+  gruppe.children.forEach((netz, i) => (netz.name = stehtFest[i]!));
   gruppe.updateMatrixWorld(true);
   return gruppe;
 })();

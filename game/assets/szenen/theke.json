@@ -10,8 +10,6 @@
     { "modell": "laternen", "ort": [0, 46, -104] },
     { "modell": "hocker", "ort": [-22, -40, -72] },
     { "modell": "hocker", "ort": [22, -40, -72] },
-    { "modell": "gast-katze", "ort": [-22, -8, -72], "drehung": 8 },
-    { "modell": "gast-frosch", "ort": [22, -8, -72], "drehung": -10 },
     { "modell": "arbeitstheke", "ort": [0, -40, 10] }
   ],
   "eingang": [0, -40, -184],

@@ -108,12 +108,13 @@ Die Szene `theke` ist der Platz, an dem gearbeitet wird.
 **Stand:** Die Gäste sitzen **direkt am Tresen**, unmittelbar vor dem Sushi-Chef, also dem Spieler gegenüber (E-032).
 Der Stakeholder hat dafür die Vorschau „Fassung A“ gewählt, samt Tür, Boden und tiefer hängenden Laternen (E-033). Das ist gebaut (B-101).
 Geändert gegenüber der Vorschau: Die Tür sitzt höher und weiter hinten, sie war ihm „bisschen tief und nah“. **Ob sie jetzt passt, ist noch nicht gefragt.**
-Das Hereinkommen (B-110) gehört nicht dazu und ist noch nicht gebaut, die Gäste stehen vorerst fest in der Szene.
+Die Gäste stehen nicht mehr fest in der Szene (B-105): Die Ansicht stellt je Hocker einen auf seinen Platz (B-110).
+Ohne Zeitangabe sitzen sie, so zeigt sie der Bild-Befehl. Das Hereinkommen ist in der Ansicht gebaut, im Spiel läuft es erst, wenn die Bildschleife die Zeit weitergibt (B-111).
 
 - **Theke:** ein ganzes Möbel mit Korpus aus dunklen Latten, schwarzroter Lackfläche und hinten einer Holzleiste. Sie stimmt aus jeder Richtung.
 - **Arbeitsfläche bleibt leer.** Keine Dekoration auf dem Lack, dort liegt nur, was zu einem Handgriff gehört. Die Spiegelung ist der Schmuck.
 - **Spiegelung:** Im Lack sind Gäste, Vorhang und Laternen zu sehen, siehe „Spiegelung in der Theke“.
-- **Sitzordnung:** Die Katze links, der Frosch rechts (Design-Dokument 2.7). Die Plätze stehen in der Szene unter `plaetze`.
+- **Sitzordnung:** Die Katze links, der Frosch rechts (Design-Dokument 2.7). Die Plätze stehen in der Szene unter `plaetze`, die Reihenfolge der Arten in `gaeste.arten` (Balancing-Daten). Gäste gehören nie unter `modelle`, sonst sitzen sie doppelt.
 - **Rückwand:** ein eigenes Modell, damit sie sich für die Sicht schräg von oben ausblenden lässt.
 
 **Am Tresen (E-032)**
@@ -246,8 +247,8 @@ Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt,
 |---|---|---|
 | Verschieben und Drehen, weich an- und auslaufend | Teller gleitet zum Gast (und schrumpft dabei, V), Scheibe kippt | Zeiten aus dem Design-Dokument |
 | Kurzes Stauchen oder Strecken, höchstens 10 % | Fisch federt beim Andrücken, Teller setzt auf | 0,2 bis 0,3 Sekunden |
-| Hereinkommen mit Hoppeln (Vorgabe E-032, noch nicht gebaut) | Gast kommt zur Tür herein | 2 Sekunden in 4 Schritten zu je 0,5 Sekunden (Design-Dokument 2.7). Je Schritt ein weicher Bogen, 4 Einheiten hoch und rund 20 bis 23 weit (so weit ist es von der Tür): in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen |
-| Hinsetzen (Vorgabe E-032, noch nicht gebaut) | Gast hüpft auf den Hocker | 0,5 Sekunden (Design-Dokument 2.7): ein Hüpfer von hinten auf den Sitz, Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und noch innerhalb der Zeit zurück, ohne Nachwippen |
+| Hereinkommen mit Hoppeln (Vorgabe E-032, gebaut in der Ansicht) | Gast kommt zur Tür herein | 2 Sekunden in 4 Schritten zu je 0,5 Sekunden (Design-Dokument 2.7). Je Schritt ein weicher Bogen, 4 Einheiten hoch und rund 20 bis 23 weit (so weit ist es von der Tür): in der Luft 8 % länger, beim Aufsetzen 8 % kürzer, Breite und Tiefe je halb so viel dagegen |
+| Hinsetzen (Vorgabe E-032, gebaut in der Ansicht) | Gast hüpft auf den Hocker | 0,5 Sekunden (Design-Dokument 2.7): ein Hüpfer von hinten auf den Sitz, Scheitel rund 12 über der Sitzfläche, beim Landen einmal 10 % kürzer und noch innerhalb der Zeit zurück, ohne Nachwippen |
 | Winken und Hinausgehen (Vorschlag des Teams (V), nicht bestätigt, noch nicht gebaut) | Gast verabschiedet sich und geht | 0,5 Sekunden Winken: die ganze Figur wiegt sich einmal hin und her, höchstens 8°. Dann 2 Sekunden auf demselben Weg hinaus: ein Schritttakt für den Hüpfer vom Hocker, drei Schritte wie beim Hereinkommen |
 | Hüpfen und Nicken | Gast freut sich | 1,5 Sekunden |
 | Ruhiges Schaukeln | Laterne höchstens 3°, Gast atmet 1 Einheit | 3 bis 5 Sekunden je Schwung |
@@ -256,7 +257,7 @@ Alle Modelle sind starr. Bewegt wird ein ganzes Modell. Was sich einzeln bewegt,
 Nicht erlaubt: Skelettanimation, verformte Netze, Kamerawackeln, hektisches Blinken.
 Strecken und Stauchen skaliert das ganze Modell um die Mitte seiner Unterseite; einzelne Teile oder Eckpunkte verbiegen sich nicht.
 
-**Kommen und Gehen der Gäste (noch nicht gebaut; das Kommen ist Vorgabe E-032, das Gehen Vorschlag des Teams (V)).** Wann und wie lange, legt das Design-Dokument fest; hier steht, wie es aussieht.
+**Kommen und Gehen der Gäste (das Kommen ist Vorgabe E-032 und in der Ansicht gebaut; das Gehen ist Vorschlag des Teams (V) und noch nicht gebaut).** Wann und wie lange, legt das Design-Dokument fest; hier steht, wie es aussieht.
 
 - **Weg herein:** Der Gast taucht aus dem Dunkel der Tür auf, hoppelt hinter den Hockern entlang zu seiner Seite (Katze links, Frosch rechts) bis hinter seinen Hocker und hüpft von dort auf den Sitz. Mindestens die letzten 3 Schritte sind zu sehen. Die Wege der beiden kreuzen sich nicht.
 - **Weg hinaus (V):** ein Hüpfer vom Hocker nach hinten, dann denselben Weg zurück ins Dunkel.
@@ -345,8 +346,8 @@ Katze und Frosch darin sind die Vorlage für weitere Tiergäste. Den Frosch hat 
 Laternen, Vorhang, Wand, Theke, Sojaschale und Stäbchen sind Beispiele für die Stimmung, noch keine abgenommenen Vorlagen.
 
 **Theke im Spiel:** `game/assets/szenen/theke.json`, Bild `game/assets/referenz/theke.png`
-(Abendstimmung, 43 Zeichenaufrufe, 14.154 Dreiecke; Grenzen 150 und 150.000).
-Ohne Gäste: `game/assets/referenz/theke-leere-hocker.png`. Dafür eine kurzlebige Kopie der Szene ohne die beiden Gäste rendern.
+(Abendstimmung, 43 Zeichenaufrufe, 14.154 Dreiecke; Grenzen 150 und 150.000). Die sitzenden Gäste darin stellt die Ansicht auf.
+Ohne Gäste: `game/assets/referenz/theke-leere-hocker.png` (37 Zeichenaufrufe, 9.378 Dreiecke). Dafür eine Kopie der Szene mit neuer `id` und leerer Liste `plaetze` in `game/assets/szenen/` anlegen, rendern und gleich wieder löschen.
 
 Neu rendern (Modelle mit `--drehung 35 --neigung 30`, Teller mit `--drehung 25 --neigung 40`, Messer mit `--drehung 30 --neigung 55`):
 
