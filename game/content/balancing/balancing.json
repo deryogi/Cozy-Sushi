@@ -25,7 +25,50 @@
     "ausstreichenRand": 3,
     "servierenWeg": 12
   },
-  "ablauf": { "uebergang": 0.4, "hilfeNach": 4, "bluetenAbstand": 0.3, "tellerGleitet": 0.6 },
+  "versatz": {
+    "auflegen": { "ordentlich": 2, "eigenwillig": 4 },
+    "anrichten": { "ordentlich": 1, "eigenwillig": 2 },
+    "jeTipp": 0.25
+  },
+  "ablauf": {
+    "uebergang": 0.4,
+    "hilfeNach": 4,
+    "bluetenAbstand": 0.3,
+    "bluetenStehen": 1,
+    "tellerGleitet": 0.6,
+    "tellerHinaus": 0.4
+  },
+  "bewegung": {
+    "aufnehmen": 0.1,
+    "einrasten": 0.1,
+    "absinken": 0.2,
+    "federn": 0.2,
+    "stufenwechsel": 0.15,
+    "glanzstreifen": 0.5,
+    "wackeln": 0.3
+  },
+  "vorDemChef": {
+    "teller": { "modell": "teller", "durchmesser": 44, "ruheplatz": [-14, -14] },
+    "knopf": { "breite": 40, "hoehe": 14 },
+    "knoepfe": [{ "rezept": "lachs-nigiri", "ort": [-14, -5] }]
+  },
+  "ablage": {
+    "modell": "ablage",
+    "ort": [30, -12],
+    "breite": 32,
+    "hoehe": 30,
+    "fangbereich": 20,
+    "plaetze": [
+      { "rezept": "lachs-nigiri", "stuecke": [[30, -4]] },
+      {
+        "rezept": "gurken-maki",
+        "stuecke": [
+          [19.5, -14.5], [26.5, -14.5], [33.5, -14.5], [40.5, -14.5],
+          [19.5, -21.5], [26.5, -21.5], [33.5, -21.5], [40.5, -21.5]
+        ]
+      }
+    ]
+  },
   "gaeste": {
     "hocker": [{ "karte": [-20, -10] }, { "karte": [20, -10] }],
     "arten": ["gast-katze", "gast-frosch"],

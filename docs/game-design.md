@@ -179,7 +179,7 @@ Das gilt für alle jetzigen und alle künftigen Handgriffe.
 | Ordentlich | 75 | 5 kleine Funken am Werkstück | gefüllter Kreis | keine |
 | Eigenwillig | 50 | Werkstück wackelt einmal, 0,3 Sekunden | offener Kreis | keine |
 
-*Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
+*Das Spiel liest Punkte und Vibration aus `noten` in `game/content/balancing/balancing.json`, die Zeiten aus `bewegung`.*
 
 Jede Note hat einen eigenen freundlichen Klang. Es gibt keinen Fehlerton, kein Rot und kein Kreuz.
 Kann das Handy nicht vibrieren, entfällt die Vibration ersatzlos.
@@ -205,6 +205,8 @@ Was sie zwischen zwei Durchgängen zeigt, steht in 2.7.
 | Sauber | 0 | 0 |
 | Ordentlich | 2 %B | 1 %B |
 | Eigenwillig | 4 %B, mehr nie | 2 %B, mehr nie |
+
+*Das Spiel liest diese Werte aus `versatz` in `balancing.json`.*
 
 - Die Richtung des Versatzes ist die, in der die Mitte des Gegenstands beim Loslassen neben der Zielmitte lag. Dorthin gleitet er beim Absinken in 0,2 Sekunden. Der Versatz gehört mit Richtung zum Stand des Durchgangs, damit er nach einer Unterbrechung gleich aussieht.
 - Das Noriblatt rückt im Übergang zu M2 genau in die Mitte, damit Reisfeld und Linie passen. Was beim Nigiri vom Versatz bleibt, steht in 2.4.
@@ -235,7 +237,7 @@ Grenzwerte dieser Gesten:
 | Linie folgen, Gurke | bis 5 %B | bis 10 %B | darüber |
 | Tippen (Mittel aller Tipps) | bis 5 %B | bis 9 %B | bis 12 %B |
 
-*Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
+*Das Spiel liest diese Werte aus `grenzwerte` und `gesten` in `balancing.json`.*
 
 ### 2.4 Lachs-Nigiri
 
@@ -249,7 +251,7 @@ Die Zählung beginnt bei N2, damit alle Verweise auf N2 bis N5 gültig bleiben. 
 **Daran sieht man, dass die Zutaten einfach da sind (V):** Während eines Nigiri-Durchgangs stehen am linken Rand eine Schale Reis, Mitte (−39, 18), 18 im Durchmesser, und am rechten Rand ein Stapel Lachsscheiben, Mitte (39, 18), 16 breit und 34 hoch.
 - Reishäufchen und Scheibe kommen sichtbar von dort. Schale und Stapel werden nie leerer.
 - Beides ist nur Anblick: Es reagiert nicht auf den Finger, sperrt keine Geste und gleitet am Ende des Durchgangs mit hinaus.
-- Fehlen die beiden Modelle noch, kommen Reis und Scheibe vom Bildrand. An den Handgriffen ändert das nichts.
+- **Stand Sprint 3:** Die beiden Modelle gibt es noch nicht, darum stehen Schale und Stapel nicht im Rezept. Bis dahin kommen Reis und Scheibe vom Bildrand, der Reis von links, die Scheibe auf ihrer Höhe (y = −30) von rechts. An den Handgriffen ändert das nichts. Sind die Modelle da, kommen sie in den `aufbau` aller vier Handgriffe, und Reis und Scheibe starten bei ihnen.
 
 **N2 Reis formen** (kreisen)
 - Aufbau: lockeres Reishäufchen, Mitte (0, 0). Darum eine Ellipse als Führung, 44 breit, 34 hoch. Davor liegt die Lachsscheibe bei (0, −30) (V). Sie reagiert hier noch nicht auf den Finger, der Spieler darf auch über ihr kreisen.
@@ -281,7 +283,7 @@ Die Zählung beginnt bei N2, damit alle Verweise auf N2 bis N5 gültig bleiben. 
 - In allen drei Fassungen ist die Oberseite flach genug, dass die Lachsscheibe ohne Lücke aufliegt. Auch der knubbelige Ballen soll gemütlich aussehen und nicht misslungen.
 
 **N3 Fisch auflegen** (Ablegen)
-- Aufbau: Reisballen bei (0, 10), Fischscheibe (34 breit, 16 hoch) bei (0, −30), wo sie seit N2 liegt. Ziel: (0, 10).
+- Aufbau: Reisballen bei (0, 10), Fischscheibe (34 breit, 16 hoch, 4 dick) bei (0, −30), wo sie seit N2 liegt. Ziel: (0, 10). Ballen (10 dick) und Scheibe sind zusammen 14 dick, genau wie das fertige Modell `lachs-nigiri`.
 - Sofort: Die Scheibe schwebt mit, ihr Schatten fällt auf den Reis.
 - Erledigt: Die Scheibe sinkt ab und schmiegt sich an den Reis, je nach Note genau mittig oder um 2 oder 4 %B versetzt (2.3). Sie liegt also nie neben dem Reis.
 - Ab hier besteht das Nigiri aus zwei Teilen, Ballen und Scheibe. Maßgeblich für alle Orte ist die Mitte des Ballens.
@@ -294,9 +296,10 @@ Die Zählung beginnt bei N2, damit alle Verweise auf N2 bis N5 gültig bleiben. 
 - Liegt die Scheibe versetzt, rückt sie mit jedem gezählten Tipp um ein Viertel des Versatzes zur Mitte. Nach N4 ist noch die Hälfte übrig, also 1 oder 2 %B (V). Andrücken hilft sichtbar, die Note von N3 bleibt.
 
 **N5 Anrichten** (Ablegen)
-- Aufbau: Teller, Durchmesser 44, bei (0, 16). Nigiri bei (0, −26). Ziel: (0, 16).
-- Erledigt: Das Nigiri setzt mit leisem Klacken auf, der Teller schwingt einmal nach. Danach kommen die Blüten (2.6). Das Nigiri bleibt auf seinem Teller vor dem Spieler liegen, und er entscheidet, wohin es geht (2.7).
-- **Was vom Versatz bleibt (V):** Auf dem Teller liegt das ganze Nigiri je nach Note von N5 mittig oder um 1 oder 2 %B versetzt, dazu die Scheibe mit ihrem Rest aus N4. Es ragt damit höchstens rund 1 %B über den Tellerrand, und nur mit einer Ecke. So bleibt es liegen, auch am Platz vor dem Chef.
+- Aufbau: Teller, Durchmesser 44, bei (0, 16). Er gleitet im Übergang von links herein, auf derselben Seite, auf der er später leer hinausgleitet (2.7). Nigiri bei (0, −26). Ziel: (0, 16).
+- Erledigt: Das Nigiri setzt mit leisem Klacken auf, der Teller schwingt einmal nach (0,2 Sekunden, wie das Federn bei N4). Danach kommen die Blüten (2.6). Das Nigiri bleibt auf seinem Teller vor dem Spieler liegen, und er entscheidet, wohin es geht (2.7).
+- **Es bleibt, wo der Spieler es losgelassen hat (V):** Beim Aufsetzen sinkt das Nigiri nur ab. Auf dem Bildschirm springt es nicht nach oben oder zur Seite, außer zu dem Versatz aus 2.3. Mittig heißt: Seine Oberseite erscheint mitten über dem Teller. Dass es dafür im Raum etwas vor der Tellermitte steht, ist gewollt.
+- **Was vom Versatz bleibt (V):** Auf dem Teller liegt das ganze Nigiri je nach Note von N5 mittig oder um 1 oder 2 %B versetzt, dazu die Scheibe mit ihrem Rest aus N4. Die Oberseite ragt damit im Bild höchstens rund 1 %B über den Tellerrand, und nur mit einer Ecke. So bleibt es liegen, auch am Platz vor dem Chef.
 - **Auf der Ablage und beim Gast** ist vom Versatz und von der Fassung des Ballens nichts mehr zu sehen. Sobald der Spieler das Nigiri vom Teller nimmt, schrumpft es und wird zum fertigen Modell `lachs-nigiri`, immer gerade und mittig auf seinem Platz. Seine Qualität behält es.
 
 ### 2.5 Gurken-Maki
@@ -380,9 +383,9 @@ Die Ausrüstung kommt später obendrauf, ohne Deckel bei 100. So lohnt sie sich 
 |---|---|---|
 | 50 bis 69 | Hausgemacht | 1 Blüte |
 | 70 bis 89 | Schöner Teller | 2 Blüten |
-| ab 90 | Prachtstück | 3 Blüten, der Teller leuchtet 1 Sekunde |
+| ab 90 | Prachtstück | 3 Blüten, der Teller leuchtet 1 Sekunde: von der dritten Blüte an, bis die Blüten verblassen |
 
-*Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
+*Das Spiel liest diese Werte aus `qualitaetsstufen` in `balancing.json`.*
 
 Rechenbeispiele:
 
@@ -398,7 +401,8 @@ Rechenbeispiele:
 - Drei „Ordentlich" und ein „Eigenwillig" ergeben 275 / 4 = 68,75, gerundet 69, also knapp 1 Blüte. Mit fünf Handgriffen glich ein weiteres „Ordentlich" das noch aus. Die Grenzen der Stufen bleiben vorerst, was bei Bedarf zu ändern ist, steht in Abschnitt 6.
 
 **Anzeige:** Nach dem letzten Handgriff erscheinen die Blüten nacheinander über dem Teller, alle 0,3 Sekunden eine, darunter der Name der Stufe.
-Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken gezeigt. 1 Sekunde nach der letzten Blüte verblassen Blüten und Name. Später erscheinen sie nicht wieder, weder vor dem Spieler noch auf der Ablage (V).
+Die erste Blüte kommt 0,3 Sekunden nach dem Loslassen, der Name mit ihr. In den ersten 0,1 oder 0,2 Sekunden davon sinkt das Sushi auf den Teller (2.3), es liegt also schon, wenn sie erscheint.
+Die Zahl wird nicht gezeigt. Nicht erreichte Blüten werden nicht als Lücken gezeigt. 1 Sekunde nach der letzten Blüte verblassen Blüten und Name, in den 0,6 Sekunden, in denen der Teller an seinen Ruheplatz gleitet (2.7). Später erscheinen sie nicht wieder, weder vor dem Spieler noch auf der Ablage (V).
 
 **Qualität einer Bestellung (V):** Durchschnitt aller Stücke, die der Gast bekommen hat, kaufmännisch gerundet. Danach richtet sich nur, wie er sich freut (2.7), nach denselben Stufen.
 Beispiel: 2 Nigiri mit 94 und 81, dazu 2 Maki mit je 88, sind 351 / 4 = 87,75, gerundet 88, also 2 Blüten.
@@ -447,6 +451,8 @@ Der Stakeholder: „ich will es realistisch aber es wurde mehr Spaß machen sich
 | Maki-Platz ist voll | wie beim belegten Nigiri-Platz |
 | Weder über der Ablage noch weit genug nach oben losgelassen | Alles gleitet in 0,2 Sekunden zurück auf den Teller und sieht dort wieder aus wie vorher, in voller Größe |
 | Von der Ablage zurück auf den Teller | Das gibt es nicht und ist nie nötig |
+
+Einmal wippen dauert überall 0,2 Sekunden, wie das Federn bei N4 (V).
 
 **Alles belegt (E-046):** Liegt vor dem Chef etwas und passt es nicht auf die Ablage, geht nichts Neues, bis ein Gast etwas abnimmt. Der Stakeholder: „Wenn's Brett voll ist, ist's voll". Eine Regel zum Leeren gibt es nicht.
 - Der Spieler sieht ein ruhiges Bild: sein Sushi vor sich, sein Sushi auf der Ablage, keine Knöpfe. Nichts blinkt, nichts mahnt, kein Text erscheint.
@@ -607,7 +613,7 @@ Wie das aussieht (lang und kurz ziehen im Schrittrhythmus), steht in der Stilvor
 | Schiebeweg zum Servieren | 12 %B |
 | Servierbrett (V) | 30 breit, 16 hoch |
 
-*Tabelle zieht in die Balancing-Datendatei um, sobald der Architekt sie festgelegt hat.*
+*Das Spiel liest die Werte zu Ablage, Teller und Auftritt aus `ablage`, `vorDemChef`, `ablauf`, `bewegung` und `gaeste` in `balancing.json`, die Stücke je Durchgang aus `ergibt` im Rezept. Die Werte zu Bestellungen, Essen und Gehen stehen dort noch nicht oder nach altem Stand, sie folgen mit dem Bedienen.*
 
 **Zeitrechnung [V1]:** So lange dauert es vom letzten Schub bis zur nächsten Bestellung am selben Hocker, wenn alles auf einmal serviert wurde:
 
@@ -675,14 +681,18 @@ Alles aus 2.7 gilt unverändert, mit diesen Ausnahmen:
 **Version ohne Bestellungen (Sprint 3, E-046):** Nach zwei Nigiri ist Schluss, eines liegt auf der Ablage und eines vor dem Chef. Weiter geht es erst nach dem Neuöffnen, denn gespeichert wird noch nichts.
 - Der Spieler sieht dann das ruhige Bild aus „Alles belegt". Katze und Frosch sind hereingehoppelt wie in der Vorstufe oben und schauen zu.
 - Sonst gelten Knopf, Ablage und Ablegen genau wie hier beschrieben. Ein nach oben geschobenes Nigiri gleitet zurück, weil noch niemand eines bestellt hat.
+- Berührt der Spieler die Ablage, wippt das Nigiri darauf einmal, auch wenn er die leere Stelle daneben trifft. Mehr geschieht nicht, es hebt sich nicht. Das ist schon die spätere Regel „Sorte gerade nicht gefragt". Auf der leeren Ablage geschieht nichts.
 - **Probierstand davor (V):** Er zeigt denselben Ablauf, nur noch ohne Ablage, mit dem Knopf von Anfang an. Der Spieler tippt auf „Nigiri machen", macht ein Nigiri und sieht die Blüten. Es bleibt vor ihm liegen, und für ein weiteres öffnet er das Spiel neu. So gibt es keinen Selbststart und keinen verschwindenden Teller, und nichts davon muss später zurückgebaut werden.
 
 ### 2.8 Unterbrechen und Weiterspielen
 
 - Der Spieler kann das Spiel jederzeit schließen, einen Anruf annehmen oder die App wechseln. Es gibt keinen Pausenknopf.
 - Festgehalten werden nach jeder abgeschlossenen Teilgeste: aktiver Handgriff und sein Zwischenstand (bei M5 der wievielte Schnitt und wie weit er ist, Tipps, bedeckte Kästchen, gekreister Winkel, Rollweg, bisherige Messwerte), Noten und sichtbarer Versatz des laufenden Durchgangs, was auf der Ablage und was vor dem Chef liegt, jeweils mit Qualität und Reihenfolge der Stücke, Gäste, Bestellungen samt schon servierter Stücke, was auf den Servierbrettern liegt, Gästezähler. Bei Gästen gehört dazu, wer gerade kommt, isst oder geht und wie weit er ist.
-- Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder an seinem Ausgangsort. Stücke, die der Spieler gerade schiebt, liegen wieder dort, wo er sie aufgenommen hat, auf dem Teller vor ihm oder auf der Ablage. Stücke, die schon von selbst gleiten, gelten als angekommen.
-- Kommt die Unterbrechung während der Blüten oder kurz danach, liegt das fertige Sushi beim Weiterspielen vor dem Spieler, der Teller an seinem Ruheplatz. Vor dem Chef sieht es genauso aus wie vorher, samt Fassung und Versatz.
+- Eine Geste, während der die Unterbrechung kommt, gilt an dieser Stelle als abgesetzt. Ein gerade gezogener Gegenstand liegt wieder dort, wo der Spieler ihn zuletzt aufgenommen hat. Hatte er ihn vorher schon einmal daneben losgelassen, ist das diese Stelle und nicht der Platz aus dem Aufbau. Stücke, die der Spieler gerade schiebt, liegen wieder dort, wo er sie aufgenommen hat, auf dem Teller vor ihm oder auf der Ablage. Stücke, die schon von selbst gleiten, gelten als angekommen.
+- Kommt die Unterbrechung während der Blüten oder kurz danach, hängt es davon ab, ob das Spiel offen geblieben ist:
+  - **App gewechselt oder Anruf, ohne neu zu laden:** Blüten und Teller machen dort weiter, wo sie waren. So verpasst der Spieler seine Blüten nicht.
+  - **Geschlossen und neu geöffnet:** Das fertige Sushi liegt gleich vor dem Spieler, der Teller an seinem Ruheplatz. Die Blüten kommen nicht noch einmal.
+- Vor dem Chef sieht es genauso aus wie vorher, samt Fassung und Versatz.
 - In der Abwesenheit steht alles still. Niemand kommt, niemand geht, niemand isst. Was auf der Ablage und vor dem Chef liegt, bleibt genau so liegen.
 - **Gäste nach der Unterbrechung [V1, E-032]:** Wer saß, sitzt sofort wieder da und kommt nicht noch einmal herein. Wer gerade kam oder ging, setzt seinen Weg an derselben Stelle fort. Eine Pause am freien Platz läuft mit ihrer Restzeit weiter.
 - Beim Weiterspielen erscheint die Hilfe-Hand sofort, damit der Spieler wieder hineinfindet.
@@ -693,7 +703,8 @@ Alles aus 2.7 gilt unverändert, mit diesen Ausnahmen:
 |---|---|---|
 | Nigiri ohne Schneiden, die Zutaten sind fertig da | [V1] | E-042 |
 | Reihenfolge: Nigiri, Bedienen, Maki, Zutaten vorbereiten, Reis zubereiten | [V1] bis Maki, der Rest [Später] | E-042, E-043 |
-| Die Lachsscheibe liegt schon bei N2 da, Reisschale und Lachsstapel am Rand | [V1] | (V) |
+| Die Lachsscheibe liegt schon bei N2 da | [V1] | (V) |
+| Reisschale und Lachsstapel am Rand | [V1], sobald es die Modelle gibt, noch nicht in Sprint 3 | (V) |
 | Nigiri-Runde: 2 bis 4 Nigiri je Bestellung, die ersten zwei fest (2 und 3) | [V1], bis es Maki gibt | (V), im Rahmen von E-037 |
 | Ist alles belegt, geht nichts Neues. Keine Regel zum Leeren, ohne Gäste ist nach zwei Nigiri Schluss | [V1] | E-046 |
 | Jeder Durchgang beginnt über den Knopf, auch im Probierstand | [V1] | (V), ohne Rückbau nach E-046 |
@@ -1073,10 +1084,13 @@ Beschreibt die erste spielbare Version [V1].
 | Knopf „Nigiri machen", nur wenn dort nichts liegt | (−14, −5) | 40 breit, 14 hoch | −12 bis 2 |
 | Knopf „Maki machen", nur wenn dort nichts liegt | (−14, −23) | 40 breit, 14 hoch | −30 bis −16 |
 
+*Das Spiel liest die Werte zu Ablage, Teller und Knöpfen aus `ablage` und `vorDemChef` in `balancing.json`. Dort steht noch kein Knopf für Maki, darum lässt es sich noch nicht beginnen.*
+
 - **Rechts und links:** Bisher waren zwei große Bretter geplant, links und rechts, mit je einem Knopf darunter. Jetzt liegt rechts nur die Ablage, der Rest gehört dem Platz vor dem Chef. Zwischen Teller und Ablage bleiben 6 %B Lack frei, zum rechten Bildrand 4 %B.
 - **Teller und Knöpfe** teilen sich dieselbe Stelle und sind nie zugleich zu sehen (2.7).
 - Der Teller ist derselbe wie beim Anrichten und behält seine Größe. Beim Anrichten liegt er bei (0, 16), wo zwischen zwei Durchgängen die Karten stehen. Darum rückt er danach an den Ruheplatz.
-- Die beiden Plätze der Ablage sind als flache Mulden zu erkennen, auch wenn sie leer sind (V).
+- Die beiden Plätze der Ablage sind als flache Mulden zu erkennen, auch wenn sie leer sind (V). Das Brettchen ist 3 dick, die Mulden sind 1 tief. Die für Nigiri ist 16 breit und 10 hoch, die für Maki 28 breit und 14 hoch, beide um die Mitte ihres Platzes. So bleiben ringsum mindestens 2 Rand und dazwischen ein Steg von 2.
+- Jedes Stück steht ganz in seiner Mulde, nie auf ihrem Rand (V).
 - Maki werden von hinten links nach vorn rechts gelegt. Werden Stücke entnommen, rücken die übrigen in 0,2 Sekunden auf.
 - Das Schieben beginnt immer auf dem Teller oder auf der Ablage. Der Weg nach oben führt über die Karten hinweg, sie reagieren nicht auf den Finger.
 - Karten, Gäste und Sprechblasen anzutippen bewirkt nichts.
