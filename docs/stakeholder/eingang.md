@@ -26,9 +26,13 @@ Auf den Vorschlag des Leads für Sprint 5 (Bedienen: Gäste bestellen, Stücke r
 >
 > Gäste bezahlen am Ende, man muss sie abkassieren. Wir machen später auch dafür ein cozy mini Spiel. Erst wenn sie abkassiert wurden (Trinkgeld abhängig von Wartezeit und Qualität und erfüllten wünschen und Kreativität) gehen sie raus und das Geld wird gutgeschrieben.
 
+Nachtrag, auf die Rückfrage des Leads (Wartezeit nur als kleiner Bonus, nie als Abzug? Oder soll langes Warten das Trinkgeld spürbar senken?):
+
+> Dann kein Stress, Trinkgeld ist einfach bisschen zufällig
+
 - Status: offen
 - Daraus wurde:
-- Anmerkung: Vorgaben fürs Bedienen (Sprint 5): satte Gäste gehen; neue kommen nach einer Weile zufällig auf freie Plätze; Gäste zahlen am Ende und müssen abkassiert werden (später als eigenes gemütliches Minispiel), erst danach gehen sie, und das Geld wird gutgeschrieben; Trinkgeld hängt ab von Wartezeit, Qualität, erfüllten Wünschen und Kreativität. Rückfrage des Leads: Wartezeit beim Trinkgeld berührt den Grundsatz „kein Druck" aus der Vision (Kickoff: „Gar keiner"); Vorschlag: nur als kleiner Bonus für flinkes Bedienen, nie als Abzug, und kein Gast geht verärgert. Zu E-057 (Lachsstreifen) und zur Frage „Sprint 5 = Bedienen" kam keine ausdrückliche Antwort; der Lead wertet die Einzelheiten zum Bedienen als Ja zu Sprint 5 und baut die Lachsstreifen wie empfohlen noch in Sprint 4 (er hatte sie selbst vorgeschlagen), Urteil am Probierstand.
+- Anmerkung: Vorgaben fürs Bedienen (Sprint 5): satte Gäste gehen; neue kommen nach einer Weile zufällig auf freie Plätze; Gäste zahlen am Ende und müssen abkassiert werden (später als eigenes gemütliches Minispiel), erst danach gehen sie, und das Geld wird gutgeschrieben; Trinkgeld hängt ab von Wartezeit, Qualität, erfüllten Wünschen und Kreativität. Entschieden (Nachtrag): Die Wartezeit wirkt nicht aufs Trinkgeld; es hängt an Qualität, erfüllten Wünschen und Kreativität, mit einem kleinen zufälligen Anteil; kein Druck. Zu E-057 (Lachsstreifen) und zur Frage „Sprint 5 = Bedienen" kam keine ausdrückliche Antwort; der Lead wertet die Einzelheiten zum Bedienen als Ja zu Sprint 5 und baut die Lachsstreifen wie empfohlen noch in Sprint 4 (er hatte sie selbst vorgeschlagen), Urteil am Probierstand.
 
 ### E-057 · 2027-01-01 · Wunsch
 Nach dem Anspielen des Probierstands 0.4.0-probe.2 (erstes Maki):
