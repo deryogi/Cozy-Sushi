@@ -9,7 +9,8 @@ import { hinterDemRand, weich, zwischen } from './weg.ts';
 /** Wie die Dinge in der Aufstellung heißen, wo andere Teile der Ansicht sie suchen. */
 export const platzName = (platz: number): string => `platz-${platz}`;
 export const inhaltId = (platz: number): string => `inhalt-${platz}`;
-export const regalName = (zutat: string): string => `regal-${zutat}`;
+const regalId = (zutat: string): string => `regal-${zutat}`;
+export const REGAL = 'regal';
 export const TUER = 'tuer';
 export const GEHOLTES = 'geholtes';
 const UNTERLAGE = 'unterlage';
@@ -77,7 +78,7 @@ function tuer(stand: Readonly<Spielstand>, inhalte: Inhalte): Stueck[] {
   return [{ name: TUER, ort: vonRechts(ort, breite, da), teile: einzeln(TUER, modell), auf: null, fest: true }];
 }
 
-/** Das offene Regal und darauf je Zutat ihr Vorrat. Alles gleitet gemeinsam herein und hinaus. */
+/** Das offene Regal und darauf je Zutat ihr Vorrat, als ein Werkstück: So sitzt alles in seinem Fach. */
 function regal(stand: Readonly<Spielstand>, inhalte: Inhalte): Stueck[] {
   const wo = lage(stand);
   if (wo !== 'regal' && wo !== 'regalAuf' && wo !== 'regalZu') return [];
@@ -85,18 +86,11 @@ function regal(stand: Readonly<Spielstand>, inhalte: Inhalte): Stueck[] {
   const seit = stand.ablauf?.seit ?? 0;
   const da = wo === 'regal' ? 1 : wo === 'regalAuf' ? weich(seit / ablauf.regalAuf) : 1 - weich(seit / ablauf.regalZu);
   const { modell, ort, breite } = lager.regal;
-  const weg = vonRechts(ort, breite, da)[0] - ort[0];
-  const verschoben = ([x, y]: Ort): Ort => [x + weg, y];
-  return [
-    { name: 'regal', ort: verschoben(ort), teile: einzeln('regal', modell), auf: null, fest: true },
-    ...inhalte.zutaten.zutaten.map(({ id, regal: fach }) => ({
-      name: regalName(id),
-      ort: verschoben(fach.ort),
-      teile: einzeln(regalName(id), fach.modell),
-      auf: 'regal',
-      fest: true,
-    })),
-  ];
+  const vorrat = inhalte.zutaten.zutaten.map(({ id, regal: fach }): Teil => {
+    const versatz: Ort = [fach.ort[0] - ort[0], fach.ort[1] - ort[1]];
+    return { id: regalId(id), modell: fach.modell, versatz };
+  });
+  return [{ name: REGAL, ort: vonRechts(ort, breite, da), teile: [...einzeln(REGAL, modell), ...vorrat], auf: null, fest: true }];
 }
 
 /** Eine Scheibe auf dem Weg: wo sie ist (%B), als welches Modell und wie schräg. */

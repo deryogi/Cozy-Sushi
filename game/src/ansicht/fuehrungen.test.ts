@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { erzeugeFuehrungsellipse, erzeugeMarkierung, erzeugeZielumriss } from '../grafik/index.ts';
 import type { Gezogen, Ort, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { aufDemBild, designModell, kameraFuer, STAENDE, uebergang } from './proben.probe.ts';
+import { aufDemBild, ausPlatz, designModell, kameraFuer, LACHSPLATZ, REIHE, STAENDE, uebergang } from './proben.probe.ts';
 import { streckung } from './umrechnung.ts';
 
 // Mitzählen, wann `grafik` ein Bild erzeugt.
@@ -25,7 +25,12 @@ function baue() {
     arbeitsplatz.aktualisiere({ stand, finger: null, gezogen }, [], 1);
     return buehne.szene.getObjectByName('hinweise')!.children as Group[];
   };
-  return { ...buehne, zeige };
+  /** Was vom Schnitt in diesem Bild in der Szene liegt: der Spalt und die Punkte, an denen es weitergeht. */
+  const schnitt = (stand: Spielstand) => {
+    zeige(stand);
+    return buehne.szene.getObjectByName('schnitt')!.children as Group[];
+  };
+  return { ...buehne, zeige, schnitt };
 }
 
 /** Der Durchgang beim Anrichten, mit dieser Note beim Reisformen. */
@@ -80,14 +85,10 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
 
   test('N3: der Umriss der Scheibe dort, wo sie hingehört, in der Höhe, die sie dort haben wird', () => {
     const { kamera, zeige } = baue();
-    const faelle: [Spielstand, Gezogen | null][] = [
-      [STAENDE.auflegen(), null],
-      [STAENDE.auflegen(), { was: 'gegenstand', ort: [20, -10] }],
-      [STAENDE.auflegen([35, -5]), null],
-    ];
-    for (const [stand, gezogen] of faelle) {
-      const hinweise = zeige(stand, gezogen);
-      expect(hinweise).toHaveLength(1);
+    for (const gezogen of [null, ausPlatz(LACHSPLATZ, [20, -10]), ausPlatz(LACHSPLATZ, [35, -5])]) {
+      const hinweise = zeige(STAENDE.auflegen(), gezogen);
+      // Dazu der Schein um die Schüssel mit dem Lachs.
+      expect(hinweise.map((gruppe) => bild(gruppe).name)).toEqual(['zielumriss', 'schein']);
       liegtBei(misst(hinweise[0]!, kamera), 'zielumriss', [0, 10], 14, 37, 19);
       expect(hinweise[0]!.scale.toArray()).toEqual(streckung(kamera, 14.2));
     }
@@ -123,9 +124,15 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
       frei: STAENDE.frei(),
       uebergang: uebergang(STAENDE.auflegen(), 0.1),
       blueten: STAENDE.blueten(),
-      zumRuheplatz: STAENDE.zumRuheplatz(),
+      ablageHerein: STAENDE.ablageHerein(0.1),
       bereit: STAENDE.bereit(),
       tellerHinaus: STAENDE.tellerHinaus(),
+      regalAuf: STAENDE.regalAuf(0.1),
+      regal: STAENDE.regal(),
+      regalZu: STAENDE.regalZu('lachs', 0.1),
+      nachruecken: STAENDE.nachruecken(3, 0.1),
+      faechern: STAENDE.faechern(0.1),
+      eingeraeumt: STAENDE.eingeraeumt(0.1),
     };
     for (const [name, stand] of Object.entries(ohne)) {
       expect(zeige(STAENDE.formen())).toHaveLength(1);
@@ -138,21 +145,24 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
     const anzahl = () => erzeuger.map((funktion) => funktion.mock.calls.length);
     erzeuger.forEach((funktion) => funktion.mockClear());
     const { zeige } = baue();
-    // Die Ellipse, der Umriss der Scheibe, je Fassung des Ballens einer für das Nigiri und einer für den Platz auf
-    // der Ablage, dazu zwei Markierungen.
-    expect(anzahl()).toEqual([1, 5, 2]);
+    // Die Ellipse und die fünf Striche zum Schneiden, der Umriss der Scheibe, je Fassung des Ballens einer für das
+    // Nigiri und einer für den Platz auf der Ablage, dazu zwei Markierungen.
+    expect(anzahl()).toEqual([6, 5, 2]);
     for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
       zeige(STAENDE.formen(300));
       zeige(STAENDE.auflegen(undefined, note));
       zeige(STAENDE.andruecken());
       expect(zeige({ ...STAENDE.anrichten(), durchgang: mitFassung(note) })).toHaveLength(1);
+      zeige(STAENDE.geholt('lachs', 2, { von: 0, bis: 0.4, abstandssumme: 0 }));
+      zeige(STAENDE.geholt('lachs', 7));
     }
-    expect(anzahl()).toEqual([1, 5, 2]);
+    expect(anzahl()).toEqual([6, 5, 2]);
   });
 
   test('jedes Bild wird nur einmal erzeugt, liegt nie unter den Werkstücken und ist deckend zu sehen', () => {
     const { zeige, szene } = baue();
-    const stufen = [STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken(), STAENDE.anrichten()];
+    const schneiden = [STAENDE.geholt('lachs'), STAENDE.geholt('lachs', 7)];
+    const stufen = [STAENDE.formen(), STAENDE.auflegen(), STAENDE.andruecken(), STAENDE.anrichten(), ...schneiden];
     const runde = () => stufen.flatMap((stand) => zeige(stand).map(bild));
     const erste = runde();
     expect(runde()).toEqual(erste);
@@ -174,5 +184,69 @@ describe('Führung, Ziel und Markierungen (Design 2.4)', () => {
       zeige(stand);
       szene.getObjectByName('arbeitsplatz')!.traverse((ding) => expect(namen).not.toContain(ding.name));
     }
+  });
+});
+
+describe('Schneiden und Einräumen (Design 2.9)', () => {
+  /** Welche Schüsseln leuchten, von ihrem Platz im Bild abgelesen. */
+  const leuchten = (hinweise: Group[], kamera: ReturnType<typeof kameraFuer>) =>
+    hinweise
+      .filter((gruppe) => bild(gruppe).name === 'schein')
+      .map((gruppe) => Math.round(aufDemBild(gruppe.position, kamera)[1]));
+
+  test('die gestrichelte Linie liegt auf dem Block, fünf Striche von 20 %B vorn bis 20 %B hinten', () => {
+    const { kamera, zeige } = baue();
+    const striche = zeige(STAENDE.geholt('lachs')).map((gruppe) => misst(gruppe, kamera));
+    expect(striche.map(({ mitte }) => mitte.map(Math.round))).toEqual([16, 8, 0, -8, -16].map((y) => [23, y]));
+    for (const strich of striche) expect(strich.hoehe).toBeGreaterThan(1);
+  });
+
+  test('was geschnitten ist, ist nicht mehr gestrichelt, auch nicht jenseits eines erreichten Endes', () => {
+    const { kamera, zeige } = baue();
+    const uebrig = (von: number, bis: number) =>
+      zeige(STAENDE.geholt('lachs', 2, { von, bis, abstandssumme: 0 })).map((gruppe) => Math.round(misst(gruppe, kamera).mitte[1]));
+    expect(uebrig(0, 0.6)).toEqual([-8, -16]);
+    expect(uebrig(0.4, 1)).toEqual([16, 8]);
+    expect(uebrig(0.4, 0.6)).toEqual([16, 8, -8, -16]);
+  });
+
+  test('der Spalt reicht so weit wie überstrichen, ein heller Punkt sitzt, wo es weitergeht', () => {
+    const { kamera, schnitt } = baue();
+    const orte = (gruppen: Group[]) => gruppen.map((gruppe) => aufDemBild(gruppe.position, kamera).map(Math.round));
+    // Von oben bis 60 % der Messstrecke (15 bis -15): Spalt von 20 bis -3, Punkt bei -3.
+    const angefangen = schnitt(STAENDE.geholt('lachs', 2, { von: 0, bis: 0.6, abstandssumme: 0 }));
+    expect(orte(angefangen)).toEqual([
+      [23, 9],
+      [23, -3],
+    ]);
+    expect(angefangen[0]!.children[0]!.scale.z).toBeCloseTo(23);
+    expect(angefangen[1]!.children.map((netz) => netz.name)).toEqual(['rand', 'punkt']);
+    // Mitten begonnen geht es an beiden Enden weiter.
+    expect(schnitt(STAENDE.geholt('lachs', 2, { von: 0.3, bis: 0.6, abstandssumme: 0 }))).toHaveLength(3);
+  });
+
+  test('ohne angefangenen Schnitt und außerhalb des Schneidens liegt nichts davon da', () => {
+    const { schnitt } = baue();
+    const angefangen = STAENDE.geholt('lachs', 2, { von: 0, bis: 0.5, abstandssumme: 0 });
+    for (const stand of [STAENDE.geholt('lachs'), STAENDE.nachruecken(3), STAENDE.frei(), STAENDE.formen()]) {
+      expect(schnitt(angefangen)).not.toHaveLength(0);
+      expect(schnitt(stand)).toHaveLength(0);
+    }
+  });
+
+  test('ist fertig geschnitten, leuchten die Schüsseln, in die es passt', () => {
+    const { kamera, zeige } = baue();
+    expect(leuchten(zeige(STAENDE.geholt('lachs', 7)), kamera)).toEqual([7, -13, -33]);
+    // Liegt schon etwas von der Zutat da, kommt nur diese Schüssel in Frage.
+    expect(leuchten(zeige(STAENDE.geholt('lachs', 7, null, null, REIHE)), kamera)).toEqual([7]);
+    expect(leuchten(zeige(STAENDE.geholt('reis', 0, null, null, REIHE)), kamera)).toEqual([-13]);
+    expect(leuchten(zeige(STAENDE.geholt('lachs', 3)), kamera)).toEqual([]);
+  });
+
+  test('beim Belegen leuchtet nur, was sich nehmen lässt', () => {
+    const { kamera, zeige } = baue();
+    expect(leuchten(zeige(STAENDE.auflegen()), kamera)).toEqual([7]);
+    expect(leuchten(zeige(STAENDE.formen()), kamera)).toEqual([]);
+    expect(leuchten(zeige(STAENDE.frei()), kamera)).toEqual([]);
   });
 });

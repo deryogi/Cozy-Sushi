@@ -4,7 +4,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { starteBrowser } from '../../tools/browser.ts';
 import type { Gezogen, Ort, Spielstand } from '../schema/index.ts';
-import { STAENDE } from './proben.probe.ts';
+import { amFinger, ausPlatz, LACHSPLATZ, STAENDE } from './proben.probe.ts';
 
 /**
  * Misst je Handgriff am gerenderten Bild bei 390 × 844, mit den echten Modellen: Das Werkstück und seine Führung
@@ -112,10 +112,12 @@ afterAll(async () => {
   await server?.close();
 });
 
-async function zeige(stand: Spielstand, gezogen: Ort | null = null) {
-  const amFinger: Gezogen | null = gezogen ? { was: 'gegenstand', ort: gezogen } : null;
-  await seite.evaluate(([s, g]) => (window as unknown as Fenster).zeige(s, g), [stand, amFinger] as const);
+async function zeige(stand: Spielstand, gezogen: Gezogen | null = null) {
+  await seite.evaluate(([s, g]) => (window as unknown as Fenster).zeige(s, g), [stand, gezogen] as const);
 }
+
+/** Die Schüssel mit dem Lachs (Design 5). */
+const LACHSSCHUESSEL: Ort = [-35, 7];
 
 /** Misst um `mitte` herum, mit 4 %B Luft um die erwarteten Maße. */
 async function miss(was: Was, [x, y]: Ort, breite: number, tiefe: number) {
@@ -148,14 +150,16 @@ async function siehtBei(was: Was, ort: Ort, breite: number, tiefe: number, toler
 const hinweispunkte = async (ort: Ort, breite: number, tiefe: number) => (await miss('hinweis', ort, breite, tiefe)).punkte;
 
 describe('am gerenderten Bild bei 390 × 844', () => {
-  test('N2: der Reis in der Mitte, die Scheibe davor, ringsum die Ellipse', async () => {
+  test('N2: der Reis in der Mitte, ringsum die Ellipse', async () => {
     await zeige(STAENDE.formen());
     // 34 × 30. Das lockere Häufchen ist hinten flach, darum liegt sein Bild tiefer als seine Grundfläche.
     const reis = await miss('reis', [0, 0], 34, 30);
     expect(Math.abs(reis.mitte[0]), JSON.stringify(reis)).toBeLessThan(1);
     expect(Math.abs(reis.mitte[1] + 4.5), JSON.stringify(reis)).toBeLessThan(2);
     expect(Math.abs(reis.breite - 34), JSON.stringify(reis)).toBeLessThan(2);
-    await siehtBei('lachs', [0, -30], 34, 16);
+    // Der Lachs liegt noch in seiner Schüssel, vor dem Chef ist keiner.
+    expect((await miss('lachs', [0, -30], 34, 16)).punkte).toBe(0);
+    expect((await miss('lachs', LACHSSCHUESSEL, 18, 18)).punkte).toBeGreaterThan(50);
     // 44 × 34 bis zur Mitte des Strichs, außen Strich und Saum.
     await siehtBei('hinweis', [0, 0], 46.5, 36.5, 1);
     // Eine Bahn, keine Fläche: In der Mitte ist der Reis ohne Hinweis.
@@ -168,12 +172,11 @@ describe('am gerenderten Bild bei 390 × 844', () => {
     const reis = await miss('reis', [0, 0], 30, 30);
     expect(Math.abs(reis.mitte[0]), JSON.stringify(reis)).toBeLessThan(1.5);
     expect(Math.abs(reis.mitte[1] + 1), JSON.stringify(reis)).toBeLessThan(3);
-    await siehtBei('lachs', [0, -30], 34, 16);
   }, 120_000);
 
-  test('N3: die Scheibe am Start, der Ballen am Ziel, darum der Umriss', async () => {
+  test('N3: der Ballen am Ziel, darum der Umriss, und die Schüssel mit dem Lachs leuchtet', async () => {
     await zeige(STAENDE.auflegen());
-    await siehtBei('lachs', [0, -30], 34, 16);
+    expect(await hinweispunkte(LACHSSCHUESSEL, 18, 18)).toBeGreaterThan(200);
     const ballen = await miss('reis', [0, 10], 32, 16);
     expect(Math.abs(ballen.mitte[0]), JSON.stringify(ballen)).toBeLessThan(1);
     expect(Math.abs(ballen.hinten - 18), JSON.stringify(ballen)).toBeLessThan(1.5);
@@ -185,7 +188,7 @@ describe('am gerenderten Bild bei 390 × 844', () => {
     [[22, -8]],
     [[24, 28]],
   ] as Ort[][])('N3: gezogen ist die Scheibe bei %s zu sehen, der Umriss bleibt am Ziel', async (ort) => {
-    await zeige(STAENDE.auflegen(), ort);
+    await zeige(STAENDE.auflegen(), ausPlatz(LACHSPLATZ, ort!));
     await siehtBei('lachs', ort!, 34, 16, 2);
     expect(await hinweispunkte([0, 10], 37, 19)).toBeGreaterThan(100);
     expect((await miss('lachs', [0, -30], 20, 10)).punkte).toBe(0);
@@ -199,6 +202,11 @@ describe('am gerenderten Bild bei 390 × 844', () => {
     expect(await hinweispunkte([-10, 0], 9, 11)).toBe(0);
     await siehtBei('hinweis', [10, 0], 9, 11, 1);
     expect(fehler).toEqual([]);
+  }, 120_000);
+
+  test('N5: am Finger schwebt das Nigiri über dem gezogenen Ort', async () => {
+    await zeige(STAENDE.anrichten(), amFinger([10, -10]));
+    await siehtBei('lachs', [11, -10], 34, 16, 2);
   }, 120_000);
 
   test('N5: der Teller hinten, das Nigiri davor, der Umriss auf dem Teller', async () => {
@@ -215,7 +223,7 @@ describe('am gerenderten Bild bei 390 × 844', () => {
   test('danach liegt das Nigiri auf dem Teller, und kein Hinweis bleibt', async () => {
     for (const [stand, ort] of [
       [STAENDE.blueten(), [1, 15]],
-      [STAENDE.bereit(), [-13, -14]],
+      [STAENDE.bereit([0, -1]), [1, 15]],
     ] as [Spielstand, Ort][]) {
       await zeige(stand);
       await siehtBei('lachs', ort, 34, 16, 2);

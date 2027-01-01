@@ -1,14 +1,25 @@
 /**
- * Führung, Zielumriss, Markierungen, die Linie zum Schneiden und die Ringe um passende Schüsseln (Design 2.4 und 2.9):
- * was dem Spieler zeigt, was zu tun ist. Die Bilder kommen aus `grafik`. Hier steht, welche wo und in welcher Höhe
+ * Führung, Zielumriss, Markierungen, die Linie zum Schneiden und der Schein um passende Schüsseln (Design 2.4 und
+ * 2.9): was dem Spieler zeigt, was zu tun ist. Die Bilder kommen aus `grafik` und `schein`. Hier steht, welche wo und in welcher Höhe
  * liegen (Entscheidung 0011).
  */
 import { Group, type PerspectiveCamera, type Scene } from 'three';
 import { erzeugeFuehrungsellipse, erzeugeMarkierung, erzeugeZielumriss, type Hinweis } from '../grafik/index.ts';
-import { type Inhalte, lage, type Linie, type Linienstand, type Modell, Note, type Ort, type Spielstand } from '../schema/index.ts';
+import {
+  type Inhalte,
+  lage,
+  type Linie,
+  type Linienstand,
+  type Modell,
+  Note,
+  type Ort,
+  passendePlaetze,
+  type Spielstand,
+} from '../schema/index.ts';
 import { gegenstand, offen, type Stueck } from './aufstellung.ts';
 import { GEHOLTES, platzName, zutatVon } from './lager.ts';
-import { leuchtendePlaetze } from './rueckmeldung.ts';
+import { erzeugeSchein } from './schein.ts';
+import { schnittBis } from './schnitt.ts';
 import { inDieWelt, streckung } from './umrechnung.ts';
 import { UEBER } from './werte.ts';
 import { zwischen } from './weg.ts';
@@ -24,7 +35,7 @@ type Form =
   /** Ein Strich der Linie zum Schneiden, `drehung` in Grad gegen die Senkrechte. */
   | { art: 'strich'; nummer: number; drehung: number }
   /** Um die Schüssel auf diesem Platz. */
-  | { art: 'ring'; platz: number; modell: string };
+  | { art: 'schein'; platz: number };
 
 /** Ein Hinweis und wo er liegt. Mit `auf` hat er statt der Arbeitshöhe die des ersten Modells dieses Stücks. */
 export type Bild = Form & { ort: Ort; auf?: string };
@@ -32,26 +43,28 @@ export type Bild = Form & { ort: Ort; auf?: string };
 /** `mass` ist das Werkstück, dessen Oberseite die Arbeitshöhe ist, dort wo es für die Hinweise liegt. */
 export type Fuehrung = { mass: Stueck | null; bilder: Bild[] };
 
-const ringe = (stand: Readonly<Spielstand>, inhalte: Inhalte): Bild[] =>
-  leuchtendePlaetze(stand, inhalte).flatMap((platz): Bild[] => {
+/** Die passenden Schüsseln leuchten, solange der Spieler eine Zutat einräumt oder beim Handgriff nimmt. */
+function leuchtende(stand: Readonly<Spielstand>, inhalte: Inhalte): Bild[] {
+  // Ohne bekannte Zutat und ohne Durchgang gibt es nichts zu fragen.
+  if (!stand.durchgang && !(stand.geholt && zutatVon(inhalte, stand.geholt.zutat))) return [];
+  return passendePlaetze(stand, inhalte).flatMap((platz): Bild[] => {
     const wo = inhalte.balancing.zutatenreihe.plaetze[platz];
-    return wo ? [{ art: 'ring', platz, modell: wo.modell, ort: wo.ort, auf: platzName(platz) }] : [];
+    return wo ? [{ art: 'schein', platz, ort: wo.ort, auf: platzName(platz) }] : [];
   });
+}
 
 /** Die Striche entlang der Linie. Was schon geschnitten ist, ist nicht mehr gestrichelt. */
 function striche({ von, bis, messVon, messBis }: Linie, angeschnitten: Linienstand | null): Bild[] {
   const dy = bis[1] - von[1];
   const dx = bis[0] - von[0];
   const drehung = (Math.atan2(dx, -dy) * 180) / Math.PI;
-  /** Wie weit ein Ort auf der Messstrecke liegt, 0 bis 1. */
-  const [mx, my] = [messBis[0] - messVon[0], messBis[1] - messVon[1]];
-  const auf = ([x, y]: Ort) => ((x - messVon[0]) * mx + (y - messVon[1]) * my) / (mx * mx + my * my);
+  const geschnitten = angeschnitten && schnittBis({ von, bis, messVon, messBis }, angeschnitten);
   return Array.from({ length: STRICHE.anzahl }, (_, nummer): Bild => ({
     art: 'strich',
     nummer,
     drehung,
     ort: zwischen(von, bis, (nummer + 0.5) / STRICHE.anzahl),
-  })).filter(({ ort }) => !angeschnitten || auf(ort) < angeschnitten.von || auf(ort) > angeschnitten.bis);
+  })).filter(({ ort }) => !geschnitten || geschnitten.anteil(ort) < geschnitten.von || geschnitten.anteil(ort) > geschnitten.bis);
 }
 
 /** null, solange der Spieler nichts tun kann. */
@@ -59,7 +72,7 @@ export function fuehrung(stand: Readonly<Spielstand>, inhalte: Inhalte, stuecke:
   const wo = lage(stand);
   if (wo === 'geholt') {
     const linie = zutatVon(inhalte, stand.geholt!.zutat)?.schneiden?.linie;
-    const leuchten = ringe(stand, inhalte);
+    const leuchten = leuchtende(stand, inhalte);
     // Solange noch zu schneiden ist, leuchtet nichts.
     if (!linie || leuchten.length > 0) return { mass: null, bilder: leuchten };
     return { mass: stuecke.find((stueck) => stueck.name === GEHOLTES) ?? null, bilder: striche(linie, stand.geholt!.angeschnitten) };
@@ -80,7 +93,7 @@ export function fuehrung(stand: Readonly<Spielstand>, inhalte: Inhalte, stuecke:
       const { ziel } = handgriff;
       const dort = gegenstand(stand, inhalte, ziel)!;
       const umriss: Bild = { art: 'umriss', ort: ziel, modelle: dort.teile.map((teil) => teil.modell) };
-      return { mass: dort, bilder: [umriss, ...ringe(stand, inhalte)] };
+      return { mass: dort, bilder: [umriss, ...leuchtende(stand, inhalte)] };
     }
     case 'tippen': {
       const { zwischenstand } = stand.durchgang!;
@@ -101,7 +114,7 @@ function alleFormen({ rezepte, zutaten, balancing }: Inhalte): Form[] {
   const vomSchneiden = zutaten.zutaten.flatMap(({ schneiden }) =>
     schneiden ? striche(schneiden.linie, null).map(({ ort: _, ...form }) => form) : [],
   );
-  const vomEinraeumen = balancing.zutatenreihe.plaetze.map(({ modell }, platz): Form => ({ art: 'ring', platz, modell }));
+  const vomEinraeumen = balancing.zutatenreihe.plaetze.map((_, platz): Form => ({ art: 'schein', platz }));
   const vomSushi = rezepte.flatMap((rezept) =>
     rezept.handgriffe.flatMap((handgriff): Form[] => {
       if (handgriff.geste === 'kreisen') return [{ art: 'ellipse', breite: handgriff.breite, hoehe: handgriff.hoehe }];
@@ -125,7 +138,8 @@ function alleFormen({ rezepte, zutaten, balancing }: Inhalte): Form[] {
 const kennung = (form: Form): string => {
   if (form.art === 'ellipse') return `ellipse ${form.breite} ${form.hoehe}`;
   if (form.art === 'umriss') return `umriss ${form.modelle.join(' ')}`;
-  return form.art === 'ring' ? `ring ${form.platz}` : `${form.art} ${form.nummer}`;
+  if (form.art === 'strich') return `strich ${form.nummer} ${form.drehung}`;
+  return form.art === 'schein' ? `schein ${form.platz}` : `markierung ${form.nummer}`;
 };
 
 /**
@@ -142,7 +156,7 @@ export function erzeugeFuehrungen(szene: Scene, kamera: PerspectiveCamera, inhal
   function erzeuge(form: Form): Hinweis {
     if (form.art === 'ellipse') return erzeugeFuehrungsellipse(form.breite, form.hoehe);
     if (form.art === 'umriss') return erzeugeZielumriss(form.modelle.map(bauplan));
-    if (form.art === 'ring') return erzeugeZielumriss([bauplan(form.modell)]);
+    if (form.art === 'schein') return erzeugeSchein(inhalte.balancing.zutatenreihe.breite);
     // Eine Ellipse ohne Breite ist ein gerader Strich: Für Linien hat `grafik` keinen eigenen Baustein.
     if (form.art === 'strich') return erzeugeFuehrungsellipse(0, STRICHE.laenge);
     return erzeugeMarkierung();

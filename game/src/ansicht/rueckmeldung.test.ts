@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import type { Ereignis, Note, Spielstand } from '../schema/index.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { kameraFuer, STAENDE, uebergang } from './proben.probe.ts';
+import { ALLE_STAENDE, kameraFuer, STAENDE, uebergang } from './proben.probe.ts';
 import { leuchtet } from './rueckmeldung.ts';
 import { kippe } from './werkstueck.ts';
 
@@ -20,6 +20,7 @@ function baue() {
     const zusatz = buehne.szene.getObjectByName('rueckmeldung')!.children as Mesh[];
     return {
       netz: (name: string) => netze.find((netz) => netz.name === name)!,
+      netze: (name: string) => netze.filter((netz) => netz.name === name),
       streifen: zusatz.filter((netz) => netz.name === 'glanzstreifen'),
       funken: zusatz.filter((netz) => netz.name === 'funke'),
       wackelt: netze.filter((netz) => Math.abs(netz.rotation.z) > 1e-6).map((netz) => netz.name),
@@ -137,18 +138,58 @@ test('halb herum geknetet, wackelt der Ballen im Spiel mit der Scheibe und nicht
 
 test('unbekannte Handgriffe, Stände ohne Werkstück und große Zeitschritte stören nicht', () => {
   const { zeige } = baue();
-  for (const stand of Object.values(STAENDE).map((erzeuge) => erzeuge())) {
+  for (const [, stand] of ALLE_STAENDE) {
+    // Beim Nachrücken und Auffächern steht eine Scheibe schon laut Stand schräg.
+    const ruhe = baue().zeige(stand).wackelt;
     for (const note of ['sauber', 'ordentlich', 'eigenwillig'] as const) {
       zeige(stand, [...fertig('gibt-es-nicht', note), ...fertig('anrichten', note)], 0);
       zeige(stand, [], 0);
       const danach = zeige(stand, [], 1000);
-      expect([danach.streifen.length, danach.funken.length, danach.wackelt.length]).toEqual([0, 0, 0]);
+      expect([danach.streifen.length, danach.funken.length, danach.wackelt]).toEqual([0, 0, ruhe]);
     }
   }
 });
 
+describe('Wippen, wenn gerade nichts zu holen ist (Design 2.9)', () => {
+  test.each([
+    ['nur die angetippte Schüssel', STAENDE.frei(), { art: 'platzWippt', platz: 1 }, ['schuessel', 'schuessel-reis-4']],
+    ['die Lagertür', STAENDE.bereit(), { art: 'tuerWippt' }, ['lagertuer']],
+    ['das Fertige auf dem Teller', STAENDE.bereit(), { art: 'fertigesWippt' }, ['reisballen-sauber', 'lachsscheibe']],
+  ] as [string, Spielstand, Ereignis, string[]][])('es wippt %s, einmal und kurz', (_, stand, ereignis, teile) => {
+    const { zeige } = baue();
+    zeige(stand);
+    expect(zeige(stand, [ereignis]).wackelt).toEqual([]);
+    expect(zeige(stand, [], zeiten.federn / 4).wackelt).toEqual(teile);
+    expect(zeige(stand, [], zeiten.federn).wackelt).toEqual([]);
+  });
+});
+
+describe('ein Schnitt (Design 2.2)', () => {
+  const geschnitten = (note: Note, nummer: number): Ereignis[] => [{ art: 'geschnitten', zutat: 'lachs', nummer, note, abweichung: 1 }];
+
+  test('zeigt seine Note nur an der abgeschnittenen Scheibe', () => {
+    const { zeige } = baue();
+    const stand = STAENDE.nachruecken(3, 0.2);
+    zeige(stand);
+    const sauber = zeige(stand, geschnitten('sauber', 2));
+    expect(sauber.streifen).toHaveLength(1);
+    expect(sauber.streifen[0]!.matrixWorld.elements).toEqual(sauber.netze('lachs-geschnitten')[2]!.matrixWorld.elements);
+    zeige(stand, geschnitten('eigenwillig', 2));
+    expect(zeige(stand, [], zeiten.wackeln / 4).wackelt).toEqual(['lachs-geschnitten']);
+  });
+
+  test('ordentlich sprüht Funken, und danach ist Ruhe', () => {
+    const { zeige } = baue();
+    const stand = STAENDE.nachruecken(1, 0.2);
+    zeige(stand);
+    zeige(stand, geschnitten('ordentlich', 0));
+    expect(zeige(stand, [], zeiten.glanzstreifen / 2).funken).toHaveLength(5);
+    expect(zeige(stand, [], zeiten.glanzstreifen).funken).toHaveLength(0);
+  });
+});
+
 describe('Leuchten beim Prachtstück', () => {
-  const pracht = (seit: number, art: 'blueten' | 'zumRuheplatz' = 'blueten'): Spielstand => {
+  const pracht = (seit: number, art: 'blueten' | 'ablageHerein' = 'blueten'): Spielstand => {
     const stand = STAENDE.blueten();
     return { ...stand, vorDemChef: { ...stand.vorDemChef!, qualitaet: 94, stufe: 'prachtstueck', blueten: 3 }, ablauf: { art, seit } };
   };
@@ -157,8 +198,8 @@ describe('Leuchten beim Prachtstück', () => {
   test('von der dritten Blüte an, bis die Blüten verblassen', () => {
     const an = (stand: Spielstand) => leuchtet(stand, inhalte);
     expect([an(pracht(0)), an(pracht(ab - 0.01)), an(pracht(ab)), an(pracht(ab + 0.9))]).toEqual([false, false, true, true]);
-    expect(an(pracht(0, 'zumRuheplatz'))).toBe(false);
-    expect(an(pracht(5, 'zumRuheplatz'))).toBe(false);
+    expect(an(pracht(0, 'ablageHerein'))).toBe(false);
+    expect(an(pracht(5, 'ablageHerein'))).toBe(false);
     // Nur die beste Stufe, auch wenn die Zeit reicht.
     expect(an({ ...STAENDE.blueten(), ablauf: { art: 'blueten', seit: ab + 0.5 } })).toBe(false);
     expect(an({ ...pracht(ab), ablauf: null })).toBe(false);
@@ -179,7 +220,7 @@ describe('Leuchten beim Prachtstück', () => {
     expect(fisch!.emissive.r).toBe(0);
     // Dieselbe Kopie jedes Mal, und danach wieder das gemeinsame Material.
     expect(materialien(pracht(ab + 0.5))[0]).toBe(hell);
-    expect(materialien(pracht(0, 'zumRuheplatz'))[0]).toBe(dunkel);
+    expect(materialien(pracht(0, 'ablageHerein'))[0]).toBe(dunkel);
     expect(materialien(STAENDE.bereit())[0]).toBe(dunkel);
   });
 });

@@ -39,8 +39,7 @@ function bedarf({ rezepte, zutaten, balancing }: Inhalte): Map<string, number> {
       merke([
         ...handgriff.aufbau.flatMap(({ modell }) => teileVon(modell)),
         ...(handgriff.geste === 'kreisen' ? [handgriff.stufen.map(({ modell }) => modell)] : []),
-        // Zweimal: Aus der Schüssel gezogen wird am Ziel zusätzlich die Höhe für den Umriss gemessen.
-        ...(handgriff.geste === 'ablegen' ? [...teileVon(handgriff.gegenstand), ...teileVon(handgriff.gegenstand)] : []),
+        ...(handgriff.geste === 'ablegen' ? teileVon(handgriff.gegenstand) : []),
       ]);
       // Fertig liegt das zuletzt Abgelegte auf dem Teller.
       if (handgriff.geste === 'ablegen') merke([[teller.modell], ...teileVon(handgriff.gegenstand)]);
@@ -93,9 +92,10 @@ export function erzeugeArbeitsplatz(
   buehne.szene.add(tisch);
   const material = erzeugeVoxelmaterial();
   const netze = erzeugeNetze(holeModell, material, grundflaechen(inhalte));
-  // Alle Netze schon jetzt bauen: Das dauert spürbar und darf nicht mitten im Spiel passieren.
+  // Alle Netze schon jetzt bauen: Das dauert spürbar und darf nicht mitten im Spiel passieren. Jedes doppelt, denn
+  // für die Höhe der Hinweise wird ein Werkstück ein zweites Mal zusammengesetzt.
   const vorrat = new Map(
-    [...bedarf(inhalte)].map(([modell, anzahl]) => [modell, Array.from({ length: anzahl }, () => netze.netz(modell))]),
+    [...bedarf(inhalte)].map(([modell, anzahl]) => [modell, Array.from({ length: 2 * anzahl }, () => netze.netz(modell))]),
   );
   const ablage = erzeugeAblage(buehne.szene, buehne.kamera, inhalte, netze);
   const zeigeFuehrungen = erzeugeFuehrungen(buehne.szene, buehne.kamera, inhalte, netze.bauplan);
@@ -155,9 +155,9 @@ export function erzeugeArbeitsplatz(
       tisch.clear();
       const gruppe = (name: string) => tisch.children.find((kind) => kind.name === name) as Group | undefined;
 
-      /** Baut das Stück in `ziel` zusammen und legt es auf das, was schon daliegt. */
-      const stelleAuf = (stueck: Stueck, ziel: Group, ort = stueck.ort): Group => {
-        const { name, teile, schwebt, breite, hoechstens, auf, flach } = stueck;
+      /** Baut das Stück in `ziel` zusammen und legt es auf das, was von `darunter` darunterliegt. */
+      const stelleAuf = (stueck: Stueck, ziel: Group, darunter = tisch.children as Group[]): Group => {
+        const { name, ort, teile, schwebt, breite, hoechstens, auf, flach } = stueck;
         ziel.clear().name = name;
         ziel.add(...teile.map((teil) => nimm(teil.modell)));
         // Vom letzten Bild kann das Netz noch gestaucht oder gedreht sein. Hingelegt wird es ungedreht: Der Kasten um
@@ -172,9 +172,8 @@ export function erzeugeArbeitsplatz(
         } else {
           staple(ziel, teile.map((teil) => teil.versatz));
         }
-        const daliegt = [ablage.gruppe, ...(tisch.children as Group[])];
-        const fuss = schwebt ? Math.max(0, ...daliegt.map(oberkante)) + SCHWEBT_UEBER : undefined;
-        const traeger = auf === undefined ? (tisch.children as Group[]) : auf === null ? [] : [gruppe(auf)].filter((g) => g !== undefined);
+        const fuss = schwebt ? Math.max(0, ...[ablage.gruppe, ...darunter].map(oberkante)) + SCHWEBT_UEBER : undefined;
+        const traeger = auf === undefined ? darunter : darunter.filter((g) => g.name === auf);
         lege(ziel, buehne.kamera, traeger, {
           ort,
           fuss,
@@ -184,18 +183,17 @@ export function erzeugeArbeitsplatz(
         return ziel;
       };
 
-      const mass = hinweise?.mass;
       const gruppen = alles.map((stueck, nummer) => {
-        const werkstueck = (werkstuecke[nummer] ??= new Group());
-        // Die Höhe für die Hinweise ist die, die das Stück an deren Ort hätte. Danach sind seine Netze wieder frei.
-        if (mass?.name === stueck.name) {
-          arbeitshoehe = oberkante(stelleAuf(stueck, werkstueck, mass.ort));
-          for (const netz of werkstueck.children) vergeben.set(netz.name, vergeben.get(netz.name)! - 1);
-        }
-        tisch.add(stelleAuf(stueck, werkstueck));
+        const werkstueck = stelleAuf(stueck, (werkstuecke[nummer] ??= new Group()));
+        tisch.add(werkstueck);
         return werkstueck;
       });
-      if (mass && !alles.some((stueck) => stueck.name === mass.name)) arbeitshoehe = oberkante(stelleAuf(mass, probe));
+      // Die Höhe für die Hinweise ist die, die das Werkstück an deren Ort hätte, auf dem, was vor ihm daliegt.
+      const mass = hinweise?.mass;
+      if (mass) {
+        const stelle = liegt.findIndex((stueck) => stueck.name === mass.name);
+        arbeitshoehe = oberkante(stelleAuf(mass, probe, (tisch.children as Group[]).slice(0, stelle < 0 ? liegt.length : stelle)));
+      }
       // Erst jetzt, damit eine kippende Scheibe weder ihr Werkstück noch ihre Nachbarn verschiebt.
       alles.forEach(({ teile }, nummer) =>
         teile.forEach(({ kipp = 0, hub = 0 }, i) => {

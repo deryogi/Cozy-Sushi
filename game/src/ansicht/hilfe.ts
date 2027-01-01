@@ -16,7 +16,8 @@ import {
   type Zutat,
 } from '../schema/index.ts';
 import { offen, type Stueck } from './aufstellung.ts';
-import { GEHOLTES, platzName, regalName, TUER, zutatVon } from './lager.ts';
+import { GEHOLTES, platzName, REGAL, TUER, zutatVon } from './lager.ts';
+import { schnittBis } from './schnitt.ts';
 import { inDieWelt, streckung } from './umrechnung.ts';
 import { TOLERANZ, UEBER } from './werte.ts';
 import { weich, zwischen } from './weg.ts';
@@ -82,14 +83,20 @@ export function vormachen(stand: Readonly<Spielstand>, inhalte: Inhalte, stuecke
       const zutat = fehlt(stand, inhalte);
       if (!zutat) return null;
       const geste: Geste = { art: 'tippen', orte: [zutat.regal.ort] };
-      return { anlass: `regal ${zutat.id}`, sofort: neu(zutat), stueck: regalName(zutat.id), geste };
+      return { anlass: `regal ${zutat.id}`, sofort: neu(zutat), stueck: REGAL, geste };
     }
     case 'geholt': {
       const zutat = zutatVon(inhalte, stand.geholt!.zutat);
       if (!zutat) return null;
       const { linie } = zutat.schneiden ?? {};
       if (linie && schnitteOffen(stand.geholt!, zutat) > 0) {
-        const geste: Geste = { art: 'ziehen', von: linie.von, nach: linie.bis };
+        // Ein angefangener Schnitt geht am erreichten Ende weiter, zuerst nach unten.
+        const { angeschnitten } = stand.geholt!;
+        const ende = angeschnitten ? schnittBis(linie, angeschnitten).offen[0] : undefined;
+        const geste: Geste =
+          ende === undefined
+            ? { art: 'ziehen', von: linie.von, nach: linie.bis }
+            : { art: 'ziehen', von: zwischen(linie.messVon, linie.messBis, ende), nach: ende === angeschnitten!.bis ? linie.bis : linie.von };
         return { anlass: `schneiden ${zutat.id}`, sofort: neu(zutat), stueck: GEHOLTES, geste };
       }
       // In die unterste passende Schüssel.

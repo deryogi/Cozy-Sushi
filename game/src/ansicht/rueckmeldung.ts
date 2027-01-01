@@ -1,6 +1,6 @@
 /**
  * Was ein Handgriff und ein Schnitt sofort zeigen (Design 2.2): sauber ein Glanzstreifen, ordentlich fünf Funken,
- * eigenwillig ein Wackeln. Dazu das Leuchten der passenden Schüsseln (2.9) und des Tellers beim Prachtstück (2.6) und
+ * eigenwillig ein Wackeln. Dazu das Leuchten des Tellers beim Prachtstück (2.6) und
  * das Wippen dessen, was gerade nicht geht. Alles kommt zu dem dazu, was `aufstellung` und `bewegung` hingestellt
  * haben, und ist danach wieder weg.
  */
@@ -21,9 +21,9 @@ import {
   Vector3,
 } from 'three';
 import { palette } from '../engine/index.ts';
-import { type Ereignis, type Inhalte, type Note, passendePlaetze, type Spielstand } from '../schema/index.ts';
+import { type Ereignis, type Inhalte, type Note, type Spielstand } from '../schema/index.ts';
 import { offen, type Stueck } from './aufstellung.ts';
-import { platzName, TUER, zutatVon } from './lager.ts';
+import { platzName, TUER } from './lager.ts';
 import { kippe } from './werkstueck.ts';
 import { TOLERANZ } from './werte.ts';
 
@@ -41,13 +41,6 @@ export function leuchtet({ vorDemChef, ablauf }: Readonly<Spielstand>, { balanci
   if (ablauf?.art !== 'blueten' || !vorDemChef) return false;
   const beste = balancing.qualitaetsstufen.at(-1)!;
   return vorDemChef.stufe === beste.id && ablauf.seit >= vorDemChef.blueten * balancing.ablauf.bluetenAbstand - TOLERANZ;
-}
-
-/** Welche Schüsseln leuchten: die passenden, solange der Spieler eine Zutat einräumt oder beim Handgriff nimmt. */
-export function leuchtendePlaetze(stand: Readonly<Spielstand>, inhalte: Inhalte): number[] {
-  // Während etwas von selbst läuft, nennt `passendePlaetze` nichts.
-  if (!stand.durchgang && !(stand.geholt && zutatVon(inhalte, stand.geholt.zutat))) return [];
-  return passendePlaetze(stand, inhalte);
 }
 
 /** Das Teil, an dem ein Handgriff zu sehen ist: das Geknetete, das Abgelegte, das Angetippte. */
@@ -200,18 +193,11 @@ export function erzeugeRueckmeldung(szene: Scene, inhalte: Inhalte, material: Me
     }
     if (handgriff && handgriff.seit >= dauer(handgriff.note) - TOLERANZ) handgriff = null;
 
-    const passend = leuchtendePlaetze(stand, inhalte).map(platzName);
-
-    // Nur Teller und Schüsseln wechseln das Material, und nur solange sie leuchten.
+    // Nur der Teller wechselt das Material, und nur solange er leuchtet.
     const teller = inhalte.balancing.teller.modell;
     const hell = leuchtet(stand, inhalte);
     stuecke.forEach(({ name }, i) => {
-      const netze = gruppen[i]!.children as Mesh[];
-      // Von der Schüssel leuchtet nur sie selbst, ihr Inhalt behält seine Farbe.
-      netze.forEach((netz, teil) => {
-        const an = name === teller ? hell : teil === 0 && passend.includes(name);
-        netz.material = an ? leuchtend : material;
-      });
+      if (name === teller) for (const netz of gruppen[i]!.children as Mesh[]) netz.material = hell ? leuchtend : material;
     });
     for (const [name, seit] of wippt) {
       if (seit >= zeiten.federn - TOLERANZ) {

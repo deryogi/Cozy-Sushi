@@ -1,21 +1,35 @@
-/** B-119: Ruheplatz und Ablage, gegen von Hand geschriebene Spielstände (Design 2.7 und 5). */
+/** B-119 und B-147: der feste Teller und die Ablage, gegen von Hand geschriebene Spielstände (Design 2.7 und 5). */
 import { Box3, Group, type Mesh, Scene, Vector3 } from 'three';
 import { describe, expect, test, vi } from 'vitest';
 import { inhalte, ladeModell } from '../engine/index.ts';
 import type { Ereignis, Gezogen, Ort, Spielstand } from '../schema/index.ts';
 import { brettOrt } from './ablage.ts';
 import { erzeugeArbeitsplatz } from './arbeitsplatz.ts';
-import { aufDemBild, kameraFuer, kasten, mitteImBild, oberseite, STAENDE, uebergang } from './proben.probe.ts';
+import { aufDemBild, istMoebel, kameraFuer, kasten, mitteImBild, oberseite, STAENDE, uebergang } from './proben.probe.ts';
 
-const { ablauf, bewegung: zeiten, vorDemChef, ablage } = inhalte.balancing;
-const RUHE = vorDemChef.teller.ruheplatz;
+const { ablauf, bewegung: zeiten, teller: TELLER, ablage } = inhalte.balancing;
 const NIGIRI = { rezept: 'lachs-nigiri', qualitaet: 88 };
+const MAKI = { rezept: 'probe-maki', qualitaet: 60 };
+
+/**
+ * Solange es kein Maki im Spiel gibt: für die Dauer des Tests ein Rezept der zweiten Art mit ihren acht Plätzen auf
+ * der Ablage, mit den Handgriffen und dem Modell des Nigiri.
+ */
+function mitProbeMaki(pruefe: () => void): void {
+  const nigiri = inhalte.rezepte.find((rezept) => rezept.id === 'lachs-nigiri')!;
+  inhalte.rezepte.push({ ...nigiri, id: MAKI.rezept, sushi: 'maki', ergibt: { ...nigiri.ergibt, breite: 6 } });
+  try {
+    pruefe();
+  } finally {
+    inhalte.rezepte.pop();
+  }
+}
 
 const mitAblage = (stand: Spielstand, anzahl = 1): Spielstand => ({ ...stand, ablage: Array(anzahl).fill(NIGIRI) });
-const zumRuheplatz = (seit: number): Spielstand => ({ ...STAENDE.zumRuheplatz(), ablauf: { art: 'zumRuheplatz', seit } });
-const hinaus = (seit: number): Spielstand => mitAblage({ ...STAENDE.tellerHinaus(), ablauf: { art: 'tellerHinaus', seit } });
+const herein = (seit: number): Spielstand => STAENDE.ablageHerein(seit);
+const hinaus = (seit: number): Spielstand => mitAblage(STAENDE.tellerHinaus(seit));
 const amFinger = (ort: Ort, frei = true): Gezogen => ({ was: 'fertiges', ort, ziel: frei ? { art: 'ablage', stuecke: 1 } : null });
-const wippt: Ereignis[] = [{ art: 'ablageWippt', rezept: 'lachs-nigiri' }];
+const wippt: Ereignis[] = [{ art: 'ablageWippt', sushi: 'nigiri' }];
 
 type Bild = { gezogen?: Gezogen; ereignisse?: Ereignis[]; sekunden?: number };
 
@@ -26,7 +40,8 @@ function baue() {
     // Mit Finger auf dem Glas: Um die Hilfe-Hand geht es hier nicht.
     arbeitsplatz.aktualisiere({ stand, finger: [0, 0], gezogen: gezogen ?? null }, ereignisse, sekunden);
     buehne.szene.updateMatrixWorld(true);
-    const tisch = buehne.szene.getObjectByName('arbeitsplatz')!.children as Group[];
+    // Ohne Schüsseln und Lagertür: Um sie geht es hier nicht.
+    const tisch = (buehne.szene.getObjectByName('arbeitsplatz')!.children as Group[]).filter((gruppe) => !istMoebel(gruppe));
     const brett = buehne.szene.getObjectByName('ablage') as Group;
     const netze = tisch.flatMap((gruppe) => gruppe.children as Mesh[]);
     const auf = brett.children as Mesh[];
@@ -71,9 +86,11 @@ describe('wann das Brettchen wo ist', () => {
     for (const stand of [STAENDE.frei(), STAENDE.bereit(), STAENDE.tellerHinaus()]) expect(ort(stand)).toEqual(ablage.ort);
   });
 
-  test('während eines Durchgangs und der Blüten ist es weg', () => {
+  test('während eines Durchgangs, der Blüten, im Regal und beim Schneiden ist es weg', () => {
     const ohne = [STAENDE.formen(), STAENDE.auflegen(), uebergang(STAENDE.auflegen(), 0.1), STAENDE.anrichten(), STAENDE.blueten()];
-    for (const stand of ohne) expect(ort(stand)).toBeNull();
+    for (const stand of [...ohne, STAENDE.regal(), STAENDE.geholt('lachs'), STAENDE.nachruecken(2), STAENDE.faechern()]) {
+      expect(ort(stand)).toBeNull();
+    }
   });
 
   test('beginnt ein Durchgang, gleitet es nach rechts hinaus', () => {
@@ -84,44 +101,35 @@ describe('wann das Brettchen wo ist', () => {
     expect(draussen(bei(ablauf.uebergang)[0])).toBe(true);
   });
 
-  test('nach den Blüten gleitet es in der Zeit des Tellers von rechts herein', () => {
-    const bei = (seit: number) => ort(zumRuheplatz(seit))!;
+  test('nach den Blüten gleitet es von rechts herein, in seiner eigenen Zeit', () => {
+    const bei = (seit: number) => ort(herein(seit))!;
     expect(draussen(bei(0)[0])).toBe(true);
-    expect(bei(ablauf.tellerGleitet / 2)[0]).toBeCloseTo((bei(0)[0] + ablage.ort[0]) / 2);
-    expect(bei(ablauf.tellerGleitet)).toEqual(ablage.ort);
+    expect(bei(ablauf.ablageHerein / 2)[0]).toBeCloseTo((bei(0)[0] + ablage.ort[0]) / 2);
+    expect(bei(ablauf.ablageHerein)).toEqual(ablage.ort);
   });
 });
 
-describe('zum Ruheplatz und hinaus, nach der Spielzeit', () => {
-  test('Teller und Nigiri gleiten um denselben Weg näher, erst an beiden Enden weich', () => {
+describe('der Teller bleibt an seiner Stelle und geht nach unten', () => {
+  test('von den Blüten bis zum Ablegen bewegen sich Teller und Nigiri nicht', () => {
     const { zeige, kamera } = baue();
-    const bei = (seit: number, sekunden = 0) => {
-      const { tisch } = zeige(zumRuheplatz(seit), { sekunden });
-      return tisch.map((gruppe) => mitteImBild(gruppe, kamera));
-    };
-    const [teller, nigiri] = bei(0);
-    nah(teller!, [0, 16]);
-    nah(nigiri!, [0, 15]);
-    const mitte = bei(ablauf.tellerGleitet / 2);
-    nah(mitte[0]!, [RUHE[0] / 2, (16 + RUHE[1]) / 2]);
-    nah(mitte[1]!, [RUHE[0] / 2, (15 + RUHE[1] - 1) / 2]);
-    const viertel = bei(ablauf.tellerGleitet / 4);
-    expect(viertel[0]![1]).toBeGreaterThan(16 + (RUHE[1] - 16) / 4);
-    // Die Bildzeit allein bewegt nichts.
-    expect(bei(ablauf.tellerGleitet / 4, 5)).toEqual(viertel);
-    const [amEnde] = bei(ablauf.tellerGleitet);
-    nah(amEnde!, RUHE);
+    for (const stand of [STAENDE.blueten(), herein(0.1), herein(0.5), STAENDE.bereit([0, -1])]) {
+      const [teller, nigiri] = zeige(stand, { sekunden: 0.1 }).tisch.map((gruppe) => mitteImBild(gruppe, kamera));
+      nah(teller!, [0, 16]);
+      nah(nigiri!, [0, 15]);
+    }
   });
 
-  test('der leere Teller gleitet vom Ruheplatz nach links ganz aus dem Bild', () => {
+  test('der leere Teller gleitet nach unten ganz aus dem Bild, nach der Spielzeit', () => {
     const { zeige, kamera } = baue();
-    const teller = (seit: number) => zeige(hinaus(seit)).tisch[0]!;
+    const teller = (seit: number, sekunden = 0) => zeige(hinaus(seit), { sekunden }).tisch[0]!;
     expect(zeige(hinaus(0)).namen).toEqual(['teller']);
-    nah(mitteImBild(teller(0), kamera), RUHE);
+    nah(mitteImBild(teller(0), kamera), TELLER.ort);
     const mitte = mitteImBild(teller(ablauf.tellerHinaus / 2), kamera);
-    expect(mitte[0]).toBeLessThan(RUHE[0] - 20);
-    expect(Math.abs(mitte[1] - RUHE[1])).toBeLessThan(0.6);
-    expect(oberseite(teller(ablauf.tellerHinaus * 0.999), kamera).rechts).toBeLessThan(-50);
+    expect(mitte[1]).toBeLessThan(TELLER.ort[1] - 20);
+    expect(Math.abs(mitte[0])).toBeLessThan(0.6);
+    // Die Bildzeit allein bewegt nichts.
+    expect(mitteImBild(teller(ablauf.tellerHinaus / 2, 5), kamera)).toEqual(mitte);
+    expect(oberseite(teller(ablauf.tellerHinaus * 0.999), kamera).hinten).toBeLessThan(-60);
   });
 });
 
@@ -136,7 +144,7 @@ describe('Stücke auf der Ablage (Architektur, Regel 3)', () => {
     expect(nigiri!.scale.toArray()).toEqual([14 / 34, 14 / 34, 14 / 34]);
     expect(kasten(nigiri!).max.y).toBeCloseTo(2 + 14 * (14 / 34), 5);
     expect(Math.abs(breiteVon(nigiri!) - 14)).toBeLessThan(0.3);
-    nah(oben(nigiri!, kamera), [29.8, -1.3], 0.5);
+    nah(oben(nigiri!, kamera), [29.8, -13], 0.5);
     // Die Gruppe steht dort und so gestreckt, wie das leere Brettchen mit 3 Höhe es verlangt.
     expect(brett.position.y).toBe(0);
     expect(brett.scale.x).toBeCloseTo((348 - 3) / 348, 5);
@@ -163,38 +171,31 @@ describe('Stücke auf der Ablage (Architektur, Regel 3)', () => {
     expect(zeige(STAENDE.blueten()).brett.children).toHaveLength(0);
   });
 
-  test('mehr Stücke als Plätze, unbekannte und fremde Sorten: kein Absturz, jedes höchstens an seinem Platz', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  test('mehr Stücke als Plätze und unbekannte Rezepte: kein Absturz, jedes höchstens an seinem Platz', () => {
     const { zeige } = baue();
-    const stand: Spielstand = {
-      ...STAENDE.frei(),
-      ablage: [NIGIRI, NIGIRI, { rezept: 'gibt-es-nicht', qualitaet: 1 }, { rezept: 'gurken-maki', qualitaet: 60 }],
-    };
+    const stand: Spielstand = { ...STAENDE.frei(), ablage: [NIGIRI, NIGIRI, { rezept: 'gibt-es-nicht', qualitaet: 1 }, MAKI] };
     for (const sekunden of [0, 1000]) expect(zeige(stand, { sekunden }).stuecke).toHaveLength(1);
-    expect(zeige(stand).brett.children).toHaveLength(3);
-    zeige(stand, { ereignisse: [{ art: 'ablageWippt', rezept: 'gurken-maki' }] });
+    expect(zeige(stand).brett.children).toHaveLength(2);
+    zeige(stand, { ereignisse: [{ art: 'ablageWippt', sushi: 'maki' }] });
     const doppelt = { ...STAENDE.bereit().vorDemChef!, stuecke: 5 };
     expect(() => zeige({ ...stand, vorDemChef: doppelt }, { gezogen: amFinger([0, 0]), sekunden: 0 })).not.toThrow();
-    vi.restoreAllMocks();
   });
 
   test('mehrere Stücke einer Sorte liegen je auf ihrem Platz, die Umrisse auf den nächsten freien', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { zeige } = baue();
-    const maki = { rezept: 'gurken-maki', qualitaet: 60 };
-    const stand: Spielstand = {
-      ...STAENDE.bereit(),
-      vorDemChef: { ...STAENDE.bereit().vorDemChef!, rezept: 'gurken-maki' },
-      ablage: [maki, maki],
-    };
-    const ziel: Gezogen = { was: 'fertiges', ort: [0, 0], ziel: { art: 'ablage', stuecke: 2 } };
-    const { brett, umrisse } = zeige(stand, { gezogen: ziel });
-    const stuecke = (brett.children as Mesh[]).filter((netz) => netz.name === 'gurken-maki-stueck');
-    expect([stuecke.length, umrisse.length]).toEqual([2, 2]);
-    // Die ersten vier Plätze der Daten liegen in einer Reihe, von links nach rechts.
-    const quer = [...stuecke, ...umrisse].map((netz) => netz.getWorldPosition(new Vector3()).x);
-    for (let i = 1; i < quer.length; i++) expect(quer[i]! - quer[i - 1]!).toBeGreaterThan(5);
-    vi.restoreAllMocks();
+    mitProbeMaki(() => {
+      const { zeige } = baue();
+      const stand: Spielstand = {
+        ...STAENDE.bereit(),
+        vorDemChef: { ...STAENDE.bereit().vorDemChef!, rezept: MAKI.rezept },
+        ablage: [MAKI, MAKI],
+      };
+      const ziel: Gezogen = { was: 'fertiges', ort: [0, 0], ziel: { art: 'ablage', stuecke: 2 } };
+      const { stuecke, umrisse } = zeige(stand, { gezogen: ziel });
+      expect([stuecke.length, umrisse.length]).toEqual([2, 2]);
+      // Die ersten vier Plätze der Daten liegen in einer Reihe, von links nach rechts.
+      const quer = [...stuecke, ...umrisse].map((netz) => netz.getWorldPosition(new Vector3()).x);
+      for (let i = 1; i < quer.length; i++) expect(quer[i]! - quer[i - 1]!).toBeGreaterThan(5);
+    });
   });
 
   test('Brettchen und Stück verdecken kein Werkstück und liegen nicht unter dem Teller', () => {
@@ -222,7 +223,7 @@ describe('Fertiges ziehen', () => {
     // Ohne vergangene Bildzeit steht er dort, wo die Spielzeit ihn hat.
     const nachher = mitte(zeige(hinaus(ablauf.tellerHinaus / 2)));
     nah(nachher, mitte(baue().zeige(hinaus(ablauf.tellerHinaus / 2))));
-    expect(nachher[0]).toBeLessThan(RUHE[0] - 10);
+    expect(nachher[1]).toBeLessThan(TELLER.ort[1] - 10);
   });
 
   test('am Finger: das fertige Modell, gerade, 14 breit, mitten über dem gezogenen Ort, der Teller bleibt', () => {
@@ -236,14 +237,17 @@ describe('Fertiges ziehen', () => {
       // Auf dem Bildschirm, am Rand durch die Perspektive bis 8 % daneben.
       expect(Math.abs(aufDemSchirm(nigiri, kamera) - 14)).toBeLessThan(14 * 0.08);
       expect(nigiri.rotation.y).toBe(0);
-      nah(mitteImBild(tisch[0]!, kamera), RUHE);
+      nah(mitteImBild(tisch[0]!, kamera), TELLER.ort);
     }
   });
 
-  test('es schwebt 2 über dem Höchsten: dem Teller, oder dem Nigiri, das schon auf der Ablage liegt', () => {
+  test('es schwebt 2 über dem Höchsten: den Schüsseln, oder dem Nigiri, das schon auf der Ablage liegt', () => {
     const fuss = (stand: Spielstand) => fussVon(baue().zeige(stand, { gezogen: amFinger([8, 4]) }).netz('lachs-nigiri')!);
-    expect(fuss(STAENDE.bereit())).toBeCloseTo(3 + 2, 5);
-    expect(fuss(mitAblage(STAENDE.bereit()))).toBeCloseTo(2 + 14 * (14 / 34) + 2, 5);
+    const leer: Spielstand = { ...STAENDE.bereit(), zutatenreihe: [null, null, null] };
+    // Die leere Schüssel ist 5 hoch, mit der höchsten Füllung Reis reicht sie bis 11.
+    expect(fuss(leer)).toBeCloseTo(5 + 2, 5);
+    expect(fuss(mitAblage(leer))).toBeCloseTo(2 + 14 * (14 / 34) + 2, 5);
+    expect(fuss(STAENDE.bereit())).toBeCloseTo(11 + 2, 5);
   });
 
   test('beim Aufnehmen hebt es sich vom Teller und schrumpft in 0,1 Sekunden', () => {
@@ -251,7 +255,7 @@ describe('Fertiges ziehen', () => {
     zeige(STAENDE.bereit());
     const bei = (sekunden: number) => zeige(STAENDE.bereit(), { gezogen: amFinger([8, 4]), sekunden }).netz('lachs-nigiri')!;
     const start = bei(0);
-    nah(oben(start, kamera), RUHE, 1);
+    nah(oben(start, kamera), TELLER.ort, 1);
     expect(breiteVon(start)).toBeGreaterThan(32);
     const halb = bei(zeiten.aufnehmen / 2);
     expect(breiteVon(halb)).toBeLessThan(28);
@@ -326,12 +330,12 @@ describe('Fertiges ziehen', () => {
     nah(mitteImBild(baue().zeige(hinaus(zeiten.absinken / 2)).tisch[0]!, kamera), teller, 0.01);
     const da = zeige(hinaus(zeiten.absinken), { sekunden: zeiten.absinken / 2 });
     expect(da.stuecke[0]!.position.toArray().map((wert) => wert.toFixed(4))).toEqual(['0.0000', '2.0000', '-8.0000']);
-    nah(oben(da.stuecke[0]!, kamera), [29.8, -1.3], 0.5);
+    nah(oben(da.stuecke[0]!, kamera), [29.8, -13], 0.5);
   });
 
   test('beim Gleiten herein und hinaus bleibt das Stück in seiner Mulde', () => {
     const { zeige } = baue();
-    for (const stand of [zumRuheplatz(0.1), zumRuheplatz(0.3), uebergang(STAENDE.formen(), 0.2)]) {
+    for (const stand of [herein(0.1), herein(0.3), uebergang(STAENDE.formen(), 0.2)]) {
       const { stuecke } = zeige(mitAblage(stand), { sekunden: 0.01 });
       expect(stuecke[0]!.position.toArray()).toEqual([0, 2, -8]);
     }
