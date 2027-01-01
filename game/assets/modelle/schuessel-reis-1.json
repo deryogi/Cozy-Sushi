@@ -1,0 +1,27 @@
+{
+  "id": "schuessel-reis-1",
+  "voxel": 1,
+  "farben": {"a":"reis","b":"reis-schatten"},
+  "schichten": [
+    [
+      "...ab...",
+      ".baaaaa.",
+      ".abbbaa.",
+      "aaaaabaa",
+      "aaaaaaaa",
+      ".aabbaa.",
+      ".aaaaab.",
+      "...aa..."
+    ],
+    [
+      "........",
+      "..ab....",
+      ".aaaaaa.",
+      ".aaaaab.",
+      "..aaaab.",
+      "..aaaaa.",
+      "..bb....",
+      "........"
+    ]
+  ]
+}
