@@ -103,20 +103,25 @@ describe('N3 Fisch auflegen: aus der Schüssel', () => {
 });
 
 describe('N5 Anrichten: greifen und ziehen', () => {
-  test('wer höchstens 14 %B neben dem Nigiri aufsetzt, hebt es sofort 10 %B über den Finger', () => {
-    const spiel = beimAnrichten();
-    spiel.eingabe({ art: 'aufsetzen', ort: [0, -12] });
+  const radius = inhalte.balancing.gesten.ablegenGreifradius;
+  /** Das Nigiri liegt beim Anrichten bei (0, −26). */
+  const amRand = -26 + radius;
 
-    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [0, -2] });
+  test(`wer höchstens ${radius} %B neben dem Nigiri aufsetzt, hebt es sofort 10 %B über den Finger`, () => {
+    const spiel = beimAnrichten();
+    spiel.eingabe({ art: 'aufsetzen', ort: [0, amRand] });
+
+    expect(spiel.gezogen).toEqual({ was: 'gegenstand', ort: [0, amRand + 10] });
     expect(spiel.stand.durchgang?.zwischenstand).toBeNull();
   });
 
   test('weiter daneben hebt sich nichts, auch wenn der Finger danach darüberfährt', () => {
     const spiel = beimAnrichten();
     const stand = geladen(spiel);
-    expect(zug(spiel, [0, -11.9], [0, 0])).toEqual([]);
+    const daneben: Ort = [0, amRand + 0.1];
+    expect(zug(spiel, daneben, [0, 0])).toEqual([]);
 
-    fahre(spiel, [[0, -11.9], [0, -26], [0, 0]]);
+    fahre(spiel, [daneben, [0, -26], [0, 0]]);
     expect(spiel.gezogen).toBeNull();
     expect(geladen(spiel)).toEqual(stand);
   });
