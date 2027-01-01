@@ -15,9 +15,18 @@ Der Lead trägt ein, der product-owner setzt den Status.
 ```
 
 Arten: Fehler, Feedback, Wunsch, Richtungsänderung, Antwort (auf eine Rückfrage des Teams).
-Die nächste freie Nummer ist **E-071**.
+Die nächste freie Nummer ist **E-072**.
 
 ## Einträge
+
+### E-071 · 2027-01-01 · Antwort
+Zu den Vorschlägen des Leads zum Teller (E-065): Tellerstapel am oberen Rand der Arbeitsfläche; der Gast nimmt Sushi erst an, wenn sein Teller steht; nach dem Kassieren zieht man den Teller zurück auf den Stapel, erst dann kommt ein neuer Gast; das Ganze vor Gurke und Avocado. In der Liste des Leads war das Punkt 1 („Teller: Passen meine vier Vorschläge?").
+
+> 1. Ja lass so testen
+
+- Status: offen
+- Daraus wurde: (offen)
+- Anmerkung: Der Lead liest das als Zustimmung zu allen Teller-Vorschlägen zum Ausprobieren, einschließlich der Reihenfolge vor Gurke und Avocado; ihm so zurückgemeldet. Sein Urteil fällt am Probierstand.
 
 ### E-070 · 2027-01-01 · Antwort
 Zur Frage des Leads zu E-066: „Weißt du noch, was vor dir und auf dem Brettchen lag, und ob noch hungrige Gäste da saßen?"
